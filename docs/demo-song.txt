@@ -1,0 +1,67 @@
+# 网站首页的示范歌。意大利语译文是草稿，投影前请懂意大利语的人校对。
+# 改了这个文件以后，运行 python prompts/sync.py 重新生成 docs/index.html。
+
+标题: 主恢復的獨特
+标题译文: L'unicità del recupero del Signore
+编号: 540
+调号: 1=♭E
+拍号: 4/4
+顺序: 主歌1 副歌 主歌2 副歌 主歌3 副歌 主歌4 副歌
+
+[主歌]
+谱: [Eb]1. 5,_ 5, 1 | [Bb]2. 5,_ 5, 2 | [Ab]4 3_ 2_ 1 7, | [Fm]1_ 7,_ 1_ 3_ [Bb]2 - |
+1: 榮耀異象，我已看見：神的經綸是我人生意義！
+1译: Ho visto la visione gloriosa: l'economia di Dio è il senso della mia vita!
+2: 天上人間有一生活：生機聯結裏，神人同生活；
+2译: In cielo e in terra c'è una vita: in unione organica, Dio e l'uomo vivono insieme;
+3: 同作肢體，相互提攜，愛裏同建造，靈中共勉勵；
+3译: Membra gli uni degli altri, ci sosteniamo a vicenda, edificati nell'amore, incoraggiati nello spirito;
+4: 錫安大道，心中想往，雖經流淚谷，前進不稍退；
+4译: Le vie di Sion sono nel mio cuore; pur passando per la valle del pianto, avanzo senza indietreggiare;
+
+谱: 1. 5,_ 5, 1 | 2. 5,_ 5, 2 | [Ab]4 3_ 2_ 1 3 | [Bb]3_ 2_ 1_ 7,_ [Eb]1 - |
+1: 屬地纏累，我已全棄；主的恢復是我全心所傾！
+1译: Ogni legame terreno ho lasciato; al recupero del Signore do tutto il mio cuore!
+2: 復活大能全備供應，模成基督之死，不再是我！
+2译: La potenza della risurrezione provvede ogni cosa; conformati alla morte di Cristo, non più io!
+3: 分賜基督，供應那靈，我們相調和，在主裏合一。
+3译: Dispensiamo Cristo, ministriamo lo Spirito, mescolati insieme, uno nel Signore.
+4: 我們願付一切代價，顧到神權益，異象永不違。
+4译: Siamo pronti a pagare ogni prezzo per gli interessi di Dio, mai infedeli alla visione.
+
+谱: [Bb]7, 1 2 7, | [Eb]1 2 3 1 | [Ab]6 6_ 6_ [Eb]5 1 | [Fm]4_ 3_ 2_ 1_ [Bb]2 - |
+1: 神聖三一，神聖分賜，基督作生命，那靈爲實際；
+1译: Il Dio Triuno, la dispensazione divina: Cristo come vita, lo Spirito come realtà;
+2: 隨主榜樣，步祂腳蹤，出宗教營外，幔內過生活；
+2译: Seguendo il Suo esempio e i Suoi passi, fuori dal campo della religione, viviamo dentro il velo;
+3: 拚上全人，同心合意，實行活力排，建造主身體；
+3译: Con tutto il nostro essere, d'un sol cuore, pratichiamo i gruppi vitali per edificare il Corpo;
+4: 不讓我主再受遲延，作祂得勝者，鋪路迎祂歸，
+4译: Non vogliamo più ritardare il Signore: come Suoi vincitori prepariamo la via al Suo ritorno,
+
+谱: [Bb]2 3 4 5 | [Eb]3 2 [Cm]3 1 | [Ab]4 5_ 6_ [Eb]5 1 | [Fm]6,_ 1_ [Bb]1_ 7,_ [Eb]1 - |
+1: 神的召會，基督身體，新耶路撒冷，聖城我所期。
+1译: La chiesa di Dio, il Corpo di Cristo, la Nuova Gerusalemme, la santa città che attendo.
+2: 與神同行，服於元首，成宇宙新人，帶進神的國。
+2译: Camminando con Dio, sottomessi al Capo, diventiamo l'uomo nuovo e portiamo il regno di Dio.
+3: 廣傳福音，教導真理，照着神牧養，達到新復興。
+3译: Annunciamo il vangelo, insegniamo la verità, pasciamo secondo Dio fino a un nuovo risveglio.
+4: 擊敗仇敵，與祂同王，神經綸高峯—錫安何華美！
+4译: Sconfiggiamo il nemico, regniamo con Lui: vetta dell'economia di Dio — Sion, quanto sei splendida!
+
+[副歌]
+谱: 5,_ | [Eb]3 2 3 4 | [Bb]5 2_ 2. 0_ 7,_ | [Cm]1 7, 1 2 | [Gm]3 7,_ 7,.~ 7, |
+词: 主！我們再獻上自己，一生交你訓練手裏，
+译: Signore! Ci offriamo di nuovo a Te, tutta la vita nelle Tue mani per essere addestrati,
+
+谱: [Ab]6, 7, 1 6, | [Eb]5, 1 2 3 | [Fm]4 3 2 1 | [Bb]2_ 2_ 3_ 2_~ 2 0_
+词: 製作、甄陶，不斷經歷，成神尊貴、榮耀大器！
+译: Plasmati e modellati, in continua esperienza, vasi d'onore e di gloria per Dio!
+
+谱: 5,_ | [Eb]3 2 3 4 | [Bb]5 2_ 2. 0_ 7,_ | [Cm]1 2 3 4 | [Gm]5 3_ 5. 0_
+词: 深願主恢復的獨特，作我生活、工作標記，
+译: Che l'unicità del recupero del Signore sia il segno della mia vita e del mio servizio,
+
+谱: 5_ | [Ab]6 6 7 1' | [Gm]5 (3_ 2_) [Cm]1 0_ 6,_ | [Fm]4 3 2 1 | [Bb]1 - 7,. 1_ | [Eb]1 - - - ||
+词: 建造身體，豫備新婦，接你再來，滿足你心意！
+译: Per edificare il Corpo, preparare la Sposa, accoglierTi al Tuo ritorno e soddisfare il Tuo cuore!

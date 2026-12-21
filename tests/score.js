@@ -1,7 +1,7 @@
 // 用播放器自己的解析代码，把 AI 输出和标准答案都展开成“实际唱的顺序”，再逐项比较
 // 用法：node tests/score.js 标准答案.txt AI输出.txt [--diff]
 const fs = require('fs'), path = require('path');
-const html = fs.readFileSync(path.join(__dirname, '..', 'player.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'docs', 'player.html'), 'utf8');
 const a = html.indexOf('/* ======================= 解析歌曲文本'), b = html.indexOf('/* ======================= 渲染');
 const code = html.slice(a, b);
 const api = new Function('clamp', 't', code + '\nreturn {parseSong,buildSections,chordText,keyText,setSong:s=>{song=s}};')(

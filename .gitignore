@@ -1,7 +1,7 @@
-# 生成出来的单首歌网页不进仓库，只保留模板 player.html 和入口 index.html
+# 生成出来的单首歌网页不进仓库，只保留网站文件夹 docs/ 里的播放器和入口
 *.html
-!player.html
-!index.html
+!docs/player.html
+!docs/index.html
 
 # 自己的歌曲文件（可能有版权），只放在本机
 songs/

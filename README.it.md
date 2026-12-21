@@ -6,7 +6,7 @@ Per proiettare i canti in notazione numerica cinese (*jianpu*) sullo schermo del
 
 **👉 Si usa direttamente qui: <https://yiz-wu.github.io/jianpu-slides-online/>**
 
-Funziona su computer, Android e iPhone, senza installare nulla e senza registrarsi.
+Funziona su computer, Android e iPhone, senza installare nulla e senza registrarsi. Nella pagina c’è già un canto di esempio, «主恢復的獨特»: aprendola si possono provare subito il cambio pagina, la trasposizione, gli accordi e la traduzione.
 
 ![Proiezione: note, accordi, testo cinese e traduzione italiana](docs/img/projection.png)
 
@@ -45,7 +45,7 @@ Toccare **“Spartito”**. A sinistra c’è il testo del canto, a destra come 
 
 ![Correzione: il riquadro rosso segna la battuta sbagliata, toccando la nota si corregge](docs/img/editor-it.png)
 
-**Alla fine ricordarsi di toccare “Scarica il testo .txt” per salvare.** La pagina online, se ricaricata o chiusa, non riapre da sola l’ultimo canto.
+Le modifiche restano salvate nel browser di questo dispositivo e alla riapertura la pagina mostra di nuovo il canto. Però ricorda solo l’ultimo canto, quindi **alla fine conviene toccare “Scarica il testo .txt” per salvarlo**. Per tornare al canto di esempio, toccare **“Ripristina l’originale”**.
 
 ### Passo 3: proiettare
 
@@ -76,7 +76,7 @@ Basta aprire l’indirizzo qui sopra nel browser (Safari su iPhone): trascrizion
 ## Domande frequenti
 
 **Serve internet?**
-Per aprire la pagina sì. Per proiettare dove non c’è rete, scaricare prima [`player.html`](player.html) sul computer, aprirlo con il browser e trascinarci dentro il file .txt del canto. Oppure, in “Spartito”, toccare “Scarica HTML” per salvare il canto come pagina che si apre anche senza internet.
+Per aprire la pagina sì. Per proiettare dove non c’è rete, scaricare prima [`docs/player.html`](docs/player.html) sul computer, aprirlo con il browser e trascinarci dentro il file .txt del canto. Oppure, in “Spartito”, toccare “Scarica HTML” per salvare il canto come pagina che si apre anche senza internet.
 
 **Quale AI conviene usare?**
 Va bene qualunque AI che accetti immagini, come ChatGPT, Claude o Gemini. Più il modello è recente e potente, meglio legge. In ogni caso conviene controllare il risultato in “Spartito” confrontandolo con l’originale.
@@ -104,14 +104,16 @@ Una riga “谱:” contiene la melodia di una frase, la riga “词:” sotto n
 
 ## Per chi vuole contribuire
 
-| File | A cosa serve |
+| Dove | A cosa serve |
 |---|---|
-| `player.html` | Il proiettore: tutte le funzioni stanno in questo file |
-| `index.html` | Ingresso per GitHub Pages, rimanda a `player.html` |
-| `build.py` | Impacchetta un canto `.txt` in un HTML autonomo: `python build.py songs/*.txt --bg sfondo.jpg` |
-| `prompts/` | Prompt di trascrizione per l’AI (cinese, italiano), ciascuno con tre esempi completi; dopo averli modificati, `python prompts/sync.py` li riscrive dentro `player.html` |
-| `tests/` | `score.js` confronta una trascrizione dell’AI con quella corretta; `check-example.js` verifica tempi e sillabe degli esempi nei prompt |
+| `docs/` | Il sito GitHub Pages: in Settings → Pages del repository scegliere il ramo `main` e la cartella `/docs` |
+| `docs/player.html` | Il proiettore vuoto: tutte le funzioni stanno in questo file |
+| `docs/index.html` | Pagina iniziale del sito: il proiettore con il canto di esempio, generata da `docs/demo-song.txt` (non modificarla a mano) |
 | `docs/img/` | Le immagini di questo README |
+| `prompts/` | Prompt di trascrizione per l’AI (cinese, italiano), ciascuno con tre esempi completi |
+| `prompts/sync.py` | Riscrive i prompt dentro `docs/player.html` e rigenera `docs/index.html`; va eseguito dopo ogni modifica a prompt, proiettore o canto di esempio |
+| `tools/build.py` | Impacchetta un canto `.txt` in un HTML autonomo: `python tools/build.py songs/*.txt --bg sfondo.jpg` |
+| `tests/` | `score.js` confronta una trascrizione dell’AI con quella corretta; `check-example.js` verifica tempi e sillabe degli esempi nei prompt |
 
 ## Licenza
 
@@ -119,9 +121,8 @@ Il codice è distribuito con [licenza MIT](LICENSE): si può usare, modificare e
 
 ## Diritti d’autore
 
-Questo progetto offre solo uno strumento e non contiene canti completi.
-
-- Gli esempi nei prompt, nella guida della pagina e nelle immagini riportano brevi parti di note e testo di «走向新时代» e «主恢復的獨特» (n. 540), solo per spiegare l’uso; i diritti appartengono ai rispettivi autori ed editori. Gli accordi e la traduzione italiana nelle immagini, la terza strofa dell’esempio 540 e l’esempio «哈利路亞» sono stati scritti da noi per mostrare il formato.
+- Il canto di esempio della pagina iniziale, «主恢復的獨特» (n. 540), e le parti di «走向新时代» citate nei prompt, nella guida e nelle immagini servono solo a mostrare e spiegare l’uso dello strumento; i diritti su note e testi appartengono ai rispettivi autori ed editori.
+- La traduzione italiana del canto di esempio e delle immagini, gli accordi nelle immagini, la terza strofa dell’esempio 540 nei prompt e l’esempio «哈利路亞» sono stati scritti da noi per mostrare il formato e non sono versioni ufficiali.
 - Chi usa lo strumento per preparare e proiettare canti è responsabile di averne i diritti di uso e proiezione (per esempio una licenza CCLI della chiesa o il permesso dell’editore).
 - Se sei titolare dei diritti e ritieni che qualcosa qui non vada bene, [apri una Issue](https://github.com/yiz-wu/jianpu-slides-online/issues): possiamo modificare o rimuovere i contenuti in qualsiasi momento.
 

@@ -167,6 +167,7 @@ details.sec[open]>summary::before{transform:rotate(90deg)}
 .win label{display:block;margin:8px 0}
 .win label .v{float:right;color:#ffd66b}
 .win .hint{font-size:12px;color:#9a9a9a;margin:4px 0}
+.about{font-size:12px;margin:10px 0 0;color:#9a9a9a}.about a{color:#8ab4f8;text-decoration:none}.about a:hover{text-decoration:underline}
 .win input[type=range]{width:100%;margin-top:4px}
 .win select{width:100%;margin-top:4px;padding:5px;background:rgba(0,0,0,.35);color:#eee;border:1px solid rgba(255,255,255,.2);border-radius:6px;font:13px var(--cjk)}
 .win .chk{display:flex;gap:8px;align-items:center}
@@ -363,6 +364,7 @@ body.dragging #drop{display:flex}
     </div></details>
 
     <details class="sec" data-sec="jump" open><summary data-i18n="sec.jump"></summary><div class="body"><div id="jump"></div></div></details>
+    <div class="about"><a href="https://github.com/yiz-wu/jianpu-slides-online" target="_blank" rel="noopener" data-i18n="about.link"></a></div>
   </div>
 </section>
 
@@ -437,6 +439,7 @@ body.dragging #drop{display:flex}
   <table class="touch" id="helpTouch"></table>
   <table id="helpRows"></table>
   <p style="color:#999;margin-bottom:0" data-i18n="help.foot"></p>
+  <p class="about"><a href="https://github.com/yiz-wu/jianpu-slides-online" target="_blank" rel="noopener" data-i18n="about.link"></a></p>
 </div></div>
 <div id="toast"></div>
 
@@ -912,6 +915,7 @@ zh:{
   'guide.empty':'还没有粘贴内容','guide.bad':'没找到歌曲内容：请确认粘贴的是 AI 回复里以“标题:”开头的那一段','guide.loaded':'已放进改谱：{title}',
   'ai.trAddon':'另外（这一条优先于上面“不要自己翻译”的规定）：我没有现成的意大利语译文。请你把每一行歌词翻译成意大利语（意思准确、语句自然、适合投影阅读），按上面的规则写成 1译: / 译: 行，加上“标题译文:”，并在文件最前面加一行注释：# 意大利语译文由 AI 翻译，需要校对。',
   'ai.fix':'下面是投影软件对这份歌曲文本的检查结果。请对照原图逐条修正，然后输出完整的修正版（同样只输出一个代码块）：',
+  'about.link':'GitHub：使用说明、源代码和问题反馈 ↗',
   'help.title':'操作说明','help.foot':'把歌曲 .txt 或背景图片拖进窗口即可。按任意键关闭。',
   'help.tapR.k':'点屏幕右侧 · 向左滑','help.tapR':'下一页','help.tapL.k':'点屏幕左侧 · 向右滑','help.tapL':'上一页','help.tapM.k':'点屏幕中间','help.tapM':'显示 / 隐藏操作栏',
   'help.next':'下一页（翻页笔可直接用）','help.prev':'上一页','help.verse':'跳到第几节','help.homeEnd':'第一页 / 最后一页',
@@ -1058,6 +1062,7 @@ Le righe che iniziano con # sono commenti. Al posto di «译:» si può scrivere
   'guide.empty':'Non hai ancora incollato nulla','guide.bad':'Non trovo il canto: incolla la parte della risposta che inizia con «标题:»','guide.loaded':'Messo nello spartito: {title}',
   'ai.trAddon':'Inoltre (questo vale più della regola «non tradurre tu» scritta sopra): non ho una traduzione italiana. Traduci tu ogni riga del testo in italiano (fedele, naturale e adatta alla proiezione), scrivendola nelle righe 1译: / 译: secondo le regole sopra; aggiungi «标题译文:» con il titolo tradotto e metti all’inizio del file il commento: # Traduzione italiana generata dall’AI: da rivedere.',
   'ai.fix':'Ecco i controlli del programma di proiezione su questo file del canto. Correggi ogni punto guardando l’immagine originale e rispondi con il file completo corretto (sempre un solo blocco di codice):',
+  'about.link':'GitHub: guida, codice sorgente e segnalazioni ↗',
   'help.title':'Comandi','help.foot':'Trascina nella finestra un file .txt o un’immagine. Premi un tasto per chiudere.',
   'help.tapR.k':'Tocca a destra · scorri a sinistra','help.tapR':'Pagina successiva','help.tapL.k':'Tocca a sinistra · scorri a destra','help.tapL':'Pagina precedente','help.tapM.k':'Tocca al centro','help.tapM':'Mostra / nascondi i comandi',
   'help.next':'Pagina successiva (va bene anche il telecomando)','help.prev':'Pagina precedente','help.verse':'Vai alla strofa','help.homeEnd':'Prima / ultima pagina',
@@ -2061,6 +2066,7 @@ function showEmpty(){
   $('#lines').innerHTML='';$('#trbox').innerHTML='';
   const e=el('div','empty');e.append(el('p',null,t('empty')));
   const b=el('button',null,t('btn.transcribe'));b.dataset.act='guide';e.append(b);
+  const ab=el('p','about'),a=el('a',null,t('about.link'));a.href='https://github.com/yiz-wu/jianpu-slides-online';a.target='_blank';a.rel='noopener';ab.append(a);e.append(ab);
   $('#lines').append(e);
 }
 
