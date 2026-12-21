@@ -18,6 +18,8 @@ Funziona su computer, Android e iPhone, senza installare nulla e senza registrar
 - **Cambio di tonalità**: tutto il canto sale o scende e gli accordi seguono.
 - **Due lingue**: si può mostrare la traduzione italiana, e anche l’interfaccia è in cinese o in italiano.
 - **Ordine libero**: strofa e ritornello si scrivono una volta sola e si cantano nell’ordine che si vuole, per esempio “due volte la strofa, due volte il ritornello e alla fine ancora l’ultima frase del ritornello”.
+- **I miei canti**: i canti preparati restano salvati nella pagina; la volta dopo si scelgono dall’elenco.
+- **Link da condividere**: ogni canto è un link da mandare con WhatsApp o WeChat; chi lo apre vede subito il canto, anche su iPhone.
 
 ## Un canto in tre passi
 
@@ -45,7 +47,7 @@ Toccare **“Spartito”**. A sinistra c’è il testo del canto, a destra come 
 
 ![Correzione: il riquadro rosso segna la battuta sbagliata, toccando la nota si corregge](docs/img/editor-it.png)
 
-Le modifiche restano salvate nel browser di questo dispositivo e alla riapertura la pagina mostra di nuovo il canto. Però ricorda solo l’ultimo canto, quindi **alla fine conviene toccare “Scarica il testo .txt” per salvarlo**. Per tornare al canto di esempio, toccare **“Ripristina l’originale”**.
+Le modifiche vengono salvate da sole in **«I miei canti»**: non serve salvare a parte.
 
 ### Passo 3: proiettare
 
@@ -63,15 +65,45 @@ Collegare il computer al proiettore e premere **F** o toccare **“Schermo inter
 
 La barra dei comandi compare muovendo il mouse verso il basso, o toccando il centro dello schermo sul telefono.
 
-## Su telefono e iPhone
+## Salvare e condividere
 
-Basta aprire l’indirizzo qui sopra nel browser (Safari su iPhone): trascrizione, correzione e proiezione funzionano tutte. Con il telefono in verticale, sopra si vede la proiezione e sotto la zona di correzione.
+### I miei canti
+
+Toccare **“I miei canti”** nella barra dei comandi (♫ sul telefono). Qui finiscono da soli i canti trascritti con l’AI, i file .txt aperti e i canti ricevuti da altri, insieme alla tonalità scelta.
+
+- Toccando un canto lo si apre; si può cercare per titolo, numero o testo.
+- Alla riapertura, la pagina mostra l’ultimo canto aperto. Per rivedere il canto di esempio, toccare **“Apri il canto di esempio”**.
+- Se si incolla di nuovo lo stesso canto corretto dall’AI (stesso titolo), viene aggiornato quello e non se ne crea un altro; si può sempre annullare.
+
+![I miei canti](docs/img/songs-it.png)
+
+I canti restano **solo nel browser di questo dispositivo**: quelli preparati sul telefono non si vedono sul computer. Quindi:
+
+- Prima di cambiare telefono o computer, toccare **“Backup di tutti”** per scaricare un file di backup, e sul nuovo dispositivo **“Importa backup…”**.
+- Su iPhone, in Safari toccare “Condividi → Aggiungi alla schermata Home” e poi aprire la pagina sempre dall’icona. Altrimenti Safari può cancellare i dati dei siti non aperti da tempo.
+
+### Link da condividere
+
+In “I miei canti” toccare **↗** accanto a un canto, oppure **“Link da condividere”** in Spartito o nelle Impostazioni. Si ottiene un link come questo:
+
+```
+https://yiz-wu.github.io/jianpu-slides-online/#s=zdZLRatswFIbv9RT_nW1IOyTVYjX0Ys9Ril4kF8n...
+```
+
+Chi lo apre vede subito il canto, nella stessa tonalità, e il canto viene salvato anche tra i suoi canti.
+
+- Tutto il canto, compresso, sta nel link: non si carica nessun file. La parte dopo `#` non viene inviata al server del sito.
+- Un link è lungo da qualche centinaio a qualche migliaio di caratteri; WhatsApp e WeChat lo mandano senza problemi.
+- Il link contiene il canto com’era al momento della condivisione: se poi lo si modifica, va condiviso di nuovo. Sfondo e impostazioni di visualizzazione non sono nel link.
+- Il link si può anche conservare in Note o nei preferiti, come copia di sicurezza.
+
+### Su telefono e iPhone
+
+Basta aprire l’indirizzo qui sopra nel browser (Safari su iPhone): trascrizione, correzione, proiezione, I miei canti e link funzionano tutti. Con il telefono in verticale, sopra si vede la proiezione e sotto la zona di correzione.
 
 <img src="docs/img/phone-it.png" alt="Correzione sul telefono" width="300">
 
-**Salvare e condividere un canto**: toccare **“Scarica il testo .txt”**. L’iPhone salva il file nell’app File, e lo si può anche mandare ad altri con WhatsApp, WeChat e simili. La volta dopo, in questa pagina, **“Apri file del canto…”** e si sceglie il file.
-
-> Attenzione: il file creato con “Scarica HTML” si apre con un doppio clic sul computer, ma non su iPhone. Su iPhone conviene salvare e condividere il file .txt.
+> Il file creato con “Scarica HTML” serve per proiettare offline dal computer; su iPhone non si apre. Sul telefono conviene usare il link.
 
 ## Domande frequenti
 

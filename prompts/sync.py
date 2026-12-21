@@ -17,5 +17,5 @@ print('synced')
 # 网站首页 docs/index.html = 播放器 + 示范歌，播放器改了以后跟着重新生成
 sys.path.insert(0, str(root / 'tools'))
 from build import build
-demo = build(root / 'docs' / 'demo-song.txt', {"settings": {"chords": True}}, root / 'docs' / 'index.html')
+demo = build(root / 'docs' / 'demo-song.txt', {"settings": {"chords": True}, "demo": True}, root / 'docs' / 'index.html')
 print('rebuilt', demo.relative_to(root))
