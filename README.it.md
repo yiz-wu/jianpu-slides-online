@@ -19,7 +19,8 @@ Funziona su computer, Android e iPhone, senza installare nulla e senza registrar
 - **Due lingue**: si può mostrare la traduzione italiana, e anche l’interfaccia è in cinese o in italiano.
 - **Ordine libero**: strofa e ritornello si scrivono una volta sola e si cantano nell’ordine che si vuole, per esempio “due volte la strofa, due volte il ritornello e alla fine ancora l’ultima frase del ritornello”.
 - **I miei canti**: i canti preparati restano salvati nella pagina; la volta dopo si scelgono dall’elenco.
-- **Link da condividere**: ogni canto è un link da mandare con WhatsApp o WeChat; chi lo apre vede subito il canto, anche su iPhone.
+- **Scalette per il culto**: si mettono in ordine i canti del culto; durante la proiezione, finito un canto, la pagina successiva è già il canto dopo.
+- **Link da condividere**: ogni canto o scaletta è un link da mandare con WhatsApp o WeChat; chi lo apre vede subito il canto, anche su iPhone.
 
 ## Un canto in tre passi
 
@@ -79,8 +80,20 @@ Toccare **“I miei canti”** nella barra dei comandi (♫ sul telefono). Qui f
 
 I canti restano **solo nel browser di questo dispositivo**: quelli preparati sul telefono non si vedono sul computer. Quindi:
 
-- Prima di cambiare telefono o computer, toccare **“Backup di tutti”** per scaricare un file di backup, e sul nuovo dispositivo **“Importa backup…”**.
+- Prima di cambiare telefono o computer, toccare **“Backup di tutti”** per scaricare un file di backup (con canti e scalette), e sul nuovo dispositivo **“Importa backup…”**.
 - Su iPhone, in Safari toccare “Condividi → Aggiungi alla schermata Home” e poi aprire la pagina sempre dall’icona. Altrimenti Safari può cancellare i dati dei siti non aperti da tempo.
+
+### Scalette per il culto
+
+Nella finestra “I miei canti”, in alto, passare a **“Scalette”** e toccare **“＋ Nuova scaletta”**. La scaletta prende il nome dalla domenica successiva, per esempio “Culto di domenica 27/12”, e si può rinominare.
+
+1. Toccando un canto nell’elenco sotto, lo si aggiunge in fondo alla scaletta; con **↑ ↓** si cambia l’ordine, con **✕** lo si toglie (il canto non viene eliminato). Lo stesso canto si può aggiungere due volte.
+2. Toccare **“▶ Proietta”**. All’ultima pagina di un canto, in alto a destra compare “Prossimo: …”; andando avanti si passa alla prima pagina del canto dopo. Tornando indietro si ritorna al canto precedente.
+3. Se durante la proiezione si ricarica la pagina, si riparte dallo stesso canto della scaletta. Toccando un canto della scaletta ci si salta direttamente; con **“Esci dalla scaletta”**, o aprendo un altro canto dall’elenco, si esce dalla scaletta.
+
+![Scaletta: a destra l’ultima pagina del primo canto, in alto a destra il canto successivo](docs/img/setlist-it.png)
+
+Con **“↗ Condividi scaletta”** si manda tutta la scaletta a chi suona o a chi proietta. Aprendo il link, la scaletta e i suoi canti vengono salvati tra i suoi canti e la proiezione parte dal primo.
 
 ### Link da condividere
 
@@ -93,7 +106,7 @@ https://yiz-wu.github.io/jianpu-slides-online/#s=zdZLRatswFIbv9RT_nW1IOyTVYjX0Ys
 Chi lo apre vede subito il canto, nella stessa tonalità, e il canto viene salvato anche tra i suoi canti.
 
 - Tutto il canto, compresso, sta nel link: non si carica nessun file. La parte dopo `#` non viene inviata al server del sito.
-- Un link è lungo da qualche centinaio a qualche migliaio di caratteri; WhatsApp e WeChat lo mandano senza problemi.
+- Il link di un canto è lungo da qualche centinaio a qualche migliaio di caratteri, quello di una scaletta un po’ di più (tre canti: circa quattro-cinquemila); WhatsApp e WeChat li mandano senza problemi.
 - Il link contiene il canto com’era al momento della condivisione: se poi lo si modifica, va condiviso di nuovo. Sfondo e impostazioni di visualizzazione non sono nel link.
 - Il link si può anche conservare in Note o nei preferiti, come copia di sicurezza.
 

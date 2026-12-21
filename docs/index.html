@@ -174,16 +174,24 @@ details.sec[open]>summary::before{transform:rotate(90deg)}
 #libCur .btns{margin:6px 0 0}
 #libCur.plain{background:none;border:0;padding:0}
 #libList{margin:4px 0}
-#libList .li{display:flex;align-items:center;gap:6px;padding:7px 8px;border-radius:8px;cursor:pointer;border:1px solid transparent}
-#libList .li:hover{background:rgba(255,255,255,.06)}
-#libList .li.cur{border-color:rgba(255,214,107,.6);background:rgba(255,214,107,.1)}
-#libList .lt{flex:1;min-width:0}
-#libList .lt b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#libList .lt .no{color:#ffd66b;margin-right:6px}
-#libList .lt small{color:#8f8f8f;font-size:11.5px}
-#libList .li button{padding:3px 8px;flex:none}
-#libList .none{color:#9a9a9a;padding:10px 4px}
+#songs .li{display:flex;align-items:center;gap:6px;padding:7px 8px;border-radius:8px;cursor:pointer;border:1px solid transparent}
+#songs .li:hover{background:rgba(255,255,255,.06)}
+#songs .li.cur{border-color:rgba(255,214,107,.6);background:rgba(255,214,107,.1)}
+#songs .lt{flex:1;min-width:0}
+#songs .lt b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#songs .lt .no{color:#ffd66b;margin-right:6px}
+#songs .lt small{color:#8f8f8f;font-size:11.5px}
+#songs .li button{padding:3px 8px;flex:none}
+#songs .none{color:#9a9a9a;padding:10px 4px}
 #sharewin{width:420px}
+#songs .tabs{display:flex;margin:8px 0 4px;border:1px solid rgba(255,255,255,.2);border-radius:8px;overflow:hidden}
+#songs .tabs button{flex:1;border:0;border-radius:0;padding:6px;background:transparent}
+#songs .tabs button.on{background:#ffd66b;color:#111}
+#setName,#setQ{display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:6px 9px;background:rgba(0,0,0,.35);color:#eee;border:1px solid rgba(255,255,255,.2);border-radius:6px;font:13px var(--cjk)}
+#setName{font-size:15px;font-weight:600}
+#songs .lt .idx{color:#9a9a9a;margin-right:6px}
+#songs .playing{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:6px 0;padding:7px 10px;border-radius:8px;background:rgba(120,200,140,.12);border:1px solid rgba(120,200,140,.35);font-size:12.5px}
+#songs .lbl{margin-top:12px;color:#bbb}
 #shareUrl{height:110px;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.4 ui-monospace,Consolas,monospace;word-break:break-all}
 .about{font-size:12px;margin:10px 0 0;color:#9a9a9a}.about a{color:#8ab4f8;text-decoration:none}.about a:hover{text-decoration:underline}
 .win input[type=range]{width:100%;margin-top:4px}
@@ -436,10 +444,14 @@ body.dragging #drop{display:flex}
     <button data-act="collapse" data-i18n-title="win.collapse">–</button><button data-act="close" data-i18n-title="win.close">✕</button>
   </div>
   <div class="wb">
-    <div class="btns" style="margin:4px 0 0"><button class="primary" data-act="guide" data-i18n="btn.transcribe"></button><button data-act="open" data-i18n="btn.openTxt"></button></div>
-    <div id="libCur"></div>
-    <input type="text" id="libQ" spellcheck="false" autocomplete="off">
-    <div id="libList"></div>
+    <div class="tabs"><button data-act="tabsongs" data-i18n="lib.tabSongs"></button><button data-act="tabsets" data-i18n="lib.tabSets"></button></div>
+    <div id="paneSongs">
+      <div class="btns" style="margin:4px 0 0"><button class="primary" data-act="guide" data-i18n="btn.transcribe"></button><button data-act="open" data-i18n="btn.openTxt"></button></div>
+      <div id="libCur"></div>
+      <input type="text" id="libQ" spellcheck="false" autocomplete="off">
+      <div id="libList"></div>
+    </div>
+    <div id="paneSets" hidden></div>
     <div class="btns"><button data-act="libbackup" data-i18n="lib.backup"></button><button data-act="librestore" data-i18n="lib.restore"></button></div>
     <div class="hint" data-i18n="lib.hint"></div>
   </div>
@@ -448,11 +460,11 @@ body.dragging #drop{display:flex}
 
 <section id="sharewin" class="win">
   <div class="wh">
-    <b data-i18n="share.title"></b>
+    <b id="shareTitle" data-i18n="share.title"></b>
     <button data-act="close" data-i18n-title="win.close">✕</button>
   </div>
   <div class="wb">
-    <div class="hint" style="font-size:13px;color:#ccc" data-i18n="share.hint"></div>
+    <div class="hint" id="shareHint" style="font-size:13px;color:#ccc" data-i18n="share.hint"></div>
     <textarea id="shareUrl" readonly spellcheck="false"></textarea>
     <div class="btns"><button class="primary" data-act="sharecopy" data-i18n="share.copy"></button><button data-act="sharenative" id="shareNative" data-i18n="share.native"></button></div>
     <div class="hint" id="shareInfo"></div>
@@ -1034,7 +1046,40 @@ zh:{
   'ai.trAddon':'另外（这一条优先于上面“不要自己翻译”的规定）：我没有现成的意大利语译文。请你把每一行歌词翻译成意大利语（意思准确、语句自然、适合投影阅读），按上面的规则写成 1译: / 译: 行，加上“标题译文:”，并在文件最前面加一行注释：# 意大利语译文由 AI 翻译，需要校对。',
   'ai.fix':'下面是投影软件对这份歌曲文本的检查结果。请对照原图逐条修正，然后输出完整的修正版（同样只输出一个代码块）：',
   'about.link':'GitHub：使用说明、源代码和问题反馈 ↗',
-  'bar.songs':'我的歌曲',
+  'bar.songs':'我的歌曲','lib.tabSongs':'歌曲',
+  'lib.tabSets':'敬拜歌单',
+  'set.new':'＋ 新建歌单',
+  'set.defName':'{m}月{d}日 主日敬拜',
+  'set.noName':'（未命名歌单）',
+  'set.empty':'还没有歌单。新建一个，把这次敬拜要唱的歌按顺序加进去；投影时一首唱完，往后翻页就直接到下一首。',
+  'set.count':'{n} 首',
+  'set.play':'开始投影',
+  'set.share':'分享歌单',
+  'set.del':'删除歌单',
+  'set.all':'所有歌单',
+  'set.noSongs':'还没有歌，从下面选歌加进来。',
+  'set.addLbl':'加歌（点一下加到最后）：',
+  'set.add':'加进歌单',
+  'set.inSet':'已在歌单里',
+  'set.added':'已加入：{title}',
+  'set.remove':'从歌单里拿掉',
+  'set.up':'往前移',
+  'set.down':'往后移',
+  'set.missingItem':'（这首歌已被删除）',
+  'set.missing':'这首歌已经不在我的歌曲里了',
+  'set.noLib':'我的歌曲里还没有歌。先用“我要打谱”或“打开歌曲文件…”加歌。',
+  'set.emptyPlay':'这个歌单还没有歌',
+  'set.playing':'正在投影《{name}》：第 {i} / {n} 首',
+  'set.stop':'退出歌单',
+  'set.confirmDel':'删除歌单《{name}》？里面的歌不会被删除。',
+  'set.deleted':'已删除歌单',
+  'set.next':'下一首：',
+  'share.titleSet':'分享这个歌单',
+  'share.hintSet':'把下面的链接发给别人，对方点开就能看到整个歌单，歌单和里面的歌都会自动存进他们的“我的歌曲”。',
+  'share.infoSet':'链接共 {n} 个字符，里面是 {k} 首歌的歌曲文字和调号。以后改了歌单或歌，需要重新分享。',
+  'share.setAdded':'已打开分享的歌单《{name}》（{n} 首），已存入我的歌曲',
+  'lib.restored2':'已导入 {n} 首歌、{m} 个歌单',
+  
   'lib.title':'我的歌曲',
   'lib.search':'搜索歌名、编号或歌词',
   'lib.empty':'还没有歌。用“我要打谱”或“打开歌曲文件…”加一首，做过的歌都会自动存在这里。',
@@ -1211,7 +1256,40 @@ Le righe che iniziano con # sono commenti. Al posto di «译:» si può scrivere
   'ai.trAddon':'Inoltre (questo vale più della regola «non tradurre tu» scritta sopra): non ho una traduzione italiana. Traduci tu ogni riga del testo in italiano (fedele, naturale e adatta alla proiezione), scrivendola nelle righe 1译: / 译: secondo le regole sopra; aggiungi «标题译文:» con il titolo tradotto e metti all’inizio del file il commento: # Traduzione italiana generata dall’AI: da rivedere.',
   'ai.fix':'Ecco i controlli del programma di proiezione su questo file del canto. Correggi ogni punto guardando l’immagine originale e rispondi con il file completo corretto (sempre un solo blocco di codice):',
   'about.link':'GitHub: guida, codice sorgente e segnalazioni ↗',
-  'bar.songs':'I miei canti',
+  'bar.songs':'I miei canti','lib.tabSongs':'Canti',
+  'lib.tabSets':'Scalette',
+  'set.new':'＋ Nuova scaletta',
+  'set.defName':'Culto di domenica {d}/{m}',
+  'set.noName':'(scaletta senza nome)',
+  'set.empty':'Ancora nessuna scaletta. Creane una e aggiungi in ordine i canti del culto: durante la proiezione, finito un canto, la pagina successiva è già il canto dopo.',
+  'set.count':'{n} canti',
+  'set.play':'Proietta',
+  'set.share':'Condividi scaletta',
+  'set.del':'Elimina scaletta',
+  'set.all':'Tutte le scalette',
+  'set.noSongs':'Ancora nessun canto: sceglili qui sotto.',
+  'set.addLbl':'Aggiungi canti (un tocco li mette in fondo):',
+  'set.add':'Aggiungi alla scaletta',
+  'set.inSet':'già nella scaletta',
+  'set.added':'Aggiunto: {title}',
+  'set.remove':'Togli dalla scaletta',
+  'set.up':'Sposta su',
+  'set.down':'Sposta giù',
+  'set.missingItem':'(canto eliminato)',
+  'set.missing':'Questo canto non è più tra i tuoi canti',
+  'set.noLib':'Non hai ancora canti. Aggiungili prima con «Trascrivi uno spartito» o «Apri file del canto…».',
+  'set.emptyPlay':'Questa scaletta non ha ancora canti',
+  'set.playing':'In proiezione «{name}»: canto {i} di {n}',
+  'set.stop':'Esci dalla scaletta',
+  'set.confirmDel':'Eliminare la scaletta «{name}»? I canti non vengono eliminati.',
+  'set.deleted':'Scaletta eliminata',
+  'set.next':'Prossimo: ',
+  'share.titleSet':'Condividi questa scaletta',
+  'share.hintSet':'Manda questo link ad altri: aprendolo vedono tutta la scaletta, che viene salvata insieme ai suoi canti tra i loro canti.',
+  'share.infoSet':'Il link è lungo {n} caratteri e contiene testo e tonalità di {k} canti. Se poi modifichi la scaletta o i canti, va condivisa di nuovo.',
+  'share.setAdded':'Aperta la scaletta condivisa «{name}» ({n} canti) e salvata tra i tuoi canti',
+  'lib.restored2':'Importati {n} canti e {m} scalette',
+  
   'lib.title':'I miei canti',
   'lib.search':'Cerca titolo, numero o testo',
   'lib.empty':'Ancora nessun canto. Aggiungine uno con «Trascrivi uno spartito» o «Apri file del canto…»: i canti che prepari restano salvati qui.',
@@ -2166,7 +2244,9 @@ function show(i){
   const ht=$('#hTitle');ht.textContent=meta(song,'title');
   if(meta(song,'titleTr')&&S.showTr)ht.append(el('i','htr',meta(song,'titleTr')));
   $('#hInfo').textContent=[meta(song,'no'),keyText(p.title||!secs[p.si]?0:secs[p.si].ko),meta(song,'time')].filter(Boolean).join('   ');
-  $('#hPage').textContent=`${cur+1} / ${pages.length}`;
+  let hp=`${cur+1} / ${pages.length}`;const ps=playSet();
+  if(ps){hp+=`　♫ ${PLAY.i+1}/${ps.items.length}`;const ne=cur===pages.length-1&&libGet(ps.items[PLAY.i+1]);if(ne)hp+='　'+t('set.next')+[ne.no,ne.title||t('untitled')].filter(Boolean).join(' ')}
+  $('#hPage').textContent=hp;
   renderNav();
   if(POP)syncPop();
   drawSrcHL();
@@ -2193,7 +2273,8 @@ function renderNav(){
     draw(list,withIt);if(f.scrollWidth<=f.clientWidth+1)break;
   }
 }
-const next=()=>show(cur+1),prev=()=>show(cur-1);
+// 投影歌单时：最后一页再往后就是下一首，第一页再往前就是上一首的最后一页
+const next=()=>{if(PLAY&&cur>=pages.length-1&&setStep(1))return;show(cur+1)},prev=()=>{if(PLAY&&cur<=0&&setStep(-1))return;show(cur-1)};
 const hasChords=()=>secs.some(s=>s.phrases.some(p=>p.measures.some(m=>m.cells.some(c=>c.chord))));
 const hasTr=()=>secs.some(s=>s.tr&&s.tr.some(Boolean));
 
@@ -2209,6 +2290,7 @@ function load(text,{fromEditor=false}={}){
 // emb=true：文件里自带的那首歌（用文件自带的调号）；拖进来的歌从原调开始
 // lib：“我的歌曲”里的一首（text 是它最初的样子，lib.text 是改过的样子）
 function openSong(text,restore,emb,lib){
+  if(!SET_OPENING&&PLAY){PLAY=null;playWrite()}   // 自己另外打开一首歌，就离开歌单
   baseText=text;editKey='jianpu-edit:'+hash(text);HIST.length=0;loadRefs();
   isEmbedded=!!emb;CUR_ID=lib?lib.id:'';loadT();
   if(lib)try{localStorage.setItem(LIB_LAST,lib.id)}catch(e){}
@@ -2303,8 +2385,9 @@ function songHead(tx){
 }
 const libGet=id=>LIB.find(x=>x.id===id);
 const libFind=tx=>LIB.find(x=>x.text===tx||x.orig===tx);
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function libAdd(text,orig,tr){
-  const now=Date.now(),e={id:now.toString(36)+Math.random().toString(36).slice(2,7),text,orig:orig??text,c:now,t:now,tr:tr||0,...songHead(text)};
+  const now=Date.now(),e={id:newId(),text,orig:orig??text,c:now,t:now,tr:tr||0,...songHead(text)};
   LIB.unshift(e);libWrite();return e;
 }
 // 改动存到哪里：“我的歌曲”里的歌存回列表；文件自带的歌照旧按文件记住
@@ -2330,6 +2413,9 @@ function libSaveCur(){
 const fmtTime=ms=>new Date(ms).toLocaleString(LANG==='it'?'it-IT':'zh-CN',{year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
 function renderLib(){
   if(!$('#songs').classList.contains('open'))return;
+  $$('#songs .tabs button').forEach(b=>b.classList.toggle('on',b.dataset.act===(LIB_TAB==='sets'?'tabsets':'tabsongs')));
+  $('#paneSongs').hidden=LIB_TAB==='sets';$('#paneSets').hidden=LIB_TAB!=='sets';
+  if(LIB_TAB==='sets'){renderSets();return}
   const q=$('#libQ');q.placeholder=t('lib.search');
   // 当前这首不在列表里（文件自带的歌）时，可以存进来；示范歌随时能再打开
   const c=$('#libCur');c.innerHTML='';c.className='';
@@ -2356,29 +2442,41 @@ function libDelete(e){
   const title=e.title||t('untitled');
   if(!confirm(t('lib.confirmDel',{title})))return;
   LIB=LIB.filter(x=>x!==e);libWrite();
+  // 歌单里也拿掉这首
+  for(const st of SETS){if(!st.items.includes(e.id))continue;
+    if(PLAY&&PLAY.id===st.id){if(st.items[PLAY.i]===e.id)PLAY=null;else PLAY.i-=st.items.slice(0,PLAY.i).filter(x=>x===e.id).length;playWrite()}
+    st.items=st.items.filter(x=>x!==e.id);st.t=Date.now()}
+  setsWrite();
   if(e.id===CUR_ID){CUR_ID='';try{localStorage.removeItem(LIB_LAST)}catch(_){}}
   renderLib();toast(t('lib.deleted',{title}));
 }
 function libBackup(){
   libWrite();
   const d=new Date(),ymd=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
-  download(new Blob([JSON.stringify({app:'jianpu-slides-online',v:1,songs:LIB},null,1)],{type:'application/json'}),'jianpu-songs-'+ymd+'.json');
+  download(new Blob([JSON.stringify({app:'jianpu-slides-online',v:2,songs:LIB,sets:SETS},null,1)],{type:'application/json'}),'jianpu-songs-'+ymd+'.json');
   toast(t('lib.backedUp',{n:LIB.length}));
 }
 async function libRestore(f){
   let d;try{d=JSON.parse(await f.text())}catch(e){toast(t('lib.badFile'));return}
   const arr=Array.isArray(d)?d:d&&d.songs;
   if(!Array.isArray(arr)){toast(t('lib.badFile'));return}
-  let n=0;
+  let n=0,m=0;const idMap={};   // 备份里的歌 → 这里的歌（歌单要用）
   for(const s of arr){
     if(!s||typeof s.text!=='string'||!s.text.trim())continue;
     const ex=s.id&&libGet(s.id);
-    if(ex){if((+s.t||0)>ex.t){Object.assign(ex,s,songHead(s.text));n++}continue}
-    if(libFind(s.text))continue;
-    const now=Date.now();
-    LIB.push({id:s.id||now.toString(36)+Math.random().toString(36).slice(2,7),text:s.text,orig:typeof s.orig==='string'?s.orig:s.text,c:+s.c||now,t:+s.t||now,tr:+s.tr||0,...songHead(s.text)});n++;
+    if(ex){if((+s.t||0)>ex.t){Object.assign(ex,s,songHead(s.text));n++}idMap[s.id]=ex.id;continue}
+    const same=libFind(s.text);if(same){if(s.id)idMap[s.id]=same.id;continue}
+    const now=Date.now(),id=s.id||newId();
+    LIB.push({id,text:s.text,orig:typeof s.orig==='string'?s.orig:s.text,c:+s.c||now,t:+s.t||now,tr:+s.tr||0,...songHead(s.text)});idMap[id]=id;n++;
   }
-  libWrite();renderLib();toast(t('lib.restored',{n}));
+  for(const st of (d&&Array.isArray(d.sets)?d.sets:[])){
+    if(!st||!Array.isArray(st.items))continue;
+    const items=st.items.map(x=>idMap[x]||(libGet(x)?x:'')).filter(Boolean),ex=st.id&&setGet(st.id);
+    if(!ex&&SETS.some(y=>y.name===String(st.name||'')&&y.items.join()===items.join()))continue;   // 一样的歌单不重复导入
+    if(ex){if((+st.t||0)>ex.t){Object.assign(ex,{name:String(st.name||''),items,t:+st.t});m++}continue}
+    const now=Date.now();SETS.push({id:st.id||newId(),name:String(st.name||''),items,c:+st.c||now,t:+st.t||now});m++;
+  }
+  libWrite();setsWrite();renderLib();toast(m?t('lib.restored2',{n,m}):t('lib.restored',{n}));
 }
 $('#libfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)libRestore(f)};
 $('#libQ').addEventListener('input',renderLib);
@@ -2402,19 +2500,24 @@ async function readShareCode(code){
 }
 // 在网站上就用当前网址；离线打开的文件，链接指向公开网站
 function shareBase(){return /^https?:$/.test(location.protocol)?location.origin+location.pathname.replace(/index\.html$/,''):SITE}
-let SHARE={url:'',title:''};
+let SHARE={kind:'song',url:'',title:''};
 async function openShare(e){
   const text=(e?e.text:$('#src').value).replace(/\s+$/,'');
   if(!text.trim()){toast(t('toast.exportEmpty'));return}
   const tr=e?+e.tr||0:T;
-  SHARE={url:shareBase()+'#s='+await shareCode(text)+(tr?'&k='+tr:''),title:(e?e.title:song&&meta(song,'title'))||t('untitled')};
-  $('#shareUrl').value=SHARE.url;$('#shareNative').hidden=!navigator.share;shareInfo();
-  winToggle('sharewin',true);
+  SHARE={kind:'song',url:shareBase()+'#s='+await shareCode(text)+(tr?'&k='+tr:''),title:(e?e.title:song&&meta(song,'title'))||t('untitled')};
+  showShareWin();
 }
-function shareInfo(){$('#shareInfo').textContent=t('share.info',{n:SHARE.url.length})}
+function showShareWin(){$('#shareUrl').value=SHARE.url;$('#shareNative').hidden=!navigator.share;shareInfo();winToggle('sharewin',true)}
+function shareInfo(){
+  const set=SHARE.kind==='set';
+  $('#shareTitle').textContent=t(set?'share.titleSet':'share.title');$('#shareHint').textContent=t(set?'share.hintSet':'share.hint');
+  $('#shareInfo').textContent=set?t('share.infoSet',{n:SHARE.url.length,k:SHARE.n}):t('share.info',{n:SHARE.url.length});
+}
 async function shareNative(){try{await navigator.share({title:SHARE.title,text:SHARE.title,url:SHARE.url})}catch(e){if(e.name!=='AbortError')copyText(SHARE.url,$('#shareUrl'))}}
 // 打开别人分享的链接：存进“我的歌曲”，再把网址里的歌曲内容去掉（刷新时不会再导入一次）
 async function openFromHash(){
+  const ml=location.hash.match(/[#&]l=([zp][A-Za-z0-9_-]+)/);if(ml)return openSetFromHash(ml[1]);
   const m=location.hash.match(/[#&]s=([zp][A-Za-z0-9_-]+)/);if(!m)return false;
   let text;
   try{text=await readShareCode(m[1])}catch(e){toast(t(e.message==='old'?'share.old':'share.bad'));return false}
@@ -2428,6 +2531,125 @@ async function openFromHash(){
   return true;
 }
 addEventListener('hashchange',()=>{openFromHash()});
+
+/* ======================= 敬拜歌单：几首歌排好顺序，投影时一首接一首 ======================= */
+const SET_KEY='jianpu-sets',SET_PLAY='jianpu-set-play';
+let SETS=[],PLAY=null,SET_EDIT='',LIB_TAB='songs',SET_OPENING=false;   // PLAY：正在投影的歌单 {id, i=第几首}
+try{SETS=JSON.parse(localStorage.getItem(SET_KEY)||'[]');if(!Array.isArray(SETS))SETS=[]}catch(e){SETS=[]}
+try{PLAY=JSON.parse(localStorage.getItem(SET_PLAY)||'null')}catch(e){PLAY=null}
+function setsWrite(){try{localStorage.setItem(SET_KEY,JSON.stringify(SETS));return true}catch(e){toast(t('lib.full'));return false}}
+function playWrite(){try{PLAY?localStorage.setItem(SET_PLAY,JSON.stringify(PLAY)):localStorage.removeItem(SET_PLAY)}catch(e){}}
+const setGet=id=>SETS.find(x=>x.id===id);
+const playSet=()=>PLAY&&setGet(PLAY.id);
+function setTouch(st){st.t=Date.now();setsWrite()}
+function setNew(){
+  const d=new Date();d.setDate(d.getDate()+(7-d.getDay())%7);   // 默认用最近的主日命名
+  const now=Date.now(),st={id:newId(),name:t('set.defName',{m:d.getMonth()+1,d:d.getDate()}),items:[],c:now,t:now};
+  SETS.unshift(st);setsWrite();SET_EDIT=st.id;renderLib();
+  setTimeout(()=>{const n=$('#setName');if(n&&!COARSE){n.focus();n.select()}},0);
+}
+function playSong(id,i,atEnd){
+  const st=setGet(id);if(!st||!st.items.length){toast(t('set.emptyPlay'));return false}
+  i=clamp(i,0,st.items.length-1);const e=libGet(st.items[i]);if(!e){toast(t('set.missing'));return false}
+  PLAY={id,i};playWrite();
+  SET_OPENING=true;try{openSong(e.orig,false,false,e)}finally{SET_OPENING=false}
+  if(atEnd)show(pages.length-1);else show(cur);
+  return true;
+}
+function setStep(d){const st=playSet();if(!st)return false;const i=PLAY.i+d;if(i<0||i>=st.items.length)return false;return playSong(st.id,i,d<0)}
+function setStop(){PLAY=null;playWrite();if(song)show(cur);renderLib()}
+function startSet(st){if(playSong(st.id,0)&&narrow())winToggle('songs',false)}
+function setAdd(st,e){st.items.push(e.id);setTouch(st);if(PLAY&&PLAY.id===st.id&&song)show(cur);renderLib();toast(t('set.added',{title:e.title||t('untitled')}))}
+function setMove(st,i,d){
+  const j=i+d;if(j<0||j>=st.items.length)return;
+  [st.items[i],st.items[j]]=[st.items[j],st.items[i]];
+  if(PLAY&&PLAY.id===st.id){if(PLAY.i===i)PLAY.i=j;else if(PLAY.i===j)PLAY.i=i;playWrite();if(song)show(cur)}
+  setTouch(st);renderLib();
+}
+function setRemove(st,i){
+  st.items.splice(i,1);
+  if(PLAY&&PLAY.id===st.id){if(PLAY.i===i)PLAY=null;else if(PLAY.i>i)PLAY.i--;playWrite();if(song)show(cur)}
+  setTouch(st);renderLib();
+}
+function setDelete(st){
+  if(!confirm(t('set.confirmDel',{name:st.name||t('set.noName')})))return;
+  SETS=SETS.filter(x=>x!==st);setsWrite();
+  if(PLAY&&PLAY.id===st.id){PLAY=null;playWrite();if(song)show(cur)}
+  if(SET_EDIT===st.id)SET_EDIT='';
+  renderLib();toast(t('set.deleted'));
+}
+function playBanner(){
+  const st=playSet(),d=el('div','playing');
+  d.append(el('span',null,t('set.playing',{name:st.name||t('set.noName'),i:PLAY.i+1,n:st.items.length})));
+  const b=el('button',null,t('set.stop'));b.onclick=ev=>{ev.stopPropagation();setStop()};d.append(b);return d;
+}
+function renderSets(){
+  const P=$('#paneSets'),keepQ=$('#setQ')?$('#setQ').value:'';P.innerHTML='';
+  const btn=(txt,fn,cls,title)=>{const b=el('button',cls||null,txt);if(title)b.title=title;b.onclick=ev=>{ev.stopPropagation();fn()};return b};
+  const nameOf=e=>{const b=el('b');if(e&&e.no)b.append(el('span','no',e.no));b.append(document.createTextNode(e?(e.title||t('untitled')):t('set.missingItem')));return b};
+  const st=SET_EDIT&&setGet(SET_EDIT);
+  if(!st){   // 所有歌单
+    const top=el('div','btns');top.append(btn(t('set.new'),setNew,'primary'));P.append(top);
+    if(playSet())P.append(playBanner());
+    if(!SETS.length){P.append(el('div','none',t('set.empty')));return}
+    for(const x of SETS.slice().sort((a,b)=>b.t-a.t)){
+      const li=el('div','li'+(PLAY&&PLAY.id===x.id?' cur':'')),tx=el('div','lt');
+      tx.append(el('b',null,x.name||t('set.noName')),el('small',null,t('set.count',{n:x.items.length})+' · '+fmtTime(x.t)));
+      li.append(tx,btn('▶',()=>startSet(x),null,t('set.play')),btn('↗',()=>openShareSet(x),null,t('set.share')),btn('✕',()=>setDelete(x),null,t('set.del')));
+      li.onclick=()=>{SET_EDIT=x.id;renderLib()};P.append(li);
+    }
+    return;
+  }
+  // 编辑一个歌单
+  const head=el('div','btns');head.append(btn('← '+t('set.all'),()=>{SET_EDIT='';renderLib()}));P.append(head);
+  const nm=el('input');nm.type='text';nm.id='setName';nm.value=st.name;nm.placeholder=t('set.noName');nm.spellcheck=false;
+  nm.oninput=()=>{st.name=nm.value;setTouch(st)};P.append(nm);
+  const ab=el('div','btns');ab.append(btn('▶ '+t('set.play'),()=>startSet(st),'primary'),btn('↗ '+t('set.share'),()=>openShareSet(st)),btn(t('set.del'),()=>setDelete(st)));P.append(ab);
+  if(PLAY&&PLAY.id===st.id)P.append(playBanner());
+  if(!st.items.length)P.append(el('div','none',t('set.noSongs')));
+  st.items.forEach((id,i)=>{
+    const e=libGet(id),li=el('div','li'+(PLAY&&PLAY.id===st.id&&PLAY.i===i?' cur':'')),tx=el('div','lt'),b=nameOf(e);
+    b.prepend(el('span','idx',(i+1)+'.'));tx.append(b);
+    li.append(tx,btn('↑',()=>setMove(st,i,-1),null,t('set.up')),btn('↓',()=>setMove(st,i,1),null,t('set.down')),btn('✕',()=>setRemove(st,i),null,t('set.remove')));
+    li.onclick=()=>{if(e&&playSong(st.id,i)&&narrow())winToggle('songs',false)};P.append(li);
+  });
+  P.append(el('div','lbl',t('set.addLbl')));
+  const q=el('input');q.type='text';q.id='setQ';q.placeholder=t('lib.search');q.value=keepQ;q.spellcheck=false;q.autocomplete='off';P.append(q);
+  const pk=el('div');P.append(pk);
+  const drawPick=()=>{
+    pk.innerHTML='';const kw=q.value.trim().toLowerCase();
+    if(!LIB.length){pk.append(el('div','none',t('set.noLib')));return}
+    const items=LIB.slice().sort((a,b)=>b.t-a.t).filter(e=>!kw||(e.no+' '+e.title+' '+e.text).toLowerCase().includes(kw));
+    if(!items.length){pk.append(el('div','none',t('lib.none')));return}
+    for(const e of items){
+      const li=el('div','li'),tx=el('div','lt');tx.append(nameOf(e));
+      if(st.items.includes(e.id))tx.append(el('small',null,t('set.inSet')));
+      li.append(tx,btn('＋',()=>setAdd(st,e),'primary',t('set.add')));li.onclick=()=>setAdd(st,e);pk.append(li);
+    }
+  };
+  q.oninput=drawPick;drawPick();
+}
+async function openShareSet(st){
+  const songs=st.items.map(libGet).filter(Boolean);if(!songs.length){toast(t('set.emptyPlay'));return}
+  const json=JSON.stringify({n:st.name,s:songs.map(e=>e.tr?{x:e.text,k:e.tr}:{x:e.text})});
+  SHARE={kind:'set',url:shareBase()+'#l='+await shareCode(json),title:st.name||t('set.noName'),n:songs.length};
+  showShareWin();
+}
+// 打开别人分享的歌单：歌存进“我的歌曲”（同样的歌不重复），歌单也存下来，然后从第一首开始
+async function openSetFromHash(code){
+  let d;try{d=JSON.parse(await readShareCode(code))}catch(e){toast(t(e.message==='old'?'share.old':'share.bad'));return false}
+  if(!d||!Array.isArray(d.s)){toast(t('share.bad'));return false}
+  const ids=[];
+  for(const x of d.s){if(!x||typeof x.x!=='string'||!x.x.trim())continue;const e=libFind(x.x)||libAdd(x.x,x.x,clamp(+x.k||0,-11,11));ids.push(e.id)}
+  if(!ids.length){toast(t('share.bad'));return false}
+  const name=String(d.n||'').slice(0,100);
+  let st=SETS.find(y=>y.name===name&&y.items.join()===ids.join());
+  if(!st){const now=Date.now();st={id:newId(),name,items:ids,c:now,t:now};SETS.unshift(st);setsWrite()}
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}
+  playSong(st.id,0);LIB_TAB='sets';SET_EDIT=st.id;
+  setTimeout(()=>toast(t('share.setAdded',{name:name||t('set.noName'),n:ids.length})),300);
+  return true;
+}
 
 /* ======================= 背景图片 ======================= */
 function setBackground(file){
@@ -2496,7 +2718,7 @@ function act(a,src){
     close:()=>winToggle(src.closest('.win').id,false),
     collapse:()=>{const w=src.closest('.win');w.classList.toggle('collapsed');keepInView(w)},
     reset:()=>{const b=baseS();setS(Object.fromEntries(SIZE_KEYS.map(k=>[k,b[k]])),t('toast.resetSize'))},
-    songs:()=>winToggle('songs'),share:()=>openShare(),sharecopy:()=>copyText($('#shareUrl').value,$('#shareUrl')),sharenative:shareNative,
+    songs:()=>winToggle('songs'),tabsongs:()=>{LIB_TAB='songs';renderLib()},tabsets:()=>{LIB_TAB='sets';renderLib()},share:()=>openShare(),sharecopy:()=>copyText($('#shareUrl').value,$('#shareUrl')),sharenative:shareNative,
     libbackup:libBackup,librestore:()=>$('#libfile').click(),libsave:libSaveCur,libemb:()=>{try{localStorage.removeItem(LIB_LAST)}catch(e){}openSong(EMB_TEXT,true,true)},
     pickbg:()=>$('#bgfile').click(),clearbg:clearBackground,exporthtml:exportHTML,resetlocal:resetLocal,
     download:()=>download(new Blob([$('#src').value],{type:'text/plain;charset=utf-8'}),(meta(song||{meta:{}},'title')||'song')+'.txt'),
@@ -2717,6 +2939,8 @@ applyI18n();fitStage();applyS();
 // 启动：分享链接 > （网站首页上）上次打开的“我的歌曲” > 文件自带的歌 > 上次打开的“我的歌曲” > 空白页
 (async()=>{
   if(await openFromHash())return;
+  const ps=playSet();
+  if(ps&&(!EMB_TEXT.trim()||CFG.demo)&&libGet(ps.items[PLAY.i])&&playSong(PLAY.id,PLAY.i))return;
   let last=null;try{last=libGet(localStorage.getItem(LIB_LAST)||'')}catch(e){}
   if(EMB_TEXT.trim()&&!(CFG.demo&&last)){openSong(EMB_TEXT,true,true);const h=location.hash.match(/p=(\d+)/);if(h)show(+h[1]-1)}
   else if(last)openSong(last.orig,false,false,last);
