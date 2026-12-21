@@ -1,0 +1,2391 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>简谱投影</title>
+<style>
+/* 画布单位：--u = 画布短边的 1%，--uw = 画布宽度的 1%（由脚本按显示器比例算出） */
+:root{
+  --u:9px; --uw:16px;
+  --note:63px; --lyr:54px; --gap:9px; --chord:27px; --trs:30px; --pad:16px; --cellpad:.06; --ghost:.3;
+  --bg:#000000; --fg:#f2f2f2; --ly:#ffd66b; --ch:#8fb8ff; --tr:#e8e8e8;
+  --cjk:"Microsoft JhengHei","PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft YaHei",sans-serif;
+  --num:"Segoe UI","Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);overflow:hidden;font-family:var(--num);-webkit-tap-highlight-color:transparent}
+body.idle:not(.win-open){cursor:none}
+
+/* ---------- 背景 ---------- */
+#bgimg{position:fixed;inset:0;background:center/cover no-repeat;z-index:0}
+#shade{position:fixed;inset:0;background:var(--bg);z-index:0}
+
+/* ---------- 投影画布 ---------- */
+#stage{position:fixed;display:flex;flex-direction:column;z-index:1;overflow:hidden;user-select:none;-webkit-user-select:none}
+#hdr{height:max(26px,calc(var(--u)*4.5));flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:calc(var(--uw)*2);
+  padding:0 max(var(--pad),calc(var(--uw)*1.2),10px);font-size:max(11px,calc(var(--u)*2.1));font-family:var(--cjk)}
+#hdr>span{opacity:.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hdr #hTitle{font-size:max(13px,calc(var(--u)*2.8));opacity:.9;font-weight:600;color:var(--ly)}
+#hdr #hPage{text-align:right}
+#hdr .htr{font:italic 400 .8em var(--num);color:var(--tr);margin-left:.8em}
+body.narrow #hdr{grid-template-columns:1fr auto}
+body.narrow #hInfo,body.narrow #hdr .htr{display:none}
+/* 中间：简谱+歌词居中；译文默认固定在底部（也可选紧跟在简谱下面） */
+#content{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;padding:0 var(--pad) calc(var(--u)*.5)}
+#lines{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--gap)}
+#trbox{flex:none;display:flex;flex-direction:column;align-items:center}
+#trbox:empty{display:none}
+body.tr-under #content{justify-content:center}
+body.tr-under #lines{flex:none}
+#ftr{height:max(26px,calc(var(--u)*4.5));flex:none;display:flex;justify-content:center;align-items:center;gap:max(10px,calc(var(--uw)*1.6));padding:0 var(--pad);
+  font:max(11px,calc(var(--u)*2.1)) var(--cjk);white-space:nowrap;overflow:hidden}
+body:not(.nav) #ftr{display:none}
+#ftr .sc{opacity:.3;cursor:pointer;display:flex;align-items:baseline;gap:.4em;transition:opacity .25s}
+#ftr .sc:hover{opacity:.6}
+#ftr .sc.cur{opacity:1;font-weight:700;color:var(--ly)}
+#ftr .sc .it{font:italic 400 .82em var(--num);color:var(--tr)}
+#ftr .pp{display:inline-flex;gap:.28em;align-self:center}
+#ftr .pp i{width:.42em;height:.42em;border-radius:50%;border:max(1px,.08em) solid currentColor}
+#ftr .pp i.on{background:currentColor}
+body.shadow #content,body.shadow #hdr,body.shadow #ftr{filter:drop-shadow(0 0 calc(var(--u)*.12) var(--bg)) drop-shadow(0 0 calc(var(--u)*.5) var(--bg))}
+
+.phrase{display:flex;flex-direction:column;align-items:center;gap:calc(var(--gap)*.7);max-width:100%}
+.phrase.nowrap{width:max-content;max-width:none}
+.prow{display:flex;align-items:flex-start;justify-content:center}
+.meas{display:flex;align-items:flex-start}
+.meas.ghost{opacity:var(--ghost)}
+.cell{display:flex;flex-direction:column;align-items:center;position:relative;padding:0 calc(var(--note)*var(--cellpad))}
+.ch{font-size:var(--chord);height:1.15em;line-height:1.15em;align-self:flex-start;white-space:nowrap;color:var(--ch);font-family:var(--num)}
+body:not(.chords) .ch{display:none}
+.nb{font-size:var(--note);display:flex;flex-direction:column;align-items:center;width:100%;color:var(--fg)}
+.hi{height:.26em;display:flex;flex-direction:column-reverse;align-items:center;gap:.05em}
+.dg{height:1em;line-height:1em;display:flex;align-items:center;font-weight:500}
+.ul{height:.22em;width:100%;position:relative}
+.ul i{position:absolute;height:max(2px,.055em);background:var(--fg);left:calc(-1em*var(--cellpad));right:calc(-1em*var(--cellpad))}
+.ul i:nth-child(1){top:.03em}
+.ul i:nth-child(2){top:.13em}
+.gl .ul i{left:calc(50% - .32em)}
+.gr .ul i{right:calc(50% - .32em)}
+.lo{height:.24em;display:flex;flex-direction:column;align-items:center;gap:.05em}
+.dot{width:.13em;height:.13em;border-radius:50%;background:var(--fg);flex:none}
+.dg .aug{margin-left:.14em}
+.dash{width:.5em;height:max(2px,.07em);background:var(--fg)}
+.ly{font-size:var(--lyr);font-family:var(--cjk);color:var(--ly);height:1.2em;line-height:1.2em;white-space:nowrap;position:relative}
+.ly .pu{position:absolute;left:92%;top:0;font-size:.8em}
+body.nopunct .pu{display:none}
+body:not(.nopunct) .cell.hp{padding-right:calc(var(--note)*var(--cellpad) + var(--lyr)*.28)}
+.bar{display:flex;flex-direction:column;align-items:center;padding:0 calc(var(--note)*var(--cellpad)*.7)}
+.bl{font-size:var(--note);height:1.45em;margin-top:.15em;border-left:max(2px,.035em) solid var(--fg)}
+.fin .bl{width:.17em;border-right:max(5px,.09em) solid var(--fg)}
+/* 延音线 / 圆滑线：包住同一小节里相连的几个音，弧线从第一个音的中心画到最后一个音的中心 */
+.tg{display:flex;align-items:flex-start;position:relative}
+.arc{position:absolute;font-size:var(--note);height:.28em;top:0;left:calc(50% / var(--n));right:calc(50% / var(--n));
+  border:max(2px,.05em) solid transparent;border-top-color:var(--fg);border-radius:50% 50% 0 0/100% 100% 0 0;pointer-events:none}
+body.chords .arc{top:calc(var(--chord)*1.15)}
+.cell>.arc.out{left:50%;right:-40%}
+.cell>.arc.in{left:-40%;right:50%}
+/* 译文 */
+.trb{display:flex;flex-direction:column;align-items:center;gap:.2em;max-width:100%;text-align:center;padding-top:var(--gap);
+  font:italic var(--trs)/1.3 "Segoe UI","Helvetica Neue",Arial,var(--cjk);color:var(--tr)}
+.trb>div{max-width:100%}
+
+.titlepage{text-align:center;font-family:var(--cjk)}
+.titlepage{--t:calc(var(--u)*var(--z))}
+.titlepage .no{font:600 calc(var(--t)*7) var(--num);opacity:.75}
+.titlepage .kd{font-size:calc(var(--t)*3.5);opacity:.55;margin-top:calc(var(--t)*1.5)}
+.titlepage h1{font-size:calc(var(--t)*11);margin:calc(var(--t)*1) 0 calc(var(--t)*3);font-weight:700;color:var(--ly)}
+.titlepage .ttr{font:italic calc(var(--t)*5) var(--num);color:var(--tr);margin:calc(var(--t)*-1) 0 calc(var(--t)*3)}
+.titlepage .sub{font-size:calc(var(--t)*4);opacity:.8}
+.empty{font-family:var(--cjk);font-size:max(15px,calc(var(--u)*3.2));text-align:center;line-height:1.7;white-space:pre-line}
+.empty p{opacity:.6;margin:0 0 1em}
+.empty button{font:inherit;font-size:.8em;padding:.5em 1.2em;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:rgba(255,214,107,.18);color:var(--ly);cursor:pointer}
+
+#black{position:fixed;inset:0;background:#000;display:none;z-index:50}
+body.blackout #black{display:block}
+
+/* ---------- 操作栏：桌面上鼠标移到屏幕下方才出现；手机上点屏幕中间出现 ---------- */
+#bar{position:fixed;right:14px;bottom:14px;display:flex;gap:6px;align-items:center;z-index:40;white-space:nowrap;
+  font:13px/1 var(--cjk);opacity:0;pointer-events:none;transition:opacity .25s;
+  background:rgba(32,32,36,.85);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:6px;border-radius:10px;
+  border:1px solid rgba(255,255,255,.12)}
+body.barshow #bar{opacity:1;pointer-events:auto}
+#bar button,.win button{font:13px var(--cjk);background:rgba(255,255,255,.08);color:#eee;border:1px solid rgba(255,255,255,.16);
+  border-radius:6px;padding:6px 9px;cursor:pointer}
+#bar button:hover,.win button:hover{background:rgba(255,255,255,.18)}
+#bar .grp{display:flex;align-items:center;gap:3px;color:#bbb;padding:0 3px}
+#bar .grp>span{margin-right:2px}
+#bar .sep{width:1px;height:22px;background:rgba(255,255,255,.18)}
+#bar .ico{display:none}
+body:not(.haschords) #bar .cgrp,body:not(.chords) #bar .cgrp{display:none}
+body:not(.hastr) #bar .tgrp,body:not(.showtr) #bar .tgrp{display:none}
+body.nofs [data-act=full]{display:none}
+/* 手机竖屏：一排大按钮，只留最常用的 */
+body.narrow #bar{left:6px;right:6px;bottom:calc(6px + env(safe-area-inset-bottom));justify-content:space-between;gap:3px;padding:5px}
+body.narrow #bar .grp:not(.zgrp),body.narrow #bar .sep,body.narrow #bar [data-act=help]{display:none}
+body.narrow #bar .grp{padding:0;gap:3px}
+body.narrow #bar button{font-size:16px;padding:9px 0;min-width:0;flex:1 1 0}
+body.narrow #bar .zgrp{flex:3 1 0}
+body.narrow #bar .zgrp button{flex:1 1 0}
+body.narrow #bar .ico{display:inline}
+body.narrow #bar .txt{display:none}
+body.narrow #bar [data-act=next]{order:9}
+
+/* ---------- 浮动窗口（设置 / 改谱 / 打谱教程）：半透明、可拖动、可收起 ---------- */
+.win{position:fixed;z-index:60;display:none;flex-direction:column;width:370px;max-height:min(78vh,760px);
+  background:rgba(26,26,30,.8);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#ececec;
+  border:1px solid rgba(255,255,255,.14);border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.45);font:13.5px/1.5 var(--cjk);
+  transition:opacity .15s}
+.win.open{display:flex}
+.win.peek{opacity:.35}
+.wh{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 14px;cursor:move;user-select:none;touch-action:none;
+  border-bottom:1px solid rgba(255,255,255,.1);flex:none}
+.wh b{flex:1;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wh button{padding:3px 9px}
+.wb{overflow:auto;padding:2px 14px 14px;flex:1;min-height:0}
+.win.collapsed .wb{display:none}
+.win.collapsed{height:auto!important;resize:none!important}
+#editor{width:640px;height:min(640px,calc(100vh - 24px));resize:both;overflow:hidden;min-width:360px;min-height:200px}
+#editor .wb,#guide .wb{display:flex;flex-direction:column;gap:8px;padding-top:10px}
+#guide{width:620px;height:min(700px,calc(100vh - 24px));max-height:none;resize:both;overflow:hidden;min-width:360px;min-height:240px}
+/* 手机竖屏：设置从底部弹出；改谱和教程铺满全屏 */
+body.narrow .win{left:0!important;right:0;top:auto!important;bottom:0;width:100%!important;max-height:80vh;border-radius:14px 14px 0 0;resize:none}
+body.narrow #editor,body.narrow #guide{top:0!important;height:100%!important;max-height:none;border-radius:0}
+body.narrow .wh{cursor:default}
+body.narrow .win input[type=range]{height:28px}
+.lang{display:inline-flex;border:1px solid rgba(255,255,255,.2);border-radius:6px;overflow:hidden;flex:none}
+.win .lang button{border:0;border-radius:0;padding:3px 8px;background:transparent}
+.win .lang button.on{background:#ffd66b;color:#111}
+.win button.primary{background:rgba(255,214,107,.22);border-color:rgba(255,214,107,.6);color:#ffe7a6}
+details.sec{border-bottom:1px solid rgba(255,255,255,.08)}
+details.sec>summary{cursor:pointer;list-style:none;padding:9px 0;font-weight:600;color:#ddd;display:flex;align-items:center;gap:8px;user-select:none}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::before{content:'▸';color:#999;transition:transform .15s;display:inline-block}
+details.sec[open]>summary::before{transform:rotate(90deg)}
+.sec .body{padding:0 0 10px}
+.win label{display:block;margin:8px 0}
+.win label .v{float:right;color:#ffd66b}
+.win .hint{font-size:12px;color:#9a9a9a;margin:4px 0}
+.win input[type=range]{width:100%;margin-top:4px}
+.win select{width:100%;margin-top:4px;padding:5px;background:rgba(0,0,0,.35);color:#eee;border:1px solid rgba(255,255,255,.2);border-radius:6px;font:13px var(--cjk)}
+.win .chk{display:flex;gap:8px;align-items:center}
+.win .btns{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.colors{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px}
+.colors label{display:flex;justify-content:space-between;align-items:center;margin:4px 0}
+.colors input{width:52px;height:28px;border:1px solid rgba(255,255,255,.25);border-radius:6px;background:transparent;padding:2px;cursor:pointer}
+.keyrow{display:flex;align-items:center;gap:8px;margin:8px 0}
+.keyrow b{flex:1;text-align:center;font-size:18px;color:#ffd66b}
+#bgthumb{width:64px;height:36px;border-radius:4px;border:1px solid rgba(255,255,255,.25);background:#111 center/cover no-repeat}
+#jump{display:flex;flex-wrap:wrap;gap:6px}
+.win textarea{width:100%;resize:none;background:rgba(0,0,0,.45);color:#eaeaea;border:1px solid rgba(255,255,255,.18);
+  border-radius:6px;padding:10px;font:13.5px/1.6 Consolas,"Cascadia Mono",var(--cjk);white-space:pre;overflow:auto}
+#src{flex:1;min-height:120px;font-size:14px}
+/* 改谱：文字里当前这一句（谱和它的歌词）用醒目的底色标出来 */
+.srcwrap{position:relative;flex:1;min-height:120px;display:flex;border-radius:6px;overflow:hidden;background:rgba(0,0,0,.45)}
+.srcwrap #src{position:relative;z-index:1;background:transparent;min-height:0}
+#srcHL{position:absolute;left:1px;right:1px;z-index:0;display:none;pointer-events:none;
+  background:rgba(255,214,107,.30);border-left:4px solid #ffd66b;box-shadow:inset 0 0 0 1px rgba(255,214,107,.55)}
+#srcHL.bad{background:rgba(255,90,90,.30);border-left-color:#ff6b6b;box-shadow:inset 0 0 0 1px rgba(255,107,107,.6)}
+#src::selection{background:#ffd66b;color:#111}
+#promptBox{height:150px;flex:none;white-space:pre-wrap;color:#cfcfcf;font-size:12.5px}
+#pasteBox{flex:1;min-height:110px}
+#warn{max-height:130px;overflow:auto;font-size:13px;border-radius:6px;padding:7px 10px;background:rgba(80,64,10,.55);color:#ffd66b;flex:none}
+#warn.ok{background:rgba(20,70,35,.55);color:#8fe8ab}
+#editor details{font-size:13px;color:#bbb;flex:none}
+#editor details pre{white-space:pre-wrap;background:rgba(0,0,0,.45);padding:8px;border-radius:6px;margin:6px 0 0;max-height:40vh;overflow:auto;font:12.5px/1.55 Consolas,var(--cjk)}
+#guide ol{margin:0;padding-left:1.4em;flex:none}
+#guide ol li{margin:3px 0}
+#guide .lbl{font-weight:600;color:#ddd;flex:none}
+
+#help{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:70;display:none;align-items:center;justify-content:center;font:15px/1.8 var(--cjk);color:#eee}
+#help.open{display:flex}
+#help .box{background:rgba(29,29,31,.95);padding:22px 30px;border-radius:12px;max-width:700px;max-height:92vh;overflow:auto;margin:10px}
+#help kbd{display:inline-block;min-width:24px;text-align:center;background:#333;border:1px solid #555;border-radius:4px;padding:0 6px;margin:0 2px;font:13px Consolas,monospace}
+#help table td{padding:1px 14px 1px 0;vertical-align:top}
+#help .touch td:first-child{color:#ffd66b;white-space:nowrap}
+
+#toast{position:fixed;left:50%;bottom:12vh;transform:translateX(-50%);background:rgba(30,30,30,.92);color:#fff;
+  font:16px var(--cjk);padding:10px 18px;border-radius:8px;z-index:80;opacity:0;transition:opacity .25s;pointer-events:none;max-width:86vw;text-align:center}
+#toast.show{opacity:1}
+#measurer{position:absolute;left:-99999px;top:0;visibility:hidden}
+/* ---------- 改谱：问题标在画面上，点音符直接改 ---------- */
+.meas{position:relative}
+body.editing #lines .cell{cursor:pointer}
+body.editing #lines .meas:not(.ghost) .cell:hover .nb{background:rgba(255,214,107,.14);border-radius:4px}
+body.editing #lines .ghost .cell{cursor:e-resize}
+body.editing .meas.sel{background:rgba(255,214,107,.16);box-shadow:0 0 0 max(2px,calc(var(--u)*.2)) rgba(255,214,107,.75);border-radius:4px}
+body.editing .meas.bad{background:rgba(255,70,70,.16);outline:max(2px,calc(var(--u)*.22)) dashed #ff6b6b;outline-offset:2px;border-radius:4px}
+body.editing .meas.bad::before{content:attr(data-beats) ' ♩';position:absolute;left:50%;transform:translateX(-50%);top:-1.25em;
+  font:700 max(11px,calc(var(--note)*.3))/1 var(--num);color:#ff8a8a;white-space:nowrap;pointer-events:none}
+body.editing .meas.badly .ly{background:rgba(255,150,40,.25)}
+.cell.selc .nb{background:rgba(255,214,107,.32);border-radius:4px;box-shadow:0 0 0 max(2px,calc(var(--u)*.2)) #ffd66b}
+.cell.selc .ly{box-shadow:inset 0 -3px #ffd66b}
+body.dock #editor{top:0!important;left:0!important;bottom:0;height:auto!important;max-height:none;border-radius:0;resize:horizontal;min-width:340px;max-width:60vw}
+body.narrow.editing #editor{top:42vh!important;height:58vh!important;bottom:0}
+body.narrow.editing #refwin{top:0!important;bottom:auto;height:42vh!important;max-height:none;border-radius:0}
+#warn .wl{cursor:pointer;border-radius:4px;padding:1px 3px}
+#warn .wl:hover{background:rgba(255,255,255,.1)}
+#warn .wtip{margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,214,107,.25);color:#f3e2b0;display:flex;gap:8px;align-items:center}
+#warn .wtip span{flex:1}
+#warn .sym{font:700 15px Consolas,monospace;padding:2px 12px;background:rgba(255,214,107,.2);border:1px solid rgba(255,214,107,.6);color:#ffe7a6;border-radius:6px;cursor:pointer}
+#editor .tip{font-size:12.5px;color:#aab;flex:none}
+#editor .tip i{font-style:normal;padding:0 4px;border-radius:3px}
+#pop{position:fixed;z-index:66;width:372px;max-width:calc(100vw - 8px);background:rgba(26,26,30,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  color:#ececec;border:1px solid rgba(255,214,107,.45);border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.55);font:13px/1.4 var(--cjk);padding:8px 10px 10px}
+#pop[hidden]{display:none}
+#pop .ph{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+#pop .ph b{flex:1;font-size:13.5px}
+#pop .ph b.bad{color:#ff8a8a}
+#pop .pr{display:flex;align-items:center;gap:4px;margin:5px 0;flex-wrap:wrap}
+#pop .pr>span{width:3.2em;color:#aaa;flex:none}
+#pop button{font:13px var(--cjk);background:rgba(255,255,255,.08);color:#eee;border:1px solid rgba(255,255,255,.16);border-radius:6px;padding:5px 7px;cursor:pointer;min-width:30px}
+#pop button:hover{background:rgba(255,255,255,.18)}
+#pop button.on{background:#ffd66b;color:#111;border-color:#ffd66b}
+#pop .num button{font:600 15px var(--num);min-width:31px;padding:4px 0}
+#pop b.o{min-width:2.4em;text-align:center;font:600 16px var(--num);color:#ffd66b}
+#pop input{flex:1;min-width:0;background:rgba(0,0,0,.45);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:6px 8px;font:16px var(--cjk)}
+#pop input:disabled{opacity:.5}
+#pop .hint{font-size:11.5px;color:#8f8f8f;margin-top:4px}
+body.narrow #pop .hint,.coarse #pop .hint{display:none}
+body.narrow #pop{left:0!important;right:0;width:auto;border-radius:0;top:42vh!important;max-height:58vh;overflow:auto}
+#refwin{width:440px;height:min(600px,calc(100vh - 24px));max-height:none;resize:both;overflow:hidden;min-width:260px;min-height:200px}
+#refwin .wb{display:flex;flex-direction:column;gap:6px;padding-top:8px}
+#refbox{flex:1;min-height:0;overflow:auto;background:#fff;border-radius:6px;cursor:grab;touch-action:pan-x pan-y}
+#refbox.drag{cursor:grabbing}
+#refbox img{display:block;max-width:none;user-select:none;-webkit-user-drag:none}
+#refbox .hint{color:#555;padding:20px;text-align:center}
+#drop{position:fixed;inset:0;z-index:90;border:6px dashed #ffd66b;display:none;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.7);color:#ffd66b;font:4vh var(--cjk)}
+body.dragging #drop{display:flex}
+</style>
+</head>
+<body>
+<div id="bgimg"></div><div id="shade"></div>
+<div id="stage">
+  <header id="hdr"><span id="hInfo"></span><span id="hTitle"></span><span id="hPage"></span></header>
+  <main id="content"><div id="lines"></div><div id="trbox"></div></main>
+  <footer id="ftr"></footer>
+</div>
+<div id="measurer" aria-hidden="true"></div>
+<div id="black"></div>
+<div id="drop" data-i18n="drop"></div>
+
+<nav id="bar">
+  <button data-act="prev" data-i18n-title="bar.prev">◀</button>
+  <button data-act="next" data-i18n-title="bar.next">▶</button>
+  <span class="sep"></span>
+  <span class="grp zgrp"><span class="txt" data-i18n="bar.zoom"></span><button data-act="zoom-"><span class="txt">−</span><span class="ico">A−</span></button><button data-act="zoom+"><span class="txt">+</span><span class="ico">A+</span></button><button data-act="fit" data-i18n-title="bar.fit">⤢</button></span>
+  <span class="grp"><span data-i18n="bar.note"></span><button data-act="note-">−</button><button data-act="note+">+</button></span>
+  <span class="grp"><span data-i18n="bar.lyr"></span><button data-act="lyr-">−</button><button data-act="lyr+">+</button></span>
+  <span class="grp tgrp"><span data-i18n="bar.tr"></span><button data-act="tr-">−</button><button data-act="tr+">+</button></span>
+  <span class="grp cgrp"><span data-i18n="bar.chord"></span><button data-act="chord-">−</button><button data-act="chord+">+</button></span>
+  <span class="sep"></span>
+  <button data-act="settings" data-i18n-title="bar.settings"><span class="ico">⚙</span><span class="txt" data-i18n="bar.settings"></span></button>
+  <button data-act="editor" data-i18n-title="bar.editor"><span class="ico">✎</span><span class="txt" data-i18n="bar.editor"></span></button>
+  <button data-act="full" data-i18n-title="bar.full"><span class="ico">⛶</span><span class="txt" data-i18n="bar.full"></span></button>
+  <button data-act="help">?</button>
+</nav>
+
+<section id="settings" class="win">
+  <div class="wh">
+    <b data-i18n="set.title"></b>
+    <span class="lang"><button data-lang="zh">中文</button><button data-lang="it">Italiano</button></span>
+    <button data-act="collapse" data-i18n-title="win.collapse">–</button><button data-act="close" data-i18n-title="win.close">✕</button>
+  </div>
+  <div class="wb">
+    <details class="sec" data-sec="share"><summary data-i18n="sec.share"></summary><div class="body">
+      <div class="btns"><button data-act="exporthtml" data-i18n="btn.export"></button><button data-act="resetlocal" data-i18n="btn.resetLocal"></button></div>
+      <div class="hint" data-i18n="hint.share"></div>
+    </div></details>
+
+    <details class="sec" data-sec="size" open><summary data-i18n="sec.size"></summary><div class="body">
+      <label><span data-i18n="lbl.zoom"></span> <span class="v" id="vZoom"></span><input type="range" id="rZoom" min="0.3" max="3" step="0.01"></label>
+      <div class="btns"><button data-act="fit" data-i18n="btn.fit"></button></div>
+      <div class="hint" data-i18n="hint.fit"></div>
+      <label><span data-i18n="lbl.note"></span> <span class="v" id="vNote"></span><input type="range" id="rNote" min="2" max="20" step="0.25"></label>
+      <label><span data-i18n="lbl.lyr"></span> <span class="v" id="vLyr"></span><input type="range" id="rLyr" min="2" max="20" step="0.25"></label>
+      <label><span data-i18n="lbl.gap"></span> <span class="v" id="vGap"></span><input type="range" id="rGap" min="0" max="10" step="0.25"></label>
+      <label><span data-i18n="lbl.cellPad"></span> <span class="v" id="vCellPad"></span><input type="range" id="rCellPad" min="0" max="0.4" step="0.01"></label>
+      <label><span data-i18n="lbl.pad"></span> <span class="v" id="vPad"></span><input type="range" id="rPad" min="0" max="10" step="0.25"></label>
+      <label><span data-i18n="lbl.rows"></span>
+        <select id="sRows"><option value="0"></option><option value="1"></option><option value="2"></option><option value="3"></option><option value="4"></option></select></label>
+      <label><span data-i18n="lbl.aspect"></span>
+        <select id="sAspect"><option value="screen" data-i18n="opt.aspect.screen"></option><option value="16:9">16:9</option>
+          <option value="16:10">16:10</option><option value="4:3">4:3</option><option value="window" data-i18n="opt.aspect.window"></option></select></label>
+      <div class="btns"><button data-act="reset" data-i18n="btn.resetSize"></button></div>
+    </div></details>
+
+    <details class="sec" data-sec="tr" open><summary data-i18n="sec.tr"></summary><div class="body">
+      <label class="chk"><input type="checkbox" id="cTr"> <span data-i18n="lbl.showTr"></span> <span class="hint" id="noTr"></span></label>
+      <label><span data-i18n="lbl.trSize"></span> <span class="v" id="vTr"></span><input type="range" id="rTr" min="1" max="10" step="0.25"></label>
+      <label><span data-i18n="lbl.trPos"></span>
+        <select id="sTrPos"><option value="bottom" data-i18n="opt.trPos.bottom"></option><option value="under" data-i18n="opt.trPos.under"></option></select></label>
+      <div class="hint" data-i18n="hint.tr"></div>
+    </div></details>
+
+    <details class="sec" data-sec="chords"><summary data-i18n="sec.chords"></summary><div class="body">
+      <label class="chk"><input type="checkbox" id="cChords"> <span data-i18n="lbl.showChords"></span> <span class="hint" id="noChords"></span></label>
+      <label><span data-i18n="lbl.chord"></span> <span class="v" id="vChord"></span><input type="range" id="rChord" min="1" max="10" step="0.25"></label>
+      <div class="keyrow"><button data-act="keydown" data-i18n="btn.keyDown"></button><b id="keyNow"></b><button data-act="keyup" data-i18n="btn.keyUp"></button></div>
+      <div class="btns"><button data-act="keyreset" data-i18n="btn.keyReset"></button><span class="hint" id="keyOrig"></span></div>
+      <div class="hint" data-i18n="hint.key"></div>
+    </div></details>
+
+    <details class="sec" data-sec="display"><summary data-i18n="sec.display"></summary><div class="body">
+      <label class="chk"><input type="checkbox" id="cGhost"> <span data-i18n="lbl.ghostOn"></span></label>
+      <label><span data-i18n="lbl.ghostAlpha"></span> <span class="v" id="vGhost"></span><input type="range" id="rGhost" min="0.1" max="0.7" step="0.05"></label>
+      <div class="hint" data-i18n="hint.ghost"></div>
+      <label class="chk"><input type="checkbox" id="cJoin"> <span data-i18n="lbl.join"></span></label>
+      <label class="chk"><input type="checkbox" id="cNav"> <span data-i18n="lbl.nav"></span></label>
+      <label class="chk"><input type="checkbox" id="cPunct"> <span data-i18n="lbl.punct"></span></label>
+    </div></details>
+
+    <details class="sec" data-sec="colors"><summary data-i18n="sec.colors"></summary><div class="body">
+      <label><span data-i18n="lbl.theme"></span>
+        <select id="sTheme"><option value="dark" data-i18n="theme.dark"></option><option value="navy" data-i18n="theme.navy"></option>
+          <option value="mono" data-i18n="theme.mono"></option><option value="light" data-i18n="theme.light"></option><option value="custom" data-i18n="theme.custom"></option></select></label>
+      <div class="colors">
+        <label><span data-i18n="col.fg"></span><input type="color" id="kFg"></label>
+        <label><span data-i18n="col.ly"></span><input type="color" id="kLy"></label>
+        <label><span data-i18n="col.tr"></span><input type="color" id="kTr"></label>
+        <label><span data-i18n="col.ch"></span><input type="color" id="kCh"></label>
+        <label><span data-i18n="col.bg"></span><input type="color" id="kBg"></label>
+      </div>
+    </div></details>
+
+    <details class="sec" data-sec="bg"><summary data-i18n="sec.bg"></summary><div class="body">
+      <div class="btns"><span id="bgthumb"></span><button data-act="pickbg" data-i18n="btn.pickBg"></button><button data-act="clearbg" data-i18n="btn.clearBg"></button>
+        <input type="file" id="bgfile" accept="image/*" hidden></div>
+      <div class="hint" data-i18n="hint.bg"></div>
+      <label><span data-i18n="lbl.shade"></span> <span class="v" id="vShade"></span><input type="range" id="rShade" min="0" max="0.95" step="0.05"></label>
+      <label class="chk"><input type="checkbox" id="cShadow"> <span data-i18n="lbl.shadow"></span></label>
+    </div></details>
+
+    <details class="sec" data-sec="jump" open><summary data-i18n="sec.jump"></summary><div class="body"><div id="jump"></div></div></details>
+  </div>
+</section>
+
+<section id="editor" class="win">
+  <div class="wh">
+    <b data-i18n="ed.title"></b>
+    <button data-act="dock" data-i18n-title="ed.dock">⇤</button><button data-act="collapse" data-i18n-title="win.collapse">–</button><button data-act="close" data-i18n-title="win.close">✕</button>
+  </div>
+  <div class="wb">
+    <div class="btns" style="margin:0"><button class="primary" data-act="guide" data-i18n="btn.transcribe"></button><button data-act="ref" data-i18n="ed.ref"></button><button data-act="undo" data-i18n="ed.undo"></button></div>
+    <div class="tip" data-i18n-html="ed.tip"></div>
+    <div id="warn"></div>
+    <div class="srcwrap"><div id="srcHL"></div><textarea id="src" spellcheck="false"></textarea></div>
+    <div class="btns">
+      <button data-act="exporthtml" data-i18n="btn.export"></button>
+      <button data-act="copywarn" data-i18n="btn.copyWarn"></button>
+      <button data-act="download" data-i18n="btn.downloadTxt"></button>
+      <button data-act="open" data-i18n="btn.openTxt"></button>
+      <button data-act="revert" data-i18n="btn.revert"></button>
+      <input type="file" id="file" accept=".txt,text/plain" hidden>
+    </div>
+    <details><summary data-i18n="ed.syntax"></summary><pre data-i18n="ed.syntaxText"></pre></details>
+    <div class="hint" data-i18n="ed.note"></div>
+  </div>
+</section>
+
+<section id="guide" class="win">
+  <div class="wh">
+    <b data-i18n="guide.title"></b>
+    <button data-act="collapse" data-i18n-title="win.collapse">–</button><button data-act="close" data-i18n-title="win.close">✕</button>
+  </div>
+  <div class="wb">
+    <ol><li data-i18n="guide.s1"></li><li data-i18n="guide.s2"></li><li data-i18n="guide.s3"></li><li data-i18n="guide.s4"></li><li data-i18n="guide.s5"></li><li data-i18n="guide.s6"></li></ol>
+    <div class="hint" data-i18n="guide.tip"></div>
+    <div class="btns" style="margin:0"><button data-act="refpick" data-i18n="guide.ref"></button></div>
+    <label class="chk" style="margin:2px 0"><input type="checkbox" id="cAiTr"> <span data-i18n="guide.optTr"></span></label>
+    <div class="btns" style="margin:0"><button class="primary" data-act="copyprompt" data-i18n="guide.copyPrompt"></button><span class="hint" data-i18n="guide.promptLabel"></span></div>
+    <textarea id="promptBox" readonly spellcheck="false"></textarea>
+    <div class="lbl" data-i18n="guide.pasteLabel"></div>
+    <textarea id="pasteBox" spellcheck="false"></textarea>
+    <div class="btns" style="margin:0"><button class="primary" data-act="usepaste" data-i18n="guide.use"></button></div>
+  </div>
+</section>
+
+<section id="refwin" class="win">
+  <div class="wh">
+    <b data-i18n="ref.title"></b>
+    <button data-act="refz-">−</button><button data-act="refz+">+</button><button data-act="reffit" data-i18n="ref.fit"></button>
+    <button data-act="collapse" data-i18n-title="win.collapse">–</button><button data-act="close" data-i18n-title="win.close">✕</button>
+  </div>
+  <div class="wb">
+    <div class="btns" style="margin:0"><button data-act="refpick" data-i18n="ref.pick"></button><button data-act="refclear" data-i18n="ref.clear"></button><span class="hint" data-i18n="ref.hint"></span></div>
+    <div id="refbox"></div>
+  </div>
+</section>
+<input type="file" id="reffile" accept="image/*" multiple hidden>
+
+<div id="pop" hidden>
+  <div class="ph"><b id="popT"></b><button data-pact="close">✕</button></div>
+  <div class="pr num"><span data-i18n="pop.pitch"></span><button data-pact="p0">0</button><button data-pact="p1">1</button><button data-pact="p2">2</button><button data-pact="p3">3</button><button data-pact="p4">4</button><button data-pact="p5">5</button><button data-pact="p6">6</button><button data-pact="p7">7</button></div>
+  <div class="pr"><span data-i18n="pop.oct"></span><button data-pact="oct-" data-i18n="pop.low"></button><b class="o" id="popOct"></b><button data-pact="oct+" data-i18n="pop.high"></button></div>
+  <div class="pr"><span data-i18n="pop.dur"></span><button data-pact="ul0" data-i18n="pop.q"></button><button data-pact="ul1" data-i18n="pop.e"></button><button data-pact="ul2" data-i18n="pop.s"></button><button data-pact="dot" data-i18n="pop.dot"></button></div>
+  <div class="pr"><span data-i18n="pop.dash"></span><button data-pact="dash-">−</button><b class="o" id="popDash"></b><button data-pact="dash+">+</button>
+    <span style="width:auto;margin-left:8px" data-i18n="pop.arc"></span><button data-pact="tie" data-i18n="pop.tie"></button><button data-pact="ss">(</button><button data-pact="se">)</button></div>
+  <div class="pr"><span data-i18n="pop.lyr"></span><input id="popLyr" autocomplete="off"></div>
+  <div class="pr"><button data-pact="prev">◀</button><button data-pact="next">▶</button><button data-pact="ins" data-i18n="pop.ins"></button><button data-pact="del" data-i18n="pop.del"></button><button data-pact="undo" data-i18n="ed.undo"></button></div>
+  <div class="hint" data-i18n="pop.keys"></div>
+</div>
+
+<div id="help"><div class="box">
+  <h2 style="margin-top:0" data-i18n="help.title"></h2>
+  <table class="touch" id="helpTouch"></table>
+  <table id="helpRows"></table>
+  <p style="color:#999;margin-bottom:0" data-i18n="help.foot"></p>
+</div></div>
+<div id="toast"></div>
+
+<!-- 给 AI 打谱用的提示词（中文 / 意大利语），在“我要打谱”窗口里复制 -->
+<script type="text/plain" id="prompt-zh">你是一位精通简谱（数字谱）的音乐编辑。请把我上传的简谱图片，转写成下面规定格式的“歌曲文本”。这份文本会被教会的投影软件直接读取，用来投影歌词和简谱，所以格式必须严格一致。
+
+【你会收到】
+1. 一张或多张简谱图片。多张时，是同一首歌按顺序的连续几页。
+2. 可能还有我另外粘贴的文字：歌词，或意大利语等译文。如果有：
+   · 歌词用字以我粘贴的为准（例如我写“祢”、图上印“你”，就用“祢”）；标点照图片。
+   · 音符、以及哪个字唱在哪个音上，看图片。
+   · 我粘贴的歌词可能把反复的句子又写了一遍，分行方式也可能和谱不同；它只用来确认用字和每一遍唱什么字，不改变谱的写法。
+
+【你要输出】
+- 只输出一个代码块（以 ```text 开头、``` 结尾），里面是完整的歌曲文本。代码块前后不要写任何说明。
+- 看不清、拿不准、或需要你自己判断的地方（比如反复和跳转怎么走），照样写出你认为最可能的写法，并在那一行上方加一行以 # 开头的注释说明。例如：
+  # 第2小节第3个音上方的点看不清，按旋律推测为 1'
+- 繁体或简体、标点符号都和原谱（或我粘贴的歌词）保持一致，不要改字。
+
+【文件结构】
+标题: 歌名（不带“（F调）”这类附注）
+标题译文: 歌名的译文（没有就不写这一行）
+编号: 诗歌编号（没有就不写这一行）
+调号: 1=♭E          （照谱上写：“降E大调”写成 1=♭E，“F调”写成 1=F，“升F调”写成 1=♯F）
+拍号: 4/4
+顺序: 主歌1 副歌 主歌2 副歌     （实际演唱的顺序，见下面【反复、结尾和跳转】）
+
+[主歌]
+谱: （谱上这一行的音符）
+1: （第1节在这一行的歌词）
+1译: （第1节这一行的译文，没有就不写）
+2: （第2节在这一行的歌词）
+2译: …
+谱: （谱上下一行的音符）
+1: …
+
+[副歌]
+谱: …
+词: （每一遍都唱一样的字，就用“词:”）
+译: （对应的译文，没有就不写）
+
+说明：
+- 段落用 [主歌]、[副歌]、[桥段] 等命名（谱上写 Verse、Chorus、Bridge、副、副歌的，都照此命名）。每个段落只写一次。“顺序”里的 主歌1 表示 [主歌] 段的第 1 节（第 1 遍）。没有副歌的歌就写 顺序: 主歌1 主歌2 主歌3 …
+- 按歌词分句，不按印刷的行分：一行“谱:”写一整句歌词，下面写这一句的歌词。一整句一般到句号或分号为止，大约 4 个小节；一句里用逗号隔开的两个短句（比如例子一的“耶和华眷顾，走向新时代，”）写在同一行。只有一句超过 4 个小节时，才在中间的逗号处分成两行。
+  · 这一句的第一个字（包括弱起音）落在哪个音上，这一行就从哪个音开始；最后一个字唱完（包括它后面的横线、延音）就结束。
+  · 一个小节被两句分开时：前一行写到这一句结束为止，末尾不写 |；下一行从这个小节剩下的音接着写，写完这个小节再写 |。两行合起来正好一个小节。
+  · 一句话不要拆在两行里，也不要把下一句的开头几个字写到这一行的末尾。
+- 段落从它的第一个字开始，包括弱起音。例如副歌第一句的“主耶”印在主歌最后一个小节里，这两个音要写在 [副歌] 第一行的开头，不要留在主歌末尾。
+- 各节歌词都写在它所在那一行“谱:”的下面：
+  · 谱下方叠着好几排歌词（标着 1. 2. 3. 或 一、二、三）的，逐排写成 1: 2: 3:。
+  · 第2节以后的歌词如果是印在谱下面的整段诗句，要按第1节每一行的字数切开，分别放到每一行“谱:”下面的 2: 3: 4: 里。
+  · 第二排只印出和第一排不同的那几个字时，其余的字照第一排补全，整行写出来。
+
+【不写的部分】
+- 前奏、间奏、尾奏等没有歌词的器乐部分都不写；标明给乐器的旋律（如“吉他旋律”“大提琴旋律”）也不写。
+- 第一句歌词的弱起音如果在前奏最后一小节里，只写这几个弱起音（这一小节前面的音和休止都不写）。
+- 速度（♩=65）、作者、专辑、“原调 G♭”之类的附注不写。
+
+【反复、结尾和跳转】
+- 反复记号 |: :| 之间的部分只写一次。唱两遍就在“顺序”里写两次，如 副歌1 副歌2。两遍的字不同就分别写 1: 2:，一样就写 词:。
+- 第一结尾、第二结尾（谱上方标着 1. 2. 的方括号）：各自单独写成一行，第一结尾写“1谱:”，第二结尾写“2谱:”，下面照样写歌词。“1谱:”只在第 1 遍唱，“2谱:”只在第 2 遍唱，普通的“谱:”每一遍都唱。
+  · 结尾前面是同一句话的前半句时，把这前半句在 1谱 和 2谱 里各写一次，让每一行都是完整的一句。
+  · 结尾最后如果是接回去那一段开头的弱起音（比如反复前的“主耶”），它已经写在那一段的开头了，结尾里就不要再写。
+- D.S.（跳回 𝄋 记号）、D.C.（从头）、Fine（结束）、Coda：用“顺序”按实际唱法排出来。按习惯，跳回去以后遇到反复记号不再反复，直接唱最后一个结尾，唱到 Fine 结束。
+- 跳回去的那一段从它的第一个字开始（包括弱起），跳转前那一行里已经印出来的这几个弱起音不要再写。
+- 反复记号本身不写，小节线只用 | 和 ||。
+- 一个音下面印着用 / 隔开的两个字（如“你/无”：前一个字结束这一句，后一个字开始跳回去的那一句），写成一个大括号 {你/无}，算一个字。
+
+【转调】
+- 歌曲中途转调（谱上写“转F调”“升至F调”，或有上下两排和弦，一排原调、一排新调）：谱和和弦都照开头的调号写，两排和弦只抄和开头调号一致的那一排。再在“顺序”里，从用新调唱的第一个段落前面插入一项，如 1=F。例如：顺序: 主歌1 副歌 主歌2 1=G 副歌
+
+【音符写法】（每个音之间用空格隔开）
+- 1 2 3 4 5 6 7 是音，0 是休止。
+- 数字下方有点（低八度）：在数字后面加英文逗号，如 5,  两个点写 5,,
+- 数字上方有点（高八度）：在数字后面加英文单引号，如 1'  两个点写 1''
+- 数字下面一条横线（八分音符）：加 _ ，如 3_   两条横线（十六分音符）：3__
+- 数字右边的小圆点（附点）：加 . ，如 2.  也可以和别的组合，如 7,.  或 5._（附点八分）
+  注意分清：数字“上方或下方”的点是高低八度；数字“右边”的点是附点。
+- 八度点要一个一个数字地看：相邻的同一个音，常常一个有点、一个没有（例如“主耶”写成 5,_ 5_），不要因为旁边的音有点就跟着加。
+- 下划线也要一个一个数字地看，这是最容易错的地方。一拍里有三个音时，上面那条线通常把整拍连在一起，关键看下面第二条线在哪几个数字下面：
+  · 第二条线在后两个数字下面 → X_ Y__ Z__
+  · 第二条线在前两个数字下面 → X__ Y__ Z_
+  · 第二条线断开，只在第一个和最后一个数字下面 → X__ Y_ Z__
+  · 附点加一个短音：X._ Y__（X 下一条线，Y 下两条线）；短音在前：X__ Y._
+  写完后每一拍的音加起来必须正好是 1 拍；三种写法加起来都是 1 拍，所以一定要看图，不能靠凑拍数。
+- 数字后面的横线“–”：每一条横线写一个单独的 - ，用空格隔开，如 2 - -
+- 小节线写 | ，结束的双竖线写 ||
+- 两个相同的音之间的连线（延音线）：在前一个音后面加 ~ ，~ 后面照样空格，如 7,.~ 7,  。延音线连到下一段（比如连过 || 或 𝄋）时，照样在这一段最后一个音后面加 ~。
+- 几个不同的音上面的连线（圆滑线，几个音只唱一个字）：用圆括号把这几个音括起来，如 (3_ 2_)。和弦写在括号外面：[C](3_ 2_)
+- 每一个音都要分清是延音线（同音，用 ~）还是圆滑线（不同音，用括号），不要两种混用。
+- 和弦（音符上方的 E♭、Fm、B♭7 等）：用方括号写在那个音的前面，降号写成小写 b，升号写 #，如 [Eb]1. [Fm]4 [Bb7]5 [C/E]3 。和弦在横线或休止上方，就写在 - 或 0 前面，如 [F]-
+- 三连音、装饰音、延长记号等本格式不支持：三连音按最接近的时值写，并加 # 注释；装饰音省略不写。音符上方另外印的小数字（和声或备选音）不写，加 # 注释。
+
+【歌词写法】
+- 一个汉字对应一个要唱的音。以下不配字：休止 0、横线 -、延音线连着的后一个音、圆滑线括号里第一个音之后的音。
+- 标点照原谱写在字后面，如：榮耀異象，我已看見：
+- 某个音在这一节里没有字，写 _ ；一个音上唱一个外文词时用大括号括起来，如 {Amen}。
+- 下一句的第一个字（弱起）落在前一个小节里时，它属于下一句：写在下一行的开头，不要留在这一行的末尾。
+- 每一行歌词的字数，必须等于那一行“谱:”里要唱的音的个数。
+
+【译文】
+- 如果我提供了译文，把它按意思切开，每一行谱下面写对应的一行：第几节就写“第几译:”（如 1译:、2译:），只有一种歌词的段落写“译:”。
+- 我没有提供译文时，不要自己翻译，也不要写译文行和“标题译文”。
+
+【输出之前请逐项自查】
+1. 每小节拍数：以四分音符为 1 拍，普通数字 = 1，带 _ = 1/2，带 __ = 1/4，带 . 的再乘 1.5，每个 - 加 1。每小节合计必须等于 拍号的分子 × 4 ÷ 分母（4/4 = 4，3/4 = 3，6/8 = 3）。一个小节分在两行时，前一行末尾的半个小节和下一行开头的半个小节合起来算。只有段落开头的弱起和段落、结尾的最后一个小节可以不满。
+2. 每一行歌词的字数 = 这一行要唱的音的个数。
+3. 高低八度的点有没有漏：旋律突然大跳（超过六度）的地方，回到原图再看一次。
+4. 歌词用字和我提供的文字（如果有）一致。
+5. 每一行谱下面都是完整的一句歌词（不从句子中间开始，也不带着下一句的开头）。
+6. 把“顺序”从头唱一遍：和谱上的反复、结尾、跳转一致；每一项都有对应的段落；分了 1谱/2谱 的段落写成 副歌1 副歌2；前奏没有写进去。
+
+【例子一：一句一行、圆滑线、第一/第二结尾】（只是示范格式，不是你要转写的歌）
+```text
+标题: 走向新时代
+编号: 982
+调号: 1=A
+拍号: 4/4
+顺序: 主歌 副歌1 副歌2
+
+[主歌]
+谱: 3 5 5 - | (3 2_ 1_) 1 - | 2 2 (3_ 2_) (1_ 6,_) | 5, - - - |
+词: 耶和华眷顾，走向新时代，
+谱: (6, 1) 1. 2_ | (3 5_ 6_) 5 - | 3 3 (3_ 2_) 1 | 2 - - - |
+词: 感恩的眼泪止不住地流。
+谱: (3 5) 5. 5_ | (3 2_ 1_) 1 - | 1_ 2 2_ (3 2_ 1_) | 6, - - - |
+词: 昨天的旅途已走到今天，
+谱: 5, 1 (1. 2_) | (3 5_ 6_) 3 - | 2 2 (3 2_ 1_) | 1 - - - |
+词: 从今天还要走向明天。
+
+[副歌]
+谱: 1' 1' 1' (1'_ 2'_) | 3' - - - | 2' 2' 1' 6 | 5 - - - |
+词: 人生岁月中，充满主的爱；
+谱: 5_ 6 6_ 6 1' | (6 5) 3 - |
+词: 耶和华眷顾我们，
+1谱: 6 5 3 (2_ 1_) | 2 - - - |
+词: 走向新时代。
+2谱: 6 5 3 2 | 1 - - - ||
+词: 走向新时代。
+```
+
+【例子二：好几节歌词共用一行谱】（节选，第 3 节是虚构的，只示范写法）
+```text
+[主歌]
+谱: [Eb]1. 5,_ 5, 1 | [Bb]2. 5,_ 5, 2 |
+1: 榮耀異象，我已看見：
+2: 天上人間有一生活：
+3: 神聖託付，我已領受：
+谱: [Ab]4 3_ 2_ 1 7, | [Fm]1_ 7,_ 1_ 3_ [Bb]2 - |
+1: 神的經綸是我人生意義！
+2: 生機聯結裏，神人同生活；
+3: 長大成熟，與主一同作工；
+```
+
+【例子三：弱起、一个小节分在两句里、转调】（虚构的几小节，只示范写法）
+```text
+顺序: 主歌 副歌1 副歌2 1=G 副歌2
+
+[主歌]
+谱: [C]3 3 2 1 | [F]2 - - - |
+词: 主啊我們來，
+# 主歌最后一个小节只写到“你”，剩下的一拍是副歌的弱起“哈利”
+谱: [G]5, 6, 7, 2 | [C]1 - -
+词: 敬拜讚美你。
+
+[副歌]
+# 第一句从弱起“哈利”开始，唱到“讚美”结束；这个小节剩下的两拍属于下一句，所以末尾不写 |
+谱: 5,_ 5,_ | [C]5 - 3 2 | [F]1 -
+1: 哈利路亞，讚美，
+2: 哈利路亞，敬拜，
+# 下一句“我的主耶穌”的后半在第一、第二结尾里不同：前半句在两个结尾里各写一次
+# 第一结尾最后留一拍，给下一遍开头的弱起“哈利”
+1谱: 6,_ 1_ 2 | [G]2 - 1
+词: 我的主耶穌。
+2谱: 6,_ 1_ 2 | [G]2 - [C]1 - ||
+词: 我的主耶穌。
+```
+
+现在请转写我发给你的简谱。</script>
+<script type="text/plain" id="prompt-it">Sei un editor musicale esperto di notazione numerica cinese (jianpu, 简谱). Trascrivi le immagini di spartito jianpu che ti invio in un «file del canto» nel formato descritto qui sotto. Il file sarà letto direttamente dal programma di proiezione della chiesa, che mostra testo e jianpu, quindi il formato va rispettato alla lettera. Le parole chiave del formato (标题, 谱, 词, 译 …) restano in cinese, esattamente come negli esempi.
+
+【Cosa riceverai】
+1. Una o più immagini di spartito jianpu. Se sono più di una, sono pagine consecutive dello stesso canto, nell'ordine in cui le invio.
+2. Eventualmente del testo incollato da me: il testo del canto o una traduzione (per esempio in italiano). Se c'è:
+   · per i caratteri fa fede il mio testo (se io scrivo 祢 e l'immagine 你, usa 祢); la punteggiatura segue l'immagine.
+   · le note, e quale carattere va su quale nota, si leggono dall'immagine.
+   · il mio testo può ripetere le frasi ripetute o andare a capo in modo diverso dallo spartito: serve solo a confermare i caratteri e cosa si canta a ogni giro, non cambia il modo di scrivere le note.
+
+【Cosa devi rispondere】
+- Solo un blocco di codice (che inizia con ```text e finisce con ```) con dentro il file completo. Nessuna spiegazione prima o dopo.
+- Se un punto non è leggibile, è incerto o richiede una tua scelta (per esempio come seguire ripetizioni e salti), scrivi comunque la versione più probabile e aggiungi sopra quella riga un commento che inizia con #. Per esempio:
+  # battuta 2, terza nota: il punto sopra non si legge, dalla melodia sembra 1'
+- Mantieni caratteri cinesi tradizionali o semplificati e punteggiatura come nell'originale (o nel testo che ti ho dato); non correggere i caratteri.
+
+【Struttura del file】
+标题: titolo (senza note come «（F调）»)
+标题译文: titolo tradotto (se non c'è, ometti la riga)
+编号: numero dell'inno (se non c'è, ometti la riga)
+调号: 1=♭E          (come sullo spartito: 降E大调 → 1=♭E, F调 → 1=F, 升F调 → 1=♯F)
+拍号: 4/4
+顺序: 主歌1 副歌 主歌2 副歌     (ordine in cui si canta, vedi 【Ripetizioni, finali e salti】)
+
+[主歌]
+谱: (le note di questa riga dello spartito)
+1: (testo della strofa 1 su questa riga)
+1译: (traduzione della strofa 1 su questa riga; se non c'è, ometti)
+2: (testo della strofa 2 su questa riga)
+2译: …
+谱: (le note della riga successiva)
+1: …
+
+[副歌]
+谱: …
+词: (se a ogni giro si cantano le stesse parole si usa «词:»)
+译: (la traduzione corrispondente; se non c'è, ometti)
+
+Note:
+- Le sezioni si chiamano [主歌] (strofa), [副歌] (ritornello), [桥段] (ponte) ecc. (anche se sullo spartito c'è scritto Verse, Chorus, Bridge, 副, 副歌). Ogni sezione si scrive una sola volta. In «顺序», 主歌1 vuol dire strofa 1 (primo giro) della sezione [主歌]. Se non c'è ritornello: 顺序: 主歌1 主歌2 主歌3 …
+- Dividi le righe secondo le frasi del testo, non secondo le righe stampate: ogni riga «谱:» contiene una frase intera, con sotto il suo testo. Una frase intera di solito arriva fino a un punto o un punto e virgola, circa 4 battute; due parti brevi separate da una virgola (come 耶和华眷顾，走向新时代， nell'esempio 1) stanno sulla stessa riga. Solo se la frase supera le 4 battute la dividi in due righe a una virgola.
+  · La riga comincia dalla nota su cui si canta il primo carattere della frase (anche se è in levare) e finisce dopo l'ultimo carattere (compresi i trattini e le legature che lo prolungano).
+  · Se una battuta è divisa tra due frasi: la prima riga si ferma alla fine della frase, senza | finale; la riga successiva continua con le note che restano di quella battuta e poi mette |. Le due parti insieme fanno una battuta intera.
+  · Non spezzare una frase su due righe e non mettere l'inizio della frase successiva in fondo alla riga.
+- Una sezione comincia dal suo primo carattere, levare compreso. Per esempio, se le prime note del ritornello (主耶) sono stampate nell'ultima battuta della strofa, scrivile all'inizio della prima riga di [副歌], non alla fine della strofa.
+- Il testo di ogni strofa va sotto la riga «谱:» a cui appartiene:
+  · se sotto le note ci sono più righe di testo sovrapposte (numerate 1. 2. 3. oppure 一、二、三), scrivile come 1: 2: 3:.
+  · se le strofe dalla 2 in poi sono stampate in fondo come blocchi di testo, dividile contando le sillabe delle righe della strofa 1 e mettile in 2: 3: 4: sotto ogni riga «谱:».
+  · se la seconda riga di testo riporta solo i caratteri che cambiano, completa gli altri copiandoli dalla prima riga e scrivi la riga intera.
+
+【Cosa non scrivere】
+- Introduzione, interludi, finali strumentali senza testo: non scriverli; nemmeno le melodie indicate per uno strumento (per esempio «吉他旋律» chitarra, «大提琴旋律» violoncello).
+- Se le prime note cantate (in levare) cadono nell'ultima battuta dell'introduzione, scrivi solo quelle note (non le note e le pause che le precedono in quella battuta).
+- Metronomo (♩=65), autori, album, note come «原调 G♭»: non scriverli.
+
+【Ripetizioni, finali e salti】
+- La parte tra i segni di ripetizione |: :| si scrive una volta sola. Se si canta due volte, mettila due volte in «顺序», per esempio 副歌1 副歌2. Se le parole dei due giri sono diverse scrivi 1: e 2:, se sono uguali scrivi 词:.
+- Prima e seconda volta (parentesi quadre con 1. e 2. sopra le note): ognuna su una riga a parte; la prima volta si scrive «1谱:», la seconda «2谱:», con sotto il testo come al solito. «1谱:» si canta solo al primo giro, «2谱:» solo al secondo; le righe «谱:» normali si cantano a ogni giro.
+  · Se prima dei finali c'è la prima metà della stessa frase, scrivila sia in 1谱 sia in 2谱, così ogni riga è una frase intera.
+  · Se un finale termina con le note in levare della sezione a cui si torna (per esempio 主耶 prima della ripetizione), quelle note sono già all'inizio della sezione: non scriverle nel finale.
+- D.S. (torna al segno 𝄋), D.C. (da capo), Fine, Coda: esprimili in «顺序» nell'ordine in cui si canta davvero. Per convenzione, dopo il salto non si ripete più: si prende direttamente l'ultimo finale e si arriva al Fine.
+- La sezione a cui si torna comincia dal suo primo carattere (levare compreso); le note in levare già stampate prima del salto non vanno ripetute.
+- Non scrivere i segni di ripetizione: come stanghette usa solo | e ||.
+- Se sotto una nota ci sono due caratteri separati da / (per esempio 你/无: il primo chiude la frase, il secondo apre la frase a cui si salta), scrivili tra graffe come una sola sillaba: {你/无}.
+
+【Cambio di tonalità】
+- Se il canto cambia tonalità a metà (scritto «转F调», «升至F调», oppure con due righe di accordi, una nella tonalità originale e una in quella nuova): note e accordi si scrivono sempre nella tonalità iniziale, e degli accordi si copia solo la riga che corrisponde alla tonalità iniziale. Poi in «顺序», prima della prima sezione cantata nella nuova tonalità, inserisci per esempio 1=F. Esempio: 顺序: 主歌1 副歌 主歌2 1=G 副歌
+
+【Come si scrivono le note】 (separate da spazi)
+- 1 2 3 4 5 6 7 sono le note, 0 è la pausa.
+- Punto sotto il numero (ottava bassa): aggiungi una virgola, es. 5,   due punti: 5,,
+- Punto sopra il numero (ottava alta): aggiungi un apostrofo, es. 1'   due punti: 1''
+- Una lineetta sotto il numero (croma): aggiungi _ , es. 3_   due lineette (semicroma): 3__
+- Punto a destra del numero (punto di valore): aggiungi . , es. 2.  anche combinato, es. 7,.  oppure 5._ (croma puntata)
+  Attenzione: i punti sopra/sotto indicano l'ottava; il punto a destra è il punto di valore.
+- Guarda i punti d'ottava numero per numero: due note uguali vicine spesso hanno una il punto e l'altra no (per esempio 主耶 scritto 5,_ 5_). Non aggiungere il punto solo perché ce l'ha la nota accanto.
+- Guarda anche le lineette numero per numero: è il punto in cui si sbaglia di più. Quando in un tempo ci sono tre note, la lineetta superiore di solito unisce tutto il tempo; conta dove sta la seconda lineetta, quella più in basso:
+  · sotto gli ultimi due numeri → X_ Y__ Z__
+  · sotto i primi due numeri → X__ Y__ Z_
+  · interrotta, solo sotto il primo e l'ultimo numero → X__ Y_ Z__
+  · nota puntata più nota breve: X._ Y__ (X una lineetta, Y due); nota breve prima: X__ Y._
+  Alla fine ogni tempo deve valere esattamente 1; tutti e tre i casi valgono 1, quindi va guardata l'immagine, non basta far tornare i conti.
+- Trattino «–» dopo un numero: ogni trattino è un - separato da spazi, es. 2 - -
+- Stanghetta: |   doppia stanghetta finale: ||
+- Legatura di valore (arco tra due note uguali): aggiungi ~ dopo la prima nota, poi uno spazio, es. 7,.~ 7,  . Se la legatura continua nella sezione successiva (oltre || o 𝄋), metti comunque ~ dopo l'ultima nota della sezione.
+- Legatura di frase (arco su note diverse cantate su una sola sillaba): metti quelle note tra parentesi tonde, es. (3_ 2_). L'accordo va fuori dalla parentesi: [C](3_ 2_)
+- Per ogni arco decidi se è di valore (note uguali, ~) o di frase (note diverse, parentesi): non mescolarli.
+- Accordi (E♭, Fm, B♭7 … sopra le note): tra parentesi quadre prima della nota; bemolle = b minuscola, diesis = #, es. [Eb]1. [Fm]4 [Bb7]5 [C/E]3 . Se l'accordo è sopra un trattino o una pausa, scrivilo prima del - o dello 0, es. [F]-
+- Terzine, abbellimenti, corone non sono supportati: scrivi le terzine con il valore più vicino e aggiungi un commento #; ometti gli abbellimenti. Non scrivere i numeri piccoli stampati sopra le note (seconda voce o nota alternativa): aggiungi un commento #.
+
+【Come si scrive il testo】
+- Un carattere cinese per ogni nota cantata. Non hanno sillaba: le pause 0, i trattini -, la seconda nota di una legatura di valore, le note dentro le parentesi dopo la prima.
+- La punteggiatura si scrive dopo il carattere, come nell'originale: 榮耀異象，我已看見：
+- Se una nota non ha testo in quella strofa, scrivi _ ; una parola straniera su una sola nota va tra graffe, es. {Amen}.
+- Se il primo carattere della frase successiva (levare) cade nella battuta precedente, appartiene alla frase successiva: scrivilo all'inizio della riga dopo, non alla fine di questa.
+- Il numero di caratteri di ogni riga di testo deve essere uguale al numero di note cantate della sua riga «谱:».
+
+【Traduzione】
+- Se ti ho dato una traduzione, dividila per senso: sotto ogni riga di note scrivi la riga corrispondente, con «N译:» per la strofa N (1译:, 2译: …) e «译:» per le sezioni con un solo testo.
+- Se non ti ho dato una traduzione, non tradurre tu e non scrivere righe di traduzione né «标题译文».
+
+【Prima di rispondere, controlla】
+1. I tempi di ogni battuta: la semiminima vale 1; numero semplice = 1, con _ = 1/2, con __ = 1/4, con . si moltiplica per 1,5, ogni - aggiunge 1. Il totale di ogni battuta deve essere numeratore × 4 ÷ denominatore (4/4 = 4, 3/4 = 3, 6/8 = 3). Se una battuta è divisa su due righe, conta insieme la mezza battuta alla fine di una riga e quella all'inizio della riga dopo. Possono essere incomplete solo il levare all'inizio di una sezione e l'ultima battuta di una sezione o di un finale.
+2. Il numero di caratteri di ogni riga di testo = numero di note cantate di quella riga.
+3. Punti di ottava mancanti: dove la melodia fa un salto grande (più di una sesta), ricontrolla l'immagine.
+4. Il testo coincide con quello che ti ho dato (se c'è).
+5. Sotto ogni riga di note c'è una frase intera del testo (non comincia a metà frase e non contiene l'inizio della frase dopo).
+6. Canta «顺序» dall'inizio alla fine: segue ripetizioni, finali e salti dello spartito; ogni voce ha la sua sezione; le sezioni con 1谱/2谱 sono scritte come 副歌1 副歌2; l'introduzione non c'è.
+
+【Esempio 1: una frase per riga, legature, prima e seconda volta】 (solo per mostrare il formato, non è il canto da trascrivere)
+```text
+标题: 走向新时代
+编号: 982
+调号: 1=A
+拍号: 4/4
+顺序: 主歌 副歌1 副歌2
+
+[主歌]
+谱: 3 5 5 - | (3 2_ 1_) 1 - | 2 2 (3_ 2_) (1_ 6,_) | 5, - - - |
+词: 耶和华眷顾，走向新时代，
+谱: (6, 1) 1. 2_ | (3 5_ 6_) 5 - | 3 3 (3_ 2_) 1 | 2 - - - |
+词: 感恩的眼泪止不住地流。
+谱: (3 5) 5. 5_ | (3 2_ 1_) 1 - | 1_ 2 2_ (3 2_ 1_) | 6, - - - |
+词: 昨天的旅途已走到今天，
+谱: 5, 1 (1. 2_) | (3 5_ 6_) 3 - | 2 2 (3 2_ 1_) | 1 - - - |
+词: 从今天还要走向明天。
+
+[副歌]
+谱: 1' 1' 1' (1'_ 2'_) | 3' - - - | 2' 2' 1' 6 | 5 - - - |
+词: 人生岁月中，充满主的爱；
+谱: 5_ 6 6_ 6 1' | (6 5) 3 - |
+词: 耶和华眷顾我们，
+1谱: 6 5 3 (2_ 1_) | 2 - - - |
+词: 走向新时代。
+2谱: 6 5 3 2 | 1 - - - ||
+词: 走向新时代。
+```
+
+【Esempio 2: più strofe sulla stessa riga di note】 (estratto; la strofa 3 è inventata, solo per il formato)
+```text
+[主歌]
+谱: [Eb]1. 5,_ 5, 1 | [Bb]2. 5,_ 5, 2 |
+1: 榮耀異象，我已看見：
+2: 天上人間有一生活：
+3: 神聖託付，我已領受：
+谱: [Ab]4 3_ 2_ 1 7, | [Fm]1_ 7,_ 1_ 3_ [Bb]2 - |
+1: 神的經綸是我人生意義！
+2: 生機聯結裏，神人同生活；
+3: 長大成熟，與主一同作工；
+```
+
+【Esempio 3: levare, battuta divisa tra due frasi, cambio di tonalità】 (poche battute inventate, solo per mostrare il formato)
+```text
+顺序: 主歌 副歌1 副歌2 1=G 副歌2
+
+[主歌]
+谱: [C]3 3 2 1 | [F]2 - - - |
+词: 主啊我們來，
+# l'ultima battuta della strofa arriva solo fino a 你: il tempo che resta è il levare del ritornello 哈利
+谱: [G]5, 6, 7, 2 | [C]1 - -
+词: 敬拜讚美你。
+
+[副歌]
+# la prima frase parte dal levare 哈利 e finisce a 讚美; i due tempi che restano nella battuta sono della frase dopo, quindi niente | in fondo
+谱: 5,_ 5,_ | [C]5 - 3 2 | [F]1 -
+1: 哈利路亞，讚美，
+2: 哈利路亞，敬拜，
+# la frase 我的主耶穌 finisce in modo diverso nei due finali: la prima metà si scrive in tutti e due
+# il primo finale lascia un tempo per il levare 哈利 del giro successivo
+1谱: 6,_ 1_ 2 | [G]2 - 1
+词: 我的主耶穌。
+2谱: 6,_ 1_ 2 | [G]2 - [C]1 - ||
+词: 我的主耶穌。
+```
+
+Ora trascrivi lo spartito che ti ho inviato.</script>
+
+<!-- 歌曲文本 和 这首歌自带的设置（背景图、颜色、大小、调号）都存在这个文件里，单个文件即可分享 -->
+<script type="text/plain" id="song-data"></script>
+<script type="application/json" id="song-config"></script>
+<script>
+"use strict";
+// 在页面被改动之前，先留一份原始 HTML，用来导出新的独立文件
+const TEMPLATE='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function hash(s){let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const content=$('#content'),measurer=$('#measurer');
+const COARSE=matchMedia('(pointer: coarse)').matches;          // 手机、平板
+
+/* ======================= 界面语言（中文 / Italiano） ======================= */
+const I18N={
+zh:{
+  'drop':'松开即可打开（歌曲 .txt 或背景图片）',
+  'bar.prev':'上一页 (←)','bar.next':'下一页 (→)','bar.zoom':'整体','bar.fit':'放到最大 (M)','bar.note':'简谱','bar.lyr':'歌词',
+  'bar.tr':'译文','bar.chord':'和弦','bar.settings':'设置','bar.editor':'改谱','bar.full':'全屏',
+  'set.title':'显示设置','win.collapse':'收起 / 展开','win.close':'关闭',
+  'sec.share':'保存与分享','btn.export':'下载 HTML（可直接分享）','btn.resetLocal':'回到文件自带的设置',
+  'hint.share':'在这里做的调整只存在这台设备上。“下载 HTML”会生成一个新文件，歌曲、背景图、颜色、大小、调号都在里面，发给别人打开就是现在这个样子。',
+  'sec.size':'大小与间距','lbl.zoom':'整体缩放','btn.fit':'放到最大（页数不变）',
+  'hint.fit':'在不增加页数的前提下，把所有内容一起放到最大。想要每页少几行、字更大，先在下面选“每页最多几行”再点。',
+  'lbl.note':'简谱大小','lbl.lyr':'歌词大小','lbl.gap':'行间距','lbl.cellPad':'字间距','lbl.pad':'页边距（左右留白）',
+  'lbl.rows':'每页最多几行（按原谱的行）','opt.rows0':'自动：放得下就放','opt.rowsN':'最多 {n} 行',
+  'lbl.aspect':'投影画面比例','opt.aspect.screen':'跟随显示器（窗口里看到的 = 全屏投影的样子）','opt.aspect.window':'填满窗口',
+  'btn.resetSize':'恢复默认大小和间距',
+  'sec.tr':'译文','lbl.showTr':'显示译文','hint.noTr':'（这首歌还没有译文）','lbl.trSize':'译文大小','lbl.trPos':'译文位置',
+  'opt.trPos.bottom':'固定在画面下方','opt.trPos.under':'紧跟在简谱下面',
+  'hint.tr':'在歌曲文件里，每行谱下面写“译:”（或“1译:”表示第 1 节），就会对应显示。',
+  'sec.chords':'和弦与调号','lbl.showChords':'显示和弦','hint.noChords':'（这首歌没有标和弦）','lbl.chord':'和弦大小',
+  'btn.keyDown':'♭ 降半音','btn.keyUp':'♯ 升半音','btn.keyReset':'还原原调',
+  'key.desc':'原调 {orig}，{dir} {n} 个半音','dir.up':'升','dir.down':'降','key.isOrig':'现在是原调',
+  'hint.key':'简谱数字不变，只改调号；和弦会跟着换成新调的和弦。每首歌分别记住。',
+  'sec.colors':'颜色','lbl.theme':'配色方案','theme.dark':'深色（白谱黄字）','theme.navy':'深蓝','theme.mono':'黑底白字','theme.light':'浅色','theme.custom':'自定义',
+  'col.fg':'简谱','col.ly':'歌词','col.tr':'译文','col.ch':'和弦','col.bg':'背景',
+  'sec.bg':'背景图片','btn.pickBg':'选择图片…','btn.clearBg':'移除','hint.bg':'也可以直接把图片拖进窗口。',
+  'lbl.shade':'图片遮罩（用背景色压暗图片）','lbl.shadow':'文字加阴影（背景图复杂时更清楚）',
+  'sec.display':'翻页与显示','lbl.join':'短句放得下时并排在同一行','lbl.ghostOn':'下一页预告','lbl.ghostAlpha':'预告亮度',
+  'hint.ghost':'打开后，每一页末尾都会淡淡显示下一页的开头（分页时会预留位置）。快捷键 G。',
+  'lbl.nav':'底部显示段落导航','lbl.punct':'显示标点','sec.jump':'跳到','jump.title':'标题',
+  'ed.title':'改谱','btn.transcribe':'我要打谱','hint.transcribe':'用 AI 把简谱图片变成歌曲文件',
+  'btn.copyWarn':'把检查结果复制给 AI','btn.downloadTxt':'下载歌曲文本 .txt','btn.openTxt':'打开歌曲文件…','btn.revert':'恢复原始版本',
+  'ed.dock':'停靠在左边 / 改成浮动窗口','ed.undo':'↶ 撤销','ed.ref':'🖼 原谱对照',
+  'ed.tip':'<b>点画面上的音符</b>就能直接改音、时值和字。<i style="background:rgba(255,70,70,.3)">红框</i> 拍数不对，<i style="background:rgba(255,150,40,.3)">橙底</i> 字数不对；点下面的提示会跳到那里。光标放在哪一行，画面就翻到哪一行。',
+  'pop.meas':'第 {m} 小节 · {dur} / {beats} 拍','pop.measSplit':'这一小节分在两句里 · 合起来 {dur} / {beats} 拍','pop.pitch':'音','pop.oct':'八度','pop.low':'↓ 低','pop.high':'高 ↑',
+  'pop.dur':'时值','pop.q':'四分','pop.e':'八分 _','pop.s':'十六分 __','pop.dot':'附点 .','pop.dash':'横线','pop.arc':'连线','pop.tie':'延音 ~',
+  'pop.lyr':'字','pop.lyrPh':'输入这个音的字，回车到下一个','pop.noLyr':'这个音不配字','pop.ins':'＋ 后面加音','pop.del':'删除',
+  'pop.keys':'键盘：0–7 改音　↑↓ 八度　←→ 换音　/ 时值　. 附点　~ 延音　Enter 改字　Delete 删除　Ctrl+Z 撤销',
+  'ref.title':'原谱对照','ref.pick':'选择图片…','ref.clear':'移除','ref.fit':'适应宽度','ref.hint':'拖动平移，Ctrl+滚轮缩放',
+  'ref.empty':'把原谱图片拖进来，或点“选择图片…”（好几页可以一起选）。图片只存在这台设备上，不会放进分享的文件。',
+  'ref.big':'图片太大存不下，关闭页面后要重新选择','ref.added':'已放进原谱对照','guide.ref':'🖼 选上原谱图片（改谱时对照，可选）',
+  'toast.undo':'已撤销','toast.noUndo':'没有可以撤销的了',
+  'ed.syntax':'歌曲文件的写法',
+  'ed.note':'改动会实时显示，并自动保存在这台设备的浏览器里；要分享给别人，请点“下载 HTML”。',
+  'ed.syntaxText':
+`一首歌 = 开头的歌曲信息 + 几个段落。每一行“谱:”是一句歌词的旋律，下面紧跟着这一句的歌词（和译文）。
+
+标题: 走向新时代
+编号: 982                      ← 诗歌本里的编号，可以不写
+调号: 1=A      拍号: 4/4
+顺序: 主歌 副歌1 副歌2          ← 实际唱的顺序，段落可以随意重复、调换
+
+[主歌]                          ← 段落名自己取：主歌、副歌、桥段……
+谱: 3 5 5 - | (3 2_ 1_) 1 - | 2 2 (3_ 2_) (1_ 6,_) | 5, - - - |
+词: 耶和华眷顾，走向新时代，      ← 一行谱配一整句歌词
+谱: (6, 1) 1. 2_ | (3 5_ 6_) 5 - | 3 3 (3_ 2_) 1 | 2 - - - |
+词: 感恩的眼泪止不住地流。
+
+[副歌]
+谱: 1' 1' 1' (1'_ 2'_) | 3' - - - | 2' 2' 1' 6 | 5 - - - |
+词: 人生岁月中，充满主的爱；
+谱: 5_ 6 6_ 6 1' | (6 5) 3 - |
+词: 耶和华眷顾我们，
+1谱: 6 5 3 (2_ 1_) | 2 - - - |       ← 第一结尾：只在第 1 遍唱
+词: 走向新时代。
+2谱: 6 5 3 2 | 1 - - - ||            ← 第二结尾：只在第 2 遍唱
+词: 走向新时代。
+
+好几节歌词共用一行谱：写成 1: 2: 3:，译文写 1译: 2译:，“顺序”里写 主歌1 主歌2
+  谱: [Eb]1. 5,_ 5, 1 | [Bb]2. 5,_ 5, 2 |
+  1: 榮耀異象，我已看見：
+  1译: Ho visto la visione gloriosa:
+  2: 天上人間有一生活：
+
+谱的写法
+  1–7 是音，0 是休止      5, 低八度（下加点）     1' 高八度（上加点）
+  3_ 八分（一条下划线）    3__ 十六分             2. 附点      - 延长一拍
+  7~ 7  延音线（同一个音连着，后一个音不配字）
+  (3_ 2_)  圆滑线：括号里的几个音只唱一个字
+  [Eb] 和弦，写在音的前面    | 小节线    || 终止线
+歌词：一个汉字配一个音，标点自动跟在前一个字后面；_ 表示这个音不配新字；{Amen} 几个字母算一个音。
+
+弱起（一句的第一个字落在上一个小节里）
+  从弱起音开始写这一句；上一行写到这一句结束为止，末尾不写 |，两行合起来是一个完整的小节：
+  谱: 5, 6, 7, 2 | 1 - -          词: 敬拜讚美你。
+  谱: 5,_ 5,_ | 5 - 3 2 | 1 -     词: 哈利路亞，讚美，
+  段落从它的第一个字开始，弱起音也算这一段的。
+
+“顺序”里还可以写
+  1=F          从这里起转到 F 调，调号和和弦跟着变
+  副歌:末      只唱副歌最后一行；副歌:4 第 4 行；副歌2:3-4 第 2 遍的第 3 到 4 行
+
+以 # 开头的行是注释。“译:”也可以写成“it:”。旧写法（[旋律:主歌] [歌词:主歌1]）也能用。`,
+  'guide.title':'我要打谱：用 AI 把简谱图片变成歌曲文件',
+  'guide.s1':'点下面的“复制提示词”。',
+  'guide.s2':'打开 ChatGPT、Claude 或 Gemini，开一个新对话：粘贴提示词，再上传简谱图片（好几页就按顺序都传上）。手上如果有歌词或意大利语译文的文字，也一起贴进去，AI 会以它为准。',
+  'guide.s3':'AI 会回复一个代码框，里面以“标题:”开头。点代码框右上角的复制按钮，或者全部选中复制。',
+  'guide.s4':'把复制的内容粘贴到最下面的框里，点“放进改谱”，画面会立刻显示这首歌。',
+  'guide.s5':'改谱窗口上方如果出现黄色提示，说明有小节拍数或歌词字数对不上。可以对照原谱自己改，也可以点“把检查结果复制给 AI”，贴回同一个对话让 AI 改正，再重复第 3、4 步。',
+  'guide.s6':'满意后点“下载 HTML”，就得到一个可以投影、可以分享的歌曲文件。',
+  'guide.tip':'小提示：图片拍得越清楚、越正，AI 认得越准；一页谱拍一张，不要把几页拍在同一张里。',
+  'guide.optTr':'让 AI 顺便把歌词翻译成意大利语（AI 的翻译只是草稿，需要有人校对）',
+  'guide.copyPrompt':'复制提示词','guide.promptLabel':'提示词内容（不用改，直接复制）',
+  'guide.pasteLabel':'把 AI 回复的内容粘贴到这里：','guide.use':'放进改谱',
+  'guide.empty':'还没有粘贴内容','guide.bad':'没找到歌曲内容：请确认粘贴的是 AI 回复里以“标题:”开头的那一段','guide.loaded':'已放进改谱：{title}',
+  'ai.trAddon':'另外（这一条优先于上面“不要自己翻译”的规定）：我没有现成的意大利语译文。请你把每一行歌词翻译成意大利语（意思准确、语句自然、适合投影阅读），按上面的规则写成 1译: / 译: 行，加上“标题译文:”，并在文件最前面加一行注释：# 意大利语译文由 AI 翻译，需要校对。',
+  'ai.fix':'下面是投影软件对这份歌曲文本的检查结果。请对照原图逐条修正，然后输出完整的修正版（同样只输出一个代码块）：',
+  'help.title':'操作说明','help.foot':'把歌曲 .txt 或背景图片拖进窗口即可。按任意键关闭。',
+  'help.tapR.k':'点屏幕右侧 · 向左滑','help.tapR':'下一页','help.tapL.k':'点屏幕左侧 · 向右滑','help.tapL':'上一页','help.tapM.k':'点屏幕中间','help.tapM':'显示 / 隐藏操作栏',
+  'help.next':'下一页（翻页笔可直接用）','help.prev':'上一页','help.verse':'跳到第几节','help.homeEnd':'第一页 / 最后一页',
+  'help.zoom':'整体放大 / 缩小','help.fit':'放到最大（页数不变）','help.note':'简谱放大 / 缩小','help.lyr':'歌词放大 / 缩小',
+  'help.chord':'和弦放大 / 缩小','help.tr':'译文放大 / 缩小','help.key':'升半音 / 降半音 / 还原原调（和弦跟着变）',
+  'help.chords':'显示 / 隐藏和弦','help.showTr':'显示 / 隐藏译文','help.ghost':'打开 / 关闭下一页预告','help.theme':'切换配色方案',
+  'help.full':'全屏','help.black':'黑屏 / 恢复','help.windows':'显示设置 / 改谱窗口','help.lang':'切换界面语言（中文 / Italiano）',
+  'help.reset':'恢复默认大小','help.export':'下载 HTML（可直接分享）',
+  'verse.n':'第{n}遍','verse.default':'',
+  'warn.ok':'✓ 每小节拍数、每行歌词字数都对得上。','warn.count':'发现 {n} 处需要核对：',
+  'warn.token':'文本第 {ln} 行：看不懂「{tok}」',
+  'warn.beats':'[{block}] {snip} 这一句的第 {m} 小节（{notes}）：{dur} 拍，应为 {beats} 拍，{diff}',
+  'warn.beatsCont':'[{block}] {prev} 末尾和 {snip} 开头合成的那一小节（{notes}）：{dur} 拍，应为 {beats} 拍，{diff}',
+  'warn.tipBlank':'字比音少？某个音不唱新字（拖长音、换气后的空拍）时，在歌词里那个位置写一个 _ 占位，例如“耶和_华”。点右边按钮复制：',
+  'warn.tipSlur':'字比音多？如果是一个字连着唱好几个音，用圆括号把这几个音括起来（圆滑线），例如 (3_ 2_)。点右边按钮复制：',
+  'warn.copySym':'复制',
+  'warn.short':'少了 {n} 拍','warn.long':'多了 {n} 拍','warn.fewer':'少 {n} 个字','warn.more':'多 {n} 个字',
+  'warn.lineSyl':'[{block}]{verse} {snip}：写了 {have} 个字，这一句要唱 {need} 个音，{diff}',
+  'warn.noLyr':'[{block}]{verse} {snip} 这一句没有歌词',
+  'warn.noMelYet':'文本第 {ln} 行：这一行前面还没有“谱:”',
+  'warn.sectionSyl':'[歌词:{name}] 有 {have} 个字，旋律需要 {need} 个字',
+  'warn.trLines':'[翻译:{name}] 有 {have} 行，旋律有 {need} 行（一行对一行，没有译文的行写 _）',
+  'warn.noSection':'“顺序”里的「{name}」找不到对应的段落',
+  'warn.needPass':'段落「{block}」分了第1、2遍（1谱/2谱），“顺序”里请写成 {block}1、{block}2（「{name}」先按第1遍显示）',
+  'empty':'还没有歌曲。\n把歌曲 .txt 文件拖进这个窗口，或者用 AI 把简谱图片变成歌曲：',
+  'toast.help':'鼠标移到屏幕下方显示操作栏 · 按 H 查看快捷键','toast.helpTouch':'点屏幕左右两侧翻页，点中间显示操作栏',
+  'toast.size':'{what}大小 {v}','toast.zoom':'整体缩放 {v}%',
+  'toast.fit':'已放到最大：{v}%','what.note':'简谱','what.lyr':'歌词','what.chord':'和弦','what.trSize':'译文',
+  'toast.chordsOn':'显示和弦','toast.chordsOff':'隐藏和弦','toast.noChords':'这首歌没有标和弦',
+  'toast.trOn':'显示译文','toast.trOff':'隐藏译文','toast.noTr':'这首歌还没有译文',
+  'toast.ghostOn':'下一页预告：打开','toast.ghostOff':'下一页预告：关闭','toast.theme':'配色：{name}',
+  'toast.key':'调号 {key}（{desc}）','toast.keyOrig':'已还原原调 {key}','toast.resetSize':'已恢复默认大小和间距',
+  'toast.bgSet':'已设置背景图片。要分享给别人，请点“下载 HTML”','toast.bgBig':'已设置背景图片（太大，没能存进浏览器；点“下载 HTML”就能存进文件）',
+  'toast.bgBad':'这个文件打不开，换一张图片试试','toast.bgClear':'已移除背景图片',
+  'toast.export':'已下载 {name}.html（{kb} KB），歌曲、背景图和设置都在里面','toast.exportEmpty':'还没有歌曲，没有可下载的内容',
+  'toast.exportScript':'歌曲文本里不能出现 <\/script','toast.opened':'已打开 {name}','toast.restored':'已恢复你上次的修改',
+  'toast.reverted':'已恢复原始版本','toast.local':'已回到文件自带的设置','toast.noVerse':'没有第{n}节','toast.lang':'界面语言：中文',
+  'toast.copied':'已复制，去 AI 那里粘贴吧','toast.copyFail':'没能自动复制，请在框里全选后手动复制','toast.noWarn':'没有需要修改的地方',
+  'confirm.revert':'放弃所有修改，恢复到原始版本？','confirm.local':'丢掉在这台设备上做的调整（大小、颜色、背景图、调号），回到文件自带的设置？',
+  'untitled':'（未命名）'
+},
+it:{
+  'drop':'Rilascia per aprire (file .txt del canto o immagine di sfondo)',
+  'bar.prev':'Pagina precedente (←)','bar.next':'Pagina successiva (→)','bar.zoom':'Tutto','bar.fit':'Ingrandisci al massimo (M)','bar.note':'Note','bar.lyr':'Testo',
+  'bar.tr':'Traduz.','bar.chord':'Accordi','bar.settings':'Impostazioni','bar.editor':'Spartito','bar.full':'Schermo intero',
+  'set.title':'Impostazioni','win.collapse':'Comprimi / espandi','win.close':'Chiudi',
+  'sec.share':'Salva e condividi','btn.export':'Scarica HTML (da condividere)','btn.resetLocal':'Torna alle impostazioni del file',
+  'hint.share':'Le regolazioni fatte qui restano solo su questo dispositivo. «Scarica HTML» crea un nuovo file che contiene canto, sfondo, colori, dimensioni e tonalità: chi lo apre lo vede esattamente così.',
+  'sec.size':'Dimensioni e spaziature','lbl.zoom':'Zoom generale','btn.fit':'Ingrandisci al massimo (stesse pagine)',
+  'hint.fit':'Ingrandisce tutto il più possibile senza aumentare il numero di pagine. Per avere meno righe per pagina e caratteri più grandi, scegli prima «Righe per pagina».',
+  'lbl.note':'Note (numeri)','lbl.lyr':'Testo cinese','lbl.gap':'Spazio tra le righe','lbl.cellPad':'Spazio tra le note','lbl.pad':'Margini laterali',
+  'lbl.rows':'Righe per pagina (righe dello spartito)','opt.rows0':'Automatico: quante ne entrano','opt.rowsN':'Al massimo {n}',
+  'lbl.aspect':'Formato della proiezione','opt.aspect.screen':'Come lo schermo (la finestra mostra la proiezione esatta)','opt.aspect.window':'Riempi la finestra',
+  'btn.resetSize':'Ripristina dimensioni e spaziature',
+  'sec.tr':'Traduzione','lbl.showTr':'Mostra la traduzione','hint.noTr':'(questo canto non ha ancora una traduzione)','lbl.trSize':'Dimensione traduzione','lbl.trPos':'Posizione',
+  'opt.trPos.bottom':'In fondo allo schermo','opt.trPos.under':'Subito sotto le note',
+  'hint.tr':'Nel file del canto scrivi la traduzione sotto ogni riga di note con «译:» oppure «it:» («1译:» per la strofa 1).',
+  'sec.chords':'Accordi e tonalità','lbl.showChords':'Mostra gli accordi','hint.noChords':'(questo canto non ha accordi)','lbl.chord':'Dimensione accordi',
+  'btn.keyDown':'♭ Giù di un semitono','btn.keyUp':'♯ Su di un semitono','btn.keyReset':'Tonalità originale',
+  'key.desc':'originale {orig}, {dir} di {n} semitoni','dir.up':'su','dir.down':'giù','key.isOrig':'Tonalità originale',
+  'hint.key':'I numeri non cambiano: cambia solo «1=…» e gli accordi vengono trasposti. Ogni canto ricorda la sua tonalità.',
+  'sec.colors':'Colori','lbl.theme':'Tema','theme.dark':'Scuro (note bianche, testo giallo)','theme.navy':'Blu notte','theme.mono':'Bianco su nero','theme.light':'Chiaro','theme.custom':'Personalizzato',
+  'col.fg':'Note','col.ly':'Testo','col.tr':'Traduzione','col.ch':'Accordi','col.bg':'Sfondo',
+  'sec.bg':'Immagine di sfondo','btn.pickBg':'Scegli immagine…','btn.clearBg':'Rimuovi','hint.bg':'Puoi anche trascinare un’immagine nella finestra.',
+  'lbl.shade':'Velatura sull’immagine','lbl.shadow':'Ombra sul testo (più leggibile su sfondi movimentati)',
+  'sec.display':'Pagine e visualizzazione','lbl.join':'Frasi brevi sulla stessa riga quando c’è spazio','lbl.ghostOn':'Anteprima della pagina successiva','lbl.ghostAlpha':'Luminosità dell’anteprima',
+  'hint.ghost':'Se attiva, alla fine di ogni pagina compare in trasparenza l’inizio della pagina seguente (lo spazio viene riservato). Tasto G.',
+  'lbl.nav':'Elenco delle sezioni in basso','lbl.punct':'Mostra la punteggiatura','sec.jump':'Vai a','jump.title':'Titolo',
+  'ed.title':'Spartito','btn.transcribe':'Trascrivi uno spartito','hint.transcribe':'Con l’AI, da foto a file del canto',
+  'btn.copyWarn':'Copia i controlli per l’AI','btn.downloadTxt':'Scarica il testo .txt','btn.openTxt':'Apri file del canto…','btn.revert':'Ripristina l’originale',
+  'ed.dock':'Aggancia a sinistra / finestra mobile','ed.undo':'↶ Annulla','ed.ref':'🖼 Spartito originale',
+  'ed.tip':'<b>Clicca una nota</b> sullo schermo per cambiarne altezza, durata e sillaba. <i style="background:rgba(255,70,70,.3)">Riquadro rosso</i>: tempi sbagliati; <i style="background:rgba(255,150,40,.3)">fondo arancione</i>: sillabe sbagliate. Clicca un avviso per andarci. Lo schermo segue la riga dove si trova il cursore.',
+  'pop.meas':'Battuta {m} · {dur} / {beats} tempi','pop.measSplit':'Battuta divisa tra due frasi · in tutto {dur} / {beats} tempi','pop.pitch':'Nota','pop.oct':'Ottava','pop.low':'↓ bassa','pop.high':'alta ↑',
+  'pop.dur':'Durata','pop.q':'semiminima','pop.e':'croma _','pop.s':'semicroma __','pop.dot':'punto .','pop.dash':'Trattini','pop.arc':'Archi','pop.tie':'valore ~',
+  'pop.lyr':'Sillaba','pop.lyrPh':'Scrivi la sillaba, Invio per la nota dopo','pop.noLyr':'Questa nota non ha sillaba','pop.ins':'＋ nota dopo','pop.del':'Elimina',
+  'pop.keys':'Tastiera: 0–7 nota  ↑↓ ottava  ←→ nota vicina  / durata  . punto  ~ legatura  Invio sillaba  Canc elimina  Ctrl+Z annulla',
+  'ref.title':'Spartito originale','ref.pick':'Scegli immagini…','ref.clear':'Rimuovi','ref.fit':'Adatta','ref.hint':'Trascina per spostare, Ctrl+rotella per lo zoom',
+  'ref.empty':'Trascina qui le foto dello spartito o premi «Scegli immagini…» (anche più pagine). Restano solo su questo dispositivo e non finiscono nel file condiviso.',
+  'ref.big':'Immagine troppo grande da salvare: chiudendo la pagina andrà scelta di nuovo','ref.added':'Aggiunta allo spartito originale','guide.ref':'🖼 Scegli anche le foto dello spartito (per il confronto, facoltativo)',
+  'toast.undo':'Annullato','toast.noUndo':'Niente da annullare',
+  'ed.syntax':'Come si scrive il file del canto',
+  'ed.note':'Le modifiche si vedono subito e restano in questo browser. Per condividerle usa «Scarica HTML».',
+  'ed.syntaxText':
+`Un canto = intestazione + alcune sezioni. Ogni riga «谱:» è la melodia di una frase del testo; subito sotto ci sono il testo (e la traduzione) di quella frase.
+
+标题: 走向新时代                 (titolo)
+编号: 982                       (numero nell'innario, facoltativo)
+调号: 1=A      拍号: 4/4        (tonalità, tempo)
+顺序: 主歌 副歌1 副歌2           (ordine in cui si canta: le sezioni si possono ripetere e riordinare)
+
+[主歌]                          ← nome della sezione: 主歌 strofa, 副歌 ritornello, 桥段 ponte…
+谱: 3 5 5 - | (3 2_ 1_) 1 - | 2 2 (3_ 2_) (1_ 6,_) | 5, - - - |
+词: 耶和华眷顾，走向新时代，      ← una riga di note = una frase intera del testo
+谱: (6, 1) 1. 2_ | (3 5_ 6_) 5 - | 3 3 (3_ 2_) 1 | 2 - - - |
+词: 感恩的眼泪止不住地流。
+
+[副歌]
+谱: 1' 1' 1' (1'_ 2'_) | 3' - - - | 2' 2' 1' 6 | 5 - - - |
+词: 人生岁月中，充满主的爱；
+谱: 5_ 6 6_ 6 1' | (6 5) 3 - |
+词: 耶和华眷顾我们，
+1谱: 6 5 3 (2_ 1_) | 2 - - - |       ← prima volta: solo al 1º giro
+词: 走向新时代。
+2谱: 6 5 3 2 | 1 - - - ||            ← seconda volta: solo al 2º giro
+词: 走向新时代。
+
+Più strofe sulla stessa riga di note: 1: 2: 3:, traduzioni 1译: 2译:, e in «顺序» 主歌1 主歌2
+  谱: [Eb]1. 5,_ 5, 1 | [Bb]2. 5,_ 5, 2 |
+  1: 榮耀異象，我已看見：
+  1译: Ho visto la visione gloriosa:
+  2: 天上人間有一生活：
+
+Note
+  1–7 note, 0 pausa          5, ottava bassa (punto sotto)    1' ottava alta (punto sopra)
+  3_ croma (una lineetta)    3__ semicroma     2. punto     - prolunga di un tempo
+  7~ 7  legatura di valore (stessa nota; la seconda non ha sillaba)
+  (3_ 2_)  legatura: le note tra parentesi hanno una sola sillaba
+  [Eb] accordo, prima della nota     | stanghetta     || doppia stanghetta finale
+Testo: un carattere cinese per nota; la punteggiatura si attacca al carattere precedente;
+  _ = nota senza sillaba nuova; {Amen} = più lettere su una nota.
+
+Levare (la prima sillaba della frase cade nella battuta prima)
+  La frase comincia dalla nota in levare; la riga precedente finisce con la sua frase, senza | finale, e le due righe insieme fanno una battuta intera:
+  谱: 5, 6, 7, 2 | 1 - -          词: 敬拜讚美你。
+  谱: 5,_ 5,_ | 5 - 3 2 | 1 -     词: 哈利路亞，讚美，
+  Una sezione comincia dal suo primo carattere, levare compreso.
+
+In «顺序» si può scrivere anche
+  1=F          da qui si passa in Fa (tonalità e accordi cambiano)
+  副歌:末      solo l'ultima riga del ritornello; 副歌:4 la 4ª riga; 副歌2:3-4 righe 3–4 della 2ª volta
+
+Le righe che iniziano con # sono commenti. Al posto di «译:» si può scrivere «it:».`,
+  'guide.title':'Trascrivere uno spartito con l’AI',
+  'guide.s1':'Premi «Copia il prompt» qui sotto.',
+  'guide.s2':'Apri ChatGPT, Claude o Gemini e inizia una nuova chat: incolla il prompt e allega le foto dello spartito (se sono più pagine, tutte e in ordine). Se hai il testo o la traduzione italiana già scritti, incollali nello stesso messaggio: l’AI li userà come riferimento.',
+  'guide.s3':'L’AI risponde con un blocco di codice che inizia con «标题:». Copialo con il pulsante di copia del blocco, oppure selezionalo tutto.',
+  'guide.s4':'Incollalo nel riquadro in fondo e premi «Metti nello spartito»: il canto appare subito.',
+  'guide.s5':'Se in alto nella finestra «Spartito» compare un avviso giallo, alcune battute o sillabe non tornano. Puoi correggere a mano guardando l’originale, oppure premere «Copia i controlli per l’AI», incollarli nella stessa chat e ripetere i passi 3 e 4.',
+  'guide.s6':'Quando va bene, premi «Scarica HTML»: ottieni un file da proiettare e condividere.',
+  'guide.tip':'Consiglio: foto nitide e dritte vengono lette meglio; una foto per pagina, non più pagine nella stessa foto.',
+  'guide.optTr':'Chiedi all’AI di tradurre anche il testo in italiano (è una bozza: va rivista)',
+  'guide.copyPrompt':'Copia il prompt','guide.promptLabel':'Testo del prompt (non serve modificarlo)',
+  'guide.pasteLabel':'Incolla qui la risposta dell’AI:','guide.use':'Metti nello spartito',
+  'guide.empty':'Non hai ancora incollato nulla','guide.bad':'Non trovo il canto: incolla la parte della risposta che inizia con «标题:»','guide.loaded':'Messo nello spartito: {title}',
+  'ai.trAddon':'Inoltre (questo vale più della regola «non tradurre tu» scritta sopra): non ho una traduzione italiana. Traduci tu ogni riga del testo in italiano (fedele, naturale e adatta alla proiezione), scrivendola nelle righe 1译: / 译: secondo le regole sopra; aggiungi «标题译文:» con il titolo tradotto e metti all’inizio del file il commento: # Traduzione italiana generata dall’AI: da rivedere.',
+  'ai.fix':'Ecco i controlli del programma di proiezione su questo file del canto. Correggi ogni punto guardando l’immagine originale e rispondi con il file completo corretto (sempre un solo blocco di codice):',
+  'help.title':'Comandi','help.foot':'Trascina nella finestra un file .txt o un’immagine. Premi un tasto per chiudere.',
+  'help.tapR.k':'Tocca a destra · scorri a sinistra','help.tapR':'Pagina successiva','help.tapL.k':'Tocca a sinistra · scorri a destra','help.tapL':'Pagina precedente','help.tapM.k':'Tocca al centro','help.tapM':'Mostra / nascondi i comandi',
+  'help.next':'Pagina successiva (va bene anche il telecomando)','help.prev':'Pagina precedente','help.verse':'Vai alla strofa','help.homeEnd':'Prima / ultima pagina',
+  'help.zoom':'Ingrandisci / riduci tutto','help.fit':'Ingrandisci al massimo (stesse pagine)','help.note':'Note più grandi / più piccole','help.lyr':'Testo più grande / più piccolo',
+  'help.chord':'Accordi più grandi / più piccoli','help.tr':'Traduzione più grande / più piccola','help.key':'Su / giù di un semitono / tonalità originale',
+  'help.chords':'Mostra / nascondi accordi','help.showTr':'Mostra / nascondi traduzione','help.ghost':'Anteprima pagina successiva sì / no','help.theme':'Cambia tema',
+  'help.full':'Schermo intero','help.black':'Schermo nero / ripristina','help.windows':'Impostazioni / spartito','help.lang':'Lingua dell’interfaccia (中文 / Italiano)',
+  'help.reset':'Ripristina dimensioni','help.export':'Scarica HTML (da condividere)',
+  'verse.n':' giro {n}','verse.default':'',
+  'warn.ok':'✓ Battute e sillabe tornano tutte.','warn.count':'{n} punti da controllare:',
+  'warn.token':'Riga {ln}: non capisco «{tok}»',
+  'warn.beats':'[{block}] frase {snip}, battuta {m} ({notes}): {dur} tempi invece di {beats}, {diff}',
+  'warn.beatsCont':'[{block}] battuta divisa tra la fine di {prev} e l’inizio di {snip} ({notes}): {dur} tempi invece di {beats}, {diff}',
+  'warn.tipBlank':'Meno sillabe che note? Se una nota non ha una sillaba nuova (nota prolungata, respiro), scrivi _ al suo posto nel testo, per esempio 耶和_华. Copia con il pulsante:',
+  'warn.tipSlur':'Più sillabe che note? Se una sillaba si canta su più note, metti quelle note tra parentesi tonde (legatura), per esempio (3_ 2_). Copia con il pulsante:',
+  'warn.copySym':'Copia',
+  'warn.short':'manca {n}','warn.long':'avanza {n}','warn.fewer':'manca {n} sillaba/e','warn.more':'{n} sillaba/e di troppo',
+  'warn.lineSyl':'[{block}]{verse} {snip}: {have} sillabe, ma la frase ha {need} note cantate, {diff}',
+  'warn.noLyr':'[{block}]{verse} frase {snip}: manca il testo',
+  'warn.noMelYet':'Riga {ln}: prima di questa riga manca «谱:»',
+  'warn.sectionSyl':'[歌词:{name}] ha {have} sillabe, le note ne chiedono {need}',
+  'warn.trLines':'[翻译:{name}] ha {have} righe, le note {need} (una per riga; _ se manca)',
+  'warn.noSection':'In «顺序» la sezione «{name}» non esiste',
+  'warn.needPass':'La sezione «{block}» ha righe per la 1ª e 2ª volta (1谱/2谱): in «顺序» scrivi {block}1, {block}2 («{name}» per ora mostra la 1ª volta)',
+  'empty':'Nessun canto.\nTrascina qui un file .txt del canto, oppure trasforma una foto dello spartito con l’AI:',
+  'toast.help':'Porta il mouse in basso per i comandi · H per le scorciatoie','toast.helpTouch':'Tocca a destra o a sinistra per girare pagina, al centro per i comandi',
+  'toast.size':'{what}: {v}','toast.zoom':'Zoom {v}%',
+  'toast.fit':'Ingrandito al massimo: {v}%','what.note':'Note','what.lyr':'Testo','what.chord':'Accordi','what.trSize':'Traduzione',
+  'toast.chordsOn':'Accordi visibili','toast.chordsOff':'Accordi nascosti','toast.noChords':'Questo canto non ha accordi',
+  'toast.trOn':'Traduzione visibile','toast.trOff':'Traduzione nascosta','toast.noTr':'Questo canto non ha ancora una traduzione',
+  'toast.ghostOn':'Anteprima: accesa','toast.ghostOff':'Anteprima: spenta','toast.theme':'Tema: {name}',
+  'toast.key':'Tonalità {key} ({desc})','toast.keyOrig':'Tonalità originale {key}','toast.resetSize':'Dimensioni ripristinate',
+  'toast.bgSet':'Sfondo impostato. Per condividerlo usa «Scarica HTML»','toast.bgBig':'Sfondo impostato (troppo grande per il browser: salvalo con «Scarica HTML»)',
+  'toast.bgBad':'Impossibile aprire questo file, prova un’altra immagine','toast.bgClear':'Sfondo rimosso',
+  'toast.export':'Scaricato {name}.html ({kb} KB) con canto, sfondo e impostazioni','toast.exportEmpty':'Nessun canto da scaricare',
+  'toast.exportScript':'Il testo del canto non può contenere <\/script','toast.opened':'Aperto {name}','toast.restored':'Ripristinate le tue ultime modifiche',
+  'toast.reverted':'Ripristinato l’originale','toast.local':'Tornato alle impostazioni del file','toast.noVerse':'Non c’è la strofa {n}','toast.lang':'Lingua: Italiano',
+  'toast.copied':'Copiato: ora incollalo nella chat dell’AI','toast.copyFail':'Copia automatica non riuscita: seleziona il testo e copialo a mano','toast.noWarn':'Non c’è niente da correggere',
+  'confirm.revert':'Annullare tutte le modifiche e tornare all’originale?','confirm.local':'Annullare le regolazioni fatte su questo dispositivo (dimensioni, colori, sfondo, tonalità) e tornare alle impostazioni del file?',
+  'untitled':'(senza titolo)'
+}};
+let UI={};try{UI=JSON.parse(localStorage.getItem('jianpu-ui')||'{}')}catch(e){}
+UI.win=UI.win||{};UI.secs=UI.secs||{};
+let LANG=UI.lang||'zh';                      // 默认中文；切换后这台设备会记住
+let uiT;function saveUI(){clearTimeout(uiT);uiT=setTimeout(()=>{try{localStorage.setItem('jianpu-ui',JSON.stringify(UI))}catch(e){}},200)}
+function t(k,p){let s=(I18N[LANG]&&I18N[LANG][k])??I18N.zh[k]??k;if(p)s=s.replace(/\{(\w+)\}/g,(m,x)=>p[x]??'');return s}
+const HELP=[['→ Space PgDn','help.next'],['← PgUp','help.prev'],['1 … 9','help.verse'],['Home / End','help.homeEnd'],
+  ['= / -','help.zoom'],['M','help.fit'],['+ / _','help.note'],['] / [','help.lyr'],['> / <','help.tr'],["' / ;",'help.chord'],
+  ['U / D / O','help.key'],['C','help.chords'],['I','help.showTr'],['G','help.ghost'],['T','help.theme'],['F','help.full'],
+  ['B / .','help.black'],['S / E','help.windows'],['L','help.lang'],['R','help.reset'],['Ctrl+S','help.export']];
+function renderHelp(){
+  const tt=$('#helpTouch');tt.innerHTML='';
+  for(const k of ['tapR','tapL','tapM']){const tr=el('tr');tr.append(el('td',null,t('help.'+k+'.k')),el('td',null,t('help.'+k)));tt.append(tr)}
+  const tb=$('#helpRows');tb.innerHTML='';
+  for(const [keys,k] of HELP){
+    const tr=el('tr'),a=el('td');
+    keys.split(' ').forEach(x=>{if(x==='/'||x==='…')a.append(' '+x+' ');else a.append(el('kbd',null,x))});
+    tr.append(a,el('td',null,t(k)));tb.append(tr);
+  }
+}
+function applyI18n(){
+  document.documentElement.lang=LANG;
+  $$('[data-i18n]').forEach(e=>e.textContent=t(e.dataset.i18n));
+  $$('[data-i18n-title]').forEach(e=>e.title=t(e.dataset.i18nTitle));
+  $$('[data-i18n-html]').forEach(e=>e.innerHTML=t(e.dataset.i18nHtml));   // 只用于自己写的界面文字
+  $$('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.lang===LANG));
+  $$('#sRows option').forEach(o=>o.textContent=o.value==='0'?t('opt.rows0'):t('opt.rowsN',{n:o.value}));
+  renderHelp();updatePrompt();
+}
+function setLang(l){
+  LANG=l;UI.lang=l;saveUI();applyI18n();
+  if(song){renderWarn();renderJump();updateSongUI();show(cur)}else showEmpty();
+  syncControls();toast(t('toast.lang'));
+}
+
+/* ======================= 设置 ======================= */
+const THEMES={
+  dark:{bg:'#000000',fg:'#f2f2f2',ly:'#ffd66b',ch:'#8fb8ff',tr:'#e8e8e8'},
+  navy:{bg:'#0b1a33',fg:'#ffffff',ly:'#ffe08a',ch:'#9cc3ff',tr:'#dfe8ff'},
+  mono:{bg:'#000000',fg:'#ffffff',ly:'#ffffff',ch:'#bbbbbb',tr:'#ffffff'},
+  light:{bg:'#fffdf6',fg:'#141414',ly:'#0b2e80',ch:'#a04a00',tr:'#3a3a3a'},
+};
+// 大小都以“画布短边的百分比”为单位；间距默认压到最小，一页能放更多看得清的内容
+const DEF={zoom:1,note:7,lyr:6,gap:1,cellPad:.06,pad:1,chord:3,trSize:3.4,
+  chords:false,punct:true,maxRows:0,aspect:'screen',theme:'dark',...THEMES.dark,
+  showTr:true,trPos:'bottom',shade:.55,shadow:false,ghostOn:true,ghost:.3,nav:true,joinLines:true};
+const SIZE_KEYS=['zoom','note','lyr','gap','cellPad','pad','chord','trSize'];
+// 设置来源（后者覆盖前者）：默认值 → 文件自带的设置 → 本机在这个文件上做过的调整
+const EMB_TEXT=$('#song-data').textContent.replace(/^\s*\n/,'').replace(/\n$/,'');
+const EMB_CFG_RAW=$('#song-config').textContent.trim();
+let CFG={};try{CFG=EMB_CFG_RAW?JSON.parse(EMB_CFG_RAW):{}}catch(e){}
+const LOCAL_KEY='jianpu-local:'+hash(EMB_TEXT+'\u0000'+EMB_CFG_RAW);
+let LS={};try{LS=JSON.parse(localStorage.getItem(LOCAL_KEY)||'{}')}catch(e){}
+function saveL(){try{localStorage.setItem(LOCAL_KEY,JSON.stringify(LS));return true}catch(e){return false}}
+let S,bgData;
+function initS(){
+  S=Object.assign({},DEF,CFG.settings||{},LS.settings||{});
+  if(THEMES[S.theme]&&!S.custom) Object.assign(S,THEMES[S.theme]);
+  if(!(S.ghost>0)) S.ghost=DEF.ghost;                     // 旧版本用 0 表示关闭
+  bgData=LS.bg!=null?LS.bg:(CFG.bg||'');
+}
+initS();
+function baseS(){const b=Object.assign({},DEF,CFG.settings||{});if(THEMES[b.theme]&&!b.custom)Object.assign(b,THEMES[b.theme]);return b}
+// 只存和文件自带设置不同的部分；拖动滑块时延后写入，避免卡顿
+let saveT;function saveS(){clearTimeout(saveT);saveT=setTimeout(()=>{const b=baseS(),d={};for(const k in S)if(S[k]!==b[k])d[k]=S[k];LS.settings=d;saveL()},300)}
+
+/* ======================= 画布：比例跟随显示器，窗口里看到的就是全屏投影的样子 ======================= */
+let U=9,UW=16;
+function aspectRatio(){
+  switch(S.aspect){
+    case '16:9':return 16/9;case '16:10':return 1.6;case '4:3':return 4/3;case 'window':return 0;
+    default:{
+      if(COARSE) return 0;                                        // 手机平板没有另接投影：直接铺满
+      let r=screen.width>0&&screen.height>0?screen.width/screen.height:16/9;
+      if((r>1)!==(innerWidth>innerHeight)) r=1/r;                 // 屏幕横竖和窗口不一致时跟着窗口转
+      return r;
+    }
+  }
+}
+function fitStage(){
+  const b=document.body.classList,ed=$('#editor').classList.contains('open'),nar=innerWidth<720;
+  EDITING=ed;b.toggle('editing',ed);b.toggle('dock',ed&&!nar&&!UI.edFloat);
+  // 改谱时：电脑上编辑窗口停在左边，画面放在右边；手机上画面在上、编辑在下
+  let ax=0,ay=0,aw=innerWidth,ah=innerHeight;
+  if(b.contains('dock')){const ew=$('#editor').offsetWidth;ax=ew;aw=innerWidth-ew}
+  else if(ed&&nar)ah=Math.round(innerHeight*.42);
+  const ar=aspectRatio();let w=aw,h=ah;
+  if(ar){if(w/h>ar)w=h*ar;else h=w/ar}
+  const st=$('#stage').style;
+  st.width=w+'px';st.height=h+'px';st.left=ax+(aw-w)/2+'px';st.top=ay+(ah-h)/2+'px';
+  U=Math.min(w,h)/100;UW=w/100;                                  // 竖屏时按宽度算，字不会大到一行只放一个小节
+  document.body.classList.toggle('narrow',innerWidth<720);
+}
+function applyVars(){
+  const r=document.documentElement.style,z=S.zoom,px=v=>v.toFixed(2)+'px';
+  r.setProperty('--u',px(U));r.setProperty('--uw',px(UW));
+  r.setProperty('--note',px(S.note*z*U));r.setProperty('--lyr',px(S.lyr*z*U));r.setProperty('--gap',px(S.gap*z*U));
+  r.setProperty('--chord',px(S.chord*z*U));r.setProperty('--trs',px(S.trSize*z*U));r.setProperty('--pad',px(S.pad*UW));
+  r.setProperty('--cellpad',S.cellPad);r.setProperty('--ghost',S.ghost);r.setProperty('--z',S.zoom);
+  for(const k of ['bg','fg','ly','ch','tr']) r.setProperty('--'+k,S[k]);
+}
+function applyS(){
+  applyVars();
+  const b=document.body.classList;
+  b.toggle('chords',!!S.chords);b.toggle('nopunct',!S.punct);b.toggle('shadow',!!S.shadow);b.toggle('nav',!!S.nav);
+  b.toggle('showtr',!!S.showTr);b.toggle('tr-under',S.trPos==='under');
+  $('#bgimg').style.backgroundImage=bgData?`url("${bgData}")`:'none';
+  $('#shade').style.opacity=bgData?S.shade:1;
+  $('#bgthumb').style.backgroundImage=bgData?`url("${bgData}")`:'none';
+  syncControls();
+}
+function syncControls(){
+  const act=document.activeElement;
+  const rng=(id,val,txt)=>{const e=$('#r'+id);if(e!==act)e.value=val;$('#v'+id).textContent=txt};
+  const pct=v=>Math.round(v*100)+'%';
+  rng('Zoom',S.zoom,pct(S.zoom));rng('Note',S.note,S.note.toFixed(2));rng('Lyr',S.lyr,S.lyr.toFixed(2));
+  rng('Gap',S.gap,S.gap.toFixed(2));rng('CellPad',S.cellPad,pct(S.cellPad));rng('Pad',S.pad,S.pad.toFixed(2));
+  rng('Chord',S.chord,S.chord.toFixed(2));rng('Tr',S.trSize,S.trSize.toFixed(2));
+  rng('Shade',S.shade,pct(S.shade));rng('Ghost',S.ghost,pct(S.ghost));
+  $('#rGhost').disabled=!S.ghostOn;
+  $('#sRows').value=String(S.maxRows);$('#sAspect').value=S.aspect;$('#sTheme').value=S.theme;$('#sTrPos').value=S.trPos;
+  for(const [id,k] of [['kFg','fg'],['kLy','ly'],['kCh','ch'],['kTr','tr'],['kBg','bg']]) if($('#'+id)!==act)$('#'+id).value=S[k];
+  $('#cChords').checked=!!S.chords;$('#cPunct').checked=!!S.punct;$('#cShadow').checked=!!S.shadow;$('#cNav').checked=!!S.nav;
+  $('#cTr').checked=!!S.showTr;$('#cGhost').checked=!!S.ghostOn;$('#cJoin').checked=S.joinLines!==false;
+}
+// 拖滑块时：颜色/大小马上生效，重新分页合并到下一帧做一次
+let relRAF=0;function scheduleRelayout(){if(relRAF)return;relRAF=requestAnimationFrame(()=>{relRAF=0;relayout()})}
+function setS(patch,msg,layout=true){Object.assign(S,patch);saveS();applyS();if(layout)scheduleRelayout();if(msg)toast(msg)}
+
+/* ======================= 解析歌曲文本 ======================= */
+const META={title:['标题','標題','title','titolo'],titleTr:['标题译文','標題譯文','译名','譯名','title_tr','titolo_it'],no:['编号','編號','no','numero'],
+  key:['调号','調號','key','tonalità'],time:['拍号','拍號','time','tempo'],order:['顺序','順序','order','ordine']};
+function meta(sg,k){for(const n of META[k]) if(sg.meta[n]!=null) return sg.meta[n];return ''}
+const W_=(sg,k,p)=>sg.warn.push({k,p});
+
+// 支持两种写法：谱面式（[主歌] 下面 谱:/1:/1译:）和旧写法（[旋律:主歌] [歌词:主歌1] [翻译:主歌1]）
+function parseSong(text){
+  const sg={meta:{},blocks:{},blockOrder:[],mel:{},lyr:{},tr:{},order:[],warn:[]};
+  let cur=null,lastPh=null;
+  text.replace(/\r/g,'').split('\n').forEach((raw,i)=>{
+    const ln=i+1,line=raw.trim();
+    if(!line||line.startsWith('#')) return;
+    let m=line.match(/^\[(旋律|歌词|歌詞|翻译|翻譯|译文|譯文|意大利语|意大利文|Italiano)\s*[:：]\s*(.+?)\]$/i);
+    if(m){
+      const type=m[1]==='旋律'?'mel':/^(歌词|歌詞)$/.test(m[1])?'lyr':'tr';
+      cur={kind:type,name:m[2].trim()};
+      if(type==='mel')sg.mel[cur.name]=[];else if(type==='tr')sg.tr[cur.name]=[];else sg.lyr[cur.name]='';
+      return;
+    }
+    m=line.match(/^\[([^\]:：]+)\]$/);
+    if(m){
+      cur={kind:'block',name:m[1].trim()};lastPh=null;
+      if(!sg.blocks[cur.name]){sg.blocks[cur.name]={phrases:[]};sg.blockOrder.push(cur.name)}
+      return;
+    }
+    if(!cur){m=line.match(/^([^:：\[]+)[:：]\s*(.*)$/);if(m)sg.meta[m[1].trim()]=m[2].trim();return}
+    if(cur.kind==='mel'){sg.mel[cur.name].push(parsePhrase(line,ln,sg));return}
+    if(cur.kind==='lyr'){sg.lyr[cur.name]+=line+'\n';return}
+    if(cur.kind==='tr'){sg.tr[cur.name].push(line==='_'?'':line);return}
+    // 谱面式段落
+    let kind=null,verse='',body=line,passes=null;
+    const pm=line.match(/^([^\s:：]{1,12})\s*[:：]\s?(.*)$/);
+    if(pm){
+      const p=pm[1].toLowerCase();
+      // 1谱: / 2谱: / 1,2谱:（也可写 谱1:）= 只在第几遍唱的谱行（第一、第二结尾）
+      const pv=p.match(/^(\d+(?:[,，、]\d+)*)?(谱|譜|旋律|melodia|m)(\d+(?:[,，、]\d+)*)?$/);
+      if(pv){kind='mel';const n=pv[1]||pv[3];if(n)passes=n.split(/[,，、]/)}
+      else if(/^(词|詞|歌词|歌詞|testo)$/.test(p))kind='lyr';
+      else if(/^(译|譯|翻译|翻譯|译文|譯文|traduzione|it|tr)$/.test(p))kind='tr';
+      else{const vm=p.match(/^(\d+)(译|譯|it|tr)?$/);if(vm){kind=vm[2]?'tr':'lyr';verse=vm[1]}}
+      if(kind)body=pm[2].trim();
+    }
+    if(!kind) kind=looksLikeMelody(line)?'mel':'lyr';
+    const blk=sg.blocks[cur.name];
+    if(kind==='mel'){lastPh=parsePhrase(body,ln,sg);lastPh.key=pm?pm[1]:null;lastPh.lyr={};lastPh.tr={};lastPh.passes=passes;lastPh.idx=blk.phrases.length;blk.phrases.push(lastPh);return}
+    if(!lastPh){W_(sg,'warn.noMelYet',{ln});return}
+    if(kind==='lyr') lastPh.lyr[verse]=lastPh.lyr[verse]?{text:lastPh.lyr[verse].text+body,ln:lastPh.lyr[verse].ln,multi:true}:{text:body,ln};
+    else lastPh.tr[verse]=(lastPh.tr[verse]?lastPh.tr[verse]+' ':'')+(body==='_'?'':body);
+  });
+  const ord=meta(sg,'order');
+  if(ord) sg.order=ord.split(/[\s,，、]+/).filter(Boolean);
+  else if(sg.blockOrder.length){
+    for(const b of sg.blockOrder){
+      const vs=new Set();sg.blocks[b].phrases.forEach(p=>Object.keys(p.lyr).forEach(v=>vs.add(v)));
+      const nums=[...vs].filter(v=>v).sort((a,c)=>a-c);
+      if(nums.length) nums.forEach(n=>sg.order.push(b+n));else sg.order.push(b);
+    }
+  }else sg.order=Object.keys(sg.lyr).length?Object.keys(sg.lyr):Object.keys(sg.mel);
+  checkDurations(sg);
+  return sg;
+}
+function looksLikeMelody(line){const s=line.replace(/\[[^\]]*\]/g,'');return /[0-7]/.test(s)&&/^[\s0-7',_.~()\-|‖:]+$/.test(s)}
+
+function parsePhrase(line,ln,sg){
+  // 反复记号 |: :| 当作普通小节线
+  line=line.replace(/[:：]+\s*(\|\|?|‖)/g,'$1').replace(/(\|\|?|‖)\s*[:：]+/g,'$1')
+    .replace(/～/g,'~').replace(/~(?=[^\s)|‖])/g,'~ ')        // 1~1 → 1~ 1（漏了空格也能认）
+    .replace(/\((\[[^\]]*\])/g,'$1(');                       // ([C]2 → [C](2
+  const toks=line.replace(/\|\|/g,' ‖ ').replace(/\|/g,' | ').split(/\s+/).filter(Boolean);
+  const measures=[];let m={cells:[],end:''},pend=null;
+  for(let tk of toks){
+    if(tk==='|'||tk==='‖'){const end=tk==='|'?'|':'||';
+      if(m.cells.length){m.end=end;measures.push(m);m={cells:[],end:''}}
+      else if(measures.length&&end==='||')measures[measures.length-1].end='||';
+      continue}
+    let chord=null;const cm=tk.match(/^\[([^\]]*)\]/);
+    if(cm){chord=cm[1];tk=tk.slice(cm[0].length);if(!tk){pend=chord;continue}}
+    if(pend&&!chord)chord=pend;pend=null;
+    if(tk==='-'||tk==='-~'){m.cells.push({k:'-',chord});
+      // “3 - -~ 3” 这样把延音线写在横线上：算在横线前面那个音上
+      if(tk==='-~'){const all=[...measures.flatMap(x=>x.cells),...m.cells].filter(c=>c.k==='n');if(all.length)all[all.length-1].tie=true}
+      continue}
+    let ss=false,se=false;
+    if(tk[0]==='('){ss=true;tk=tk.slice(1)}
+    if(tk.endsWith(')')){se=true;tk=tk.slice(0,-1)}
+    const nm=tk.match(/^([0-7])([',_.~]*)$/);
+    if(!nm){W_(sg,'warn.token',{ln,tok:tk});continue}
+    const md=nm[2],cnt=c=>md.split(c).length-1;
+    m.cells.push({k:'n',d:nm[1],hi:cnt("'"),lo:cnt(','),ul:cnt('_'),dot:md.includes('.'),tie:md.includes('~'),ss,se,chord});
+  }
+  if(m.cells.length) measures.push(m);
+  measures.forEach(beams);
+  return {measures,ln};
+}
+// 每个音的拍位；同一拍里的下划线连成一条。off：这一小节从第几拍开始（接着上一行的半个小节、或弱起）
+function beams(ms,off=0){
+  let pos=off;
+  for(const c of ms.cells){c.pos=pos;c.gl=c.gr=false;pos+=c.k==='-'?1:Math.pow(.5,c.ul)*(c.dot?1.5:1)}
+  ms.dur=pos-off;
+  let g=null;
+  const close=()=>{if(g){g[0].gl=true;g[g.length-1].gr=true}g=null};
+  for(const c of ms.cells){
+    if(c.k==='n'&&c.ul>0){const beat=Math.floor(c.pos+1e-6);if(g&&g.beat===beat)g.push(c);else{close();g=[c];g.beat=beat}}
+    else close();
+  }
+  close();
+}
+// 一行的“名字”：用这一行的歌词开头，没有歌词就用开头几个音（提示里用，比行号好找）
+function snipOf(ph,v){
+  const L=ph.lyr||{},x=L[v]||L['']||L['1']||Object.values(L)[0];
+  const tx=x?[...x.text.replace(/\s+/g,'')]:null;
+  if(tx&&tx.length)return '“'+(tx.length>12?tx.slice(0,11).join('')+'…':tx.join(''))+'”';
+  const ns=ph.measures.flatMap(m=>m.cells).slice(0,6).map(cellTok).join(' ');
+  return '“'+ns+(ph.measures.flatMap(m=>m.cells).length>6?' …':'')+'”';
+}
+// 拍数检查：按歌词分句时，一个小节可以分在两行（前一行末尾不写 |）。
+// 按每一遍实际唱的顺序把行接起来，半个小节和下一行开头合起来算。
+function checkDurations(sg){
+  const tm=meta(sg,'time').match(/(\d+)\s*\/\s*(\d+)/);
+  if(!tm) return;
+  const beats=+tm[1]*4/+tm[2],eq=(a,b)=>Math.abs(a-b)<1e-6,done=new Set();
+  const all=[...Object.entries(sg.mel),...Object.entries(sg.blocks).map(([n,b])=>[n,b.phrases])];
+  for(const [name,phrases] of all){
+    const ps=[...new Set(phrases.flatMap(p=>p.passes||[]))];
+    for(const v of ps.length?ps:['1']){
+      const seq=phrases.filter(p=>!p.passes||p.passes.includes(v));
+      let carry=0,prev=null;                                                   // prev：上一行没写完的那半个小节
+      seq.forEach((ph,si)=>ph.measures.forEach((ms,mi)=>{
+        const first=si===0&&mi===0,lastM=mi===ph.measures.length-1,lastSec=si===seq.length-1&&lastM,cont=mi===0&&carry>0;
+        beams(ms,cont?carry:first&&ms.dur<beats&&ms.end?beats-ms.dur:0);     // 弱起靠右对齐，接着的半个小节从断开处数
+        const tot=(cont?carry:0)+ms.dur;carry=0;
+        const pv=cont?prev:null;prev=null;
+        ms.tot=tot;if(pv){pv.ms.tot=tot;ms.split=pv.ms.split=true}                       // 分在两行的小节：两半都记下合起来的拍数
+        if(lastM&&!ms.end&&!lastSec&&tot<beats-1e-6){carry=tot;prev={snip:snipOf(ph,v),notes:ms.cells.map(cellTok).join(' '),ms,ln:ph.ln,mi};return}   // 这一小节没写完，接到下一行
+        if(eq(tot,beats))return;
+        if(tot<beats&&((first&&!cont)||lastSec||(lastM&&ph.passes)))return;  // 弱起、段落或结尾的最后一小节
+        const notes=ms.cells.map(cellTok).join(' '),key=pv?name+'|'+pv.notes+'|'+notes:ph.ln+':'+mi;if(done.has(key))return;done.add(key);
+        W_(sg,pv?'warn.beatsCont':'warn.beats',{block:name,snip:snipOf(ph,v),prev:pv&&pv.snip,pln2:pv&&pv.ln,pm2:pv&&pv.mi+1,m:mi+1,notes:pv?pv.notes+' ┆ '+notes:notes,dur:+tot.toFixed(3),beats,ln:ph.ln,
+          diff:{k:tot<beats?'warn.short':'warn.long',n:+Math.abs(beats-tot).toFixed(3)}});
+      }));
+    }
+  }
+}
+function parseLyrics(txt){
+  const out=[],ch=[...(txt||'')];
+  for(let i=0;i<ch.length;i++){
+    const c=ch[i];
+    if(/\s/.test(c)) continue;
+    if(c==='{'){let j=ch.indexOf('}',i);if(j<0)j=ch.length;out.push({t:ch.slice(i+1,j).join(''),p:''});i=j;continue}
+    if(c==='_'){out.push({t:'',p:''});continue}
+    if(/[\p{L}\p{N}]/u.test(c)){out.push({t:c,p:''});continue}
+    if(out.length) out[out.length-1].p+=c;
+  }
+  return out;
+}
+
+/* 段落名称：中文 + 意大利语（底部导航在显示译文时双语） */
+const CN='零一二三四五六七八九十';
+const IT_NAMES={'主歌':'Strofa','副歌':'Ritornello','桥段':'Ponte','橋段':'Ponte','前奏':'Intro','间奏':'Interludio','間奏':'Interludio','尾声':'Finale','尾聲':'Finale','结尾':'Finale','結尾':'Finale'};
+function labelsOf(name){
+  const m=name.match(/^(.*?)\s*(\d+)$/),base=m?m[1]:name,n=m?m[2]:'';
+  const zh=base==='主歌'&&n?'第'+(CN[+n]||n)+'节':name;
+  const it=IT_NAMES[base]?IT_NAMES[base]+(n?' '+n:''):'';
+  return {zh,it};
+}
+function resolveSection(sg,name){
+  if(sg.blocks[name]) return {type:'block',block:name,verse:''};
+  const m=name.match(/^(.*?)\s*(\d+)$/);
+  if(m&&sg.blocks[m[1]]) return {type:'block',block:m[1],verse:m[2]};
+  const melName=sg.mel[name]?name:name.replace(/\s*\d+$/,'');
+  if(sg.mel[melName]) return {type:'old',melName};
+  return null;
+}
+// 按“顺序”把旋律、歌词、译文配在一起；谱面式按行配字，一行出错不会连累后面
+// 顺序里还可以写：1=F（从这里起转调）、副歌:4 / 副歌2:3-4 / 副歌:末（只唱这个段落的某几行）
+const KEYTOK=/^1\s*=\s*([b#♭♯]?)\s*([A-G])\s*([b#♭♯]?)$/;
+const SLICE=/^(.+?)[:：]\s*(\d+|末|last|ultima)(?:\s*[-~～到至]\s*(\d+|末|last|ultima))?$/i;
+function keyPcOf(txt){const m=(txt||'').match(/=\s*([b#♭♯]?)\s*([A-G])\s*([b#♭♯]?)/);return m?mod12(PC[m[2]]+accOf(m[1]||m[3])):null}
+function buildSections(sg){
+  const out=[];let uid=0;const seen=new Set();
+  const kp=keyPcOf(meta(sg,'key'));
+  let ko=0,carry=null;                                   // ko：转调后相对原调的半音数；carry：上一段末尾连过来的延音线
+  const tiedEntry={};                                    // 第一次出现时开头的音是连过来的：以后自由编排再出现，这个音也不配字，歌词不会错位
+  for(const raw of sg.order){
+    const km=raw.match(KEYTOK);
+    if(km){const pc=mod12(PC[km[2]]+accOf(km[1]||km[3]));ko=kp==null?0:mod12(pc-kp);continue}
+    let name=raw,slice=null;
+    const sm=raw.match(SLICE);if(sm&&resolveSection(sg,sm[1])){name=sm[1];slice=[sm[2],sm[3]||sm[2]]}
+    const r=resolveSection(sg,name);
+    if(!r){W_(sg,'warn.noSection',{name:raw});carry=null;continue}
+    let src,per=null,whole=null,trArr=null,oldLyr=null;
+    if(r.type==='block'){
+      const all=sg.blocks[r.block].phrases,pv=r.verse||'1';
+      if(!r.verse&&all.some(p=>p.passes)&&!seen.has('np:'+r.block)){seen.add('np:'+r.block);W_(sg,'warn.needPass',{name:raw,block:r.block})}
+      src=all.filter(p=>!p.passes||p.passes.includes(pv));
+      if(slice&&src.length){const n=src.length,num=x=>/^\d+$/.test(x)?+x:n;let a=clamp(num(slice[0]),1,n),b=clamp(num(slice[1]),1,n);if(a>b)[a,b]=[b,a];src=src.slice(a-1,b)}
+      per=src.map(ph=>{
+        let v=r.verse;
+        if(ph.lyr[v]==null){if(v===''&&ph.lyr['1']!=null)v='1';else if(v!==''&&ph.lyr['']!=null)v=''}
+        return {v,text:ph.lyr[v]?ph.lyr[v].text:null,ln:ph.lyr[v]?ph.lyr[v].ln:ph.ln,tr:ph.tr[v]||''};
+      });
+      trArr=per.map(p=>p.tr);if(!trArr.some(Boolean))trArr=null;
+    }else{
+      src=sg.mel[r.melName];
+      oldLyr=sg.lyr[name]!=null?name:r.melName;whole=parseLyrics(sg.lyr[oldLyr]);
+      const trName=sg.tr[name]?name:sg.tr[r.melName]?r.melName:null;
+      if(trName){trArr=sg.tr[trName];if(!seen.has('tr:'+trName)){seen.add('tr:'+trName);if(trArr.length!==src.length)W_(sg,'warn.trLines',{name:trName,have:trArr.length,need:src.length})}}
+    }
+    let wi=0,sungAll=0,tieFrom=null,inSlur=false,slurFrom=null,lastTie=null,inCarry=carry,tiedIn=false,firstNote=true;carry=null;
+    const entryKey=src[0]?(r.block||r.melName)+'|'+(src[0].idx??0):null;
+    const ties=[];
+    const phrases=src.map((ph,pi)=>{
+      const syl=per?parseLyrics(per[pi].text||''):null;let k=0,need=0;
+      const lref=per&&per[pi].text!=null&&!(ph.lyr[per[pi].v]||{}).multi?per[pi].ln:null;
+      const measures=ph.measures.map((ms,mi)=>({end:ms.end,ln:ph.ln,mi,dur:ms.dur,cells:ms.cells.map((c,ci)=>{
+        const x=Object.assign({},c,{id:'c'+(uid++),ko,at:{ph,ln:ph.ln,mi,ci}});
+        if(x.k==='n'&&x.d!=='0'){
+          let cont=!!tieFrom;
+          // 上一段最后一个音的延音线连到这一段第一个同样的音：这个音不配字
+          if(firstNote){firstNote=false;
+            if(inCarry&&inCarry.d===x.d&&inCarry.hi===x.hi&&inCarry.lo===x.lo){cont=true;x.tieIn=true;tiedIn=true;if(!(entryKey in tiedEntry))tiedEntry[entryKey]=true}
+            else if(tiedEntry[entryKey])cont=true;
+            else if(!(entryKey in tiedEntry))tiedEntry[entryKey]=false}
+          if(tieFrom){ties.push([tieFrom,x.id]);tieFrom=null}
+          if(x.ss){slurFrom=x.id;inSlur=true}
+          if(!cont&&!(inSlur&&!x.ss)){need++;sungAll++;if(lref)x.lref={ln:lref,k};const s=syl?syl[k++]:whole[wi++];if(s&&(s.t||s.p))x.lyr=s}
+          if(x.se){if(slurFrom)ties.push([slurFrom,x.id]);inSlur=false;slurFrom=null}
+          if(x.tie){tieFrom=x.id;lastTie=x}
+        }
+        return x;
+      })}));
+      if(per){
+        const key=r.block+'|'+per[pi].v+'|'+ph.idx;
+        if(!seen.has(key)){seen.add(key);
+          const vp={v:per[pi].v},line=ph.idx+1;
+          if(per[pi].text==null){if(need)W_(sg,'warn.noLyr',{block:r.block,line,verse:vp,ln:ph.ln,snip:snipOf({measures:ph.measures})})}
+          else if(syl.length!==need)W_(sg,'warn.lineSyl',{block:r.block,line,verse:vp,have:syl.length,need,ln:per[pi].ln,pln:ph.ln,snip:snipOf(ph,per[pi].v),
+            diff:{k:syl.length<need?'warn.fewer':'warn.more',n:Math.abs(need-syl.length)}});
+        }
+      }
+      return {measures};
+    });
+    if(!per&&!seen.has('lyr:'+oldLyr)){seen.add('lyr:'+oldLyr);if(whole.length!==sungAll)W_(sg,'warn.sectionSyl',{name:oldLyr,have:whole.length,need:sungAll})}
+    // 段落最后一个音带延音线：画半条弧，并连到下一段
+    if(tieFrom&&lastTie&&lastTie.id===tieFrom){lastTie.tieOut=true;carry={d:lastTie.d,hi:lastTie.hi,lo:lastTie.lo}}
+    // 同一小节里的连线：把相连的音包成一组；跨小节：两头各画半条弧
+    const where={};
+    phrases.forEach(ph=>ph.measures.forEach(ms=>ms.cells.forEach((c,i)=>where[c.id]={ms,i})));
+    for(const [a,b] of ties){
+      const A=where[a],B=where[b],span=A.ms.cells.slice(A.i,B.i+1);
+      if(A.ms===B.ms&&!span.some(c=>c.grp||c.inGrp)){A.ms.cells[A.i].grp=span.length;span.slice(1).forEach(c=>c.inGrp=true)}
+      else{A.ms.cells[A.i].tieOut=true;B.ms.cells[B.i].tieIn=true}
+    }
+    out.push({name:raw,labels:labelsOf(name),phrases,tr:trArr,ko,mkey:raw+'|'+ko+'|'+tiedIn+'|'+!!carry});
+  }
+  return out;
+}
+
+/* ======================= 移调：简谱数字不变，只换调号和和弦 ======================= */
+let T=0,isEmbedded=false;
+const PC={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const accOf=a=>/[b♭]/.test(a||'')?-1:/[#♯]/.test(a||'')?1:0;
+const SP_FLAT=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
+const SP_SHARP=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+const SP_C=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
+const KEYNAME=['C','♭D','D','♭E','E','F','♯F','G','♭A','A','♭B','B'];
+const mod12=n=>((n%12)+12)%12;
+const fmtKey=k=>k.replace(/(^|[=\s])b([A-G])/g,'$1♭$2').replace(/(^|[=\s])#([A-G])/g,'$1♯$2');
+function origKeyPc(){const m=song&&meta(song,'key').match(/=\s*([b#♭♯]?)\s*([A-G])\s*([b#♭♯]?)/);return m?mod12(PC[m[2]]+accOf(m[1]||m[3])):null}
+function spelling(ko=0){const k=origKeyPc();if(k==null)return T+ko>=0?SP_SHARP:SP_FLAT;const x=mod12(k+T+ko);return [5,10,3,8,1].includes(x)?SP_FLAT:x===0?SP_C:SP_SHARP}
+function chordText(c,ko=0){const sp=spelling(ko),tr=(l,a)=>sp[mod12(PC[l]+accOf(a)+T+ko)];
+  return c.replace(/^([A-G])([b#♭♯]?)/,(m,l,a)=>tr(l,a)).replace(/\/([A-G])([b#♭♯]?)/,(m,l,a)=>'/'+tr(l,a))}
+function keyText(ko=0){const k=origKeyPc();return k==null?fmtKey(meta(song,'key')):'1='+KEYNAME[mod12(k+T+ko)]}
+function keyDesc(){return t('key.desc',{orig:fmtKey(meta(song,'key')),dir:t(T>0?'dir.up':'dir.down'),n:Math.abs(T)})}
+function loadT(){T=isEmbedded?+(LS.transpose??CFG.transpose??0)||0:0}
+function setT(n){
+  if(!song) return;
+  T=clamp(n,-11,11);
+  if(isEmbedded){LS.transpose=T;saveL()}
+  scheduleRelayout();updateSongUI();
+  toast(T?t('toast.key',{key:keyText(),desc:keyDesc()}):t('toast.keyOrig',{key:keyText()}));
+}
+
+/* ======================= 改谱：点音符直接改、问题标在画面上、文字和画面联动 ======================= */
+let EDITING=false,SEL_LN=0,POP=null,BAD={meas:new Set(),lines:new Set(),beats:{}};
+const HIST=[];
+const sameAt=(a,b)=>!!(a&&b&&a.ln===b.ln&&a.mi===b.mi&&a.ci===b.ci);
+function computeBad(){
+  BAD={meas:new Set(),lines:new Set(),beats:{}};
+  for(const w of song.warn){const p=w.p||{};
+    if(w.k==='warn.beats'||w.k==='warn.beatsCont'){const k=p.ln+':'+(p.m-1);BAD.meas.add(k);BAD.beats[k]=p.dur+'/'+p.beats;
+      if(p.pln2){const k2=p.pln2+':'+(p.pm2-1);BAD.meas.add(k2);BAD.beats[k2]=p.dur+'/'+p.beats}}   // 分在两行的小节，两半都标出来
+    else if(w.k==='warn.lineSyl'||w.k==='warn.noLyr')BAD.lines.add(p.pln||p.ln)}
+}
+// ---- 改文本（每次改动前存一份，可以撤销） ----
+const srcLines=()=>$('#src').value.split('\n');
+function pushUndo(){const v=$('#src').value;if(HIST[HIST.length-1]!==v){HIST.push(v);if(HIST.length>200)HIST.shift()}}
+function setText(tx,undoable=true){
+  const ta=$('#src'),st=ta.scrollTop;if(tx===ta.value)return;if(undoable)pushUndo();
+  ta.value=tx;ta.scrollTop=st;try{localStorage.setItem(editKey,tx)}catch(e){}
+  load(tx,{fromEditor:true});
+}
+function undo(){
+  if(!HIST.length){toast(t('toast.noUndo'));return}
+  const at=POP&&POP.at;setText(HIST.pop(),false);toast(t('toast.undo'));
+  if(at)openPopAt(at);
+}
+// 一个音写回文字
+function cellTok(c){
+  const ch=c.chord?'['+c.chord+']':'';
+  if(c.k==='-')return ch+'-';
+  return ch+(c.ss?'(':'')+c.d+"'".repeat(c.hi||0)+','.repeat(c.lo||0)+(c.dot?'.':'')+'_'.repeat(c.ul||0)+(c.tie?'~':'')+(c.se?')':'');   // 写法和提示词一致：5._
+}
+function serPhrase(ph){return ph.measures.filter(m=>m.cells.length).map(m=>m.cells.map(cellTok).join(' ')+(m.end?' '+m.end:'')).join(' ')}
+function writePhrase(ph){
+  const L=srcLines(),i=ph.ln-1,lead=(L[i].match(/^\s*/)||[''])[0];
+  L[i]=lead+(ph.key?ph.key+': ':'')+serPhrase(ph);setText(L.join('\n'));
+}
+// 歌词：和 parseLyrics 一样切字，另外记下位置，方便只改其中一个字
+function sylSpans(ch){
+  const out=[];
+  for(let i=0;i<ch.length;i++){const c=ch[i];
+    if(/\s/.test(c))continue;
+    if(c==='{'){let j=ch.indexOf('}',i);if(j<0)j=ch.length-1;out.push({s:i,e:j+1});i=j;continue}
+    if(c==='_'||/[\p{L}\p{N}]/u.test(c))out.push({s:i,e:i+1});
+  }
+  return out;
+}
+function writeLyric(lref,val){
+  const L=srcLines(),i=lref.ln-1,m=L[i].match(/^(\s*(?:\d+|词|詞|歌词|歌詞|testo)\s*[:：]\s?)(.*)$/i);
+  const pre=m?m[1]:'',ch=[...(m?m[2]:L[i])],sp=sylSpans(ch);
+  const v=[...val.trim()],letters=v.filter(c=>/[\p{L}\p{N}]/u.test(c)).join(''),punct=v.filter(c=>!/[\p{L}\p{N}\s_{}]/u.test(c)).join('');
+  const tok=[...(!letters?'_':[...letters].length===1?letters:'{'+letters+'}'),...punct];
+  if(lref.k<sp.length){const a=sp[lref.k];let e=a.e;if(punct)while(e<ch.length&&!/[\s\p{L}\p{N}_{]/u.test(ch[e]))e++;ch.splice(a.s,e-a.s,...tok)}
+  else ch.push(...tok);                                                      // 字不够：接在这一行最后
+  L[i]=pre+ch.join('');setText(L.join('\n'));
+}
+// ---- 画面和文字联动 ----
+function pageOf(test){let best=-1,bd=1e9;
+  pages.forEach((p,i)=>{if(p.title)return;if(p.items.some(it=>it.list.some(x=>!x.ghost&&test(x.ms)))){const d=Math.abs(i-cur);if(d<bd){bd=d;best=i}}});return best}
+function phraseLnAt(L){
+  let best=0;const all=[...Object.values(song.blocks).flatMap(b=>b.phrases),...Object.values(song.mel).flat()];
+  for(const ph of all)if(ph.ln<=L&&ph.ln>best)best=ph.ln;
+  const lines=srcLines();for(let i=best;i<L;i++)if(/^\s*\[/.test(lines[i]||''))return 0;    // 光标在段落标题或歌曲信息上
+  return best;
+}
+let lastCaret=0;
+// 文字框里把当前这一句（从“谱:”这一行到它下面的歌词、译文）标出来
+function drawSrcHL(){
+  const hl=$('#srcHL'),ta=$('#src');
+  if(!EDITING||!SEL_LN||!song){hl.style.display='none';return}
+  const L=ta.value.split('\n'),starts=new Set([...Object.values(song.blocks).flatMap(b=>b.phrases),...Object.values(song.mel).flat()].map(p=>p.ln));
+  let end=SEL_LN;
+  while(end<L.length&&!starts.has(end+1)&&L[end].trim()&&!/^\s*[\[#]/.test(L[end]))end++;
+  const cs=getComputedStyle(ta),lh=parseFloat(cs.lineHeight)||22,pt=parseFloat(cs.paddingTop)+parseFloat(cs.borderTopWidth);
+  hl.style.top=pt+(SEL_LN-1)*lh-ta.scrollTop+'px';hl.style.height=(end-SEL_LN+1)*lh+'px';hl.style.display='block';
+  hl.classList.toggle('bad',[...BAD.meas].some(k=>+k.split(':')[0]===SEL_LN)||BAD.lines.has(SEL_LN));
+}
+function caretSync(){
+  if(!song||!EDITING)return;
+  const ta=$('#src'),L=ta.value.slice(0,ta.selectionStart).split('\n').length;
+  if(L===lastCaret)return;lastCaret=L;
+  const ln=phraseLnAt(L);if(!ln||ln===SEL_LN)return;
+  SEL_LN=ln;const pg=pageOf(ms=>ms.ln===ln);show(pg>=0?pg:cur);
+}
+function scrollToLine(ln,select){
+  const ta=$('#src'),L=ta.value.split('\n');let a=0;for(let i=0;i<ln-1&&i<L.length;i++)a+=L[i].length+1;
+  const lh=parseFloat(getComputedStyle(ta).lineHeight)||21;ta.scrollTop=Math.max(0,(ln-1)*lh-ta.clientHeight/3);
+  if(select){if(!COARSE)ta.focus({preventScroll:true});ta.setSelectionRange(a,a+(L[ln-1]||'').length)}
+  lastCaret=ln;
+}
+function gotoProblem(p){
+  scrollToLine(p.ln,!p.m);
+  const ln=p.pln||p.ln;SEL_LN=ln;
+  if(p.m){openPopAt({ln,mi:p.m-1,ci:0});return}
+  const pg=pageOf(ms=>ms.ln===ln);show(pg>=0?pg:cur);
+}
+// ---- 点音符弹出的小面板 ----
+function findCellEl(at){
+  const els=$$('#lines .meas:not(.ghost) .cell').filter(c=>c._c&&c._c.at&&c._c.at.ln===at.ln&&c._c.at.mi===at.mi);
+  if(!els.length)return null;
+  const notes=els.filter(c=>c._c.k!=='-');
+  return els.find(c=>c._c.at.ci===at.ci&&c._c.k!=='-')||notes.filter(c=>c._c.at.ci<at.ci).pop()||notes[0]||null;
+}
+function openPopAt(at){
+  POP={at};SEL_LN=at.ln;
+  if(findCellEl(at)){show(cur);return}
+  const pg=pageOf(ms=>ms.ln===at.ln&&ms.mi===at.mi);
+  if(pg<0){closePop();return}
+  show(pg);
+}
+function closePop(){if(!POP)return;POP=null;$('#pop').hidden=true;if(song&&pages.length)show(cur)}
+function syncPop(){
+  const e=findCellEl(POP.at);
+  if(!e){$('#pop').hidden=true;return}
+  if(!sameAt(e._c.at,POP.at)){POP.at=e._c.at;show(cur);return}
+  POP.at=e._c.at;POP.c=e._c;fillPop(e._c);placePop(e);
+}
+const srcCell=()=>{const a=POP.at;return a.ph.measures[a.mi].cells[a.ci]};
+function fillPop(c){
+  const a=c.at,ms=a.ph.measures[a.mi],tm=(meta(song,'time').match(/(\d+)\s*\/\s*(\d+)/)||[0,4,4]),beats=+tm[1]*4/+tm[2];
+  const pt=$('#popT'),tot=ms.tot??ms.dur;pt.textContent=t(ms.split?'pop.measSplit':'pop.meas',{m:a.mi+1,dur:+tot.toFixed(3),beats});pt.classList.toggle('bad',BAD.meas.has(a.ln+':'+a.mi));
+  const sc=srcCell();
+  $$('#pop [data-pact]').forEach(b=>{const k=b.dataset.pact;
+    b.classList.toggle('on',k==='p'+sc.d||k==='ul'+(sc.ul||0)||(k==='dot'&&!!sc.dot)||(k==='tie'&&!!sc.tie)||(k==='ss'&&!!sc.ss)||(k==='se'&&!!sc.se))});
+  $('#popOct').textContent=sc.d+"'".repeat(sc.hi||0)+','.repeat(sc.lo||0);
+  let n=0;for(let j=a.ci+1;ms.cells[j]&&ms.cells[j].k==='-';j++)n++;$('#popDash').textContent=n;
+  const inp=$('#popLyr');
+  if(document.activeElement!==inp){inp.disabled=!c.lref;inp.value=c.lyr?c.lyr.t+(c.lyr.p||''):'';inp.placeholder=c.lref?t('pop.lyrPh'):t('pop.noLyr')}
+  $('#pop').hidden=false;
+}
+function placePop(cellEl){
+  const P=$('#pop');if(narrow())return;
+  // 编辑窗口停在左边时，小面板放在编辑窗口下方，不挡住画面
+  if(document.body.classList.contains('dock')){const er=$('#editor').getBoundingClientRect();P.style.width=Math.min(372,er.width-16)+'px';P.style.left=er.left+8+'px';P.style.top=Math.max(8,innerHeight-P.offsetHeight-8)+'px';return}
+  P.style.width='';
+  const r=cellEl.getBoundingClientRect(),pw=P.offsetWidth,ph=P.offsetHeight;
+  let x=clamp(r.left+r.width/2-pw/2,4,innerWidth-pw-4),y=r.bottom+10;
+  if(y+ph>innerHeight-4)y=Math.max(4,r.top-ph-10);
+  P.style.left=x+'px';P.style.top=y+'px';
+}
+// 改音：fn 直接改原始的那一行谱，返回改完后要选中的位置
+function editNote(fn){
+  if(!POP)return;const a=POP.at,ms=a.ph.measures[a.mi];
+  const r=fn(ms.cells,a.ci,a.ph)||{};
+  const na={ln:a.ln,mi:r.mi??a.mi,ci:r.ci??a.ci};
+  writePhrase(a.ph);openPopAt(na);
+}
+const afterDashes=(cells,ci)=>{let j=ci+1;while(cells[j]&&cells[j].k==='-')j++;return j};
+const OPS={
+  oct:d=>editNote((cs,ci)=>{const c=cs[ci];if(c.d==='0')return;if(d>0){if(c.lo)c.lo--;else if((c.hi||0)<2)c.hi=(c.hi||0)+1}else{if(c.hi)c.hi--;else if((c.lo||0)<2)c.lo=(c.lo||0)+1}}),
+  pitch:d=>editNote((cs,ci)=>{const c=cs[ci];c.d=d;if(d==='0'){c.hi=0;c.lo=0;c.tie=false}}),
+  ul:n=>editNote((cs,ci)=>{cs[ci].ul=n}),
+  flag:k=>editNote((cs,ci)=>{cs[ci][k]=!cs[ci][k]}),
+  dash:d=>editNote((cs,ci)=>{const j=afterDashes(cs,ci);if(d>0)cs.splice(j,0,{k:'-'});else if(j>ci+1)cs.splice(j-1,1)}),
+  ins:()=>editNote((cs,ci)=>{const c=cs[ci],j=afterDashes(cs,ci);cs.splice(j,0,{k:'n',d:c.d,hi:c.hi||0,lo:c.lo||0,ul:c.ul||0});return {ci:j}}),
+  del:()=>editNote((cs,ci,ph)=>{const a=POP.at,c=cs[ci],j=afterDashes(cs,ci);
+    if(c.chord&&cs[j]&&!cs[j].chord)cs[j].chord=c.chord;
+    cs.splice(ci,j-ci);
+    if(!cs.length){const m=ph.measures;if(m.length>1){const end=m[a.mi].end;m.splice(a.mi,1);if(a.mi>0&&end==='||')m[a.mi-1].end='||'}return {mi:Math.max(0,a.mi-1),ci:a.mi>0?999:0}}
+    return {ci:Math.max(0,Math.min(ci,cs.length-1))}}),
+};
+function moveNote(dir){
+  const els=$$('#lines .meas:not(.ghost) .cell').filter(c=>c._c&&c._c.at&&c._c.k!=='-');
+  const i=els.findIndex(c=>sameAt(c._c.at,POP.at));
+  const j=i+dir;
+  if(j>=0&&j<els.length){POP.at=els[j]._c.at;SEL_LN=POP.at.ln;show(cur);return}
+  // 翻页，选新一页的第一个（或最后一个）音
+  if(dir>0?cur>=pages.length-1:cur<=0)return;
+  show(cur+dir);const e2=$$('#lines .meas:not(.ghost) .cell').filter(c=>c._c&&c._c.at&&c._c.k!=='-');
+  if(e2.length){const c=dir>0?e2[0]:e2[e2.length-1];POP.at=c._c.at;SEL_LN=POP.at.ln;show(cur)}
+}
+function nextSung(){ // 写完一个字，跳到下一个要配字的音
+  for(let k=0;k<40;k++){const before=POP.at;moveNote(1);if(!POP||sameAt(before,POP.at))return;if(POP.c&&POP.c.lref)return}
+}
+function popAct(k){
+  if(k==='close')return closePop();
+  if(k==='undo')return undo();
+  if(k==='prev')return moveNote(-1);
+  if(k==='next')return moveNote(1);
+  if(/^p[0-7]$/.test(k))return OPS.pitch(k[1]);
+  if(k==='oct+')return OPS.oct(1);
+  if(k==='oct-')return OPS.oct(-1);
+  if(/^ul[0-2]$/.test(k))return OPS.ul(+k[2]);
+  if(['dot','tie','ss','se'].includes(k))return OPS.flag(k);
+  if(k==='dash+')return OPS.dash(1);
+  if(k==='dash-')return OPS.dash(-1);
+  if(k==='ins')return OPS.ins();
+  if(k==='del')return OPS.del();
+}
+function popKey(e){
+  if($('#pop').hidden)return false;
+  const k=e.key;
+  if(/^[0-7]$/.test(k))popAct('p'+k);
+  else if(k==='ArrowUp')popAct('oct+');
+  else if(k==='ArrowDown')popAct('oct-');
+  else if(k==='ArrowLeft')popAct('prev');
+  else if(k==='ArrowRight')popAct('next');
+  else if(k==='/')popAct('ul'+(((srcCell().ul||0)+1)%3));
+  else if(k==='.')popAct('dot');
+  else if(k==='~')popAct('tie');
+  else if(k==='Delete'||k==='Backspace')popAct('del');
+  else if(k==='Enter'){const i=$('#popLyr');if(!i.disabled){i.focus();i.select()}}
+  else return false;
+  return true;
+}
+// ---- 原谱对照（图片只存在这台设备的浏览器里，不会放进分享的 HTML） ----
+let REFS=[],REFZ=1;
+const refKey=()=>'jianpu-ref:'+editKey;
+function loadRefs(){try{REFS=JSON.parse(localStorage.getItem(refKey())||'[]')}catch(e){REFS=[]}REFZ=1;if($('#refwin').classList.contains('open'))renderRef()}
+function shrink(file,max,q){return new Promise((ok,no)=>{const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);
+    cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(url);ok(cv.toDataURL('image/jpeg',q))};
+  img.onerror=()=>{URL.revokeObjectURL(url);no(new Error('bad image'))};img.src=url})}
+async function addRef(files){
+  for(const f of files){try{REFS.push(await shrink(f,2200,.85))}catch(e){toast(t('toast.bgBad'))}}
+  try{localStorage.setItem(refKey(),JSON.stringify(REFS))}catch(e){toast(t('ref.big'))}
+  REFZ=1;winToggle('refwin',true);renderRef();toast(t('ref.added'));
+}
+function renderRef(){
+  const b=$('#refbox');b.innerHTML='';
+  if(!REFS.length){b.append(el('div','hint',t('ref.empty')));return}
+  for(const u of REFS){const im=el('img');im.src=u;im.draggable=false;im.style.width=REFZ*100+'%';b.append(im)}
+}
+function refZoom(k){
+  const b=$('#refbox');if(!REFS.length)return;
+  const cx=(b.scrollLeft+b.clientWidth/2)/b.scrollWidth,cy=(b.scrollTop+b.clientHeight/2)/b.scrollHeight;
+  REFZ=clamp(REFZ*k,.5,8);$$('#refbox img').forEach(i=>i.style.width=REFZ*100+'%');
+  b.scrollLeft=cx*b.scrollWidth-b.clientWidth/2;b.scrollTop=cy*b.scrollHeight-b.clientHeight/2;
+}
+function clearRef(){REFS=[];try{localStorage.removeItem(refKey())}catch(e){}renderRef()}
+
+/* ======================= 渲染 ======================= */
+function renderCell(c){
+  const cell=el('div','cell'+(c.gl?' gl':'')+(c.gr?' gr':'')+(POP&&c.at&&sameAt(c.at,POP.at)?' selc':''));cell._c=c;
+  cell.append(el('div','ch',c.chord?chordText(c.chord,c.ko||0):''));
+  const nb=el('div','nb'),hi=el('div','hi'),dg=el('div','dg'),ul=el('div','ul'),lo=el('div','lo');
+  if(c.k==='-') dg.append(el('span','dash'));
+  else{
+    dg.append(el('span','d',c.d));if(c.dot)dg.append(el('span','dot aug'));
+    for(let i=0;i<c.hi;i++)hi.append(el('span','dot'));
+    for(let i=0;i<c.lo;i++)lo.append(el('span','dot'));
+    for(let i=0;i<Math.min(c.ul,2);i++)ul.append(el('i'));
+  }
+  nb.append(hi,dg,ul,lo);
+  const ly=el('div','ly');
+  if(c.lyr){ly.textContent=c.lyr.t;if(c.lyr.p){ly.append(el('span','pu',c.lyr.p));cell.classList.add('hp')}}
+  cell.append(nb,ly);
+  if(c.tieOut)cell.append(el('div','arc out'));
+  if(c.tieIn)cell.append(el('div','arc in'));
+  return cell;
+}
+function renderMeasure(ms){
+  const me=el('div','meas');
+  if(EDITING&&ms.ln){const key=ms.ln+':'+ms.mi;
+    if(BAD.meas.has(key)){me.classList.add('bad');me.dataset.beats=BAD.beats[key]}
+    if(BAD.lines.has(ms.ln))me.classList.add('badly');
+    if(ms.ln===SEL_LN)me.classList.add('sel')}
+  for(let i=0;i<ms.cells.length;i++){
+    const c=ms.cells[i];
+    if(c.grp){const g=el('div','tg');g.style.setProperty('--n',c.grp);for(let k=0;k<c.grp;k++)g.append(renderCell(ms.cells[i+k]));g.append(el('div','arc'));me.append(g);i+=c.grp-1}
+    else me.append(renderCell(c));
+  }
+  if(ms.end){const b=el('div','bar'+(ms.end==='||'?' fin':''));b.append(el('div','ch'),el('div','bl'));me.append(b)}
+  return me;
+}
+// 一行要显示的小节：本行的 from..to，再加上（可选的）下一页预告小节
+function measList(si,pi,from,to,ghost){
+  const out=[],ph=secs[si].phrases[pi];
+  for(let mi=from;mi<to;mi++)out.push({ms:ph.measures[mi],w:widths[si][pi][mi]});
+  if(ghost){const gp=secs[ghost.si].phrases[ghost.pi];for(let mi=ghost.from;mi<ghost.to;mi++)out.push({ms:gp.measures[mi],w:widths[ghost.si][ghost.pi][mi],ghost:true})}
+  return out;
+}
+// gs：预告单独成行、空间又不够时，把那一行缩小显示（1 = 原大小）
+function renderPhrase(list,breaks,gs=1){
+  const e=el('div','phrase');let row=el('div','prow');
+  list.forEach((x,i)=>{
+    if(i>0&&breaks&&breaks.includes(i)){
+      e.append(row);row=el('div','prow');
+      if(x.ghost&&gs<1){const z=S.zoom*U*gs,st=row.style;
+        st.setProperty('--note',S.note*z+'px');st.setProperty('--lyr',S.lyr*z+'px');st.setProperty('--chord',S.chord*z+'px')}
+    }
+    const m=renderMeasure(x.ms);if(x.ghost)m.classList.add('ghost');row.append(m);
+  });
+  e.append(row);return e;
+}
+function renderTr(lines){const b=el('div','trb');lines.forEach(s=>b.append(el('div',null,s)));return b}
+function trLines(si,pis){const tr=secs[si]&&secs[si].tr;if(!S.showTr||!tr)return [];return [...new Set(pis)].map(pi=>tr[pi]||'').filter(Boolean)}
+
+/* ======================= 分页（只量一次尺寸，其余全靠计算，拖滑块也跟手） ======================= */
+let song=null,SECS0=[],secs=[],pages=[],cur=0,widths=[],rowH=0,trLH=[],W=0,H=0,gapPx=0;
+function measureAll(){
+  secs=SECS0;
+  measurer.style.width=W+'px';measurer.innerHTML='';
+  const rows=[],trs=[],trb=el('div','trb'),first={};
+  // 重复出现的段落（比如每节后面的副歌）只量一次
+  const uniq=secs.map((sec,si)=>first[sec.mkey]??(first[sec.mkey]=si));
+  secs.forEach((sec,si)=>{if(uniq[si]!==si)return;
+    sec.phrases.forEach((ph,pi)=>{const p=el('div','phrase nowrap'),r=el('div','prow');ph.measures.forEach(ms=>r.append(renderMeasure(ms)));p.append(r);measurer.append(p);rows.push([si,pi,r])});
+    if(sec.tr)sec.tr.forEach((s,pi)=>{if(s){const d=el('div',null,s);trb.append(d);trs.push([si,pi,d])}});
+  });
+  measurer.append(trb);
+  widths=secs.map(()=>[]);trLH=secs.map(()=>[]);rowH=0;
+  for(const [si,pi,r] of rows){widths[si][pi]=[...r.children].map(c=>c.getBoundingClientRect().width);rowH=Math.max(rowH,r.getBoundingClientRect().height)}
+  for(const [si,pi,d] of trs) trLH[si][pi]=d.getBoundingClientRect().height;
+  secs.forEach((sec,si)=>{if(uniq[si]!==si){widths[si]=widths[uniq[si]];trLH[si]=trLH[uniq[si]]}});
+  measurer.innerHTML='';
+  joinView();
+}
+// 短句并排：同一段里相邻的几句，合起来一排放得下，就显示在同一排（文件里还是一句一行）
+function joinView(){
+  if(S.joinLines===false)return;
+  const W2=[],T2=[];
+  secs=SECS0.map((sec,si)=>{
+    const ws=widths[si],tl=trLH[si],ph=[],nw=[],nt=[],tr=sec.tr?[]:null;let g=null;
+    sec.phrases.forEach((p,pi)=>{
+      const w=ws[pi].reduce((a,b)=>a+b,0);
+      if(g&&g.w+w<=W-1){g.p.measures.push(...p.measures);nw[nw.length-1].push(...ws[pi]);g.w+=w;
+        if(tr&&sec.tr[pi]){tr[tr.length-1]=(tr[tr.length-1]?tr[tr.length-1]+' ':'')+sec.tr[pi];nt[nt.length-1]+=tl[pi]||0}}
+      else{g={p:{measures:[...p.measures]},w};ph.push(g.p);nw.push([...ws[pi]]);nt.push(tl[pi]||0);if(tr)tr.push(sec.tr[pi]||'')}
+    });
+    W2.push(nw);T2.push(nt);
+    return Object.assign({},sec,{phrases:ph,tr:tr&&tr.some(Boolean)?tr:null});
+  });
+  widths=W2;trLH=T2;
+}
+// 一行放不下时，算出最少要几行，再把小节平均分到这几行（返回在第几个小节前换行）
+function breaksFor(ws){
+  const fit=W-1;
+  if(ws.reduce((a,b)=>a+b,0)<=fit) return [];
+  const rows=L=>{let r=1,c=0;for(const w of ws){if(c>0&&c+w>L){r++;c=w}else c+=w}return r};
+  const need=rows(fit);let lo=Math.max(...ws),hi=Math.max(fit,lo);
+  for(let k=0;k<24;k++){const mid=(lo+hi)/2;if(rows(mid)<=need)hi=mid;else lo=mid}
+  const br=[];let c=0;ws.forEach((w,i)=>{if(c>0&&c+w>hi+.5){br.push(i);c=w}else c+=w});
+  return br;
+}
+// 正文的换行不受预告影响；预告接在最后一行后面，放不下就自己另起一行
+function layoutOf(list){
+  let n=list.findIndex(x=>x.ghost);if(n<0)n=list.length;
+  const real=list.slice(0,n).map(x=>x.w),br=breaksFor(real);
+  if(n<list.length){
+    const gw=list.slice(n).reduce((a,x)=>a+x.w,0),last=br.length?br[br.length-1]:0;
+    if(real.slice(last).reduce((a,b)=>a+b,0)+gw>W-1) br.push(n);
+  }
+  return br;
+}
+// 一行的高度：正文几排 + （预告单独成行时）预告那一排，s 是预告缩放比例
+// 预告单独成行时的缩放：多放一行正文时预告至少 60%；一行独占一页时至少 30%（宁可缩小预告也不拆开一行）；极端放大时最小 15%
+const GPACK=.6,GMIN=.3,GFLOOR=.15;
+function phraseInfo(list){
+  const br=layoutOf(list),n=list.findIndex(x=>x.ghost),own=n>=0&&br.includes(n),r=br.length+1-(own?1:0);
+  return {br,own,h:r*rowH+(r-1)*gapPx*.7};
+}
+const ghostRowH=s=>gapPx*.7+rowH*s;
+function phraseH(list,s=1){const f=phraseInfo(list);return f.h+(f.own?ghostRowH(s):0)}
+function trBlockH(si,pis){
+  if(!S.showTr||!secs[si].tr) return 0;
+  const hs=[...new Set(pis)].filter(pi=>secs[si].tr[pi]).map(pi=>trLH[si][pi]||0);
+  if(!hs.length) return 0;
+  return gapPx+hs.reduce((a,b)=>a+b,0)+(hs.length-1)*S.trSize*S.zoom*U*.2;
+}
+function startAfter(si,pi,to){
+  if(to<secs[si].phrases[pi].measures.length) return {si,pi,from:to};
+  if(pi+1<secs[si].phrases.length) return {si,pi:pi+1,from:0};
+  if(si+1<secs.length) return {si:si+1,pi:0,from:0};
+  return null;
+}
+// 预告取下一页的第一小节；那一小节几乎没有字（比如弱起）就多带一个小节（太宽时只带一个）
+function ghostAt(st){
+  if(!st||!S.ghostOn) return null;
+  const ms=secs[st.si].phrases[st.pi].measures,ws=widths[st.si][st.pi];let to=st.from+1;
+  if(ms[st.from].cells.filter(c=>c.lyr).length<2&&to<ms.length&&ws[st.from]+ws[to]<=W-1) to++;
+  return {si:st.si,pi:st.pi,from:st.from,to};
+}
+function paginate(){
+  const cs=getComputedStyle(content);
+  W=content.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+  H=content.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+  gapPx=S.gap*S.zoom*U;
+  measureAll();
+  pages=[{title:true}];
+  secs.forEach((sec,si)=>{
+    const n=pi=>sec.phrases[pi].measures.length;
+    const hs=sec.phrases.map((ph,pi)=>phraseH(measList(si,pi,0,n(pi))));
+    // 预告打开时，每页都要给末尾的预告留出位置：接在最后一排后面，或者单独占一排
+    const own=sec.phrases.map((ph,pi)=>{const g=ghostAt(startAfter(si,pi,n(pi)));return !!g&&phraseInfo(measList(si,pi,0,n(pi),g)).own});
+    const pageH=(pis,s)=>pis.reduce((a,pi,i)=>a+(i?gapPx:0)+hs[pi],0)+(own[pis[pis.length-1]]?ghostRowH(s):0)+trBlockH(si,pis);
+    const pack=cap=>{
+      const out=[];let items=[];
+      const flush=()=>{if(items.length)out.push({si,items});items=[]};
+      sec.phrases.forEach((ph,pi)=>{
+        if(pageH([pi],GMIN)<=H){
+          // 再加一行时，预告还能保持六成以上大小才加；否则这一行另起一页
+          if(items.length&&(pageH([...items.map(it=>it.pi),pi],GPACK)>H||(cap&&items.length>=cap)))flush();
+          items.push({pi,from:0,to:n(pi)});
+        }else{ // 一行大到一页放不下：按小节拆开（每段后面也带预告）
+          flush();
+          const room=H-trBlockH(si,[pi]);let f=0;
+          const fits=(a,b)=>phraseH(measList(si,pi,a,b,ghostAt(startAfter(si,pi,b))),GMIN)<=room;
+          while(f<n(pi)){let e=f+1;while(e<n(pi)&&fits(f,e+1))e++;out.push({si,items:[{pi,from:f,to:e}]});f=e}
+        }
+      });
+      flush();return out;
+    };
+    // 先算出需要几页，再把行数平均分到这几页（4 行分 2 页 → 2+2，而不是 3+1）
+    let best=pack(S.maxRows);
+    const even=Math.ceil(sec.phrases.length/best.length);
+    if(!S.maxRows||even<S.maxRows){const b=pack(even);if(b.length===best.length)best=b}
+    best.forEach((p,i)=>{p.k=i+1;p.of=best.length;pages.push(p)});
+  });
+  for(let i=1;i<pages.length;i++){
+    const p=pages[i],nx=pages[i+1],last=p.items[p.items.length-1];
+    let g=nx?ghostAt({si:nx.si,pi:nx.items[0].pi,from:nx.items[0].from}):null,gs=1;
+    if(g){ // 分页时已留好位置；预告单独成行又不够高时，按剩下的空间缩小
+      let base=trBlockH(p.si,p.items.map(it=>it.pi));
+      p.items.forEach((it,k)=>{base+=(k?gapPx:0)+phraseInfo(measList(p.si,it.pi,it.from,it.to,it===last?g:null)).h});
+      if(phraseInfo(measList(p.si,last.pi,last.from,last.to,g)).own){
+        gs=Math.min(1,(H-base-gapPx*.7)/rowH);
+        if(gs<GFLOOR) g=null;
+      }else if(base>H+1) g=null;
+    }
+    p.ghost=g;
+    p.items.forEach(it=>{it.list=measList(p.si,it.pi,it.from,it.to,it===last?g:null);it.br=layoutOf(it.list);it.gs=it===last?gs:1});
+  }
+}
+function posKey(){const p=pages[cur];if(!p||p.title)return null;const it=p.items[0];return {si:p.si,pi:it.pi,from:it.from,ms:secs[p.si].phrases[it.pi].measures[it.from]}}
+function relayout(key=posKey()){
+  if(!song) return;
+  paginate();
+  let idx=0;
+  if(key){
+    idx=pages.findIndex(p=>!p.title&&p.si===key.si&&p.items.some(it=>it.list.some(x=>!x.ghost&&x.ms===key.ms)));
+    if(idx<0)idx=pages.findIndex(p=>!p.title&&p.si===key.si&&p.items.some(it=>it.pi===key.pi&&it.from<=key.from&&key.from<it.to));
+    if(idx<0)idx=Math.max(0,pages.findIndex(p=>p.si===key.si));
+  }
+  show(idx);
+}
+function metrics(){
+  let p=0,r=0,s=0;
+  for(const pg of pages){if(pg.title)continue;p++;
+    for(const it of pg.items){r+=breaksFor(measList(pg.si,it.pi,it.from,it.to).map(x=>x.w)).length+1;if(it.from>0||it.to<secs[pg.si].phrases[it.pi].measures.length)s++}}
+  return {p,r,s};
+}
+// 放到最大：页数、折行都不增加的前提下，整体缩放取最大
+function fitMax(){
+  if(!song) return;
+  const key=posKey();paginate();const base=metrics(),z0=S.zoom;
+  const ok=z=>{S.zoom=z;applyVars();paginate();const m=metrics();return m.p<=base.p&&m.r<=base.r&&m.s<=base.s};
+  let lo=z0,hi=Math.min(4,z0*3);
+  if(ok(hi))lo=hi;else for(let k=0;k<14;k++){const mid=(lo+hi)/2;if(ok(mid))lo=mid;else hi=mid}
+  S.zoom=Math.floor(lo*100)/100;saveS();applyS();relayout(key);
+  toast(t('toast.fit',{v:Math.round(S.zoom*100)}));
+}
+function show(i){
+  if(!song) return;
+  cur=clamp(i,0,pages.length-1);
+  const p=pages[cur],LN=$('#lines'),TB=$('#trbox');LN.innerHTML='';TB.innerHTML='';
+  if(p.title){
+    const tp=el('div','titlepage');
+    const no=meta(song,'no');if(no)tp.append(el('div','no',no));
+    tp.append(el('h1',null,meta(song,'title')||t('untitled')));
+    if(meta(song,'titleTr')&&S.showTr)tp.append(el('div','ttr',meta(song,'titleTr')));
+    tp.append(el('div','sub',[keyText(),meta(song,'time')].filter(Boolean).join('　　')));
+    if(T)tp.append(el('div','kd',keyDesc()));
+    LN.append(tp);
+  }else{
+    p.items.forEach(it=>LN.append(renderPhrase(it.list,it.br,it.gs)));
+    const lines=trLines(p.si,p.items.map(it=>it.pi));
+    if(lines.length)TB.append(renderTr(lines));
+  }
+  const ht=$('#hTitle');ht.textContent=meta(song,'title');
+  if(meta(song,'titleTr')&&S.showTr)ht.append(el('i','htr',meta(song,'titleTr')));
+  $('#hInfo').textContent=[meta(song,'no'),keyText(p.title||!secs[p.si]?0:secs[p.si].ko),meta(song,'time')].filter(Boolean).join('   ');
+  $('#hPage').textContent=`${cur+1} / ${pages.length}`;
+  renderNav();
+  if(POP)syncPop();
+  drawSrcHL();
+}
+// 底部段落导航：当前段落高亮，小圆点表示这一段的第几页；显示译文时附上意大利语名称
+// 屏幕太窄放不下时，只显示当前段落和前后两段
+function renderNav(){
+  const f=$('#ftr'),p=pages[cur],bi=S.showTr&&hasTr();
+  const curSi=p.title?-1:p.si;
+  const draw=(list,withIt)=>{
+    f.innerHTML='';
+    for(const si of list){
+      const s=secs[si],on=si===curSi,c=el('span','sc'+(on?' cur':''));
+      c.append(el('span',null,s.labels.zh));
+      if(withIt&&s.labels.it)c.append(el('span','it',s.labels.it));
+      if(on&&p.of>1){const pp=el('span','pp');for(let k=1;k<=p.of;k++)pp.append(el('i',k===p.k?'on':null));c.append(pp)}
+      c.onclick=()=>show(pages.findIndex(q=>q.si===si));
+      f.append(c);
+    }
+  };
+  const all=secs.map((s,i)=>i),c0=Math.max(curSi,0);
+  const near=[c0-1,c0,c0+1].filter(i=>i>=0&&i<secs.length);
+  for(const [list,withIt] of [[all,bi],[all,false],[near,bi],[near,false],[[c0],false]]){
+    draw(list,withIt);if(f.scrollWidth<=f.clientWidth+1)break;
+  }
+}
+const next=()=>show(cur+1),prev=()=>show(cur-1);
+const hasChords=()=>secs.some(s=>s.phrases.some(p=>p.measures.some(m=>m.cells.some(c=>c.chord))));
+const hasTr=()=>secs.some(s=>s.tr&&s.tr.some(Boolean));
+
+/* ======================= 载入歌曲 ======================= */
+let baseText='',editKey='';
+function load(text,{fromEditor=false}={}){
+  song=parseSong(text);SECS0=secs=buildSections(song);
+  document.title=(meta(song,'title')||'简谱')+' · 投影';
+  if(!fromEditor)$('#src').value=text;
+  computeBad();renderWarn();renderJump();updateSongUI();
+  relayout();
+}
+// emb=true：文件里自带的那首歌（用文件自带的调号）；拖进来的歌从原调开始
+function openSong(text,restore,emb){
+  baseText=text;editKey='jianpu-edit:'+hash(text);HIST.length=0;loadRefs();
+  isEmbedded=!!emb;loadT();
+  let tx=text;
+  if(restore){try{const s=localStorage.getItem(editKey);if(s&&s!==text){tx=s;setTimeout(()=>toast(t('toast.restored')),700)}}catch(e){}}
+  cur=0;pages=[];load(tx);show(0);
+}
+function warnTexts(){
+  return song.warn.map(x=>{const p=Object.assign({},x.p);if(p.verse&&typeof p.verse==='object')p.verse=p.verse.v?t('verse.n',{n:p.verse.v}):t('verse.default');if(p.diff&&typeof p.diff==='object')p.diff=t(p.diff.k,{n:p.diff.n});return t(x.k,p)});
+}
+function renderWarn(){
+  const w=$('#warn');w.innerHTML='';
+  if(song.warn.length){w.className='';w.append(el('b',null,t('warn.count',{n:song.warn.length})));
+    warnTexts().forEach((s,i)=>{const p=song.warn[i].p||{},d=el('div','wl','• '+s);if(p.ln){d.onclick=()=>gotoProblem(p)}w.append(d)});
+    // 字数不对时，告诉用户两个最常用的符号，并且可以一键复制
+    const ks=song.warn.filter(x=>x.k==='warn.lineSyl').map(x=>x.p.diff&&x.p.diff.k);
+    const tip=(key,sym)=>{const d=el('div','wtip');d.append(el('span',null,t(key)));const b=el('button','sym',sym);b.title=t('warn.copySym');b.onclick=e=>{e.stopPropagation();copyText(sym)};d.append(b);w.append(d)};
+    if(ks.includes('warn.fewer'))tip('warn.tipBlank','_');
+    if(ks.includes('warn.more'))tip('warn.tipSlur','( )');}
+  else{w.className='ok';w.textContent=t('warn.ok')}
+}
+function renderJump(){
+  const j=$('#jump');j.innerHTML='';
+  const b=el('button',null,t('jump.title'));b.onclick=()=>show(0);j.append(b);
+  secs.forEach((s,si)=>{const x=el('button',null,LANG==='it'&&s.labels.it?s.labels.it:s.labels.zh);x.onclick=()=>show(pages.findIndex(p=>p.si===si));j.append(x)});
+}
+function updateSongUI(){
+  if(!song) return;
+  $('#keyNow').textContent=keyText();
+  $('#keyOrig').textContent=T?keyDesc():t('key.isOrig');
+  const hc=hasChords(),ht=hasTr(),b=document.body.classList;
+  b.toggle('haschords',hc);b.toggle('hastr',ht);
+  $('#noChords').textContent=hc?'':t('hint.noChords');
+  $('#noTr').textContent=ht?'':t('hint.noTr');
+}
+function showEmpty(){
+  $('#lines').innerHTML='';$('#trbox').innerHTML='';
+  const e=el('div','empty');e.append(el('p',null,t('empty')));
+  const b=el('button',null,t('btn.transcribe'));b.dataset.act='guide';e.append(b);
+  $('#lines').append(e);
+}
+
+/* ======================= 我要打谱：复制提示词，把 AI 的回复放回改谱 ======================= */
+function promptText(){
+  let s=$('#prompt-'+(LANG==='it'?'it':'zh')).textContent.trim();
+  if($('#cAiTr').checked) s+='\n\n'+t('ai.trAddon');
+  return s;
+}
+function updatePrompt(){$('#promptBox').value=promptText()}
+async function copyText(text,box){
+  try{await navigator.clipboard.writeText(text);toast(t('toast.copied'));return}catch(e){}
+  try{const ta=box||el('textarea');if(!box){ta.value=text;document.body.append(ta)}ta.focus();ta.select();
+    const ok=document.execCommand('copy');if(!box)ta.remove();toast(t(ok?'toast.copied':'toast.copyFail'))}catch(e){toast(t('toast.copyFail'))}
+}
+// AI 的回复里可能夹着说明文字：优先取代码块，否则从“标题:”那一行开始
+function extractSong(raw){
+  const blocks=[...raw.matchAll(/```[^\n]*\n([\s\S]*?)```/g)].map(m=>m[1]).filter(b=>/(标题|標題|title|titolo)\s*[:：]/i.test(b));
+  let s=blocks.length?blocks.sort((a,b)=>b.length-a.length)[0]:raw;
+  const i=s.search(/^\s*(标题|標題|title|titolo)\s*[:：]/im);
+  if(!blocks.length&&i>0) s=s.slice(i);
+  return i>=0?s.trim():'';
+}
+function usePaste(){
+  const raw=$('#pasteBox').value;
+  if(!raw.trim()){toast(t('guide.empty'));return}
+  const text=extractSong(raw);
+  if(!text){toast(t('guide.bad'));return}
+  $('#src').value=text;try{localStorage.setItem(editKey,text)}catch(e){}
+  T=0;if(isEmbedded){LS.transpose=0;saveL()}
+  load(text,{fromEditor:true});show(0);
+  winToggle('guide',false);winToggle('editor',true);
+  toast(t('guide.loaded',{title:meta(song,'title')||t('untitled')}));
+}
+function copyWarnForAI(){
+  if(!song||!song.warn.length){toast(t('toast.noWarn'));return}
+  copyText(t('ai.fix')+'\n'+warnTexts().map(s=>'- '+s).join('\n'));
+}
+
+/* ======================= 背景图片 ======================= */
+function setBackground(file){
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{ // 缩到最长边 1920 像素再保存
+    const k=Math.min(1,1920/Math.max(img.width,img.height));
+    const cv=document.createElement('canvas');cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);
+    cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(url);
+    bgData=cv.toDataURL('image/jpeg',.85);
+    LS.bg=bgData;const saved=saveL();if(!saved)delete LS.bg;
+    setS({shadow:true},t(saved?'toast.bgSet':'toast.bgBig'),false);
+  };
+  img.onerror=()=>{URL.revokeObjectURL(url);toast(t('toast.bgBad'))};
+  img.src=url;
+}
+function clearBackground(){bgData='';LS.bg='';saveL();setS({},t('toast.bgClear'),false)}
+
+/* ======================= 导出独立的 HTML 文件 ======================= */
+function exportString(){
+  const text=$('#src').value.replace(/\s+$/,'');
+  if(!text.trim()) throw new Error(t('toast.exportEmpty'));
+  if(/<\/script/i.test(text)) throw new Error(t('toast.exportScript'));
+  const cfg={settings:Object.assign({},S),transpose:T,bg:bgData||''};
+  const json=JSON.stringify(cfg).replace(/</g,'\\u003c');
+  const html=TEMPLATE
+    .replace(/(<script type="text\/plain" id="song-data">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+'\n'+text+'\n'+b)
+    .replace(/(<script type="application\/json" id="song-config">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+json+b);
+  const name=[meta(song,'no'),meta(song,'title')].filter(Boolean).join('-').replace(/[\\/:*?"<>|]/g,'')||'song';
+  return {html,name};
+}
+function download(blob,name){const a=el('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function exportHTML(){
+  let r;try{r=exportString()}catch(e){toast(e.message);return}
+  download(new Blob([r.html],{type:'text/html;charset=utf-8'}),r.name+'.html');
+  toast(t('toast.export',{name:r.name,kb:Math.round(r.html.length/1024)}));
+}
+function resetLocal(){
+  if(!confirm(t('confirm.local'))) return;
+  LS={};try{localStorage.removeItem(LOCAL_KEY)}catch(e){}
+  initS();fitStage();applyS();loadT();updateSongUI();relayout();toast(t('toast.local'));
+}
+
+/* ======================= 操作 ======================= */
+let toastT;
+function toast(m){const x=$('#toast');x.textContent=m;x.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>x.classList.remove('show'),2000)}
+const LIMITS={zoom:[.3,3],note:[2,20],lyr:[2,20],chord:[1,10],trSize:[1,10]};
+function size(k,d){
+  const [lo,hi]=LIMITS[k],v=clamp(+(S[k]+d).toFixed(2),lo,hi);
+  const visible=k==='chord'?S.chords:k==='trSize'?S.showTr:true;
+  setS({[k]:v},k==='zoom'?t('toast.zoom',{v:Math.round(v*100)}):t('toast.size',{what:t('what.'+k),v}),visible);
+}
+function toggleChords(){if(!S.chords&&song&&!hasChords()){toast(t('toast.noChords'));return}setS({chords:!S.chords},t(S.chords?'toast.chordsOff':'toast.chordsOn'))}
+function toggleTr(){if(S.showTr||!song||hasTr())setS({showTr:!S.showTr},t(S.showTr?'toast.trOff':'toast.trOn'));else toast(t('toast.noTr'))}
+function toggleGhost(){setS({ghostOn:!S.ghostOn},t(S.ghostOn?'toast.ghostOff':'toast.ghostOn'))}
+function setTheme(name,msg){setS({theme:name,custom:false,...THEMES[name]},msg,false)}
+function themeNext(){const o=Object.keys(THEMES),n=o[(o.indexOf(S.theme)+1)%o.length];setTheme(n,t('toast.theme',{name:t('theme.'+n)}))}
+function full(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(()=>{})}
+function act(a,src){
+  ({prev,next,full,
+    'zoom-':()=>size('zoom',-.05),'zoom+':()=>size('zoom',.05),fit:fitMax,
+    'note-':()=>size('note',-.5),'note+':()=>size('note',.5),'lyr-':()=>size('lyr',-.5),'lyr+':()=>size('lyr',.5),
+    'chord-':()=>size('chord',-.25),'chord+':()=>size('chord',.25),'tr-':()=>size('trSize',-.25),'tr+':()=>size('trSize',.25),
+    keyup:()=>setT(T+1),keydown:()=>setT(T-1),keyreset:()=>setT(0),
+    settings:()=>winToggle('settings'),editor:()=>winToggle('editor'),help:()=>$('#help').classList.add('open'),
+    guide:()=>{updatePrompt();winToggle('guide',true)},copyprompt:()=>copyText(promptText(),$('#promptBox')),usepaste:usePaste,copywarn:copyWarnForAI,
+    close:()=>winToggle(src.closest('.win').id,false),
+    collapse:()=>{const w=src.closest('.win');w.classList.toggle('collapsed');keepInView(w)},
+    reset:()=>{const b=baseS();setS(Object.fromEntries(SIZE_KEYS.map(k=>[k,b[k]])),t('toast.resetSize'))},
+    pickbg:()=>$('#bgfile').click(),clearbg:clearBackground,exporthtml:exportHTML,resetlocal:resetLocal,
+    download:()=>download(new Blob([$('#src').value],{type:'text/plain;charset=utf-8'}),(meta(song||{meta:{}},'title')||'song')+'.txt'),
+    open:()=>$('#file').click(),
+    revert:()=>{if(baseText&&confirm(t('confirm.revert'))){try{localStorage.removeItem(editKey)}catch(e){};pushUndo();load(baseText);toast(t('toast.reverted'))}},
+    undo:undo,dock:()=>{UI.edFloat=!UI.edFloat;saveUI();placeWin($('#editor'));fitStage();applyVars();scheduleRelayout()},
+    ref:()=>{winToggle('refwin',true);renderRef()},refpick:()=>$('#reffile').click(),refclear:clearRef,
+    'refz-':()=>refZoom(1/1.25),'refz+':()=>refZoom(1.25),reffit:()=>{REFZ=1;renderRef()},
+  })[a]?.();
+}
+document.addEventListener('click',e=>{
+  const l=e.target.closest('.lang button');if(l){setLang(l.dataset.lang);return}
+  const b=e.target.closest('[data-act]');if(b){act(b.dataset.act,b);b.blur()}
+});
+
+/* ======================= 浮动窗口：拖动、收起、记住位置 ======================= */
+const narrow=()=>document.body.classList.contains('narrow');
+function winToggle(id,force){
+  const w=$('#'+id),open=force??!w.classList.contains('open');
+  const pair=a=>a==='editor'||a==='refwin';
+  if(open&&narrow())$$('.win.open').forEach(x=>{if(x!==w&&!(pair(x.id)&&pair(id)))x.classList.remove('open')});   // 手机上一次只开一个窗口（改谱+原谱可以同时开）
+  w.classList.toggle('open',open);
+  if(open)placeWin(w);
+  document.body.classList.toggle('win-open',$$('.win.open').length>0);
+  if(id==='editor'){if(!open)closePop();fitStage();applyVars();scheduleRelayout()}
+}
+function placeWin(w){
+  if(narrow())return;
+  if(w.id==='editor'&&!UI.edFloat){w.style.left='0px';w.style.top='0px';w.style.height='';w.style.width=clamp(UI.dockW||Math.round(innerWidth*.38),340,innerWidth*.6)+'px';return}
+  const pos=UI.win[w.id]||{};
+  if(pos.w&&w.id!=='settings'){w.style.width=pos.w+'px';w.style.height=pos.h+'px'}
+  const r=w.getBoundingClientRect();
+  moveWin(w,pos.x??(w.id==='settings'||w.id==='refwin'?innerWidth-r.width-16:16),pos.y??16);
+}
+function moveWin(w,x,y){
+  const r=w.getBoundingClientRect();
+  x=clamp(x,Math.min(0,80-r.width),innerWidth-80);y=clamp(y,0,innerHeight-44);
+  w.style.left=x+'px';w.style.top=y+'px';
+}
+function keepInView(w){if(w.classList.contains('open')&&!narrow()){const r=w.getBoundingClientRect();moveWin(w,r.left,r.top)}}
+$$('.win').forEach(w=>{
+  const head=w.querySelector('.wh');
+  head.addEventListener('pointerdown',e=>{
+    if(narrow()||e.button!==0||e.target.closest('button,select,input'))return;
+    if(w.id==='editor'&&document.body.classList.contains('dock'))return;
+    const r=w.getBoundingClientRect(),ox=e.clientX-r.left,oy=e.clientY-r.top;
+    head.setPointerCapture(e.pointerId);
+    const mv=ev=>moveWin(w,ev.clientX-ox,ev.clientY-oy);
+    const up=()=>{head.removeEventListener('pointermove',mv);head.removeEventListener('pointerup',up);
+      const rr=w.getBoundingClientRect();UI.win[w.id]=Object.assign(UI.win[w.id]||{},{x:rr.left,y:rr.top});saveUI()};
+    head.addEventListener('pointermove',mv);head.addEventListener('pointerup',up);
+  });
+  // 改谱、教程窗口可以拉大缩小，记住尺寸
+  if(w.id!=='settings')new ResizeObserver(()=>{if(!w.classList.contains('open')||w.classList.contains('collapsed')||narrow())return;
+    if(w.id==='editor'&&document.body.classList.contains('dock')){if(Math.abs((UI.dockW||0)-w.offsetWidth)>2){UI.dockW=w.offsetWidth;saveUI();fitStage();applyVars();scheduleRelayout()}return}
+    UI.win[w.id]=Object.assign(UI.win[w.id]||{},{w:w.offsetWidth,h:w.offsetHeight});saveUI()}).observe(w);
+});
+// 拖设置里的滑块时，窗口变得更透明，方便看画面效果
+$('#settings').addEventListener('pointerdown',e=>{if(e.target.matches('input[type=range]'))$('#settings').classList.add('peek')});
+['pointerup','pointercancel'].forEach(ev=>addEventListener(ev,()=>$('#settings').classList.remove('peek')));
+// 各小节展开/收起的状态
+$$('details.sec').forEach(d=>{const k=d.dataset.sec;if(UI.secs[k]!=null)d.open=UI.secs[k];d.addEventListener('toggle',()=>{UI.secs[k]=d.open;saveUI()})});
+
+/* ======================= 设置控件 ======================= */
+const RANGES={Zoom:'zoom',Note:'note',Lyr:'lyr',Gap:'gap',CellPad:'cellPad',Pad:'pad',Chord:'chord',Tr:'trSize',Shade:'shade',Ghost:'ghost'};
+for(const [id,k] of Object.entries(RANGES)){
+  $('#r'+id).addEventListener('input',e=>{
+    const v=+e.target.value;
+    const layout=k==='shade'||k==='ghost'?false:k==='chord'?S.chords:k==='trSize'?S.showTr:true;
+    setS({[k]:v},null,layout);
+  });
+}
+$('#sRows').onchange=e=>setS({maxRows:+e.target.value});
+$('#sAspect').onchange=e=>{S.aspect=e.target.value;saveS();fitStage();applyS();scheduleRelayout()};
+$('#sTrPos').onchange=e=>setS({trPos:e.target.value});
+$('#sTheme').onchange=e=>{const v=e.target.value;if(THEMES[v])setTheme(v);else setS({theme:'custom',custom:true},null,false)};
+[['kFg','fg'],['kLy','ly'],['kCh','ch'],['kTr','tr'],['kBg','bg']].forEach(([id,k])=>$('#'+id).addEventListener('input',e=>setS({[k]:e.target.value,theme:'custom',custom:true},null,false)));
+$('#cChords').onchange=e=>{if(e.target.checked&&song&&!hasChords()){e.target.checked=false;toast(t('toast.noChords'));return}setS({chords:e.target.checked})};
+$('#cTr').onchange=e=>setS({showTr:e.target.checked});
+$('#cGhost').onchange=e=>setS({ghostOn:e.target.checked});
+$('#cJoin').onchange=e=>setS({joinLines:e.target.checked});
+$('#cPunct').onchange=e=>setS({punct:e.target.checked});
+$('#cShadow').onchange=e=>setS({shadow:e.target.checked},null,false);
+$('#cNav').onchange=e=>setS({nav:e.target.checked});
+$('#cAiTr').onchange=updatePrompt;
+$('#bgfile').onchange=e=>{const f=e.target.files[0];if(f)setBackground(f);e.target.value=''};
+
+// 改谱窗口：边改边看
+let editT;
+$('#src').addEventListener('input',()=>{clearTimeout(editT);editT=setTimeout(()=>{
+  const tx=$('#src').value;try{localStorage.setItem(editKey,tx)}catch(e){}
+  load(tx,{fromEditor:true});
+},300)});
+$('#file').onchange=async e=>{const f=e.target.files[0];if(f){openSong(await f.text(),true,false);toast(t('toast.opened',{name:f.name}))}e.target.value=''};
+
+// 改谱：点画面上的音、小面板、原谱对照
+$('#lines').addEventListener('click',e=>{
+  if(!EDITING)return;
+  const c=e.target.closest('.cell');
+  if(!c||!c._c||!c._c.at){closePop();return}
+  if(c.closest('.ghost')){next();return}
+  const a=c._c.at;
+  scrollToLine(a.ln,false);openPopAt({ln:a.ln,mi:a.mi,ci:a.ci});
+});
+$('#pop').addEventListener('click',e=>{const b=e.target.closest('[data-pact]');if(b){popAct(b.dataset.pact);b.blur()}});
+$('#popLyr').addEventListener('keydown',e=>{
+  if(e.key==='Enter'){e.preventDefault();const v=e.target.value,c=POP&&POP.c;
+    if(c&&c.lref&&v!==(c.lyr?c.lyr.t+(c.lyr.p||''):'')){const at=POP.at;writeLyric(c.lref,v);openPopAt(at)}
+    nextSung();const i=$('#popLyr');if(POP&&!i.disabled){i.focus();i.select()}}
+  else if(e.key==='Escape'){e.target.blur()}
+  e.stopPropagation();
+});
+['click','keyup','focus'].forEach(ev=>$('#src').addEventListener(ev,()=>requestAnimationFrame(caretSync)));
+$('#src').addEventListener('scroll',drawSrcHL);
+$('#reffile').onchange=e=>{const fs=[...e.target.files];if(fs.length)addRef(fs);e.target.value=''};
+{ // 原谱：拖动平移，Ctrl+滚轮缩放
+  const b=$('#refbox');let d=null;
+  b.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;d={x:e.clientX,y:e.clientY,l:b.scrollLeft,t:b.scrollTop};b.setPointerCapture(e.pointerId);b.classList.add('drag')});
+  b.addEventListener('pointermove',e=>{if(d){b.scrollLeft=d.l-(e.clientX-d.x);b.scrollTop=d.t-(e.clientY-d.y)}});
+  ['pointerup','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>{d=null;b.classList.remove('drag')}));
+  b.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();refZoom(e.deltaY<0?1.15:1/1.15)}},{passive:false});
+}
+
+/* ======================= 键盘 ======================= */
+addEventListener('keydown',e=>{
+  if($('#help').classList.contains('open')){$('#help').classList.remove('open');e.preventDefault();return}
+  if((e.ctrlKey||e.metaKey)&&/^[sS]$/.test(e.key)){e.preventDefault();exportHTML();return}
+  if((e.ctrlKey||e.metaKey)&&/^[zZ]$/.test(e.key)&&!e.target.matches('textarea,input')){e.preventDefault();undo();return}
+  if(POP&&!e.target.matches('textarea,input,select')&&popKey(e)){e.preventDefault();return}
+  if(e.target.matches('textarea,input[type=text],select')){if(e.key==='Escape')e.target.blur();return}
+  if(e.ctrlKey||e.metaKey||e.altKey) return;
+  const k=e.key;
+  if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(k)) next();
+  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)) prev();
+  else if(k==='Home') show(0);
+  else if(k==='End') show(pages.length-1);
+  else if(k==='=') size('zoom',.05);
+  else if(k==='-') size('zoom',-.05);
+  else if(k==='+') size('note',.5);
+  else if(k==='_') size('note',-.5);
+  else if(k===']'||k==='}') size('lyr',.5);
+  else if(k==='['||k==='{') size('lyr',-.5);
+  else if(k==='>') size('trSize',.25);
+  else if(k==='<') size('trSize',-.25);
+  else if(k==="'"||k==='"') size('chord',.25);
+  else if(k===';'||k===':') size('chord',-.25);
+  else if(/^[1-9]$/.test(k)){const i=pages.findIndex(p=>!p.title&&new RegExp('(^|\\D)'+k+'$').test(secs[p.si].name));if(i>=0)show(i);else toast(t('toast.noVerse',{n:k}))}
+  else if(/^[mM]$/.test(k)) fitMax();
+  else if(/^[cC]$/.test(k)) toggleChords();
+  else if(/^[iI]$/.test(k)) toggleTr();
+  else if(/^[gG]$/.test(k)) toggleGhost();
+  else if(/^[uU]$/.test(k)) setT(T+1);
+  else if(/^[dD]$/.test(k)) setT(T-1);
+  else if(/^[oO]$/.test(k)) setT(0);
+  else if(/^[fF]$/.test(k)) full();
+  else if(/^[bB.]$/.test(k)) document.body.classList.toggle('blackout');
+  else if(/^[tT]$/.test(k)) themeNext();
+  else if(/^[sS]$/.test(k)) winToggle('settings');
+  else if(/^[eE]$/.test(k)) winToggle('editor');
+  else if(/^[lL]$/.test(k)) setLang(LANG==='zh'?'it':'zh');
+  else if(/^[hH?]$/.test(k)) $('#help').classList.add('open');
+  else if(/^[rR]$/.test(k)) act('reset');
+  else if(k==='Escape'){if(POP){closePop();return}$$('.win.open').forEach(w=>winToggle(w.id,false));document.body.classList.remove('blackout')}
+  else return;
+  e.preventDefault();
+});
+$('#help').addEventListener('click',()=>$('#help').classList.remove('open'));
+
+/* ======================= 鼠标：操作栏只在屏幕下方出现，不挡歌词 ======================= */
+let idleT,barT;
+function showBar(ms){document.body.classList.add('barshow');clearTimeout(barT);if(ms)barT=setTimeout(()=>document.body.classList.remove('barshow'),ms)}
+function hideBar(){clearTimeout(barT);document.body.classList.remove('barshow')}
+addEventListener('pointermove',e=>{
+  if(e.pointerType!=='mouse')return;
+  document.body.classList.remove('idle');clearTimeout(idleT);idleT=setTimeout(()=>document.body.classList.add('idle'),2500);
+  if(e.clientY>innerHeight*.8||e.target.closest('#bar'))showBar(0);
+  else if(document.body.classList.contains('barshow')){clearTimeout(barT);barT=setTimeout(()=>document.body.classList.remove('barshow'),700)}
+});
+document.documentElement.addEventListener('mouseleave',()=>{clearTimeout(barT);barT=setTimeout(()=>document.body.classList.remove('barshow'),700)});
+
+/* ======================= 触屏：点左右两侧翻页，左右滑动翻页，点中间显示操作栏 ======================= */
+let touch0=null;
+addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'||!e.isPrimary)return;
+  if(e.target.closest('.win,#bar,#help,#pop,#ftr .sc,button,input,textarea,select'))return;
+  if(EDITING&&e.target.closest('#lines .cell'))return;
+  touch0={x:e.clientX,y:e.clientY,t:Date.now()};
+});
+addEventListener('pointerup',e=>{
+  if(!touch0||e.pointerType==='mouse')return;
+  const dx=e.clientX-touch0.x,dy=e.clientY-touch0.y,dt=Date.now()-touch0.t;touch0=null;
+  if(document.body.classList.contains('blackout')){document.body.classList.remove('blackout');return}
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5&&dt<800){dx<0?next():prev();return}   // 滑动
+  if(Math.abs(dx)>12||Math.abs(dy)>12||dt>600)return;                                   // 不是点击
+  if($$('.win.open').length&&narrow()){$$('.win.open').forEach(w=>winToggle(w.id,false));return}
+  const x=e.clientX/innerWidth;
+  if(x<.3)prev();else if(x>.7)next();
+  else if(document.body.classList.contains('barshow'))hideBar();else showBar(0);
+});
+addEventListener('pointercancel',()=>{touch0=null});
+
+// 拖放：歌曲 .txt 换歌；图片当背景
+let dragN=0;
+addEventListener('dragenter',e=>{e.preventDefault();dragN++;document.body.classList.add('dragging')});
+addEventListener('dragleave',()=>{if(--dragN<=0){dragN=0;document.body.classList.remove('dragging')}});
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',async e=>{e.preventDefault();dragN=0;document.body.classList.remove('dragging');
+  const f=e.dataTransfer.files[0];if(!f)return;
+  if(f.type.startsWith('image/')){if(EDITING||$('#refwin').classList.contains('open'))addRef([...e.dataTransfer.files].filter(x=>x.type.startsWith('image/')));else setBackground(f)}
+  else{openSong(await f.text(),true,false);toast(t('toast.opened',{name:f.name}))}});
+
+addEventListener('resize',()=>{fitStage();applyVars();$$('.win.open').forEach(keepInView);scheduleRelayout()});
+
+/* ======================= 启动 ======================= */
+document.body.classList.toggle('nofs',!document.fullscreenEnabled);
+applyI18n();fitStage();applyS();
+if(EMB_TEXT.trim()){openSong(EMB_TEXT,true,true);const h=location.hash.match(/p=(\d+)/);if(h)show(+h[1]-1)}else showEmpty();
+if(document.fonts){document.fonts.ready.then(()=>scheduleRelayout());document.fonts.addEventListener('loadingdone',()=>scheduleRelayout())}
+addEventListener('load',()=>scheduleRelayout());
+showBar(3500);setTimeout(()=>toast(t(COARSE?'toast.helpTouch':'toast.help')),600);
+</script>
+</body>
+</html>

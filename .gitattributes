@@ -1,0 +1,4 @@
+# 统一用 LF 换行：提示词里的例子是按 LF 检查的
+* text=auto eol=lf
+*.png binary
+*.jpg binary

@@ -1,0 +1,19 @@
+# 生成出来的单首歌网页不进仓库，只保留模板 player.html 和入口 index.html
+*.html
+!player.html
+!index.html
+
+# 自己的歌曲文件（可能有版权），只放在本机
+songs/
+
+# AI 识谱测试用的真实歌曲答案和输出（有版权），只放在本机
+tests/r*/
+tests/标准答案-*.txt
+tests/测试报告.md
+tests/进度.md
+tests/all.js
+tests/classify.js
+
+__pycache__/
+.DS_Store
+Thumbs.db
