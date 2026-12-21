@@ -1,4 +1,4 @@
-# 简谱投影 · Jianpu Projector
+# 简谱投影 · Jianpu Slides Online
 
 [Italiano](README.it.md)
 
@@ -20,7 +20,7 @@
 
 ### 在线使用（电脑、安卓、iPhone 都可以）
 
-打开 GitHub Pages 上的网页：`https://<用户名>.github.io/jianpu-projector/`
+打开 GitHub Pages 上的网页：<https://yiz-wu.github.io/jianpu-slides-online/>
 
 1. 点“我要打谱”，复制提示词，连同简谱图片发给 AI。
 2. 把 AI 的回复贴回网页，打开“改谱”对照原谱检查。
@@ -74,6 +74,10 @@ python build.py songs/*.txt --bg 背景.jpg --settings '{"theme":"navy","note":8
 | `tests/` | `score.js` 比较 AI 打的谱和标准答案；`check-example.js` 检查提示词里的例子有没有拍数和字数错误 |
 
 修改了 `prompts/` 里的提示词后，运行 `python prompts/sync.py` 同步到网页里。
+
+## 许可证
+
+代码使用 [MIT 许可证](LICENSE)，可以自由使用、修改和分发。MIT 许可证只适用于代码，不适用于例子里引用的歌词和简谱（见下面的版权声明）。
 
 ## 版权声明
 

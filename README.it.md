@@ -1,4 +1,4 @@
-# Proiettore jianpu · 简谱投影
+# Jianpu Slides Online · 简谱投影
 
 [中文](README.md)
 
@@ -20,7 +20,7 @@ Tutto il proiettore è un unico file HTML: niente installazione, niente server, 
 
 ### Online (computer, Android e iPhone)
 
-Aprire la pagina su GitHub Pages: `https://<utente>.github.io/jianpu-projector/`
+Aprire la pagina su GitHub Pages: <https://yiz-wu.github.io/jianpu-slides-online/>
 
 1. Toccare “Trascrivi uno spartito”, copiare il prompt e mandarlo all’AI con la foto dello spartito.
 2. Incollare la risposta dell’AI nella pagina e aprire “Spartito” per controllarla con l’originale.
@@ -74,6 +74,10 @@ Ogni riga “谱” (note) ha la sua riga “词” (testo), e una riga contiene
 | `tests/` | `score.js` confronta una trascrizione dell’AI con quella corretta; `check-example.js` verifica tempi e sillabe degli esempi nei prompt |
 
 Dopo aver modificato i prompt in `prompts/`, eseguire `python prompts/sync.py` per aggiornarli nella pagina.
+
+## Licenza
+
+Il codice è distribuito con [licenza MIT](LICENSE): si può usare, modificare e ridistribuire liberamente. La licenza MIT vale solo per il codice, non per i testi e gli spartiti citati negli esempi (vedi sotto).
 
 ## Diritti d’autore
 
