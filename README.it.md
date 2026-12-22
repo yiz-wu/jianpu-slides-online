@@ -57,8 +57,9 @@ Collegare il computer al proiettore e premere **F** o toccare **“Schermo inter
 | Per… | Come |
 |---|---|
 | Cambiare pagina | Frecce ← →, barra spaziatrice, telecomando; sul telefono toccare a destra o a sinistra, oppure scorrere |
-| Ingrandire o ridurre tutto | “Tutto − +” nella barra in basso, oppure `=` / `-` |
-| Cambiare solo note, testo, traduzione o accordi | I rispettivi − + nella barra |
+| Cambiare le dimensioni | **“Dimensioni”** nella barra: in alto si sceglie che cosa (tutto, note, testo, traduzione, accordi, riga in alto, riga in basso), sotto si trascina il cursore; si può anche toccare direttamente l’elemento sullo schermo. Per tutto insieme anche `=` / `-` |
+| Caratteri più grandi possibile, senza pagine in più | “Dimensioni → Tutto → ⤢ Max”, oppure `M` |
+| Nascondere la riga in alto o in basso | “Dimensioni → Alto / Basso → Nascondi” |
 | Cambiare tonalità | “Impostazioni → Accordi e tonalità”, oppure `U` (su di un semitono) / `D` (giù) / `O` (tonalità originale) |
 | Mostrare o nascondere accordi e traduzione | `C` / `I`, oppure in “Impostazioni” |
 | Schermo nero per un momento | `B` |

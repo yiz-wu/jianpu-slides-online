@@ -24,16 +24,17 @@ body.idle:not(.win-open){cursor:none}
 
 /* ---------- 投影画布 ---------- */
 #stage{position:fixed;display:flex;flex-direction:column;z-index:1;overflow:hidden;user-select:none;-webkit-user-select:none}
-#hdr{height:max(26px,calc(var(--u)*4.5));flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:calc(var(--uw)*2);
-  padding:0 max(var(--pad),calc(var(--uw)*1.2),10px);font-size:max(11px,calc(var(--u)*2.1));font-family:var(--cjk)}
+#hdr{--h:calc(max(26px,var(--u)*4.5)*var(--hk));height:var(--h);flex:none;display:grid;grid-template-columns:minmax(22%,1fr) auto minmax(22%,1fr);align-items:center;gap:calc(var(--uw)*2);
+  padding:0 max(var(--pad),calc(var(--uw)*1.2),10px);font-size:calc(max(11px,var(--u)*2.1)*var(--hk));font-family:var(--cjk)}
 #hdr>span{opacity:.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#hdr #hTitle{font-size:max(13px,calc(var(--u)*2.8));opacity:.9;font-weight:600;color:var(--ly)}
+#hdr #hTitle{font-size:calc(max(13px,var(--u)*2.8)*var(--hk));opacity:.9;font-weight:600;color:var(--ly)}
 #hdr #hPage{text-align:right}
 /* 投影歌单时的 ♫ 1/3：鼠标移上去（触屏点一下）弹出小歌单 */
-#setChip{display:inline-block;line-height:max(26px,calc(var(--u)*4.5));padding:0 .7em;cursor:pointer}
+#setChip{display:inline-block;line-height:var(--h);padding:0 .7em;cursor:pointer}
 #hdr #hPage.live{opacity:.95}
 #hdr .htr{font:italic 400 .8em var(--num);color:var(--tr);margin-left:.8em}
-body.narrow #hdr{grid-template-columns:1fr auto}
+body.narrow #hdr{grid-template-columns:minmax(40%,1fr) auto}
+body:not(.head) #hdr{display:none}
 body.narrow #hInfo,body.narrow #hdr .htr{display:none}
 /* 中间：简谱+歌词居中；译文默认固定在底部（也可选紧跟在简谱下面） */
 #content{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;padding:0 var(--pad) calc(var(--u)*.5)}
@@ -42,8 +43,8 @@ body.narrow #hInfo,body.narrow #hdr .htr{display:none}
 #trbox:empty{display:none}
 body.tr-under #content{justify-content:center}
 body.tr-under #lines{flex:none}
-#ftr{height:max(26px,calc(var(--u)*4.5));flex:none;display:flex;justify-content:center;align-items:center;gap:max(10px,calc(var(--uw)*1.6));padding:0 var(--pad);
-  font:max(11px,calc(var(--u)*2.1)) var(--cjk);white-space:nowrap;overflow:hidden}
+#ftr{height:calc(max(26px,var(--u)*4.5)*var(--fk));flex:none;display:flex;justify-content:center;align-items:center;gap:max(10px,calc(var(--uw)*1.6));padding:0 var(--pad);
+  font:calc(max(11px,var(--u)*2.1)*var(--fk)) var(--cjk);white-space:nowrap;overflow:hidden}
 body:not(.nav) #ftr{display:none}
 #ftr .sc{opacity:.3;cursor:pointer;display:flex;align-items:baseline;gap:.4em;transition:opacity .25s}
 #ftr .sc:hover{opacity:.6}
@@ -124,27 +125,50 @@ body.barshow #bar{opacity:1;pointer-events:auto}
 #bar button,.win button{font:13px var(--cjk);background:rgba(255,255,255,.08);color:#eee;border:1px solid rgba(255,255,255,.16);
   border-radius:6px;padding:6px 9px;cursor:pointer}
 #bar button:hover,.win button:hover{background:rgba(255,255,255,.18)}
-#bar .grp{display:flex;align-items:center;gap:3px;color:#bbb;padding:0 3px}
-#bar .grp>span{margin-right:2px}
 #bar .sep{width:1px;height:22px;background:rgba(255,255,255,.18)}
 #bar .ico{display:none}
-body:not(.haschords) #bar .cgrp,body:not(.chords) #bar .cgrp{display:none}
-body:not(.hastr) #bar .tgrp,body:not(.showtr) #bar .tgrp{display:none}
 body.nofs [data-act=full]{display:none}
-/* 一排放不下时（手机横屏、小窗口）：文字换成图标；收起简谱 / 歌词 / 译文 / 和弦的大小按钮，设置里都有 */
+/* 一排放不下时（小窗口）文字换成图标 */
 body.baricons:not(.narrow) #bar>button:not([data-act=lang]) .ico{display:inline}
 body.baricons:not(.narrow) #bar>button:not([data-act=lang]) .txt{display:none}
 body.bartight:not(.narrow) #bar .grp:not(.zgrp){display:none}
 /* 手机竖屏：一排大按钮，只留最常用的 */
 body.narrow #bar{left:6px;right:6px;bottom:calc(6px + env(safe-area-inset-bottom));justify-content:space-between;gap:3px;padding:5px}
-body.narrow #bar .grp:not(.zgrp),body.narrow #bar .sep,body.narrow #bar [data-act=help]{display:none}
-body.narrow #bar .grp{padding:0;gap:3px}
+body.narrow #bar .sep,body.narrow #bar [data-act=help]{display:none}
 body.narrow #bar button{font-size:16px;padding:9px 0;min-width:0;flex:1 1 0}
-body.narrow #bar .zgrp{flex:3 1 0}
-body.narrow #bar .zgrp button{flex:1 1 0}
 body.narrow #bar .ico{display:inline}
 body.narrow #bar .txt{display:none}
 body.narrow #bar [data-act=next]{order:9}
+
+/* ---------- “大小”面板：上面选调什么，下面一根滑杆；电脑、手机同一套 ---------- */
+#sizer{position:fixed;z-index:61;right:14px;bottom:14px;width:430px;display:none;flex-direction:column;gap:8px;padding:8px;
+  font:14px/1 var(--cjk);color:#eee;background:rgba(26,26,30,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,.16);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.45);transition:bottom .2s}
+body.sizing #sizer{display:flex}
+body.sizing #bar{opacity:0;pointer-events:none}
+#sizer .sr{display:flex;align-items:center;gap:6px}
+#sizer button{font:inherit;color:#eee;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:7px;padding:8px 10px;cursor:pointer;white-space:nowrap;flex:none}
+#sizer button:hover{background:rgba(255,255,255,.18)}
+#szTabs{display:flex;flex:1;min-width:0;gap:2px;overflow-x:auto;scrollbar-width:none;background:rgba(255,255,255,.07);border-radius:8px;padding:2px}
+#szTabs::-webkit-scrollbar{display:none}
+#szTabs button{flex:1 0 auto;background:none;border:0;border-radius:6px;padding:7px 6px;color:#bbb}
+#szTabs button.off{opacity:.5}
+#szTabs button.on{background:#ffd66b;color:#111;font-weight:600;opacity:1}
+body:not(.haschords) #szTabs [data-sz=chord],body:not(.hastr) #szTabs [data-sz=trSize]{display:none}
+#sizer #szClose{background:none;border:0;padding:8px;color:#bbb}
+#rSize{flex:1;min-width:60px;height:26px;margin:0;accent-color:#ffd66b;cursor:pointer}
+#sizer .pm{width:36px;padding:8px 0;font-size:16px;text-align:center}
+#sizer #szVal{min-width:54px;padding:8px 4px;background:none;border-color:transparent;text-align:center;font-variant-numeric:tabular-nums;color:#ffd66b}
+#sizer.off #rSize,#sizer.off .pm,#sizer.off #szVal{opacity:.35;pointer-events:none}
+body.narrow #sizer{left:6px;right:6px;width:auto;bottom:calc(6px + env(safe-area-inset-bottom))}
+.coarse #sizer .pm,.coarse #sizer #szVal,.coarse #sizer #szMore{padding-top:12px;padding-bottom:12px}
+.coarse #szTabs button{padding:10px 6px}
+body.narrow #szTabs button{padding-left:4px;padding-right:4px;font-size:13px}
+.coarse #sizer .pm{width:42px}
+.coarse #rSize{height:36px}
+/* 面板开着时，画面上的东西可以直接点来选；刚选中的闪一下 */
+body.sizing #stage{cursor:pointer}
+body[data-flash=hdr] #hdr,body[data-flash=ftr] #ftr,body[data-flash=trSize] .trb>div,body[data-flash=note] .nb,body[data-flash=lyr] .ly,body[data-flash=chord] .ch:not(:empty){background:rgba(255,214,107,.22);border-radius:4px}
 
 /* ---------- 投影歌单时右上角的小歌单 ---------- */
 #setpop{position:fixed;z-index:45;display:none;width:max-content;min-width:170px;max-width:min(320px,calc(100vw - 16px));max-height:min(70vh,520px);overflow-y:auto;
@@ -328,11 +352,7 @@ body.dragging #drop{display:flex}
   <button data-act="prev" data-i18n-title="bar.prev">◀</button>
   <button data-act="next" data-i18n-title="bar.next">▶</button>
   <span class="sep"></span>
-  <span class="grp zgrp"><span class="txt" data-i18n="bar.zoom"></span><button data-act="zoom-"><span class="txt">−</span><span class="ico">A−</span></button><button data-act="zoom+"><span class="txt">+</span><span class="ico">A+</span></button><button data-act="fit" data-i18n-title="bar.fit">⤢</button></span>
-  <span class="grp"><span data-i18n="bar.note"></span><button data-act="note-">−</button><button data-act="note+">+</button></span>
-  <span class="grp"><span data-i18n="bar.lyr"></span><button data-act="lyr-">−</button><button data-act="lyr+">+</button></span>
-  <span class="grp tgrp"><span data-i18n="bar.tr"></span><button data-act="tr-">−</button><button data-act="tr+">+</button></span>
-  <span class="grp cgrp"><span data-i18n="bar.chord"></span><button data-act="chord-">−</button><button data-act="chord+">+</button></span>
+  <button data-act="size" data-i18n-title="bar.size"><span class="ico">Aa</span><span class="txt" data-i18n="bar.size"></span></button>
   <span class="sep"></span>
   <button data-act="songs" data-i18n-title="bar.songs"><span class="ico">♫</span><span class="txt" data-i18n="bar.songs"></span></button>
   <button data-act="settings" data-i18n-title="bar.settings"><span class="ico">⚙</span><span class="txt" data-i18n="bar.settings"></span></button>
@@ -343,6 +363,14 @@ body.dragging #drop{display:flex}
 </nav>
 
 <div id="setpop"></div>
+
+<div id="sizer">
+  <div class="sr"><div id="szTabs">
+    <button data-sz="zoom" data-i18n="bar.zoom"></button><button data-sz="note" data-i18n="bar.note"></button><button data-sz="lyr" data-i18n="bar.lyr"></button><button data-sz="trSize" data-i18n="bar.tr"></button><button data-sz="chord" data-i18n="bar.chord"></button><button data-sz="hdr" data-i18n="bar.hdr"></button><button data-sz="ftr" data-i18n="bar.ftr"></button>
+  </div><button id="szClose" data-act="size" data-i18n-title="win.close">✕</button></div>
+  <div class="sr"><button class="pm" id="szMinus">−</button><input type="range" id="rSize" min="-1" max="1" step="0.005"><button class="pm" id="szPlus">+</button>
+    <button id="szVal" data-i18n-title="sz.reset"></button><button id="szMore"></button></div>
+</div>
 
 <section id="settings" class="win">
   <div class="wh">
@@ -357,16 +385,13 @@ body.dragging #drop{display:flex}
     </div></details>
 
     <details class="sec" data-sec="size" open><summary data-i18n="sec.size"></summary><div class="body">
-      <label><span data-i18n="lbl.zoom"></span> <span class="v" id="vZoom"></span><input type="range" id="rZoom" min="0.3" max="3" step="0.01"></label>
-      <div class="btns"><button data-act="fit" data-i18n="btn.fit"></button></div>
-      <div class="hint" data-i18n="hint.fit"></div>
-      <label><span data-i18n="lbl.note"></span> <span class="v" id="vNote"></span><input type="range" id="rNote" min="2" max="20" step="0.25"></label>
-      <label><span data-i18n="lbl.lyr"></span> <span class="v" id="vLyr"></span><input type="range" id="rLyr" min="2" max="20" step="0.25"></label>
+      <div class="btns"><button data-act="size" data-i18n="btn.size"></button></div>
       <label><span data-i18n="lbl.gap"></span> <span class="v" id="vGap"></span><input type="range" id="rGap" min="0" max="10" step="0.25"></label>
       <label><span data-i18n="lbl.cellPad"></span> <span class="v" id="vCellPad"></span><input type="range" id="rCellPad" min="0" max="0.4" step="0.01"></label>
       <label><span data-i18n="lbl.pad"></span> <span class="v" id="vPad"></span><input type="range" id="rPad" min="0" max="10" step="0.25"></label>
       <label><span data-i18n="lbl.rows"></span>
         <select id="sRows"><option value="0"></option><option value="1"></option><option value="2"></option><option value="3"></option><option value="4"></option></select></label>
+      <div class="hint" data-i18n="hint.fit"></div>
       <label><span data-i18n="lbl.aspect"></span>
         <select id="sAspect"><option value="screen" data-i18n="opt.aspect.screen"></option><option value="16:9">16:9</option>
           <option value="16:10">16:10</option><option value="4:3">4:3</option><option value="window" data-i18n="opt.aspect.window"></option></select></label>
@@ -375,7 +400,6 @@ body.dragging #drop{display:flex}
 
     <details class="sec" data-sec="tr" open><summary data-i18n="sec.tr"></summary><div class="body">
       <label class="chk"><input type="checkbox" id="cTr"> <span data-i18n="lbl.showTr"></span> <span class="hint" id="noTr"></span></label>
-      <label><span data-i18n="lbl.trSize"></span> <span class="v" id="vTr"></span><input type="range" id="rTr" min="1" max="10" step="0.25"></label>
       <label><span data-i18n="lbl.trPos"></span>
         <select id="sTrPos"><option value="bottom" data-i18n="opt.trPos.bottom"></option><option value="under" data-i18n="opt.trPos.under"></option></select></label>
       <div class="hint" data-i18n="hint.tr"></div>
@@ -383,7 +407,6 @@ body.dragging #drop{display:flex}
 
     <details class="sec" data-sec="chords"><summary data-i18n="sec.chords"></summary><div class="body">
       <label class="chk"><input type="checkbox" id="cChords"> <span data-i18n="lbl.showChords"></span> <span class="hint" id="noChords"></span></label>
-      <label><span data-i18n="lbl.chord"></span> <span class="v" id="vChord"></span><input type="range" id="rChord" min="1" max="10" step="0.25"></label>
       <div class="keyrow"><button data-act="keydown" data-i18n="btn.keyDown"></button><b id="keyNow"></b><button data-act="keyup" data-i18n="btn.keyUp"></button></div>
       <div class="btns"><button data-act="keyreset" data-i18n="btn.keyReset"></button><span class="hint" id="keyOrig"></span></div>
       <div class="hint" data-i18n="hint.key"></div>
@@ -395,7 +418,6 @@ body.dragging #drop{display:flex}
       <div class="hint" data-i18n="hint.ghost"></div>
       <label class="chk"><input type="checkbox" id="cJust"> <span data-i18n="lbl.just"></span></label>
       <label class="chk"><input type="checkbox" id="cJoin"> <span data-i18n="lbl.join"></span></label>
-      <label class="chk"><input type="checkbox" id="cNav"> <span data-i18n="lbl.nav"></span></label>
       <label class="chk"><input type="checkbox" id="cPunct"> <span data-i18n="lbl.punct"></span></label>
     </div></details>
 
@@ -905,21 +927,21 @@ const I18N={
 zh:{
   'drop':'松开即可打开（歌曲 .txt 或背景图片）',
   'bar.prev':'上一页 (←)','bar.next':'下一页 (→)','bar.zoom':'整体','bar.fit':'放到最大 (M)','bar.note':'简谱','bar.lyr':'歌词',
-  'bar.tr':'译文','bar.chord':'和弦','bar.settings':'设置','bar.editor':'改谱','bar.full':'全屏',
+  'bar.tr':'译文','bar.chord':'和弦','bar.hdr':'顶栏','bar.ftr':'底栏','bar.size':'大小','sz.max':'⤢ 最大','sz.hide':'隐藏','sz.show':'显示','sz.reset':'恢复 100%','bar.settings':'设置','bar.editor':'改谱','bar.full':'全屏',
   'bar.lang':'Passa all’italiano (L)','bar.langTo':'Italiano','bar.langShort':'IT',   // 按钮写的是要切换到的语言
   'set.title':'显示设置','win.collapse':'收起 / 展开','win.close':'关闭',
   'sec.share':'保存与分享','btn.export':'下载 HTML（可直接分享）','btn.resetLocal':'回到文件自带的设置',
   'hint.share':'“分享链接”把这首歌放进一个网址，发给别人点开就能看，手机也可以。“下载 HTML”会生成一个文件，歌曲、背景图、颜色、大小、调号都在里面，适合在电脑上离线投影。在这里做的显示调整只存在这台设备上。',
-  'sec.size':'大小与间距','lbl.zoom':'整体缩放','btn.fit':'放到最大（页数不变）',
-  'hint.fit':'在不增加页数的前提下，把所有内容一起放到最大。想要每页少几行、字更大，先在下面选“每页最多几行”再点。',
-  'lbl.note':'简谱大小','lbl.lyr':'歌词大小','lbl.gap':'行间距','lbl.cellPad':'字间距','lbl.pad':'页边距（左右留白）',
+  'sec.size':'大小、间距和行数','btn.size':'调整大小…',
+  'hint.fit':'想要每页少几行、字更大：先在这里选行数，再点“大小 → 整体 → ⤢ 最大”，会在不增加页数的前提下放到最大。',
+  'lbl.gap':'行间距','lbl.cellPad':'字间距','lbl.pad':'页边距（左右留白）',
   'lbl.rows':'每页最多几行（按原谱的行）','opt.rows0':'自动：放得下就放','opt.rowsN':'最多 {n} 行',
   'lbl.aspect':'投影画面比例','opt.aspect.screen':'跟随显示器（窗口里看到的 = 全屏投影的样子）','opt.aspect.window':'填满窗口',
   'btn.resetSize':'恢复默认大小和间距',
-  'sec.tr':'译文','lbl.showTr':'显示译文','hint.noTr':'（这首歌还没有译文）','lbl.trSize':'译文大小','lbl.trPos':'译文位置',
+  'sec.tr':'译文','lbl.showTr':'显示译文','hint.noTr':'（这首歌还没有译文）','lbl.trPos':'译文位置',
   'opt.trPos.bottom':'固定在画面下方','opt.trPos.under':'紧跟在简谱下面',
   'hint.tr':'在歌曲文件里，每行谱下面写“译:”（或“1译:”表示第 1 节），就会对应显示。',
-  'sec.chords':'和弦与调号','lbl.showChords':'显示和弦','hint.noChords':'（这首歌没有标和弦）','lbl.chord':'和弦大小',
+  'sec.chords':'和弦与调号','lbl.showChords':'显示和弦','hint.noChords':'（这首歌没有标和弦）',
   'btn.keyDown':'♭ 降半音','btn.keyUp':'♯ 升半音','btn.keyReset':'还原原调',
   'key.desc':'原调 {orig}，{dir} {n} 个半音','dir.up':'升','dir.down':'降','key.isOrig':'现在是原调',
   'hint.key':'简谱数字不变，只改调号；和弦会跟着换成新调的和弦。每首歌分别记住。',
@@ -929,7 +951,7 @@ zh:{
   'lbl.shade':'图片遮罩（用背景色压暗图片）','lbl.shadow':'文字加阴影（背景图复杂时更清楚）',
   'sec.display':'翻页与显示','lbl.just':'每行两端对齐','lbl.join':'短句放得下时并排在同一行','lbl.ghostOn':'下一页预告','lbl.ghostAlpha':'预告亮度',
   'hint.ghost':'打开后，每一页末尾都会淡淡显示下一页的开头（分页时会预留位置）。快捷键 G。',
-  'lbl.nav':'底部显示段落导航','lbl.punct':'显示标点','sec.jump':'跳到','jump.title':'标题',
+  'lbl.punct':'显示标点','sec.jump':'跳到','jump.title':'标题',
   'ed.title':'改谱','btn.transcribe':'我要打谱','hint.transcribe':'用 AI 把简谱图片变成歌曲文件',
   'btn.copyWarn':'把检查结果复制给 AI','btn.downloadTxt':'下载歌曲文本 .txt','btn.openTxt':'打开歌曲文件…','btn.revert':'恢复原始版本',
   'ed.dock':'停靠在左边 / 改成浮动窗口','ed.undo':'↶ 撤销','ed.ref':'🖼 原谱对照',
@@ -1097,8 +1119,8 @@ zh:{
   'warn.needPass':'段落「{block}」分了第1、2遍（1谱/2谱），“顺序”里请写成 {block}1、{block}2（「{name}」先按第1遍显示）',
   'empty':'还没有歌曲。\n把歌曲 .txt 文件拖进这个窗口，或者用 AI 把简谱图片变成歌曲：',
   'toast.help':'鼠标移到屏幕下方显示操作栏 · 按 H 查看快捷键','toast.helpTouch':'点屏幕左右两侧翻页，点中间显示操作栏',
-  'toast.size':'{what}大小 {v}','toast.zoom':'整体缩放 {v}%',
-  'toast.fit':'已放到最大：{v}%','what.note':'简谱','what.lyr':'歌词','what.chord':'和弦','what.trSize':'译文',
+  'toast.size':'{what}大小 {v}',
+  'toast.fit':'已放到最大：{v}%',
   'toast.chordsOn':'显示和弦','toast.chordsOff':'隐藏和弦','toast.noChords':'这首歌没有标和弦',
   'toast.trOn':'显示译文','toast.trOff':'隐藏译文','toast.noTr':'这首歌还没有译文',
   'toast.ghostOn':'下一页预告：打开','toast.ghostOff':'下一页预告：关闭','toast.theme':'配色：{name}',
@@ -1115,21 +1137,21 @@ zh:{
 it:{
   'drop':'Rilascia per aprire (file .txt del canto o immagine di sfondo)',
   'bar.prev':'Pagina precedente (←)','bar.next':'Pagina successiva (→)','bar.zoom':'Tutto','bar.fit':'Ingrandisci al massimo (M)','bar.note':'Note','bar.lyr':'Testo',
-  'bar.tr':'Traduz.','bar.chord':'Accordi','bar.settings':'Impostazioni','bar.editor':'Spartito','bar.full':'Schermo intero',
+  'bar.tr':'Trad.','bar.chord':'Accordi','bar.hdr':'Alto','bar.ftr':'Basso','bar.size':'Dimensioni','sz.max':'⤢ Max','sz.hide':'Nascondi','sz.show':'Mostra','sz.reset':'Torna al 100%','bar.settings':'Impostazioni','bar.editor':'Spartito','bar.full':'Schermo intero',
   'bar.lang':'切换到中文 (L)','bar.langTo':'中文','bar.langShort':'中',
   'set.title':'Impostazioni','win.collapse':'Comprimi / espandi','win.close':'Chiudi',
   'sec.share':'Salva e condividi','btn.export':'Scarica HTML (da condividere)','btn.resetLocal':'Torna alle impostazioni del file',
   'hint.share':'«Link da condividere» mette il canto in un indirizzo web: chi lo apre lo vede subito, anche dal telefono. «Scarica HTML» crea un file con canto, sfondo, colori, dimensioni e tonalità, adatto per proiettare offline dal computer. Le regolazioni fatte qui restano solo su questo dispositivo.',
-  'sec.size':'Dimensioni e spaziature','lbl.zoom':'Zoom generale','btn.fit':'Ingrandisci al massimo (stesse pagine)',
-  'hint.fit':'Ingrandisce tutto il più possibile senza aumentare il numero di pagine. Per avere meno righe per pagina e caratteri più grandi, scegli prima «Righe per pagina».',
-  'lbl.note':'Note (numeri)','lbl.lyr':'Testo cinese','lbl.gap':'Spazio tra le righe','lbl.cellPad':'Spazio tra le note','lbl.pad':'Margini laterali',
+  'sec.size':'Dimensioni, spazi e righe','btn.size':'Regola le dimensioni…',
+  'hint.fit':'Per avere meno righe e caratteri più grandi: scegli qui il numero di righe, poi «Dimensioni → Tutto → ⤢ Max», che ingrandisce tutto senza aumentare le pagine.',
+  'lbl.gap':'Spazio tra le righe','lbl.cellPad':'Spazio tra le note','lbl.pad':'Margini laterali',
   'lbl.rows':'Righe per pagina (righe dello spartito)','opt.rows0':'Automatico: quante ne entrano','opt.rowsN':'Al massimo {n}',
   'lbl.aspect':'Formato della proiezione','opt.aspect.screen':'Come lo schermo (la finestra mostra la proiezione esatta)','opt.aspect.window':'Riempi la finestra',
   'btn.resetSize':'Ripristina dimensioni e spaziature',
-  'sec.tr':'Traduzione','lbl.showTr':'Mostra la traduzione','hint.noTr':'(questo canto non ha ancora una traduzione)','lbl.trSize':'Dimensione traduzione','lbl.trPos':'Posizione',
+  'sec.tr':'Traduzione','lbl.showTr':'Mostra la traduzione','hint.noTr':'(questo canto non ha ancora una traduzione)','lbl.trPos':'Posizione',
   'opt.trPos.bottom':'In fondo allo schermo','opt.trPos.under':'Subito sotto le note',
   'hint.tr':'Nel file del canto scrivi la traduzione sotto ogni riga di note con «译:» oppure «it:» («1译:» per la strofa 1).',
-  'sec.chords':'Accordi e tonalità','lbl.showChords':'Mostra gli accordi','hint.noChords':'(questo canto non ha accordi)','lbl.chord':'Dimensione accordi',
+  'sec.chords':'Accordi e tonalità','lbl.showChords':'Mostra gli accordi','hint.noChords':'(questo canto non ha accordi)',
   'btn.keyDown':'♭ Giù di un semitono','btn.keyUp':'♯ Su di un semitono','btn.keyReset':'Tonalità originale',
   'key.desc':'originale {orig}, {dir} di {n} semitoni','dir.up':'su','dir.down':'giù','key.isOrig':'Tonalità originale',
   'hint.key':'I numeri non cambiano: cambia solo «1=…» e gli accordi vengono trasposti. Ogni canto ricorda la sua tonalità.',
@@ -1139,7 +1161,7 @@ it:{
   'lbl.shade':'Velatura sull’immagine','lbl.shadow':'Ombra sul testo (più leggibile su sfondi movimentati)',
   'sec.display':'Pagine e visualizzazione','lbl.just':'Righe allineate a sinistra e a destra','lbl.join':'Frasi brevi sulla stessa riga quando c’è spazio','lbl.ghostOn':'Anteprima della pagina successiva','lbl.ghostAlpha':'Luminosità dell’anteprima',
   'hint.ghost':'Se attiva, alla fine di ogni pagina compare in trasparenza l’inizio della pagina seguente (lo spazio viene riservato). Tasto G.',
-  'lbl.nav':'Elenco delle sezioni in basso','lbl.punct':'Mostra la punteggiatura','sec.jump':'Vai a','jump.title':'Titolo',
+  'lbl.punct':'Mostra la punteggiatura','sec.jump':'Vai a','jump.title':'Titolo',
   'ed.title':'Spartito','btn.transcribe':'Trascrivi uno spartito','hint.transcribe':'Con l’AI, da foto a file del canto',
   'btn.copyWarn':'Copia i controlli per l’AI','btn.downloadTxt':'Scarica il testo .txt','btn.openTxt':'Apri file del canto…','btn.revert':'Ripristina l’originale',
   'ed.dock':'Aggancia a sinistra / finestra mobile','ed.undo':'↶ Annulla','ed.ref':'🖼 Spartito originale',
@@ -1308,8 +1330,8 @@ Le righe che iniziano con # sono commenti. Al posto di «译:» si può scrivere
   'warn.needPass':'La sezione «{block}» ha righe per la 1ª e 2ª volta (1谱/2谱): in «顺序» scrivi {block}1, {block}2 («{name}» per ora mostra la 1ª volta)',
   'empty':'Nessun canto.\nTrascina qui un file .txt del canto, oppure trasforma una foto dello spartito con l’AI:',
   'toast.help':'Porta il mouse in basso per i comandi · H per le scorciatoie','toast.helpTouch':'Tocca a destra o a sinistra per girare pagina, al centro per i comandi',
-  'toast.size':'{what}: {v}','toast.zoom':'Zoom {v}%',
-  'toast.fit':'Ingrandito al massimo: {v}%','what.note':'Note','what.lyr':'Testo','what.chord':'Accordi','what.trSize':'Traduzione',
+  'toast.size':'{what}: {v}',
+  'toast.fit':'Ingrandito al massimo: {v}%',
   'toast.chordsOn':'Accordi visibili','toast.chordsOff':'Accordi nascosti','toast.noChords':'Questo canto non ha accordi',
   'toast.trOn':'Traduzione visibile','toast.trOff':'Traduzione nascosta','toast.noTr':'Questo canto non ha ancora una traduzione',
   'toast.ghostOn':'Anteprima: accesa','toast.ghostOff':'Anteprima: spenta','toast.theme':'Tema: {name}',
@@ -1350,12 +1372,10 @@ function applyI18n(){
   $$('#sRows option').forEach(o=>o.textContent=o.value==='0'?t('opt.rows0'):t('opt.rowsN',{n:o.value}));
   renderHelp();updatePrompt();fitBar();
 }
-// 工具栏比屏幕宽时（意大利语的按钮文字更长）：先换成图标，再收起大小按钮，最后两样一起
+// 工具栏比屏幕宽时（意大利语的按钮文字更长）换成图标
 function fitBar(){
   const c=document.body.classList,dock=c.contains('dock')?$('#editor').offsetWidth:0;
-  for(const m of [[],['baricons'],['bartight'],['bartight','baricons']]){
-    c.remove('bartight','baricons');c.add(...m);if($('#bar').offsetWidth<=innerWidth-dock-28)break;
-  }
+  c.remove('baricons');c.toggle('baricons',$('#bar').offsetWidth>innerWidth-dock-28);
 }
 function setLang(l){
   LANG=l;UI.lang=l;saveUI();applyI18n();
@@ -1374,8 +1394,8 @@ const THEMES={
 // 大小都以“画布短边的百分比”为单位；间距默认压到最小，一页能放更多看得清的内容
 const DEF={zoom:1,note:7,lyr:6,gap:1,cellPad:.06,pad:1,chord:3,trSize:3.4,
   chords:false,punct:true,maxRows:0,aspect:'screen',theme:'dark',...THEMES.dark,
-  showTr:true,trPos:'bottom',shade:.55,shadow:false,ghostOn:true,ghost:.3,nav:true,joinLines:true,justify:true};
-const SIZE_KEYS=['zoom','note','lyr','gap','cellPad','pad','chord','trSize'];
+  showTr:true,trPos:'bottom',shade:.55,shadow:false,ghostOn:true,ghost:.3,head:true,nav:true,hdr:1,ftr:1,joinLines:true,justify:true};
+const SIZE_KEYS=['zoom','note','lyr','gap','cellPad','pad','chord','trSize','hdr','ftr'];
 // 设置来源（后者覆盖前者）：默认值 → 文件自带的设置 → 本机在这个文件上做过的调整
 const EMB_TEXT=$('#song-data').textContent.replace(/^\s*\n/,'').replace(/\n$/,'');
 const EMB_CFG_RAW=$('#song-config').textContent.trim();
@@ -1427,13 +1447,13 @@ function applyVars(){
   r.setProperty('--u',px(U));r.setProperty('--uw',px(UW));
   r.setProperty('--note',px(S.note*z*U));r.setProperty('--lyr',px(S.lyr*z*U));r.setProperty('--gap',px(S.gap*z*U));
   r.setProperty('--chord',px(S.chord*z*U));r.setProperty('--trs',px(S.trSize*z*U));r.setProperty('--pad',px(S.pad*UW));
-  r.setProperty('--cellpad',S.cellPad);r.setProperty('--ghost',S.ghost);r.setProperty('--z',S.zoom);
+  r.setProperty('--cellpad',S.cellPad);r.setProperty('--ghost',S.ghost);r.setProperty('--z',S.zoom);r.setProperty('--hk',S.hdr);r.setProperty('--fk',S.ftr);
   for(const k of ['bg','fg','ly','ch','tr']) r.setProperty('--'+k,S[k]);
 }
 function applyS(){
   applyVars();
   const b=document.body.classList;
-  b.toggle('chords',!!S.chords);b.toggle('nopunct',!S.punct);b.toggle('shadow',!!S.shadow);b.toggle('nav',!!S.nav);
+  b.toggle('chords',!!S.chords);b.toggle('nopunct',!S.punct);b.toggle('shadow',!!S.shadow);b.toggle('nav',!!S.nav);b.toggle('head',S.head!==false);
   b.toggle('showtr',!!S.showTr);b.toggle('tr-under',S.trPos==='under');fitBar();
   $('#bgimg').style.backgroundImage=bgData?`url("${bgData}")`:'none';
   $('#shade').style.opacity=bgData?S.shade:1;
@@ -1444,15 +1464,14 @@ function syncControls(){
   const act=document.activeElement;
   const rng=(id,val,txt)=>{const e=$('#r'+id);if(e!==act)e.value=val;$('#v'+id).textContent=txt};
   const pct=v=>Math.round(v*100)+'%';
-  rng('Zoom',S.zoom,pct(S.zoom));rng('Note',S.note,S.note.toFixed(2));rng('Lyr',S.lyr,S.lyr.toFixed(2));
   rng('Gap',S.gap,S.gap.toFixed(2));rng('CellPad',S.cellPad,pct(S.cellPad));rng('Pad',S.pad,S.pad.toFixed(2));
-  rng('Chord',S.chord,S.chord.toFixed(2));rng('Tr',S.trSize,S.trSize.toFixed(2));
   rng('Shade',S.shade,pct(S.shade));rng('Ghost',S.ghost,pct(S.ghost));
   $('#rGhost').disabled=!S.ghostOn;
   $('#sRows').value=String(S.maxRows);$('#sAspect').value=S.aspect;$('#sTheme').value=S.theme;$('#sTrPos').value=S.trPos;
   for(const [id,k] of [['kFg','fg'],['kLy','ly'],['kCh','ch'],['kTr','tr'],['kBg','bg']]) if($('#'+id)!==act)$('#'+id).value=S[k];
-  $('#cChords').checked=!!S.chords;$('#cPunct').checked=!!S.punct;$('#cShadow').checked=!!S.shadow;$('#cNav').checked=!!S.nav;
+  $('#cChords').checked=!!S.chords;$('#cPunct').checked=!!S.punct;$('#cShadow').checked=!!S.shadow;
   $('#cTr').checked=!!S.showTr;$('#cGhost').checked=!!S.ghostOn;$('#cJoin').checked=S.joinLines!==false;$('#cJust').checked=JUST();
+  sizerSync();
 }
 // 拖滑块时：颜色/大小马上生效，重新分页合并到下一帧做一次
 let relRAF=0;function scheduleRelayout(){if(relRAF)return;relRAF=requestAnimationFrame(()=>{relRAF=0;relayout()})}
@@ -2743,12 +2762,61 @@ function resetLocal(){
 /* ======================= 操作 ======================= */
 let toastT;
 function toast(m){const x=$('#toast');x.textContent=m;x.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>x.classList.remove('show'),2000)}
-const LIMITS={zoom:[.3,3],note:[2,20],lyr:[2,20],chord:[1,10],trSize:[1,10]};
+// 大小一律用“默认大小的百分之几”表示，100% 在滑杆正中间；每按一次 − + 走 5%
+const SZ_KEYS={zoom:'bar.zoom',note:'bar.note',lyr:'bar.lyr',trSize:'bar.tr',chord:'bar.chord',hdr:'bar.hdr',ftr:'bar.ftr'};
+const SZ_SHOW={trSize:'showTr',chord:'chords',hdr:'head',ftr:'nav'};   // 可以整个隐藏的几样
+const szPct=k=>Math.round(S[k]/DEF[k]*100),szOn=k=>!SZ_SHOW[k]||S[SZ_SHOW[k]]!==false;
+function szSet(k,pct){pct=clamp(pct,33,300);setS({[k]:+(DEF[k]*pct/100).toFixed(3)},null,szOn(k))}
 function size(k,d){
-  const [lo,hi]=LIMITS[k],v=clamp(+(S[k]+d).toFixed(2),lo,hi);
-  const visible=k==='chord'?S.chords:k==='trSize'?S.showTr:true;
-  setS({[k]:v},k==='zoom'?t('toast.zoom',{v:Math.round(v*100)}):t('toast.size',{what:t('what.'+k),v}),visible);
+  const v=szPct(k);szSet(k,d>0?Math.floor(v/5)*5+5:Math.ceil(v/5)*5-5);
+  if(!sizerOpen())toast(t('toast.size',{what:t(SZ_KEYS[k]),v:szPct(k)+'%'}));
 }
+let SZ='zoom',szDrag=false,szFlashT,szPlaceT;   // SZ：现在调的是哪一样
+const sizerOpen=()=>document.body.classList.contains('sizing');
+function sizerToggle(on=!sizerOpen()){
+  document.body.classList.toggle('sizing',on);
+  if(!on)return;
+  if(narrow())$$('.win.open').forEach(w=>winToggle(w.id,false));
+  setPopHide();sizerSync();sizerPlace();
+}
+function sizerSync(){
+  if(!sizerOpen())return;
+  const c=document.body.classList;
+  if((SZ==='chord'&&!c.contains('haschords'))||(SZ==='trSize'&&!c.contains('hastr')))SZ='zoom';
+  $$('#szTabs button').forEach(b=>{b.classList.toggle('on',b.dataset.sz===SZ);b.classList.toggle('off',!szOn(b.dataset.sz))});
+  const v=szPct(SZ),on=szOn(SZ),m=$('#szMore');
+  $('#sizer').classList.toggle('off',!on);$('#szVal').textContent=v+'%';
+  if(!szDrag)$('#rSize').value=clamp(Math.log(v/100)/Math.log(3),-1,1);
+  m.hidden=SZ==='note'||SZ==='lyr';m.textContent=SZ==='zoom'?t('sz.max'):t(on?'sz.hide':'sz.show');m.title=SZ==='zoom'?t('bar.fit'):'';
+}
+// 面板默认在最下面；调底栏、底部译文时，抬到它们上面，不挡住正在调的东西
+function sizerPlace(){
+  const P=$('#sizer'),e=SZ==='ftr'?$('#ftr'):SZ==='trSize'&&S.trPos!=='under'?$('#trbox'):null,r=e&&e.getBoundingClientRect();
+  P.style.bottom=r&&r.height?Math.min(innerHeight*.5,innerHeight-r.top+8)+'px':'';
+}
+const sizerPlaceSoon=()=>{clearTimeout(szPlaceT);szPlaceT=setTimeout(()=>{if(sizerOpen()&&!szDrag)sizerPlace()},600)};   // 等手停下来再挪，按钮不会从手底下跑掉
+function sizerPick(k){
+  SZ=k;sizerSync();sizerPlace();const b=$('#szTabs .on');if(b)b.scrollIntoView({block:'nearest',inline:'nearest'});
+  document.body.dataset.flash=k;clearTimeout(szFlashT);szFlashT=setTimeout(()=>{delete document.body.dataset.flash},700);
+}
+$('#szTabs').addEventListener('click',e=>{const b=e.target.closest('[data-sz]');if(b){sizerPick(b.dataset.sz);b.blur()}});
+$('#rSize').addEventListener('input',e=>{
+  let v=Math.round(100*Math.pow(3,+e.target.value));if(Math.abs(v-100)<3)v=100;   // 靠近正中间就吸到 100%
+  delete document.body.dataset.flash;szDrag=true;szSet(SZ,v);szDrag=false;sizerPlaceSoon();
+});
+$('#rSize').addEventListener('pointerup',e=>e.target.blur());   // 松手后方向键、翻页笔照常翻页
+for(const [id,d] of [['#szMinus',-1],['#szPlus',1]])$(id).onclick=()=>{size(SZ,d);sizerPlaceSoon();$(id).blur()};
+$('#szVal').onclick=()=>{szSet(SZ,100);sizerPlaceSoon();$('#szVal').blur()};
+$('#szMore').onclick=()=>{
+  $('#szMore').blur();
+  if(SZ==='zoom')fitMax();else{const k=SZ_SHOW[SZ];setS({[k]:!szOn(SZ)});sizerPlaceSoon()}
+};
+// 面板开着时：点画面上的东西就选它，点空白处收起
+document.addEventListener('click',e=>{
+  if(!sizerOpen()||e.target.closest('#sizer,.win,#help,#pop,#setpop,#bar'))return;
+  const at=q=>e.target.closest(q),k=at('#hdr')?'hdr':at('#ftr')?'ftr':at('.trb')?'trSize':at('.ch')&&at('.ch').textContent?'chord':at('.ly')?'lyr':at('.meas')?'note':at('.titlepage')?'zoom':'';
+  e.stopPropagation();e.preventDefault();if(k)sizerPick(k);else sizerToggle(false);
+},true);
 function toggleChords(){if(!S.chords&&song&&!hasChords()){toast(t('toast.noChords'));return}setS({chords:!S.chords},t(S.chords?'toast.chordsOff':'toast.chordsOn'))}
 function toggleTr(){if(S.showTr||!song||hasTr())setS({showTr:!S.showTr},t(S.showTr?'toast.trOff':'toast.trOn'));else toast(t('toast.noTr'))}
 function toggleGhost(){setS({ghostOn:!S.ghostOn},t(S.ghostOn?'toast.ghostOff':'toast.ghostOn'))}
@@ -2757,9 +2825,7 @@ function themeNext(){const o=Object.keys(THEMES),n=o[(o.indexOf(S.theme)+1)%o.le
 function full(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(()=>{})}
 function act(a,src){
   ({prev,next,full,
-    'zoom-':()=>size('zoom',-.05),'zoom+':()=>size('zoom',.05),fit:fitMax,
-    'note-':()=>size('note',-.5),'note+':()=>size('note',.5),'lyr-':()=>size('lyr',-.5),'lyr+':()=>size('lyr',.5),
-    'chord-':()=>size('chord',-.25),'chord+':()=>size('chord',.25),'tr-':()=>size('trSize',-.25),'tr+':()=>size('trSize',.25),
+    size:()=>sizerToggle(),
     keyup:()=>setT(T+1),keydown:()=>setT(T-1),keyreset:()=>setT(0),
     settings:()=>winToggle('settings'),editor:()=>winToggle('editor'),help:()=>$('#help').classList.add('open'),lang:()=>setLang(LANG==='zh'?'it':'zh'),
     guide:()=>{updatePrompt();winToggle('guide',true)},copyprompt:()=>copyText(promptText(),$('#promptBox')),usepaste:usePaste,copywarn:copyWarnForAI,
@@ -2784,7 +2850,7 @@ document.addEventListener('click',e=>{
 /* ======================= 浮动窗口：拖动、收起、记住位置 ======================= */
 const narrow=()=>document.body.classList.contains('narrow');
 function winToggle(id,force){
-  const w=$('#'+id),open=force??!w.classList.contains('open');
+  const w=$('#'+id),open=force??!w.classList.contains('open');if(open&&narrow())sizerToggle(false);
   const pair=a=>a==='editor'||a==='refwin';
   if(open&&narrow())$$('.win.open').forEach(x=>{if(x!==w&&!(pair(x.id)&&pair(id)))x.classList.remove('open')});   // 手机上一次只开一个窗口（改谱+原谱可以同时开）
   w.classList.toggle('open',open);
@@ -2831,12 +2897,11 @@ $('#settings').addEventListener('pointerdown',e=>{if(e.target.matches('input[typ
 $$('details.sec').forEach(d=>{const k=d.dataset.sec;if(UI.secs[k]!=null)d.open=UI.secs[k];d.addEventListener('toggle',()=>{UI.secs[k]=d.open;saveUI()})});
 
 /* ======================= 设置控件 ======================= */
-const RANGES={Zoom:'zoom',Note:'note',Lyr:'lyr',Gap:'gap',CellPad:'cellPad',Pad:'pad',Chord:'chord',Tr:'trSize',Shade:'shade',Ghost:'ghost'};
+const RANGES={Gap:'gap',CellPad:'cellPad',Pad:'pad',Shade:'shade',Ghost:'ghost'};
 for(const [id,k] of Object.entries(RANGES)){
   $('#r'+id).addEventListener('input',e=>{
     const v=+e.target.value;
-    const layout=k==='shade'||k==='ghost'?false:k==='chord'?S.chords:k==='trSize'?S.showTr:true;
-    setS({[k]:v},null,layout);
+    setS({[k]:v},null,k!=='shade'&&k!=='ghost');
   });
 }
 $('#sRows').onchange=e=>setS({maxRows:+e.target.value});
@@ -2851,7 +2916,6 @@ $('#cJoin').onchange=e=>setS({joinLines:e.target.checked});
 $('#cJust').onchange=e=>setS({justify:e.target.checked});
 $('#cPunct').onchange=e=>setS({punct:e.target.checked});
 $('#cShadow').onchange=e=>setS({shadow:e.target.checked},null,false);
-$('#cNav').onchange=e=>setS({nav:e.target.checked});
 $('#cAiTr').onchange=updatePrompt;
 $('#bgfile').onchange=e=>{const f=e.target.files[0];if(f)setBackground(f);e.target.value=''};
 
@@ -2900,20 +2964,21 @@ addEventListener('keydown',e=>{
   if(e.target.matches('textarea,input[type=text],select')){if(e.key==='Escape')e.target.blur();return}
   if(e.ctrlKey||e.metaKey||e.altKey) return;
   const k=e.key;
+  if(e.target.id==='rSize'&&/^(Arrow|Home|End|Page)/.test(k))return;   // 用 Tab 选中滑杆后，方向键调大小
   if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(k)) next();
   else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)) prev();
   else if(k==='Home') show(0);
   else if(k==='End') show(pages.length-1);
-  else if(k==='=') size('zoom',.05);
-  else if(k==='-') size('zoom',-.05);
-  else if(k==='+') size('note',.5);
-  else if(k==='_') size('note',-.5);
-  else if(k===']'||k==='}') size('lyr',.5);
-  else if(k==='['||k==='{') size('lyr',-.5);
-  else if(k==='>') size('trSize',.25);
-  else if(k==='<') size('trSize',-.25);
-  else if(k==="'"||k==='"') size('chord',.25);
-  else if(k===';'||k===':') size('chord',-.25);
+  else if(k==='=') size('zoom',1);
+  else if(k==='-') size('zoom',-1);
+  else if(k==='+') size('note',1);
+  else if(k==='_') size('note',-1);
+  else if(k===']'||k==='}') size('lyr',1);
+  else if(k==='['||k==='{') size('lyr',-1);
+  else if(k==='>') size('trSize',1);
+  else if(k==='<') size('trSize',-1);
+  else if(k==="'"||k==='"') size('chord',1);
+  else if(k===';'||k===':') size('chord',-1);
   else if(/^[1-9]$/.test(k)){const i=pages.findIndex(p=>!p.title&&new RegExp('(^|\\D)'+k+'$').test(secs[p.si].name));if(i>=0)show(i);else toast(t('toast.noVerse',{n:k}))}
   else if(/^[mM]$/.test(k)) fitMax();
   else if(/^[cC]$/.test(k)) toggleChords();
@@ -2930,7 +2995,7 @@ addEventListener('keydown',e=>{
   else if(/^[lL]$/.test(k)) act('lang');
   else if(/^[hH?]$/.test(k)) $('#help').classList.add('open');
   else if(/^[rR]$/.test(k)) act('reset');
-  else if(k==='Escape'){if(setPopOpen()){setPopHide();return}if(POP){closePop();return}$$('.win.open').forEach(w=>winToggle(w.id,false));document.body.classList.remove('blackout')}
+  else if(k==='Escape'){if(setPopOpen()){setPopHide();return}if(sizerOpen()){sizerToggle(false);return}if(POP){closePop();return}$$('.win.open').forEach(w=>winToggle(w.id,false));document.body.classList.remove('blackout')}
   else return;
   e.preventDefault();
 });
@@ -2952,7 +3017,7 @@ document.documentElement.addEventListener('mouseleave',()=>{clearTimeout(barT);b
 let touch0=null;
 addEventListener('pointerdown',e=>{
   if(e.pointerType==='mouse'||!e.isPrimary)return;
-  if(e.target.closest('.win,#bar,#help,#pop,#setpop,#setChip,#ftr .sc,button,input,textarea,select'))return;
+  if(e.target.closest('.win,#bar,#help,#pop,#setpop,#setChip,#sizer,#ftr .sc,button,input,textarea,select'))return;
   if(EDITING&&e.target.closest('#lines .cell'))return;
   touch0={x:e.clientX,y:e.clientY,t:Date.now()};
 });
@@ -2962,7 +3027,7 @@ addEventListener('pointerup',e=>{
   if(document.body.classList.contains('blackout')){document.body.classList.remove('blackout');return}
   if(setPopOpen()){setPopHide();return}
   if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5&&dt<800){dx<0?next():prev();return}   // 滑动
-  if(Math.abs(dx)>12||Math.abs(dy)>12||dt>600)return;                                   // 不是点击
+  if(Math.abs(dx)>12||Math.abs(dy)>12||dt>600||sizerOpen())return;                                   // 不是点击
   if($$('.win.open').length&&narrow()){$$('.win.open').forEach(w=>winToggle(w.id,false));return}
   const x=e.clientX/innerWidth;
   if(x<.3)prev();else if(x>.7)next();
@@ -2980,7 +3045,7 @@ addEventListener('drop',async e=>{e.preventDefault();dragN=0;document.body.class
   if(f.type.startsWith('image/')){if(EDITING||$('#refwin').classList.contains('open'))addRef([...e.dataTransfer.files].filter(x=>x.type.startsWith('image/')));else setBackground(f)}
   else openTextFiles([...e.dataTransfer.files].filter(x=>!x.type.startsWith('image/')))});
 
-addEventListener('resize',()=>{fitStage();applyVars();$$('.win.open').forEach(keepInView);scheduleRelayout()});
+addEventListener('resize',()=>{if(sizerOpen())sizerPlaceSoon();fitStage();applyVars();$$('.win.open').forEach(keepInView);scheduleRelayout()});
 
 /* ======================= 启动 ======================= */
 document.body.classList.toggle('nofs',!document.fullscreenEnabled);
