@@ -8,6 +8,8 @@ Per proiettare i canti in notazione numerica cinese (*jianpu*) sullo schermo del
 
 Funziona su computer, Android e iPhone, senza installare nulla e senza registrarsi. Nella pagina c’è già un canto di esempio, «主恢復的獨特»: aprendola si possono provare subito il cambio pagina, la trasposizione, gli accordi e la traduzione.
 
+[Un canto in tre passi](#un-canto-in-tre-passi) · [Salvare e condividere](#salvare-e-condividere) · [Telefono e iPhone](#telefono-e-iphone) · [Uso offline](#uso-offline) · [Domande frequenti](#domande-frequenti)
+
 ![Proiezione: note, accordi, testo cinese e traduzione italiana](docs/img/projection.png)
 
 ## Cosa fa
@@ -21,6 +23,7 @@ Funziona su computer, Android e iPhone, senza installare nulla e senza registrar
 - **I miei canti**: i canti preparati restano salvati nella pagina; la volta dopo si scelgono dall’elenco.
 - **Scalette per il culto**: si mettono in ordine i canti del culto; durante la proiezione, finito un canto, la pagina successiva è già il canto dopo.
 - **Link da condividere**: ogni canto o scaletta è un link da mandare con WhatsApp o WeChat; chi lo apre vede subito il canto, anche su iPhone.
+- **Uso offline**: scaricato sul computer, funziona anche senza rete, su Windows e su Mac.
 
 ## Un canto in tre passi
 
@@ -57,7 +60,7 @@ Collegare il computer al proiettore e premere **F** o toccare **“Schermo inter
 | Per… | Come |
 |---|---|
 | Cambiare pagina | Frecce ← →, barra spaziatrice, telecomando; sul telefono toccare a destra o a sinistra, oppure scorrere |
-| Cambiare le dimensioni | **“Dimensioni”** nella barra: in alto si sceglie che cosa (tutto, note, testo, traduzione, accordi, riga in alto, riga in basso), sotto si trascina il cursore; si può anche toccare direttamente l’elemento sullo schermo. Per tutto insieme anche `=` / `-` |
+| Cambiare le dimensioni | **“Dimensioni”** nella barra: scegliere che cosa cambiare e trascinare il cursore; per tutto insieme anche `=` / `-` |
 | Caratteri più grandi possibile, senza pagine in più | “Dimensioni → Tutto → ⤢ Max”, oppure `M` |
 | Spostare il canto in alto, in basso, a sinistra o a destra | “Impostazioni → Dimensioni, posizione e spazi”: toccare una casella della griglia |
 | Nascondere la riga in alto o in basso | “Dimensioni → Alto / Basso → Nascondi” |
@@ -91,7 +94,8 @@ Nella finestra “I miei canti”, in alto, passare a **“Scalette”** e tocca
 
 1. Toccando un canto nell’elenco sotto, lo si aggiunge in fondo alla scaletta; con **↑ ↓** si cambia l’ordine, con **✕** lo si toglie (il canto non viene eliminato). Lo stesso canto si può aggiungere due volte.
 2. Toccare **“▶ Proietta”**. All’ultima pagina di un canto, in alto a destra compare “Prossimo: …”; andando avanti si passa alla prima pagina del canto dopo. Tornando indietro si ritorna al canto precedente.
-3. Se durante la proiezione si ricarica la pagina, si riparte dallo stesso canto della scaletta. Per saltare a un altro canto, passare con il mouse su **♫ 1/3** in alto a destra (sul telefono toccarlo): compare la scaletta in piccolo, e basta toccare il titolo; con **“Esci dalla scaletta”**, o aprendo un altro canto dall’elenco, si esce dalla scaletta.
+3. Per saltare a un altro canto, passare con il mouse su **♫ 1/3** in alto a destra (sul telefono toccarlo) e scegliere il titolo nella piccola scaletta che compare.
+4. Alla fine toccare **“Esci dalla scaletta”**, oppure aprire un altro canto dall’elenco.
 
 ![Scaletta: a destra l’ultima pagina del primo canto, in alto a destra il canto successivo](docs/img/setlist-it.png)
 
@@ -107,27 +111,39 @@ https://yiz-wu.github.io/jianpu-slides-online/#s=zdZLRatswFIbv9RT_nW1IOyTVYjX0Ys
 
 Chi lo apre vede subito il canto, nella stessa tonalità, e il canto viene salvato anche tra i suoi canti.
 
-- Tutto il canto, compresso, sta nel link: non si carica nessun file. La parte dopo `#` non viene inviata al server del sito.
-- Il link di un canto è lungo da qualche centinaio a qualche migliaio di caratteri, quello di una scaletta un po’ di più (tre canti: circa quattro-cinquemila); WhatsApp e WeChat li mandano senza problemi.
+- Tutto il canto, compresso, sta nel link: per questo è lungo, ed è normale. Non si carica nessun file e la parte dopo `#` non viene inviata al server del sito.
 - Il link contiene il canto com’era al momento della condivisione: se poi lo si modifica, va condiviso di nuovo. Sfondo e impostazioni di visualizzazione non sono nel link.
 - Il link si può anche conservare in Note o nei preferiti, come copia di sicurezza.
 
-### Su telefono e iPhone
+## Telefono e iPhone
 
 Basta aprire l’indirizzo qui sopra nel browser (Safari su iPhone): trascrizione, correzione, proiezione, I miei canti e link funzionano tutti. Con il telefono in verticale, sopra si vede la proiezione e sotto la zona di correzione.
 
 <img src="docs/img/phone-it.png" alt="Correzione sul telefono" width="300">
 
-> Il file creato con “Scarica HTML” serve per proiettare offline dal computer; su iPhone non si apre. Sul telefono conviene usare il link.
+## Uso offline
+
+Scaricando il progetto sul computer si può trascrivere, correggere e proiettare anche senza rete (internet serve solo per far leggere lo spartito all’AI). Si apre una finestra pulita, senza schede né barra degli indirizzi.
+
+1. Aprire la [pagina GitHub](https://github.com/yiz-wu/jianpu-slides-online), toccare il pulsante verde **Code → Download ZIP** (oppure [scaricare direttamente lo ZIP](https://github.com/yiz-wu/jianpu-slides-online/archive/refs/heads/main.zip)) ed **estrarre** la cartella.
+2. Nella cartella estratta, fare doppio clic sul file di avvio:
+   - **Windows**: [`离线打开-Apri-offline.cmd`](离线打开-Apri-offline.cmd)
+   - **Mac**: [`离线打开-Apri-offline-Mac.command`](离线打开-Apri-offline-Mac.command)
+3. La prima volta il sistema può bloccare un file scaricato da Internet:
+   - **Windows**: confermare l’avviso.
+   - **Mac**: andare in **Impostazioni di Sistema → Privacy e sicurezza** e, in fondo alla pagina, scegliere **“Apri comunque”**.
+
+Da sapere:
+
+- Si apre con Chrome o Edge. Su Mac, se mancano entrambi, si apre come pagina normale nel browser predefinito.
+- La cartella si può rinominare e spostare, ma il file di avvio deve restare al suo interno.
+- “I miei canti” della finestra offline e quelli del sito sono separati. Per portare i canti da una parte all’altra, toccare **“Backup di tutti”** sul sito e poi **“Importa backup…”** nella finestra offline.
+- Per proiettare offline un solo canto, in “Spartito” toccare **“Scarica HTML”**: il file si apre con un doppio clic. Su iPhone non si apre: lì conviene usare il link.
 
 ## Domande frequenti
 
 **Serve internet?**
-Per aprire la pagina sì. Per proiettare dove non c’è rete, scaricare prima [`docs/player.html`](docs/player.html) sul computer, aprirlo con il browser e trascinarci dentro il file .txt del canto. Oppure, in “Spartito”, toccare “Scarica HTML” per salvare il canto come pagina che si apre anche senza internet.
-
-Su Windows c’è un modo più comodo: nella pagina GitHub **Code → Download ZIP**, estrarre la cartella e fare doppio clic su [`离线打开-Apri-offline.cmd`](离线打开-Apri-offline.cmd). Apre con Chrome (o Edge, se Chrome manca) una finestra pulita, senza schede né barra degli indirizzi, anche senza rete; la cartella si può rinominare, spostare o copiare su un altro computer. La prima volta Windows può avvisare che il file viene da Internet: basta confermare.
-
-Anche su Mac: scaricare ed estrarre lo ZIP, poi doppio clic su [`离线打开-Apri-offline-Mac.command`](离线打开-Apri-offline-Mac.command). Con Chrome o Edge si apre la finestra pulita, altrimenti si usa il browser predefinito. La prima volta macOS blocca i file scaricati da Internet: andare in **Impostazioni di Sistema → Privacy e sicurezza** e, in fondo alla pagina, scegliere **“Apri comunque”**; dopo basta il doppio clic.
+Per aprire la pagina sì. Dove non c’è rete, vedere [Uso offline](#uso-offline).
 
 **Quale AI conviene usare?**
 Va bene qualunque AI che accetti immagini, come ChatGPT, Claude o Gemini. Più il modello è recente e potente, meglio legge. In ogni caso conviene controllare il risultato in “Spartito” confrontandolo con l’originale.
@@ -159,10 +175,9 @@ Una riga “谱:” contiene la melodia di una frase, la riga “词:” sotto n
 |---|---|
 | `docs/` | Il sito GitHub Pages: in Settings → Pages del repository scegliere il ramo `main` e la cartella `/docs` |
 | `docs/player.html` | Il proiettore vuoto: tutte le funzioni stanno in questo file |
-| `离线打开-Apri-offline.cmd` | Su Windows, doppio clic per aprire `docs/player.html` offline |
-| `离线打开-Apri-offline-Mac.command` | Su Mac, doppio clic per aprire `docs/player.html` offline |
 | `docs/index.html` | Pagina iniziale del sito: il proiettore con il canto di esempio, generata da `docs/demo-song.txt` (non modificarla a mano) |
 | `docs/img/` | Le immagini di questo README |
+| `离线打开-…` | Doppio clic per aprire `docs/player.html` offline: `.cmd` per Windows, `.command` per Mac |
 | `prompts/` | Prompt di trascrizione per l’AI (cinese, italiano), ciascuno con tre esempi completi |
 | `prompts/sync.py` | Riscrive i prompt dentro `docs/player.html` e rigenera `docs/index.html`; va eseguito dopo ogni modifica a prompt, proiettore o canto di esempio |
 | `tools/build.py` | Impacchetta un canto `.txt` in un HTML autonomo: `python tools/build.py songs/*.txt --bg sfondo.jpg` |
