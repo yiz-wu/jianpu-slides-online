@@ -125,6 +125,8 @@ Basta aprire l’indirizzo qui sopra nel browser (Safari su iPhone): trascrizion
 **Serve internet?**
 Per aprire la pagina sì. Per proiettare dove non c’è rete, scaricare prima [`docs/player.html`](docs/player.html) sul computer, aprirlo con il browser e trascinarci dentro il file .txt del canto. Oppure, in “Spartito”, toccare “Scarica HTML” per salvare il canto come pagina che si apre anche senza internet.
 
+Su Windows c’è un modo più comodo: nella pagina GitHub **Code → Download ZIP**, estrarre la cartella e fare doppio clic su [`离线打开-Apri-offline.cmd`](离线打开-Apri-offline.cmd). Apre con Chrome (o Edge, se Chrome manca) una finestra pulita, senza schede né barra degli indirizzi, anche senza rete; la cartella si può rinominare, spostare o copiare su un altro computer. La prima volta Windows può avvisare che il file viene da Internet: basta confermare.
+
 **Quale AI conviene usare?**
 Va bene qualunque AI che accetti immagini, come ChatGPT, Claude o Gemini. Più il modello è recente e potente, meglio legge. In ogni caso conviene controllare il risultato in “Spartito” confrontandolo con l’originale.
 
@@ -155,6 +157,7 @@ Una riga “谱:” contiene la melodia di una frase, la riga “词:” sotto n
 |---|---|
 | `docs/` | Il sito GitHub Pages: in Settings → Pages del repository scegliere il ramo `main` e la cartella `/docs` |
 | `docs/player.html` | Il proiettore vuoto: tutte le funzioni stanno in questo file |
+| `离线打开-Apri-offline.cmd` | Su Windows, doppio clic per aprire `docs/player.html` offline |
 | `docs/index.html` | Pagina iniziale del sito: il proiettore con il canto di esempio, generata da `docs/demo-song.txt` (non modificarla a mano) |
 | `docs/img/` | Le immagini di questo README |
 | `prompts/` | Prompt di trascrizione per l’AI (cinese, italiano), ciascuno con tre esempi completi |

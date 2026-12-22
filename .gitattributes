@@ -2,3 +2,5 @@
 * text=auto eol=lf
 *.png binary
 *.jpg binary
+# Windows 批处理文件要用 CRLF
+*.cmd text eol=crlf
