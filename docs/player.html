@@ -52,18 +52,23 @@ body:not(.nav) #ftr{display:none}
 body.shadow #content,body.shadow #hdr,body.shadow #ftr{filter:drop-shadow(0 0 calc(var(--u)*.12) var(--bg)) drop-shadow(0 0 calc(var(--u)*.5) var(--bg))}
 
 .phrase{display:flex;flex-direction:column;align-items:center;gap:calc(var(--gap)*.7);max-width:100%}
+/* 两端对齐：每个音两边各加 --jx，把这一行撑到和本页最长的一行一样宽；行首、行尾不加（--jl / --jr = 0），边缘才真正对齐 */
+#lines.just,#lines.just .phrase{align-items:flex-start}
+.meas.ghost{--jx:0px;align-self:center}
+#lines.just .meas:not(.ghost)+.meas.ghost{margin-left:var(--ggap)}
 .phrase.nowrap{width:max-content;max-width:none}
 .prow{display:flex;align-items:flex-start;justify-content:center}
 .meas{display:flex;align-items:flex-start}
 .meas.ghost{opacity:var(--ghost)}
-.cell{display:flex;flex-direction:column;align-items:center;position:relative;padding:0 calc(var(--note)*var(--cellpad))}
+.cell{display:flex;flex-direction:column;align-items:center;position:relative;
+  padding:0 calc(var(--note)*var(--cellpad) + var(--jr,var(--jx,0px))) 0 calc(var(--note)*var(--cellpad) + var(--jl,var(--jx,0px)))}
 .ch{font-size:var(--chord);height:1.15em;line-height:1.15em;align-self:flex-start;white-space:nowrap;color:var(--ch);font-family:var(--num)}
 body:not(.chords) .ch{display:none}
 .nb{font-size:var(--note);display:flex;flex-direction:column;align-items:center;width:100%;color:var(--fg)}
 .hi{height:.26em;display:flex;flex-direction:column-reverse;align-items:center;gap:.05em}
 .dg{height:1em;line-height:1em;display:flex;align-items:center;font-weight:500}
 .ul{height:.22em;width:100%;position:relative}
-.ul i{position:absolute;height:max(2px,.055em);background:var(--fg);left:calc(-1em*var(--cellpad));right:calc(-1em*var(--cellpad))}
+.ul i{position:absolute;height:max(2px,.055em);background:var(--fg);left:calc(-1em*var(--cellpad) - var(--jl,var(--jx,0px)));right:calc(-1em*var(--cellpad) - var(--jr,var(--jx,0px)))}
 .ul i:nth-child(1){top:.03em}
 .ul i:nth-child(2){top:.13em}
 .gl .ul i{left:calc(50% - .32em)}
@@ -75,8 +80,9 @@ body:not(.chords) .ch{display:none}
 .ly{font-size:var(--lyr);font-family:var(--cjk);color:var(--ly);height:1.2em;line-height:1.2em;white-space:nowrap;position:relative}
 .ly .pu{position:absolute;left:92%;top:0;font-size:.8em}
 body.nopunct .pu{display:none}
-body:not(.nopunct) .cell.hp{padding-right:calc(var(--note)*var(--cellpad) + var(--lyr)*.28)}
-.bar{display:flex;flex-direction:column;align-items:center;padding:0 calc(var(--note)*var(--cellpad)*.7)}
+body:not(.nopunct) .cell.hp{padding-right:calc(var(--note)*var(--cellpad) + var(--lyr)*.28 + var(--jr,var(--jx,0px)))}
+.bar{display:flex;flex-direction:column;align-items:center;
+  padding:0 calc(var(--note)*var(--cellpad)*.7 + var(--jr,var(--jx,0px))*.5) 0 calc(var(--note)*var(--cellpad)*.7 + var(--jx,0px)*.5)}
 .bl{font-size:var(--note);height:1.45em;margin-top:.15em;border-left:max(2px,.035em) solid var(--fg)}
 .fin .bl{width:.17em;border-right:max(5px,.09em) solid var(--fg)}
 /* 延音线 / 圆滑线：包住同一小节里相连的几个音，弧线从第一个音的中心画到最后一个音的中心 */
@@ -84,8 +90,8 @@ body:not(.nopunct) .cell.hp{padding-right:calc(var(--note)*var(--cellpad) + var(
 .arc{position:absolute;font-size:var(--note);height:.28em;top:0;left:calc(50% / var(--n));right:calc(50% / var(--n));
   border:max(2px,.05em) solid transparent;border-top-color:var(--fg);border-radius:50% 50% 0 0/100% 100% 0 0;pointer-events:none}
 body.chords .arc{top:calc(var(--chord)*1.15)}
-.cell>.arc.out{left:50%;right:-40%}
-.cell>.arc.in{left:-40%;right:50%}
+.cell>.arc.out{left:50%;right:calc(-40% + var(--jx,0px)*.3)}
+.cell>.arc.in{left:calc(-40% + var(--jx,0px)*.3);right:50%}
 /* 译文 */
 .trb{display:flex;flex-direction:column;align-items:center;gap:.2em;max-width:100%;text-align:center;padding-top:var(--gap);
   font:italic var(--trs)/1.3 "Segoe UI","Helvetica Neue",Arial,var(--cjk);color:var(--tr)}
@@ -365,6 +371,7 @@ body.dragging #drop{display:flex}
       <label class="chk"><input type="checkbox" id="cGhost"> <span data-i18n="lbl.ghostOn"></span></label>
       <label><span data-i18n="lbl.ghostAlpha"></span> <span class="v" id="vGhost"></span><input type="range" id="rGhost" min="0.1" max="0.7" step="0.05"></label>
       <div class="hint" data-i18n="hint.ghost"></div>
+      <label class="chk"><input type="checkbox" id="cJust"> <span data-i18n="lbl.just"></span></label>
       <label class="chk"><input type="checkbox" id="cJoin"> <span data-i18n="lbl.join"></span></label>
       <label class="chk"><input type="checkbox" id="cNav"> <span data-i18n="lbl.nav"></span></label>
       <label class="chk"><input type="checkbox" id="cPunct"> <span data-i18n="lbl.punct"></span></label>
@@ -897,7 +904,7 @@ zh:{
   'col.fg':'简谱','col.ly':'歌词','col.tr':'译文','col.ch':'和弦','col.bg':'背景',
   'sec.bg':'背景图片','btn.pickBg':'选择图片…','btn.clearBg':'移除','hint.bg':'也可以直接把图片拖进窗口。',
   'lbl.shade':'图片遮罩（用背景色压暗图片）','lbl.shadow':'文字加阴影（背景图复杂时更清楚）',
-  'sec.display':'翻页与显示','lbl.join':'短句放得下时并排在同一行','lbl.ghostOn':'下一页预告','lbl.ghostAlpha':'预告亮度',
+  'sec.display':'翻页与显示','lbl.just':'每行两端对齐','lbl.join':'短句放得下时并排在同一行','lbl.ghostOn':'下一页预告','lbl.ghostAlpha':'预告亮度',
   'hint.ghost':'打开后，每一页末尾都会淡淡显示下一页的开头（分页时会预留位置）。快捷键 G。',
   'lbl.nav':'底部显示段落导航','lbl.punct':'显示标点','sec.jump':'跳到','jump.title':'标题',
   'ed.title':'改谱','btn.transcribe':'我要打谱','hint.transcribe':'用 AI 把简谱图片变成歌曲文件',
@@ -1106,7 +1113,7 @@ it:{
   'col.fg':'Note','col.ly':'Testo','col.tr':'Traduzione','col.ch':'Accordi','col.bg':'Sfondo',
   'sec.bg':'Immagine di sfondo','btn.pickBg':'Scegli immagine…','btn.clearBg':'Rimuovi','hint.bg':'Puoi anche trascinare un’immagine nella finestra.',
   'lbl.shade':'Velatura sull’immagine','lbl.shadow':'Ombra sul testo (più leggibile su sfondi movimentati)',
-  'sec.display':'Pagine e visualizzazione','lbl.join':'Frasi brevi sulla stessa riga quando c’è spazio','lbl.ghostOn':'Anteprima della pagina successiva','lbl.ghostAlpha':'Luminosità dell’anteprima',
+  'sec.display':'Pagine e visualizzazione','lbl.just':'Righe allineate a sinistra e a destra','lbl.join':'Frasi brevi sulla stessa riga quando c’è spazio','lbl.ghostOn':'Anteprima della pagina successiva','lbl.ghostAlpha':'Luminosità dell’anteprima',
   'hint.ghost':'Se attiva, alla fine di ogni pagina compare in trasparenza l’inizio della pagina seguente (lo spazio viene riservato). Tasto G.',
   'lbl.nav':'Elenco delle sezioni in basso','lbl.punct':'Mostra la punteggiatura','sec.jump':'Vai a','jump.title':'Titolo',
   'ed.title':'Spartito','btn.transcribe':'Trascrivi uno spartito','hint.transcribe':'Con l’AI, da foto a file del canto',
@@ -1337,7 +1344,7 @@ const THEMES={
 // 大小都以“画布短边的百分比”为单位；间距默认压到最小，一页能放更多看得清的内容
 const DEF={zoom:1,note:7,lyr:6,gap:1,cellPad:.06,pad:1,chord:3,trSize:3.4,
   chords:false,punct:true,maxRows:0,aspect:'screen',theme:'dark',...THEMES.dark,
-  showTr:true,trPos:'bottom',shade:.55,shadow:false,ghostOn:true,ghost:.3,nav:true,joinLines:true};
+  showTr:true,trPos:'bottom',shade:.55,shadow:false,ghostOn:true,ghost:.3,nav:true,joinLines:true,justify:true};
 const SIZE_KEYS=['zoom','note','lyr','gap','cellPad','pad','chord','trSize'];
 // 设置来源（后者覆盖前者）：默认值 → 文件自带的设置 → 本机在这个文件上做过的调整
 const EMB_TEXT=$('#song-data').textContent.replace(/^\s*\n/,'').replace(/\n$/,'');
@@ -1415,7 +1422,7 @@ function syncControls(){
   $('#sRows').value=String(S.maxRows);$('#sAspect').value=S.aspect;$('#sTheme').value=S.theme;$('#sTrPos').value=S.trPos;
   for(const [id,k] of [['kFg','fg'],['kLy','ly'],['kCh','ch'],['kTr','tr'],['kBg','bg']]) if($('#'+id)!==act)$('#'+id).value=S[k];
   $('#cChords').checked=!!S.chords;$('#cPunct').checked=!!S.punct;$('#cShadow').checked=!!S.shadow;$('#cNav').checked=!!S.nav;
-  $('#cTr').checked=!!S.showTr;$('#cGhost').checked=!!S.ghostOn;$('#cJoin').checked=S.joinLines!==false;
+  $('#cTr').checked=!!S.showTr;$('#cGhost').checked=!!S.ghostOn;$('#cJoin').checked=S.joinLines!==false;$('#cJust').checked=JUST();
 }
 // 拖滑块时：颜色/大小马上生效，重新分页合并到下一帧做一次
 let relRAF=0;function scheduleRelayout(){if(relRAF)return;relRAF=requestAnimationFrame(()=>{relRAF=0;relayout()})}
@@ -1976,18 +1983,31 @@ function measList(si,pi,from,to,ghost){
   if(ghost){const gp=secs[ghost.si].phrases[ghost.pi];for(let mi=ghost.from;mi<ghost.to;mi++)out.push({ms:gp.measures[mi],w:widths[ghost.si][ghost.pi][mi],ghost:true})}
   return out;
 }
-// gs：预告单独成行、空间又不够时，把那一行缩小显示（1 = 原大小）
-function renderPhrase(list,breaks,gs=1){
-  const e=el('div','phrase');let row=el('div','prow');
+// gs：预告的位置不够时缩小显示（1 = 原大小）；L：两端对齐时每行的宽度（0 = 不对齐）；inl：最后一行给预告让出位置，连预告一起占 L 宽
+function renderPhrase(list,breaks,gs=1,L=0,inl=false){
+  const e=el('div','phrase');let row=el('div','prow'),real=[],w=0;
+  const shrink=n=>{const z=S.zoom*U*gs,st=n.style;
+    st.setProperty('--note',S.note*z+'px');st.setProperty('--lyr',S.lyr*z+'px');st.setProperty('--chord',S.chord*z+'px')};
+  const done=to=>{if(L&&real.length)stretchRow(row,real,w,to);e.append(row);row=el('div','prow');real=[];w=0};
   list.forEach((x,i)=>{
-    if(i>0&&breaks&&breaks.includes(i)){
-      e.append(row);row=el('div','prow');
-      if(x.ghost&&gs<1){const z=S.zoom*U*gs,st=row.style;
-        st.setProperty('--note',S.note*z+'px');st.setProperty('--lyr',S.lyr*z+'px');st.setProperty('--chord',S.chord*z+'px')}
-    }
-    const m=renderMeasure(x.ms);if(x.ghost)m.classList.add('ghost');row.append(m);
+    if(i>0&&breaks&&breaks.includes(i))done(L);
+    const m=renderMeasure(x.ms);
+    if(x.ghost){m.classList.add('ghost');if(gs<1)shrink(m)}else{real.push(m);w+=x.w}
+    row.append(m);
   });
-  e.append(row);return e;
+  done(inl?L-ghostGap()-ghostW(list):L);return e;
+}
+// 把一行撑到 L 宽：多出来的宽度平均分给每个音的两边（小节线两边各分一半），行首和行尾不分
+function stretchRow(row,real,w,L){
+  if(L-w<.5)return;
+  const cells=real.flatMap(m=>[...m.querySelectorAll('.cell')]),bars=real.flatMap(m=>[...m.children].filter(x=>x.classList.contains('bar')));
+  if(!cells.length)return;
+  const first=cells[0],lm=real[real.length-1].lastElementChild,bar=lm.classList.contains('bar'),last=bar?lm:cells[cells.length-1];
+  const jx=(L-w)/Math.max(1,cells.length*2+bars.length-1-(bar?.5:1));
+  if(jx>S.note*S.zoom*U)return;   // 只有两三个音的短行：硬撑开会散得看不出是一句，保持原来的宽度，靠左对齐
+  row.style.setProperty('--jx',jx+'px');first.style.setProperty('--jl','0px');last.style.setProperty('--jr','0px');
+  const g=first.parentElement;   // 行首的圆滑线：第一个音左边没有加宽，弧线的起点跟着往左挪
+  if(g.classList.contains('tg')){const n=g.querySelectorAll('.cell').length;g.lastElementChild.style.marginLeft=-jx*(1-.5/n)+'px'}
 }
 function renderTr(lines){const b=el('div','trb');lines.forEach(s=>b.append(el('div',null,s)));return b}
 function trLines(si,pis){const tr=secs[si]&&secs[si].tr;if(!S.showTr||!tr)return [];return [...new Set(pis)].map(pi=>tr[pi]||'').filter(Boolean)}
@@ -2010,24 +2030,32 @@ function measureAll(){
   for(const [si,pi,d] of trs) trLH[si][pi]=d.getBoundingClientRect().height;
   secs.forEach((sec,si)=>{if(uniq[si]!==si){widths[si]=widths[uniq[si]];trLH[si]=trLH[uniq[si]]}});
   measurer.innerHTML='';
-  joinView();
+  secs=[...SECS0];
+  if(S.joinLines!==false)secs.forEach((_,si)=>joinSec(si));
+}
+const JUST=()=>S.justify!==false,sum=a=>a.reduce((x,y)=>x+y,0);
+// 相邻的几句怎么并排：排数最少的前提下，让各排长度尽量接近（两端对齐时不用撑得太开）。返回每排从第几句开始
+function evenGroups(ws){
+  const n=ws.length,best=[[0,0,0]];   // [排数, 宽度平方和, 上一排的起点]
+  for(let j=1;j<=n;j++){let w=0;best[j]=null;
+    for(let i=j-1;i>=0;i--){w+=ws[i];if(i<j-1&&w>W-1)break;
+      const c=[best[i][0]+1,best[i][1]+w*w,i],b=best[j];
+      if(!b||c[0]<b[0]||(c[0]===b[0]&&c[1]<=b[1]+1))best[j]=c}}
+  const st=[];for(let j=n;j>0;j=best[j][2])st.unshift(best[j][2]);
+  return st;
 }
 // 短句并排：同一段里相邻的几句，合起来一排放得下，就显示在同一排（文件里还是一句一行）
-function joinView(){
-  if(S.joinLines===false)return;
-  const W2=[],T2=[];
-  secs=SECS0.map((sec,si)=>{
-    const ws=widths[si],tl=trLH[si],ph=[],nw=[],nt=[],tr=sec.tr?[]:null;let g=null;
-    sec.phrases.forEach((p,pi)=>{
-      const w=ws[pi].reduce((a,b)=>a+b,0);
-      if(g&&g.w+w<=W-1){g.p.measures.push(...p.measures);nw[nw.length-1].push(...ws[pi]);g.w+=w;
-        if(tr&&sec.tr[pi]){tr[tr.length-1]=(tr[tr.length-1]?tr[tr.length-1]+' ':'')+sec.tr[pi];nt[nt.length-1]+=tl[pi]||0}}
-      else{g={p:{measures:[...p.measures]},w};ph.push(g.p);nw.push([...ws[pi]]);nt.push(tl[pi]||0);if(tr)tr.push(sec.tr[pi]||'')}
-    });
-    W2.push(nw);T2.push(nt);
-    return Object.assign({},sec,{phrases:ph,tr:tr&&tr.some(Boolean)?tr:null});
+// 两端对齐时，排数一样多就让各排长度尽量接近；否则从头开始能放就放
+function joinSec(si){
+  const sec=secs[si],ws=widths[si],tl=trLH[si];
+  const ph=[],nw=[],nt=[],tr=sec.tr?[]:null,starts=JUST()?evenGroups(ws.map(sum)):null;let g=null;
+  sec.phrases.forEach((p,pi)=>{
+    const w=sum(ws[pi]);
+    if(g&&(starts?!starts.includes(pi):g.w+w<=W-1)){g.p.measures.push(...p.measures);nw[nw.length-1].push(...ws[pi]);g.w+=w;
+      if(tr&&sec.tr[pi]){tr[tr.length-1]=(tr[tr.length-1]?tr[tr.length-1]+' ':'')+sec.tr[pi];nt[nt.length-1]+=tl[pi]||0}}
+    else{g={p:{measures:[...p.measures]},w};ph.push(g.p);nw.push([...ws[pi]]);nt.push(tl[pi]||0);if(tr)tr.push(sec.tr[pi]||'')}
   });
-  widths=W2;trLH=T2;
+  secs[si]=Object.assign({},sec,{phrases:ph,tr:tr&&tr.some(Boolean)?tr:null});widths[si]=nw;trLH[si]=nt;
 }
 // 一行放不下时，算出最少要几行，再把小节平均分到这几行（返回在第几个小节前换行）
 function breaksFor(ws){
@@ -2039,25 +2067,36 @@ function breaksFor(ws){
   const br=[];let c=0;ws.forEach((w,i)=>{if(c>0&&c+w>hi+.5){br.push(i);c=w}else c+=w});
   return br;
 }
-// 正文的换行不受预告影响；预告接在最后一行后面，放不下就自己另起一行
-function layoutOf(list){
-  let n=list.findIndex(x=>x.ghost);if(n<0)n=list.length;
-  const real=list.slice(0,n).map(x=>x.w),br=breaksFor(real);
-  if(n<list.length){
-    const gw=list.slice(n).reduce((a,x)=>a+x.w,0),last=br.length?br[br.length-1]:0;
-    if(real.slice(last).reduce((a,b)=>a+b,0)+gw>W-1) br.push(n);
-  }
+// 正文折行后每一行的宽度
+function rowsOf(list){
+  const real=list.filter(x=>!x.ghost).map(x=>x.w),out=[];let k=0;
+  for(const e of [...breaksFor(real),real.length]){out.push(sum(real.slice(k,e)));k=e}
+  return out;
+}
+const ghostW=list=>sum(list.filter(x=>x.ghost).map(x=>x.w));
+// 预告接在最后一行右边时的缩放（0 = 放不下，要另起一行）。两端对齐时从对齐线 L 往右延伸，右边不够宽可以缩到六成
+const GSIDE=.6,ghostGap=()=>JUST()?S.note*S.zoom*U*.3:0;
+function ghostSide(list,L=0){
+  const rows=rowsOf(list),s=(W-1-ghostGap()-(JUST()?Math.max(L,...rows):rows[rows.length-1]))/ghostW(list);
+  return s>=1?1:JUST()&&s>=GSIDE?s:0;
+}
+// 右边线外面放不下预告、另起一行又会多出一页时的退路：最后一行不撑满，连同预告一起对齐到右边线
+const lastRow=list=>rowsOf(list).pop(),inlineFits=list=>JUST()&&lastRow(list)+ghostGap()+ghostW(list)<=W-1;
+// 正文的换行不受预告影响；预告接在最后一行后面，放不下就自己另起一行。L：本页最长一行的宽度
+function layoutOf(list,L){
+  const n=list.findIndex(x=>x.ghost),br=breaksFor((n<0?list:list.slice(0,n)).map(x=>x.w));
+  if(n>=0&&!ghostSide(list,L)) br.push(n);
   return br;
 }
 // 一行的高度：正文几排 + （预告单独成行时）预告那一排，s 是预告缩放比例
 // 预告单独成行时的缩放：多放一行正文时预告至少 60%；一行独占一页时至少 30%（宁可缩小预告也不拆开一行）；极端放大时最小 15%
 const GPACK=.6,GMIN=.3,GFLOOR=.15;
-function phraseInfo(list){
-  const br=layoutOf(list),n=list.findIndex(x=>x.ghost),own=n>=0&&br.includes(n),r=br.length+1-(own?1:0);
-  return {br,own,h:r*rowH+(r-1)*gapPx*.7};
+function phraseInfo(list,L){
+  const br=layoutOf(list,L),n=list.findIndex(x=>x.ghost),own=n>=0&&br.includes(n),r=br.length+1-(own?1:0);
+  return {br,own,must:own&&!inlineFits(list),h:r*rowH+(r-1)*gapPx*.7};
 }
 const ghostRowH=s=>gapPx*.7+rowH*s;
-function phraseH(list,s=1){const f=phraseInfo(list);return f.h+(f.own?ghostRowH(s):0)}
+function phraseH(list,s=1){const f=phraseInfo(list);return f.h+(f.must?ghostRowH(s):0)}
 function trBlockH(si,pis){
   if(!S.showTr||!secs[si].tr) return 0;
   const hs=[...new Set(pis)].filter(pi=>secs[si].tr[pi]).map(pi=>trLH[si][pi]||0);
@@ -2088,8 +2127,9 @@ function paginate(){
     const n=pi=>sec.phrases[pi].measures.length;
     const hs=sec.phrases.map((ph,pi)=>phraseH(measList(si,pi,0,n(pi))));
     // 预告打开时，每页都要给末尾的预告留出位置：接在最后一排后面，或者单独占一排
-    const own=sec.phrases.map((ph,pi)=>{const g=ghostAt(startAfter(si,pi,n(pi)));return !!g&&phraseInfo(measList(si,pi,0,n(pi),g)).own});
-    const pageH=(pis,s)=>pis.reduce((a,pi,i)=>a+(i?gapPx:0)+hs[pi],0)+(own[pis[pis.length-1]]?ghostRowH(s):0)+trBlockH(si,pis);
+    const rowMax=sec.phrases.map((ph,pi)=>Math.max(...rowsOf(measList(si,pi,0,n(pi)))));
+    const own=pis=>{const pi=pis[pis.length-1],g=ghostAt(startAfter(si,pi,n(pi)));return !!g&&phraseInfo(measList(si,pi,0,n(pi),g),Math.max(...pis.map(x=>rowMax[x]))).must};
+    const pageH=(pis,s)=>pis.reduce((a,pi,i)=>a+(i?gapPx:0)+hs[pi],0)+(own(pis)?ghostRowH(s):0)+trBlockH(si,pis);
     const pack=cap=>{
       const out=[];let items=[];
       const flush=()=>{if(items.length)out.push({si,items});items=[]};
@@ -2115,17 +2155,26 @@ function paginate(){
   });
   for(let i=1;i<pages.length;i++){
     const p=pages[i],nx=pages[i+1],last=p.items[p.items.length-1];
-    let g=nx?ghostAt({si:nx.si,pi:nx.items[0].pi,from:nx.items[0].from}):null,gs=1;
+    let g=nx?ghostAt({si:nx.si,pi:nx.items[0].pi,from:nx.items[0].from}):null,gs=1,inl=false;
+    const L=Math.max(...p.items.flatMap(it=>rowsOf(measList(p.si,it.pi,it.from,it.to))));   // 本页最长一行，其他行都撑到这么宽
     if(g){ // 分页时已留好位置；预告单独成行又不够高时，按剩下的空间缩小
       let base=trBlockH(p.si,p.items.map(it=>it.pi));
-      p.items.forEach((it,k)=>{base+=(k?gapPx:0)+phraseInfo(measList(p.si,it.pi,it.from,it.to,it===last?g:null)).h});
-      if(phraseInfo(measList(p.si,last.pi,last.from,last.to,g)).own){
+      p.items.forEach((it,k)=>{base+=(k?gapPx:0)+phraseInfo(measList(p.si,it.pi,it.from,it.to,it===last?g:null),L).h});
+      const gl=measList(p.si,last.pi,last.from,last.to,g),side=ghostSide(gl,L);
+      if(!side){
         gs=Math.min(1,(H-base-gapPx*.7)/rowH);
-        if(gs<GFLOOR) g=null;
+        if(gs<GPACK&&inlineFits(gl)){gs=1;inl=true;if(base>H+1)g=null}
+        else if(gs<GFLOOR) g=null;
+        else gs=Math.min(gs,(W-1)/ghostW(gl));   // 预告比屏幕还宽
       }else if(base>H+1) g=null;
+      else gs=side;
     }
     p.ghost=g;
-    p.items.forEach(it=>{it.list=measList(p.si,it.pi,it.from,it.to,it===last?g:null);it.br=layoutOf(it.list);it.gs=it===last?gs:1});
+    p.items.forEach(it=>{it.list=measList(p.si,it.pi,it.from,it.to,it===last?g:null);it.inl=inl&&!!g&&it===last;it.br=it.inl?breaksFor(it.list.filter(x=>!x.ghost).map(x=>x.w)):layoutOf(it.list,L);it.gs=it===last?gs:1});
+    // 两端对齐时整块居中；右边要放预告又不够宽时，整块往左挪一点
+    p.just=null;
+    if(JUST()){const gw=g?ghostW(last.list)*gs:0,all=!g?L:last.inl?Math.max(L,lastRow(last.list)+ghostGap()+gw):ghostSide(last.list,L)?L+ghostGap()+gw:Math.max(L,gw);
+      p.just={L,x:L>W?(W-L)/2:Math.max(0,Math.min((W-L)/2,W-all))}}
   }
 }
 function posKey(){const p=pages[cur];if(!p||p.title)return null;const it=p.items[0];return {si:p.si,pi:it.pi,from:it.from,ms:secs[p.si].phrases[it.pi].measures[it.from]}}
@@ -2160,6 +2209,7 @@ function show(i){
   if(!song) return;
   cur=clamp(i,0,pages.length-1);
   const p=pages[cur],LN=$('#lines'),TB=$('#trbox');LN.innerHTML='';TB.innerHTML='';
+  LN.classList.toggle('just',!!p.just);LN.style.marginLeft=p.just?p.just.x+'px':'';LN.style.setProperty('--ggap',ghostGap()+'px');
   if(p.title){
     const tp=el('div','titlepage');
     const no=meta(song,'no');if(no)tp.append(el('div','no',no));
@@ -2169,7 +2219,7 @@ function show(i){
     if(T)tp.append(el('div','kd',keyDesc()));
     LN.append(tp);
   }else{
-    p.items.forEach(it=>LN.append(renderPhrase(it.list,it.br,it.gs)));
+    p.items.forEach(it=>LN.append(renderPhrase(it.list,it.br,it.gs,p.just?p.just.L:0,it.inl)));
     const lines=trLines(p.si,p.items.map(it=>it.pi));
     if(lines.length)TB.append(renderTr(lines));
   }
@@ -2259,7 +2309,7 @@ function updateSongUI(){
   $('#noTr').textContent=ht?'':t('hint.noTr');
 }
 function showEmpty(){
-  $('#lines').innerHTML='';$('#trbox').innerHTML='';
+  $('#lines').innerHTML='';$('#lines').classList.remove('just');$('#lines').style.marginLeft='';$('#trbox').innerHTML='';
   const e=el('div','empty');e.append(el('p',null,t('empty')));
   const b=el('button',null,t('btn.transcribe'));b.dataset.act='guide';e.append(b);
   const ab=el('p','about'),a=el('a',null,t('about.link'));a.href='https://github.com/yiz-wu/jianpu-slides-online';a.target='_blank';a.rel='noopener';ab.append(a);e.append(ab);
@@ -2733,6 +2783,7 @@ $('#cChords').onchange=e=>{if(e.target.checked&&song&&!hasChords()){e.target.che
 $('#cTr').onchange=e=>setS({showTr:e.target.checked});
 $('#cGhost').onchange=e=>setS({ghostOn:e.target.checked});
 $('#cJoin').onchange=e=>setS({joinLines:e.target.checked});
+$('#cJust').onchange=e=>setS({justify:e.target.checked});
 $('#cPunct').onchange=e=>setS({punct:e.target.checked});
 $('#cShadow').onchange=e=>setS({shadow:e.target.checked},null,false);
 $('#cNav').onchange=e=>setS({nav:e.target.checked});

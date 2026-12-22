@@ -14,7 +14,7 @@ Funziona su computer, Android e iPhone, senza installare nulla e senza registrar
 
 - **Trascrizione con l’AI**: si manda all’AI la foto dello spartito, l’AI lo trasforma in testo e la pagina lo mostra.
 - **Correzione con l’originale accanto**: l’AI sbaglia ogni tanto. La pagina segna in rosso i punti sospetti e basta toccare una nota per correggerla.
-- **Proiezione**: le pagine si impaginano da sole; si va avanti con il telecomando, la tastiera o toccando lo schermo. L’inizio della pagina successiva appare in trasparenza, così si continua a cantare senza interruzioni.
+- **Proiezione**: le pagine si impaginano da sole, con le righe allineate a sinistra e a destra; si va avanti con il telecomando, la tastiera o toccando lo schermo. L’inizio della pagina successiva appare in trasparenza, così si continua a cantare senza interruzioni.
 - **Cambio di tonalità**: tutto il canto sale o scende e gli accordi seguono.
 - **Due lingue**: si può mostrare la traduzione italiana, e anche l’interfaccia è in cinese o in italiano.
 - **Ordine libero**: strofa e ritornello si scrivono una volta sola e si cantano nell’ordine che si vuole, per esempio “due volte la strofa, due volte il ritornello e alla fine ancora l’ultima frase del ritornello”.
