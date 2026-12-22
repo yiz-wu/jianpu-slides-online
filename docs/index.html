@@ -1029,6 +1029,7 @@ Ora trascrivi lo spartito che ti ho inviato.</script>
 译: Per edificare il Corpo, preparare la Sposa, accoglierTi al Tuo ritorno e soddisfare il Tuo cuore!
 </script>
 <script type="application/json" id="song-config">{"settings": {"chords": true}, "demo": true}</script>
+<script type="application/json" id="song-book"></script>
 <script>
 "use strict";
 // 在页面被改动之前，先留一份原始 HTML，用来导出新的独立文件
@@ -1224,6 +1225,7 @@ zh:{
   'help.full':'全屏','help.black':'黑屏 / 恢复','help.windows':'显示设置 / 改谱窗口','help.lang':'切换界面语言（中文 / Italiano）',
   'help.reset':'恢复默认大小','help.export':'下载 HTML（可直接分享）',
   'verse.n':'第{n}遍','verse.default':'',
+  'empty.book':'歌本里有 {n} 首歌，可以按编号、歌名或歌词找。','lib.changed':'改过',
   'ask.title':'识别时没把握的地方 {n} 处，请对照原谱决定：','ask.done':'✓ 已处理','lib.ask':'有没把握的地方：打开这首歌，点“改谱”就能看到',
   'warn.ok':'✓ 每小节拍数、每行歌词字数都对得上。','warn.count':'发现 {n} 处需要核对：',
   'warn.token':'文本第 {ln} 行：看不懂「{tok}」',
@@ -1440,6 +1442,7 @@ Le righe che iniziano con # sono commenti. Al posto di «译:» si può scrivere
   'help.full':'Schermo intero','help.black':'Schermo nero / ripristina','help.windows':'Impostazioni / spartito','help.lang':'Lingua dell’interfaccia (中文 / Italiano)',
   'help.reset':'Ripristina dimensioni','help.export':'Scarica HTML (da condividere)',
   'verse.n':' giro {n}','verse.default':'',
+  'empty.book':'Il libro contiene {n} canti: cerca per numero, titolo o testo.','lib.changed':'modificato',
   'ask.title':'{n} punti incerti, da decidere guardando lo spartito:','ask.done':'✓ Fatto','lib.ask':'Ci sono punti incerti: apri il canto e premi «Modifica»',
   'warn.ok':'✓ Battute e sillabe tornano tutte.','warn.count':'{n} punti da controllare:',
   'warn.token':'Riga {ln}: non capisco «{tok}»',
@@ -2556,8 +2559,8 @@ function updateSongUI(){
 }
 function showEmpty(){
   $('#lines').innerHTML='';$('#lines').classList.remove('just');$('#lines').style.marginLeft='';$('#lines').classList.add('tt');$('#trbox').innerHTML='';
-  const e=el('div','empty');e.append(el('p',null,t('empty')));
-  const b=el('button',null,t('btn.transcribe'));b.dataset.act='guide';e.append(b);
+  const e=el('div','empty');e.append(el('p',null,BOOK.length?t('empty.book',{n:BOOK.length}):t('empty')));
+  const b=el('button',null,t(BOOK.length?'bar.songs':'btn.transcribe'));b.dataset.act=BOOK.length?'songs':'guide';e.append(b);
   const lb=el('button','langbtn',t('bar.langTo'));lb.dataset.act='lang';e.append(lb);
   const ab=el('p','about'),a=el('a',null,t('about.link'));a.href='https://github.com/yiz-wu/jianpu-slides-online';a.target='_blank';a.rel='noopener';ab.append(a);e.append(ab);
   $('#lines').append(e);
@@ -2605,8 +2608,15 @@ const LIB_KEY='jianpu-songs',LIB_LAST='jianpu-songs-last';
 let LIB=[],CUR_ID='',libT;
 try{LIB=JSON.parse(localStorage.getItem(LIB_KEY)||'[]');if(!Array.isArray(LIB))LIB=[]}catch(e){LIB=[]}
 LIB.forEach(e=>{if(e&&e.orig==null)e.orig=e.text});
+// 文件自带的整本歌（song-book）：直接列在“我的歌曲”里，不占浏览器空间；只有改过的才存。
+// 换了新版文件：没改过的歌用新的文字，改过的保留改过的。book：歌本里的歌；emb：浏览器里还没有存这一首
+let BOOK=[];try{BOOK=JSON.parse($('#song-book').textContent.trim()||'[]')}catch(e){}
+if(BOOK.length){const by=new Map(LIB.map(e=>[e.id,e]));
+  for(const b of BOOK){const e=by.get(b.id);
+    if(e){if(e.text===e.orig)Object.assign(e,{text:b.text},songHead(b.text));Object.assign(e,{orig:b.text,book:true})}
+    else LIB.push({id:b.id,text:b.text,orig:b.text,c:b.t,t:b.t,tr:0,book:true,emb:true,...songHead(b.text)})}}
 // 没改过的歌，原文和现在的文字一样，只存一份：歌多的时候能省一半空间
-const libPack=()=>LIB.map(e=>{if(e.orig!==e.text)return e;const {orig,...x}=e;return x});
+const libPack=(keep=()=>false)=>LIB.filter(e=>!e.emb||e.text!==e.orig||e.tr||keep(e)).map(e=>{const {orig,book,emb,...x}=e;return orig!==e.text?{...x,orig}:x});
 function libWrite(){clearTimeout(libT);try{localStorage.setItem(LIB_KEY,JSON.stringify(libPack()));return true}catch(e){toast(t('lib.full'));return false}}
 function libSave(){clearTimeout(libT);libT=setTimeout(libWrite,400)}
 addEventListener('pagehide',()=>{if(libT)libWrite()});
@@ -2645,8 +2655,9 @@ function libSaveCur(){
 const fmtTime=ms=>new Date(ms).toLocaleString(LANG==='it'?'it-IT':'zh-CN',{year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
 // 列表里的顺序：最近改过的在前，或者按编号。搜索的正好是编号时，那一首排在最前面
 const noKey=e=>{const m=String(e.no||'').match(/\d+/);return m?+m[0]:Infinity};
+const sortNo=()=>UI.libSort?UI.libSort==='no':BOOK.length>0;   // 自带歌本的文件，一开始就按编号排
 function libItems(kw){
-  const a=LIB.filter(e=>!kw||(e.no+' '+e.title+' '+e.text).toLowerCase().includes(kw)),by=UI.libSort==='no';
+  const a=LIB.filter(e=>!kw||(e.no+' '+e.title+' '+e.text).toLowerCase().includes(kw)),by=sortNo();
   const hit=e=>!kw?0:e.no===kw?3:/^\d+$/.test(kw)&&String(noKey(e))===kw?3:(e.no+' '+e.title).toLowerCase().includes(kw)?2:1;
   return a.map(e=>[e,hit(e),noKey(e)]).sort((x,y)=>y[1]-x[1]||(by&&x[2]!==y[2]?x[2]-y[2]:0)||(by?String(x[0].no).localeCompare(String(y[0].no)):0)||y[0].t-x[0].t).map(x=>x[0]);
 }
@@ -2663,7 +2674,7 @@ function renderLib(){
   else if(EMB_TEXT.trim()&&CUR_ID){c.className='plain';const b=el('div','btns');b.style.margin='0';const x=el('button',null,t(CFG.demo?'lib.demo':'lib.embedded'));x.dataset.act='libemb';b.append(x);c.append(b)}
   const list=$('#libList');list.innerHTML='';
   const kw=q.value.trim().toLowerCase();
-  const items=libItems(kw);$$('#libSort button').forEach(b=>b.classList.toggle('on',(b.dataset.act==='sortno')===(UI.libSort==='no')));
+  const items=libItems(kw);$$('#libSort button').forEach(b=>b.classList.toggle('on',(b.dataset.act==='sortno')===sortNo()));
   if(!LIB.length){list.append(el('div','none',t('lib.empty')));return}
   if(!items.length){list.append(el('div','none',t('lib.none')));return}
   for(const e of items){
@@ -2671,10 +2682,10 @@ function renderLib(){
     if(e.no)b.append(el('span','no',e.no));
     b.append(document.createTextNode(e.title||t('untitled')));
     if(/^\s*#\s*[?？]/m.test(e.text)){const q=el('span','qm','❓');q.title=t('lib.ask');b.append(q)}
-    tx.append(b,el('small',null,fmtTime(e.t)));
+    tx.append(b);if(!e.book||e.text!==e.orig)tx.append(el('small',null,(e.book?t('lib.changed')+' ':'')+fmtTime(e.t)));
     const sh=el('button',null,'↗');sh.title=t('btn.share');sh.onclick=ev=>{ev.stopPropagation();openShare(e)};
     const del=el('button',null,'✕');del.title=t('lib.del');del.onclick=ev=>{ev.stopPropagation();libDelete(e)};
-    li.append(tx,sh,del);
+    li.append(tx,sh);if(!e.book)li.append(del);
     li.onclick=()=>{if(e.id!==CUR_ID)openSong(e.orig,false,false,e);if(narrow())winToggle('songs',false)};
     list.append(li);
   }
@@ -2694,7 +2705,7 @@ function libDelete(e){
 function libBackup(){
   libWrite();
   const d=new Date(),ymd=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
-  download(new Blob([JSON.stringify({app:'jianpu-slides-online',v:2,songs:libPack(),sets:SETS},null,1)],{type:'application/json'}),'jianpu-songs-'+ymd+'.json');
+  download(new Blob([JSON.stringify({app:'jianpu-slides-online',v:2,songs:libPack(e=>SETS.some(s=>s.items.includes(e.id))),sets:SETS},null,1)],{type:'application/json'}),'jianpu-songs-'+ymd+'.json');
   toast(t('lib.backedUp',{n:LIB.length}));
 }
 async function libRestore(f){
@@ -2705,7 +2716,7 @@ async function libRestore(f){
   for(const s of arr){
     if(!s||typeof s.text!=='string'||!s.text.trim())continue;
     const ex=s.id&&libGet(s.id);
-    if(ex){if((+s.t||0)>ex.t){Object.assign(ex,s,songHead(s.text));n++}idMap[s.id]=ex.id;continue}
+    if(ex){if((+s.t||0)>ex.t){Object.assign(ex,s,{orig:ex.book?ex.orig:typeof s.orig==='string'?s.orig:s.text},songHead(s.text));n++}idMap[s.id]=ex.id;continue}
     const same=libFind(s.text);if(same){if(s.id)idMap[s.id]=same.id;continue}
     const now=Date.now(),id=s.id||newId();
     LIB.push({id,text:s.text,orig:typeof s.orig==='string'?s.orig:s.text,c:+s.c||now,t:+s.t||now,tr:+s.tr||0,...songHead(s.text)});idMap[id]=id;n++;
@@ -2946,7 +2957,8 @@ function exportString(){
   const json=JSON.stringify(cfg).replace(/</g,'\\u003c');
   const html=TEMPLATE
     .replace(/(<script type="text\/plain" id="song-data">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+'\n'+text+'\n'+b)
-    .replace(/(<script type="application\/json" id="song-config">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+json+b);
+    .replace(/(<script type="application\/json" id="song-config">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+json+b)
+    .replace(/(<script type="application\/json" id="song-book">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+b);   // 单独一首歌的文件里不带整本歌
   const name=[meta(song,'no'),meta(song,'title')].filter(Boolean).join('-').replace(/[\\/:*?"<>|]/g,'')||'song';
   return {html,name};
 }
@@ -3264,7 +3276,7 @@ applyI18n();fitStage();applyS();
   let last=null;try{last=libGet(localStorage.getItem(LIB_LAST)||'')}catch(e){}
   if(EMB_TEXT.trim()&&!(CFG.demo&&last)){openSong(EMB_TEXT,true,true);const h=location.hash.match(/p=(\d+)/);if(h)show(+h[1]-1)}
   else if(last)openSong(last.orig,false,false,last);
-  else showEmpty();
+  else{showEmpty();if(BOOK.length)winToggle('songs',true)}
 })();
 if(document.fonts){document.fonts.ready.then(()=>scheduleRelayout());document.fonts.addEventListener('loadingdone',()=>scheduleRelayout())}
 addEventListener('load',()=>scheduleRelayout());
