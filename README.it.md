@@ -23,6 +23,7 @@ Funziona su computer, Android e iPhone, senza installare nulla e senza registrar
 - **Canti**: i canti preparati restano salvati nella pagina; la volta dopo si scelgono dall’elenco.
 - **Scalette per il culto**: si mettono in ordine i canti del culto; durante la proiezione, finito un canto, la pagina successiva è già il canto dopo.
 - **Link da condividere**: ogni canto o scaletta è un link da mandare con WhatsApp o WeChat; chi lo apre vede subito il canto, anche su iPhone.
+- **Immagini di sfondo**: una diversa per ogni canto, da scurire, sfocare o rendere a mosaico; vengono incluse nei backup e nei file condivisi.
 - **Uso offline**: scaricato sul computer, funziona anche senza rete, su Windows e su Mac.
 
 ## Un canto in tre passi
@@ -86,7 +87,7 @@ Toccare **“Canti”** nella barra dei comandi (♫ sul telefono). Qui finiscon
 
 I canti restano **solo nel browser di questo dispositivo**: quelli preparati sul telefono non si vedono sul computer. Quindi:
 
-- Prima di cambiare telefono o computer, toccare **“Backup di tutti”** per scaricare un file di backup (con canti e scalette), e sul nuovo dispositivo **“Importa backup…”**.
+- Prima di cambiare telefono o computer, toccare **“Backup di tutti”** per scaricare un file di backup (con canti, scalette e sfondi), e sul nuovo dispositivo **“Importa file…”**.
 - Su iPhone, in Safari toccare “Condividi → Aggiungi alla schermata Home” e poi aprire la pagina sempre dall’icona. Altrimenti Safari può cancellare i dati dei siti non aperti da tempo.
 
 ### Scalette per il culto
@@ -113,8 +114,16 @@ https://yiz-wu.github.io/jianpu-slides-online/#s=zdZLRatswFIbv9RT_nW1IOyTVYjX0Ys
 Chi lo apre vede subito il canto, nella stessa tonalità, e il canto viene salvato anche tra i suoi canti.
 
 - Tutto il canto, compresso, sta nel link: per questo è lungo, ed è normale. Non si carica nessun file e la parte dopo `#` non viene inviata al server del sito.
-- Il link contiene il canto com’era al momento della condivisione: se poi lo si modifica, va condiviso di nuovo. Sfondo e impostazioni di visualizzazione non sono nel link.
+- Il link contiene il canto com’era al momento della condivisione: se poi lo si modifica, va condiviso di nuovo. Sfondo e impostazioni di visualizzazione non sono nel link: per mandare anche le immagini usare il file da condividere, descritto qui sotto.
 - Il link si può anche conservare in Note o nei preferiti, come copia di sicurezza.
+
+### Immagini di sfondo
+
+In “Impostazioni → Immagine di sfondo” ogni canto può avere la sua immagine; si può anche scegliere un’**immagine predefinita** per i canti che non ne hanno una. Per ogni canto si decide quale usare: la sua, la predefinita o nessuna. Sul computer basta trascinare un’immagine nella finestra per usarla nel canto aperto.
+
+- La **velatura** scurisce l’immagine; **sfocatura** e **mosaico** la rendono meno invadente, con intensità regolabile. Restano legate all’immagine: ognuna può averne di diverse.
+- **“Backup di tutti”** mette immagini ed effetti nello stesso file di backup.
+- Per mandare ad altri anche le immagini, toccare **↗** e poi **“Scarica il file da condividere”**: tutta la scaletta con le sue immagini sta in un solo file. Chi lo riceve tocca **“Importa file…”** in “Canti” e la scaletta si apre subito.
 
 ## Telefono e iPhone
 
@@ -138,7 +147,7 @@ Da sapere:
 
 - Si apre con Chrome o Edge. Su Mac, se mancano entrambi, si apre come pagina normale nel browser predefinito.
 - La cartella si può rinominare e spostare, ma il file di avvio deve restare al suo interno.
-- “Canti” della finestra offline e quelli del sito sono separati. Per portare i canti da una parte all’altra, toccare **“Backup di tutti”** sul sito e poi **“Importa backup…”** nella finestra offline.
+- “Canti” della finestra offline e quelli del sito sono separati. Per portare i canti da una parte all’altra, toccare **“Backup di tutti”** sul sito e poi **“Importa file…”** nella finestra offline.
 - Per proiettare offline un solo canto, in “Spartito” toccare **“Scarica HTML”**: il file si apre con un doppio clic. Su iPhone non si apre: lì conviene usare il link.
 
 ## Domande frequenti
