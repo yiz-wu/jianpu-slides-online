@@ -57,7 +57,13 @@ body.shadow #content,body.shadow #hdr,body.shadow #ftr{filter:drop-shadow(0 0 ca
 
 .phrase{display:flex;flex-direction:column;align-items:center;gap:calc(var(--gap)*.7);max-width:100%}
 /* 两端对齐：每个音两边各加 --jx，把这一行撑到和本页最长的一行一样宽；行首、行尾不加（--jl / --jr = 0），边缘才真正对齐 */
-#lines.just,#lines.just .phrase{align-items:flex-start}
+body.ax-left #lines:not(.tt),body.ax-left #lines:not(.tt) .phrase,body.ax-left #trbox{align-items:flex-start}
+body.ax-right #lines:not(.tt),body.ax-right #lines:not(.tt) .phrase,body.ax-right #trbox{align-items:flex-end}
+body.ax-left .trb{align-items:flex-start;text-align:left}
+body.ax-right .trb{align-items:flex-end;text-align:right}
+body.ay-top #lines:not(.tt),body.ay-top.tr-under #content:not(:has(.tt)){justify-content:flex-start}
+body.ay-bottom #lines:not(.tt),body.ay-bottom.tr-under #content:not(:has(.tt)){justify-content:flex-end}
+body #lines.just,body #lines.just .phrase{align-items:flex-start!important}
 .meas.ghost{--jx:0px;align-self:center}
 #lines.just .meas:not(.ghost)+.meas.ghost{margin-left:var(--ggap)}
 #lines.just .meas.ghost:first-child{margin-left:var(--gx)}
@@ -253,6 +259,14 @@ details.sec[open]>summary::before{transform:rotate(90deg)}
 .colors input{width:52px;height:28px;border:1px solid rgba(255,255,255,.25);border-radius:6px;background:transparent;padding:2px;cursor:pointer}
 .keyrow{display:flex;align-items:center;gap:8px;margin:8px 0}
 .keyrow b{flex:1;text-align:center;font-size:18px;color:#ffd66b}
+/* 歌词位置：九宫格，点一格同时定上下和左右 */
+.posrow{display:flex;align-items:center;gap:12px;margin:8px 0}
+#posGrid{display:grid;grid-template-columns:repeat(3,36px);gap:3px;padding:4px;border:1px solid rgba(255,255,255,.2);border-radius:7px}
+.win #posGrid button{height:26px;padding:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);border-color:transparent;border-radius:4px}
+#posGrid button::before{content:'';width:6px;height:6px;border-radius:50%;background:#888}
+.win #posGrid button.on{background:#ffd66b}
+#posGrid button.on::before{width:16px;height:8px;border-radius:2px;background:#111}
+.coarse .win #posGrid button,.coarse #posGrid button{height:34px}
 #bgthumb{width:64px;height:36px;border-radius:4px;border:1px solid rgba(255,255,255,.25);background:#111 center/cover no-repeat}
 #jump{display:flex;flex-wrap:wrap;gap:6px}
 .win textarea{width:100%;resize:none;background:rgba(0,0,0,.45);color:#eaeaea;border:1px solid rgba(255,255,255,.18);
@@ -386,6 +400,7 @@ body.dragging #drop{display:flex}
 
     <details class="sec" data-sec="size" open><summary data-i18n="sec.size"></summary><div class="body">
       <div class="btns"><button data-act="size" data-i18n="btn.size"></button></div>
+      <div class="posrow"><div id="posGrid"></div><div><span data-i18n="lbl.pos"></span><br><span class="v" id="vPos" style="color:#ffd66b"></span></div></div>
       <label><span data-i18n="lbl.gap"></span> <span class="v" id="vGap"></span><input type="range" id="rGap" min="0" max="10" step="0.25"></label>
       <label><span data-i18n="lbl.cellPad"></span> <span class="v" id="vCellPad"></span><input type="range" id="rCellPad" min="0" max="0.4" step="0.01"></label>
       <label><span data-i18n="lbl.pad"></span> <span class="v" id="vPad"></span><input type="range" id="rPad" min="0" max="10" step="0.25"></label>
@@ -1000,11 +1015,11 @@ zh:{
   'set.title':'显示设置','win.collapse':'收起 / 展开','win.close':'关闭',
   'sec.share':'保存与分享','btn.export':'下载 HTML（可直接分享）','btn.resetLocal':'回到文件自带的设置',
   'hint.share':'“分享链接”把这首歌放进一个网址，发给别人点开就能看，手机也可以。“下载 HTML”会生成一个文件，歌曲、背景图、颜色、大小、调号都在里面，适合在电脑上离线投影。在这里做的显示调整只存在这台设备上。',
-  'sec.size':'大小、间距和行数','btn.size':'调整大小…',
+  'sec.size':'大小、位置和间距','btn.size':'调整大小…','lbl.pos':'歌词在画面上的位置','pos.top':'靠上','pos.middle':'上下居中','pos.bottom':'靠下','pos.left':'靠左','pos.center':'左右居中','pos.right':'靠右',
   'hint.fit':'想要每页少几行、字更大：先在这里选行数，再点“大小 → 整体 → ⤢ 最大”，会在不增加页数的前提下放到最大。',
   'lbl.gap':'行间距','lbl.cellPad':'字间距','lbl.pad':'页边距（左右留白）',
   'lbl.rows':'每页最多几行（按原谱的行）','opt.rows0':'自动：放得下就放','opt.rowsN':'最多 {n} 行',
-  'lbl.aspect':'投影画面比例','opt.aspect.screen':'跟随显示器（窗口里看到的 = 全屏投影的样子）','opt.aspect.window':'填满窗口',
+  'lbl.aspect':'投影画面比例','opt.aspect.screen':'跟随显示器（窗口很扁时自动填满）','opt.aspect.window':'填满窗口',
   'btn.resetSize':'恢复默认大小和间距',
   'sec.tr':'译文','lbl.showTr':'显示译文','hint.noTr':'（这首歌还没有译文）','lbl.trPos':'译文位置',
   'opt.trPos.bottom':'固定在画面下方','opt.trPos.under':'紧跟在简谱下面',
@@ -1210,11 +1225,11 @@ it:{
   'set.title':'Impostazioni','win.collapse':'Comprimi / espandi','win.close':'Chiudi',
   'sec.share':'Salva e condividi','btn.export':'Scarica HTML (da condividere)','btn.resetLocal':'Torna alle impostazioni del file',
   'hint.share':'«Link da condividere» mette il canto in un indirizzo web: chi lo apre lo vede subito, anche dal telefono. «Scarica HTML» crea un file con canto, sfondo, colori, dimensioni e tonalità, adatto per proiettare offline dal computer. Le regolazioni fatte qui restano solo su questo dispositivo.',
-  'sec.size':'Dimensioni, spazi e righe','btn.size':'Regola le dimensioni…',
+  'sec.size':'Dimensioni, posizione e spazi','btn.size':'Regola le dimensioni…','lbl.pos':'Posizione del canto sullo schermo','pos.top':'in alto','pos.middle':'a metà altezza','pos.bottom':'in basso','pos.left':'a sinistra','pos.center':'al centro','pos.right':'a destra',
   'hint.fit':'Per avere meno righe e caratteri più grandi: scegli qui il numero di righe, poi «Dimensioni → Tutto → ⤢ Max», che ingrandisce tutto senza aumentare le pagine.',
   'lbl.gap':'Spazio tra le righe','lbl.cellPad':'Spazio tra le note','lbl.pad':'Margini laterali',
   'lbl.rows':'Righe per pagina (righe dello spartito)','opt.rows0':'Automatico: quante ne entrano','opt.rowsN':'Al massimo {n}',
-  'lbl.aspect':'Formato della proiezione','opt.aspect.screen':'Come lo schermo (la finestra mostra la proiezione esatta)','opt.aspect.window':'Riempi la finestra',
+  'lbl.aspect':'Formato della proiezione','opt.aspect.screen':'Come lo schermo (riempie la finestra se è molto larga)','opt.aspect.window':'Riempi la finestra',
   'btn.resetSize':'Ripristina dimensioni e spaziature',
   'sec.tr':'Traduzione','lbl.showTr':'Mostra la traduzione','hint.noTr':'(questo canto non ha ancora una traduzione)','lbl.trPos':'Posizione',
   'opt.trPos.bottom':'In fondo allo schermo','opt.trPos.under':'Subito sotto le note',
@@ -1462,7 +1477,7 @@ const THEMES={
 // 大小都以“画布短边的百分比”为单位；间距默认压到最小，一页能放更多看得清的内容
 const DEF={zoom:1,note:7,lyr:6,gap:1,cellPad:.06,pad:1,chord:3,trSize:3.4,
   chords:false,punct:true,maxRows:0,aspect:'screen',theme:'dark',...THEMES.dark,
-  showTr:true,trPos:'bottom',shade:.55,shadow:false,ghostOn:true,ghost:.3,head:true,nav:true,hdr:1,ftr:1,joinLines:true,justify:true};
+  showTr:true,trPos:'bottom',shade:.55,shadow:false,ghostOn:true,ghost:.3,ax:'center',ay:'center',head:true,nav:true,hdr:1,ftr:1,joinLines:true,justify:true};
 const SIZE_KEYS=['zoom','note','lyr','gap','cellPad','pad','chord','trSize','hdr','ftr'];
 // 设置来源（后者覆盖前者）：默认值 → 文件自带的设置 → 本机在这个文件上做过的调整
 const EMB_TEXT=$('#song-data').textContent.replace(/^\s*\n/,'').replace(/\n$/,'');
@@ -1503,7 +1518,8 @@ function fitStage(){
   let ax=0,ay=0,aw=innerWidth,ah=innerHeight;
   if(b.contains('dock')){const ew=$('#editor').offsetWidth;ax=ew;aw=innerWidth-ew}
   else if(ed&&nar)ah=Math.round(innerHeight*.42);
-  const ar=aspectRatio();let w=aw,h=ah;
+  let ar=aspectRatio(),w=aw,h=ah;
+  if(S.aspect==='screen'&&ar&&aw/ah>ar*1.25)ar=0;                // 窗口比显示器扁很多：不再照显示器比例，用满整个窗口
   if(ar){if(w/h>ar)w=h*ar;else h=w/ar}
   const st=$('#stage').style;
   st.width=w+'px';st.height=h+'px';st.left=ax+(aw-w)/2+'px';st.top=ay+(ah-h)/2+'px';
@@ -1522,6 +1538,7 @@ function applyS(){
   applyVars();
   const b=document.body.classList;
   b.toggle('chords',!!S.chords);b.toggle('nopunct',!S.punct);b.toggle('shadow',!!S.shadow);b.toggle('nav',!!S.nav);b.toggle('head',S.head!==false);
+  b.toggle('ax-left',S.ax==='left');b.toggle('ax-right',S.ax==='right');b.toggle('ay-top',S.ay==='top');b.toggle('ay-bottom',S.ay==='bottom');
   b.toggle('showtr',!!S.showTr);b.toggle('tr-under',S.trPos==='under');fitBar();
   $('#bgimg').style.backgroundImage=bgData?`url("${bgData}")`:'none';
   $('#shade').style.opacity=bgData?S.shade:1;
@@ -1539,6 +1556,8 @@ function syncControls(){
   for(const [id,k] of [['kFg','fg'],['kLy','ly'],['kCh','ch'],['kTr','tr'],['kBg','bg']]) if($('#'+id)!==act)$('#'+id).value=S[k];
   $('#cChords').checked=!!S.chords;$('#cPunct').checked=!!S.punct;$('#cShadow').checked=!!S.shadow;
   $('#cTr').checked=!!S.showTr;$('#cGhost').checked=!!S.ghostOn;$('#cJoin').checked=S.joinLines!==false;$('#cJust').checked=JUST();
+  const pos=(y,x)=>t('pos.'+y)+' · '+t('pos.'+x);
+  $$('#posGrid button').forEach(b=>{const {x,y}=b.dataset,on=x===S.ax&&y===S.ay;b.classList.toggle('on',on);b.title=pos(y==='center'?'middle':y,x);b.setAttribute('aria-label',b.title);if(on)$('#vPos').textContent=b.title});
   sizerSync();
 }
 // 拖滑块时：颜色/大小马上生效，重新分页合并到下一帧做一次
@@ -2194,13 +2213,15 @@ function rowsOf(list){
 }
 const ghostW=list=>sum(list.filter(x=>x.ghost).map(x=>x.w));
 // 预告接在最后一行右边时的缩放（0 = 放不下，要另起一行）。
-// 两端对齐时：正文先按最长一行 L 整块居中，预告只用右边剩下的空位，不够宽可以缩到六成，绝不推动正文
+// 两端对齐时：正文先按最长一行 L 整块放好（默认居中），预告只用右边剩下的空位，不够宽可以缩到六成，绝不推动正文
+// 整块正文左边从哪里开始
+const blockX=L=>L>W?(W-L)/2:S.ax==='left'?0:S.ax==='right'?W-L:(W-L)/2;
 const GSIDE=.6,ghostGap=()=>JUST()?S.note*S.zoom*U*.3:0;
 function ghostSide(list,L=0){
   const real=list.filter(x=>!x.ghost),br=breaksFor(real.map(x=>x.w)),last=real.slice(br.length?br[br.length-1]:0),w=sum(last.map(x=>x.w)),gw=ghostW(list);
   if(!JUST())return w+gw<=W-1?1:0;
   L=Math.max(L,...rowsOf(list));
-  const s=(W-1-(W-L)/2-(stretchBy(last,L)?L:w)-ghostGap())/gw;
+  const s=(W-1-blockX(L)-(stretchBy(last,L)?L:w)-ghostGap())/gw;
   return s>=1?1:s>=GSIDE?s:0;
 }
 // 正文的换行不受预告影响；预告接在最后一行后面，放不下就自己另起一行。L：本页最长一行的宽度
@@ -2276,7 +2297,7 @@ function paginate(){
   });
   for(let i=1;i<pages.length;i++){
     const p=pages[i],nx=pages[i+1],last=p.items[p.items.length-1];
-    let g=nx?ghostAt({si:nx.si,pi:nx.items[0].pi,from:nx.items[0].from}):null,gs=1,free=0;
+    let g=nx?ghostAt({si:nx.si,pi:nx.items[0].pi,from:nx.items[0].from}):null,gs=1;
     const L=Math.max(...p.items.flatMap(it=>rowsOf(measList(p.si,it.pi,it.from,it.to))));   // 本页最长一行，其他行都撑到这么宽
     if(g){ // 分页时已留好位置；预告单独成行又不够高时，按剩下的空间缩小
       let base=trBlockH(p.si,p.items.map(it=>it.pi));
@@ -2285,16 +2306,16 @@ function paginate(){
       if(!side){
         gs=Math.min(1,(H-base-gapPx*.7)/rowH);
         if(gs<GFLOOR) g=null;
-        else{gs=Math.min(gs,(W-1)/ghostW(gl));free=H-base-ghostRowH(gs)}   // 预告比屏幕还宽时也缩小
+        else gs=Math.min(gs,(W-1)/ghostW(gl));   // 预告比屏幕还宽时也缩小
       }else if(base>H+1) g=null;
       else gs=side;
     }
     p.ghost=g;
     p.items.forEach(it=>{it.list=measList(p.si,it.pi,it.from,it.to,it===last?g:null);it.br=layoutOf(it.list,L);it.gs=it===last?gs:1});
-    // 两端对齐时正文整块居中：左右按最长一行算；预告另起一行时，上下也先把正文放在正中，预告用下面的空位，不够才往上让
+    // 两端对齐时正文整块放好，左右按最长一行算；预告另起一行时比屏幕右边还长，就只把预告往左挪
     p.just=null;
-    if(JUST()){const own=g&&last.br.includes(last.list.findIndex(x=>x.ghost)),x=(W-L)/2;
-      p.just={L,x,top:own?Math.max(0,Math.min(ghostRowH(gs),free)):0,gx:own?Math.max(-x,Math.min(0,W-x-ghostW(last.list)*gs)):0}}
+    if(JUST()){const own=g&&last.br.includes(last.list.findIndex(x=>x.ghost)),x=blockX(L);
+      p.just={L,x,gx:own?Math.max(-x,Math.min(0,W-x-ghostW(last.list)*gs)):0}}
   }
 }
 function posKey(){const p=pages[cur];if(!p||p.title)return null;const it=p.items[0];return {si:p.si,pi:it.pi,from:it.from,ms:secs[p.si].phrases[it.pi].measures[it.from]}}
@@ -2329,7 +2350,7 @@ function show(i){
   if(!song) return;
   cur=clamp(i,0,pages.length-1);
   const p=pages[cur],LN=$('#lines'),TB=$('#trbox');LN.innerHTML='';TB.innerHTML='';
-  LN.classList.toggle('just',!!p.just);LN.style.marginLeft=p.just?p.just.x+'px':'';LN.style.paddingTop=p.just?p.just.top+'px':'';LN.style.setProperty('--gx',(p.just?p.just.gx:0)+'px');LN.style.setProperty('--ggap',ghostGap()+'px');
+  LN.classList.toggle('just',!!p.just);LN.style.marginLeft=p.just?p.just.x+'px':'';LN.classList.toggle('tt',!!p.title);LN.style.setProperty('--gx',(p.just?p.just.gx:0)+'px');LN.style.setProperty('--ggap',ghostGap()+'px');
   if(p.title){
     const tp=el('div','titlepage');
     const no=meta(song,'no');if(no)tp.append(el('div','no',no));
@@ -2432,7 +2453,7 @@ function updateSongUI(){
   $('#noTr').textContent=ht?'':t('hint.noTr');
 }
 function showEmpty(){
-  $('#lines').innerHTML='';$('#lines').classList.remove('just');$('#lines').style.marginLeft=$('#lines').style.paddingTop='';$('#trbox').innerHTML='';
+  $('#lines').innerHTML='';$('#lines').classList.remove('just');$('#lines').style.marginLeft='';$('#lines').classList.add('tt');$('#trbox').innerHTML='';
   const e=el('div','empty');e.append(el('p',null,t('empty')));
   const b=el('button',null,t('btn.transcribe'));b.dataset.act='guide';e.append(b);
   const lb=el('button','langbtn',t('bar.langTo'));lb.dataset.act='lang';e.append(lb);
@@ -2971,6 +2992,9 @@ for(const [id,k] of Object.entries(RANGES)){
     const v=+e.target.value;
     setS({[k]:v},null,k!=='shade'&&k!=='ghost');
   });
+}
+for(const y of ['top','center','bottom'])for(const x of ['left','center','right']){
+  const b=el('button');b.dataset.x=x;b.dataset.y=y;b.onclick=()=>{setS({ax:x,ay:y});b.blur()};$('#posGrid').append(b);
 }
 $('#sRows').onchange=e=>setS({maxRows:+e.target.value});
 $('#sAspect').onchange=e=>{S.aspect=e.target.value;saveS();fitStage();applyS();scheduleRelayout()};
