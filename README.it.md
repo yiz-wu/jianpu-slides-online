@@ -64,6 +64,7 @@ Collegare il computer al proiettore e premere **F** o toccare **“Schermo inter
 | Caratteri più grandi possibile, senza pagine in più | “Dimensioni → Tutto → ⤢ Max”, oppure `M` |
 | Spostare il canto in alto, in basso, a sinistra o a destra | “Impostazioni → Dimensioni, posizione e spazi”: toccare una casella della griglia |
 | Nascondere la riga in alto o in basso | “Dimensioni → Alto / Basso → Nascondi” |
+| Togliere l’animazione al cambio pagina | “Impostazioni → Pagine e visualizzazione”: togliere la spunta a “Cambio pagina animato” |
 | Cambiare tonalità | “Impostazioni → Accordi e tonalità”, oppure `U` (su di un semitono) / `D` (giù) / `O` (tonalità originale) |
 | Mostrare o nascondere accordi e traduzione | `C` / `I`, oppure in “Impostazioni” |
 | Schermo nero per un momento | `B` |
