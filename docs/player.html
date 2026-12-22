@@ -8,7 +8,7 @@
 /* 画布单位：--u = 画布短边的 1%，--uw = 画布宽度的 1%（由脚本按显示器比例算出） */
 :root{
   --u:9px; --uw:16px;
-  --note:63px; --lyr:54px; --gap:9px; --chord:27px; --trs:30px; --pad:16px; --cellpad:.06; --ghost:.3;
+  --note:63px; --lyr:54px; --gap:9px; --chord:27px; --trs:30px; --pys:24px; --pad:16px; --cellpad:.06; --ghost:.3;
   --bg:#000000; --fg:#f2f2f2; --ly:#ffd66b; --ch:#8fb8ff; --tr:#e8e8e8;
   --cjk:"Microsoft JhengHei","PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft YaHei",sans-serif;
   --num:"Segoe UI","Helvetica Neue",Arial,sans-serif;
@@ -30,6 +30,8 @@ body.idle:not(.win-open){cursor:none}
   padding:0 max(var(--pad),calc(var(--uw)*1.2),10px);font-size:calc(max(11px,var(--u)*2.1)*var(--hk));font-family:var(--cjk)}
 #hdr>span{opacity:.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #hdr #hTitle{font-size:calc(max(13px,var(--u)*2.8)*var(--hk));opacity:.9;font-weight:600;color:var(--ly)}
+#hdr #hInfo span+span{margin-left:2.2em}
+#hdr #hTitle .hn{font-family:var(--num);color:var(--fg);opacity:.75;margin-right:.7em}
 #hdr #hPage{text-align:right}
 /* 投影歌单时的 ♫ 1/3：鼠标移上去（触屏点一下）弹出小歌单 */
 #setChip{display:inline-block;line-height:var(--h);padding:0 .7em;cursor:pointer}
@@ -61,14 +63,28 @@ body.shadow #content,body.shadow #hdr,body.shadow #ftr{filter:drop-shadow(0 0 ca
 /* 两端对齐：每个音两边各加 --jx，把这一行撑到和本页最长的一行一样宽；行首、行尾不加（--jl / --jr = 0），边缘才真正对齐 */
 body.ax-left #lines:not(.tt),body.ax-left #lines:not(.tt) .phrase,body.ax-left #trbox{align-items:flex-start}
 body.ax-right #lines:not(.tt),body.ax-right #lines:not(.tt) .phrase,body.ax-right #trbox{align-items:flex-end}
-body.ax-left .trb{align-items:flex-start;text-align:left}
-body.ax-right .trb{align-items:flex-end;text-align:right}
+body.ax-left .trb,body.ax-left #lines .trb{align-items:flex-start;text-align:left}
+body.ax-left #lines .ihead{text-align:left}
+body.ax-right #lines .ihead{text-align:right}
+body.ax-right .trb,body.ax-right #lines .trb{align-items:flex-end;text-align:right}
 body.ay-top #lines:not(.tt),body.ay-top.tr-under #content:not(:has(.tt)){justify-content:flex-start}
 body.ay-bottom #lines:not(.tt),body.ay-bottom.tr-under #content:not(:has(.tt)){justify-content:flex-end}
 body #lines.just,body #lines.just .phrase{align-items:flex-start!important}
-.meas.ghost{--jx:0px;align-self:center}
-#lines.just .meas:not(.ghost)+.meas.ghost{margin-left:var(--ggap)}
-#lines.just .meas.ghost:first-child{margin-left:var(--gx)}
+/* 下一页预告：另起一行，最左边写着是哪一段 */
+.gphrase{--jx:0px}
+.glab{align-self:center;flex:none;display:flex;flex-direction:column;align-items:center;font:600 calc(var(--lyr)*.62)/1.25 var(--cjk);color:var(--ly);opacity:min(1,calc(var(--ghost)*2));white-space:nowrap;
+  padding-right:.55em;margin-right:.55em;border-right:max(1px,.06em) solid currentColor}
+.glab .it{font:italic 400 .72em/1.2 var(--num);color:var(--tr)}
+/* 间奏：没有歌词的段落。有旋律时上面写段落名，没有旋律时整页只有段落名和小节数 */
+.inst .ly,.inst .py{display:none}
+.ihead{font:600 calc(var(--lyr)*.75)/1.3 var(--cjk);color:var(--ly);white-space:nowrap;align-self:center}
+#lines.just .ihead,#lines .trb{align-self:stretch;margin-left:calc(var(--bx,0px)*-1);text-align:center}
+.ihead small,.card small{font-size:.72em;font-weight:400;color:var(--fg);opacity:.8;margin-left:.9em}
+.ihead i,.card i{font:italic 400 .7em var(--num);color:var(--tr);margin-left:.6em}
+.meas.card{flex-direction:column;align-items:center;font:600 calc(var(--lyr)*1.35)/1.35 var(--cjk);color:var(--ly);white-space:nowrap}
+.meas.card small{font-size:.58em;margin:.3em 0 0;white-space:normal;max-width:calc(var(--uw)*90);text-align:center}
+.meas.card.ghost{font-size:var(--lyr);line-height:1.4}
+.meas.card.ghost small{font-size:.8em;margin:0}
 .phrase.nowrap{width:max-content;max-width:none}
 .prow{position:relative;display:flex;align-items:flex-start;justify-content:center}
 .meas{display:flex;align-items:flex-start}
@@ -106,6 +122,8 @@ body.chords .t3{top:calc(var(--chord)*1.15 + var(--oy,0px))}
 .mtx span:first-child{border-bottom:max(1px,.08em) solid var(--fg);padding:0 .12em}
 .dash{width:.5em;height:max(2px,.07em);background:var(--fg)}
 .ly{font-size:var(--lyr);font-family:var(--cjk);color:var(--ly);height:1.2em;line-height:1.2em;white-space:nowrap;position:relative}
+/* 拼音：在音符和汉字之间 */
+.py{font:calc(var(--pys))/1.3 var(--num);height:1.3em;padding:0 .14em;color:var(--ly);opacity:.88;white-space:nowrap}
 .ly .pu{position:absolute;left:92%;top:0;font-size:.8em}
 body.nopunct .pu{display:none}
 body:not(.nopunct) .cell.hp{padding-right:calc(var(--note)*var(--cellpad) + var(--lyr)*.28 + var(--jr,var(--jx,0px)))}
@@ -129,10 +147,11 @@ body.chords .arc{top:calc(var(--chord)*1.15 + var(--oy,0px) + var(--tp,0px))}
 .trb{display:flex;flex-direction:column;align-items:center;gap:.2em;max-width:100%;text-align:center;padding-top:var(--gap);
   font:italic var(--trs)/1.3 "Segoe UI","Helvetica Neue",Arial,var(--cjk);color:var(--tr)}
 .trb>div{max-width:100%}
+#lines .trb{max-width:none;margin-top:calc(var(--gap)*-1)}
 
 .titlepage{text-align:center;font-family:var(--cjk)}
 .titlepage{--t:calc(var(--u)*var(--z))}
-.titlepage .no{font:600 calc(var(--t)*7) var(--num);opacity:.75}
+.titlepage .no{font-family:var(--num);font-size:.8em;font-weight:600;color:var(--fg);opacity:.75;margin-right:.5em}
 .titlepage .kd{font-size:calc(var(--t)*3.5);opacity:.55;margin-top:calc(var(--t)*1.5)}
 .titlepage h1{font-size:calc(var(--t)*11);margin:calc(var(--t)*1) 0 calc(var(--t)*3);font-weight:700;color:var(--ly)}
 .titlepage .ttr{font:italic calc(var(--t)*5) var(--num);color:var(--tr);margin:calc(var(--t)*-1) 0 calc(var(--t)*3)}
@@ -169,7 +188,7 @@ body.narrow #bar .txt{display:none}
 body.narrow #bar [data-act=next]{order:9}
 
 /* ---------- “大小”面板：上面选调什么，下面一根滑杆；电脑、手机同一套 ---------- */
-#sizer{position:fixed;z-index:61;right:14px;bottom:var(--barb,14px);width:430px;display:none;flex-direction:column;gap:8px;padding:8px;
+#sizer{position:fixed;z-index:61;right:14px;bottom:var(--barb,14px);width:476px;display:none;flex-direction:column;gap:8px;padding:8px;
   font:14px/1 var(--cjk);color:#eee;background:rgba(26,26,30,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
   border:1px solid rgba(255,255,255,.16);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.45);transition:bottom .2s}
 body.sizing #sizer{display:flex}
@@ -177,13 +196,16 @@ body.sizing #bar{opacity:0;pointer-events:none}
 #sizer .sr{display:flex;align-items:center;gap:6px}
 #sizer button{font:inherit;color:#eee;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:7px;padding:8px 10px;cursor:pointer;white-space:nowrap;flex:none}
 #sizer button:hover{background:rgba(255,255,255,.18)}
-#szTabs{display:flex;flex:1;min-width:0;gap:2px;overflow-x:auto;scrollbar-width:none;background:rgba(255,255,255,.07);border-radius:8px;padding:2px}
-#szTabs::-webkit-scrollbar{display:none}
+#szTabs{display:flex;flex-wrap:wrap;flex:1;min-width:0;gap:2px;background:rgba(255,255,255,.07);border-radius:8px;padding:2px}
 #szTabs button{flex:1 0 auto;background:none;border:0;border-radius:6px;padding:7px 6px;color:#bbb}
 #szTabs button.off{opacity:.5}
 #szTabs button.on{background:#ffd66b;color:#111;font-weight:600;opacity:1}
-body:not(.haschords) #szTabs [data-sz=chord],body:not(.hastr) #szTabs [data-sz=trSize]{display:none}
-#sizer #szClose{background:none;border:0;padding:8px;color:#bbb}
+body:not(.haschords) #szTabs [data-sz=chord],body:not(.hastr) #szTabs [data-sz=trSize],body:not(.haspy) #szTabs [data-sz=pySize]{display:none}
+#sizer #szGap{font-size:13px;color:#bbb;padding:0 4px}
+#szGap input{flex:1;min-width:60px;height:26px;margin:0;accent-color:#ffd66b;cursor:pointer}
+#szGap b{min-width:3em;text-align:right;color:#ffd66b;font-weight:400}
+#sizer [hidden]{display:none}
+#sizer #szClose{align-self:flex-start;background:none;border:0;padding:8px;color:#bbb}
 #rSize{flex:1;min-width:60px;height:26px;margin:0;accent-color:#ffd66b;cursor:pointer}
 #sizer .pm{width:36px;padding:8px 0;font-size:16px;text-align:center}
 #sizer #szVal{min-width:54px;padding:8px 4px;background:none;border-color:transparent;text-align:center;font-variant-numeric:tabular-nums;color:#ffd66b}
@@ -196,7 +218,7 @@ body.narrow #szTabs button{padding-left:4px;padding-right:4px;font-size:13px}
 .coarse #rSize{height:36px}
 /* 面板开着时，画面上的东西可以直接点来选；刚选中的闪一下 */
 body.sizing #stage{cursor:pointer}
-body[data-flash=hdr] #hdr,body[data-flash=ftr] #ftr,body[data-flash=trSize] .trb>div,body[data-flash=note] .nb,body[data-flash=lyr] .ly,body[data-flash=chord] .ch:not(:empty){background:rgba(255,214,107,.22);border-radius:4px}
+body[data-flash=hdr] #hdr,body[data-flash=ftr] #ftr,body[data-flash=trSize] .trb>div,body[data-flash=note] .nb,body[data-flash=lyr] .ly,body[data-flash=pySize] .py:not(:empty),body[data-flash=gsize] .gphrase,body[data-flash=chord] .ch:not(:empty){background:rgba(255,214,107,.22);border-radius:4px}
 
 /* ---------- 投影歌单时右上角的小歌单 ---------- */
 #setpop{position:fixed;z-index:45;display:none;width:max-content;min-width:170px;max-width:min(320px,calc(100vw - 16px));max-height:min(70vh,520px);overflow-y:auto;
@@ -379,6 +401,7 @@ body.narrow.editing #refwin{top:0!important;bottom:auto;height:42vh!important;ma
 #pop b.o{min-width:2.4em;text-align:center;font:600 16px var(--num);color:#ffd66b}
 #pop input{flex:1;min-width:0;background:rgba(0,0,0,.45);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:6px 8px;font:16px var(--cjk)}
 #pop input:disabled{opacity:.5}
+#pop #popPy{flex:0 1 7em;font-family:var(--num)}
 #pop .hint{font-size:11.5px;color:#8f8f8f;margin-top:4px}
 body.narrow #pop .hint,.coarse #pop .hint{display:none}
 body.narrow #pop{left:0!important;right:0;width:auto;border-radius:0;top:42vh!important;max-height:58vh;overflow:auto}
@@ -422,10 +445,11 @@ body.dragging #drop{display:flex}
 
 <div id="sizer">
   <div class="sr"><div id="szTabs">
-    <button data-sz="zoom" data-i18n="bar.zoom"></button><button data-sz="note" data-i18n="bar.note"></button><button data-sz="lyr" data-i18n="bar.lyr"></button><button data-sz="trSize" data-i18n="bar.tr"></button><button data-sz="chord" data-i18n="bar.chord"></button><button data-sz="hdr" data-i18n="bar.hdr"></button><button data-sz="ftr" data-i18n="bar.ftr"></button>
+    <button data-sz="zoom" data-i18n="bar.zoom"></button><button data-sz="note" data-i18n="bar.note"></button><button data-sz="lyr" data-i18n="bar.lyr"></button><button data-sz="pySize" data-i18n="bar.py"></button><button data-sz="trSize" data-i18n="bar.tr"></button><button data-sz="chord" data-i18n="bar.chord"></button><button data-sz="gsize" data-i18n="bar.ghost"></button><button data-sz="hdr" data-i18n="bar.hdr"></button><button data-sz="ftr" data-i18n="bar.ftr"></button>
   </div><button id="szClose" data-act="size" data-i18n-title="win.close">✕</button></div>
   <div class="sr"><button class="pm" id="szMinus">−</button><input type="range" id="rSize" min="-1" max="1" step="0.005"><button class="pm" id="szPlus">+</button>
     <button id="szVal" data-i18n-title="sz.reset"></button><button id="szMore"></button></div>
+  <label class="sr" id="szGap" hidden><span data-i18n="lbl.ggap"></span><input type="range" id="rSzGap" min="0" max="15" step="0.25"><b></b></label>
 </div>
 
 <section id="settings" class="win">
@@ -457,9 +481,11 @@ body.dragging #drop{display:flex}
 
     <details class="sec" data-sec="tr" open><summary data-i18n="sec.tr"></summary><div class="body">
       <label class="chk"><input type="checkbox" id="cTr"> <span data-i18n="lbl.showTr"></span> <span class="hint" id="noTr"></span></label>
+      <label class="chk"><input type="checkbox" id="cPy"> <span data-i18n="lbl.showPy"></span></label>
       <label><span data-i18n="lbl.trPos"></span>
         <select id="sTrPos"><option value="bottom" data-i18n="opt.trPos.bottom"></option><option value="under" data-i18n="opt.trPos.under"></option></select></label>
       <div class="hint" data-i18n="hint.tr"></div>
+      <div class="hint" data-i18n="hint.py"></div>
     </div></details>
 
     <details class="sec" data-sec="chords"><summary data-i18n="sec.chords"></summary><div class="body">
@@ -472,6 +498,7 @@ body.dragging #drop{display:flex}
     <details class="sec" data-sec="display"><summary data-i18n="sec.display"></summary><div class="body">
       <label class="chk"><input type="checkbox" id="cGhost"> <span data-i18n="lbl.ghostOn"></span></label>
       <label><span data-i18n="lbl.ghostAlpha"></span> <span class="v" id="vGhost"></span><input type="range" id="rGhost" min="0.1" max="0.7" step="0.05"></label>
+      <label><span data-i18n="lbl.ggap"></span> <span class="v" id="vGGap"></span><input type="range" id="rGGap" min="0" max="15" step="0.25"></label>
       <div class="hint" data-i18n="hint.ghost"></div>
       <label class="chk"><input type="checkbox" id="cFlip"> <span data-i18n="lbl.flip"></span></label>
       <label><span data-i18n="lbl.flipT"></span> <span class="v" id="vFlip"></span><input type="range" id="rFlip" min="0.4" max="2.5" step="0.1"></label>
@@ -615,7 +642,7 @@ body.dragging #drop{display:flex}
   <div class="pr"><span data-i18n="pop.dur"></span><button data-pact="ul0" data-i18n="pop.q"></button><button data-pact="ul1" data-i18n="pop.e"></button><button data-pact="ul2" data-i18n="pop.s"></button><button data-pact="dot" data-i18n="pop.dot"></button><button data-pact="tri" data-i18n="pop.tri"></button></div>
   <div class="pr"><span data-i18n="pop.dash"></span><button data-pact="dash-">−</button><b class="o" id="popDash"></b><button data-pact="dash+">+</button>
     <span style="width:auto;margin-left:8px" data-i18n="pop.arc"></span><button data-pact="tie" data-i18n="pop.tie"></button><button data-pact="ss">(</button><button data-pact="se">)</button></div>
-  <div class="pr"><span data-i18n="pop.lyr"></span><input id="popLyr" autocomplete="off"></div>
+  <div class="pr"><span data-i18n="pop.lyr"></span><input id="popLyr" autocomplete="off"><input id="popPy" autocomplete="off" spellcheck="false" data-i18n-title="pop.py"></div>
   <div class="pr"><button data-pact="prev">◀</button><button data-pact="next">▶</button><button data-pact="ins" data-i18n="pop.ins"></button><button data-pact="del" data-i18n="pop.del"></button><button data-pact="undo" data-i18n="ed.undo"></button></div>
   <div class="hint" data-i18n="pop.keys"></div>
 </div>
@@ -628,6 +655,1451 @@ body.dragging #drop{display:flex}
   <p class="about"><a href="https://github.com/yiz-wu/jianpu-slides-online" target="_blank" rel="noopener" data-i18n="about.link"></a></p>
 </div></div>
 <div id="toast"></div>
+
+<!-- 拼音表：由 tools/pinyin.txt 写进来（python prompts/sync.py） -->
+<script type="text/plain" id="py-data">
+# 拼音表：播放器用它给歌词标拼音。改了以后运行 python prompts/sync.py 写进播放器。
+# 第一部分：每个读音下面有哪些字（多音字放在最常用的读音里）。基本读音来自 Unicode 的汉字资料。
+a 啊
+á 嗄
+ā 阿锕
+ài 爱碍愛嗌嫒暧曖瑷璦砹礙艾閡隘
+ái 捱癌皑皚
+āi 哀埃哎挨唉嗳噯锿
+ǎi 蔼矮藹霭靄
+àn 暗按岸黯案犴胺
+ān 安庵桉氨菴諳谙鞍鵪鹌
+ǎn 俺埯揞銨铵
+àng 盎
+áng 昂
+āng 肮骯
+ào 奥傲懊坳奧岙澳鏊骜
+áo 熬翱遨嗷廒敖獒聱螯鏖鳌鼇
+āo 凹
+ǎo 媪媼拗袄襖
+ba 吧
+bà 爸罢霸坝壩灞罷耙鲅
+bá 拔跋茇菝魃
+bā 巴八笆叭岜扒捌疤粑芭
+bǎ 把钯靶
+bài 拜败敗稗
+bái 白
+bāi 掰
+bǎi 百摆柏佰捭擺襬
+bàn 伴半办绊扮姅拌瓣絆辦
+bān 般班颁斑扳搬瘢癍頒
+bǎn 板坂版舨鈑钣闆阪
+bàng 谤傍蚌棒磅蒡謗鎊镑
+bāng 帮邦幫梆浜
+bǎng 膀绑榜綁
+bào 报暴抱報爆豹趵鉋鑤鮑鲍
+báo 雹
+bāo 胞包勹孢煲苞褒龅
+bǎo 宝保饱褓堡寶葆飽鸨
+bei 呗
+bèi 被备背贝倍悖備惫孛憊焙狈狽碚蓓褙貝輩辈邶鋇鐾钡鞴
+bēi 悲卑杯揹盃碑陂鹎
+běi 北
+bèn 坌笨
+bēn 奔贲锛
+běn 本畚苯
+bèng 泵甏蹦迸
+béng 甭
+bēng 崩嘣绷
+běng 繃
+bì 必避臂闭碧毕庇蔽璧敝哔嗶壁婢嬖币幣庳弊弼愎斃毖毙滗濞狴畀畢痹痺筚箅篦荜萆蓖薜裨襞詖賁跸蹕鉍铋閉陛髀
+bí 荸鼻
+bī 逼
+bǐ 比彼鄙俾笔匕吡妣沘秕筆箄舭
+biàn 变遍便辨辩卞弁忭汴缏苄變辫辮辯釆
+biān 边鞭编煸砭笾編蝙邊鳊
+biǎn 匾扁碥窆褊貶贬
+biào 鰾鳔
+biāo 标標彪杓灬瘭膘鏢鑣镖镳飑飙飚驃骠髟
+biǎo 表婊裱錶
+biè 彆
+bié 别別蹩
+biē 憋鱉鳖
+biě 瘪癟
+bìn 摈殡殯膑臏髌鬓鬢
+bīn 宾滨缤傧儐彬斌槟檳濒濱瀕玢繽豳賓镔
+bìng 并病並併
+bīng 兵冰冫
+bǐng 柄饼炳丙摒禀秉稟邴鉼餅
+bo 卜
+bò 擘檗蘗
+bó 伯博薄勃泊钹搏亳帛渤礴箔脖膊舶蔔踣鈸鉑铂駁驳鹁
+bō 波播剥拨剝啵撥玻缽菠钵饽
+bǒ 簸跛
+bù 不步布怖佈埔埠瓿簿部钚
+bú 醭
+bū 晡誧逋鈽钸
+bǔ 补捕哺卟補
+cā 擦嚓
+cǎ 礤
+cài 菜蔡
+cái 才财材纔裁財
+cāi 猜
+cǎi 彩采採睬綵踩
+càn 灿孱掺摻燦璨粲
+cán 残惭慚殘蚕蠶
+cān 参餐參骖
+cǎn 惨慘黪
+cáng 藏
+cāng 苍仓沧伧倉傖滄舱艙蒼
+cao 艹
+cáo 槽曹嘈漕艚螬
+cāo 操糙
+cǎo 草
+cè 测册策侧側冊厕廁恻惻測
+cén 岑涔
+cèng 蹭
+céng 曾层層
+cēng 噌
+chà 刹岔诧剎姹汊詫
+chá 察查搽槎檫猹碴茬茶
+chā 叉插杈锸馇
+chǎ 衩镲
+chài 瘥虿
+chái 豺柴侪儕齜
+chāi 差拆釵钗
+chàn 忏懺羼顫颤
+chán 缠潺纏儳婵嬋巉廛毚澶禅禪蝉蟬蟾讒谗躔镡饞馋
+chān 搀攙觇
+chǎn 产阐冁剷產蒇諂谄鏟铲闡骣
+chàng 唱畅怅倡悵暢鬯
+cháng 常长尝肠裳偿償嘗嚐嫦徜腸苌萇長
+chāng 昌猖伥倀娼菖阊鯧鲳
+chǎng 场敞厂場廠惝昶氅
+chào 耖
+cháo 朝潮嘲巢晁
+chāo 超勦怊抄焯鈔钞
+chǎo 吵炒
+chè 彻坼屮徹掣撤澈
+chē 车砗車
+chě 扯
+chèn 趁榇櫬疢衬襯讖谶龀
+chén 沉晨尘陈辰忱塵宸臣諶谌陳
+chēn 嗔抻琛瞋縝郴
+chěn 碜
+chèng 秤
+chéng 成诚城程承乘惩呈丞埕塍懲晟枨橙澄裎誠酲铖
+chēng 称撐撑柽瞠稱蛏
+chěng 骋逞騁
+chì 翅赤斥炽傺叱啻彳敕熾瘛飭饬
+chí 持迟驰池遲匙墀坻弛篪茌踟馳
+chī 吃痴哧喫嗤媸癡眵笞蚩螭魑鸱
+chǐ 耻侈尺齿呎恥褫齒
+chòng 铳
+chóng 崇虫蟲
+chōng 充冲憧忡沖舂艟茺衝
+chǒng 宠寵
+chòu 臭
+chóu 愁仇筹俦惆踌酬儔帱畴疇稠籌綢绸裯躊雠
+chōu 抽瘳
+chǒu 丑瞅醜
+chù 处触畜亍怵憷搐歜矗絀绌處觸黜
+chú 除躇锄刍厨廚橱櫥滁芻蜍蹰鋤雏雛
+chū 出初樗齣
+chǔ 楚储础儲杵楮礎褚
+chuài 啜嘬膪踹
+chuāi 揣搋
+chuàn 串釧钏
+chuán 传傳船椽舡遄
+chuān 穿川巛氚
+chuǎn 喘舛
+chuàng 创怆創愴
+chuáng 床幢
+chuāng 窗疮瘡
+chuǎng 闯闖
+chuí 垂锤捶棰椎槌箠錘鎚陲
+chuī 吹炊
+chún 纯唇淳純脣莼醇鶉鹑
+chūn 春椿蝽
+chǔn 蠢
+chuò 绰辍綽輟辶齪龊
+chuō 戳踔
+cì 赐次刺賜伺
+cí 慈辞词瓷磁祠糍茈茨詞辭雌鹚
+cī 疵呲
+cǐ 此
+cóng 从丛淙叢從琮
+cōng 匆聪囪囱枞樅璁聰苁葱蔥骢
+còu 凑湊腠輳辏
+cù 促酢醋猝簇蔟蹙蹴
+cú 徂殂
+cū 粗
+cuàn 爨窜竄篡
+cuān 蹿撺汆镩
+cuì 翠瘁啐悴毳淬粹脆萃
+cuī 催摧崔榱
+cuǐ 璀
+cùn 寸吋
+cún 存
+cūn 村皴
+cǔn 忖
+cuò 错挫厝措銼錯锉
+cuó 嵯痤矬鹾
+cuō 蹉搓撮磋
+cuǒ 脞
+da 瘩
+dà 大
+dá 答达哒達妲怛沓笪躂靼鞑韃
+dā 搭嗒耷褡
+dǎ 打
+dài 代带待戴怠帶袋埭岱殆玳甙绐貸贷迨骀黛
+dāi 呆呔
+dǎi 逮傣歹
+dàn 但诞淡旦啖啗惮憚氮澹萏蛋誕
+dān 担单耽丹儋單擔殚瘅眈箪簞聃郸
+dǎn 胆掸撢疸膽赕
+dàng 荡宕儅凼档檔盪砀菪蕩
+dāng 当噹當裆襠鐺铛
+dǎng 挡党擋讜谠黨
+dào 到道盗纛悼焘燾盜稻
+dāo 刀刂叨忉氘
+dǎo 祷导倒蹈岛導島捣搗禱
+de 的
+dé 得德锝
+dèng 凳嶝瞪磴邓鄧镫
+dēng 灯登噔燈簦蹬
+děng 等戥
+dì 地帝弟第递蒂娣棣睇碲締缔諦谛遞
+dí 敌敵涤迪嘀嫡滌狄笛籴翟荻觌鏑
+dī 滴低堤氐羝镝隄
+dǐ 底抵柢牴砥詆诋邸骶
+diàn 殿店玷奠电佃坫垫墊惦淀澱癜簟钿阽電靛
+diān 甸巅巔掂滇癫癲顛颠
+diǎn 典点碘踮點
+diào 掉调調吊弔釣钓铞铫
+diāo 凋雕叼刁彫碉貂鯛鲷
+dié 叠瓞喋垤堞揲牒疊碟絰耋蝶諜谍蹀迭鲽
+diē 跌爹嗲
+dìng 定钉订啶碇腚訂釘錠铤锭
+dīng 丁仃叮玎疔盯耵酊
+dǐng 顶鼎頂
+diū 丢丟铥
+dòng 动洞侗冻凍動垌峒恫栋棟湩硐胨胴
+dōng 东冬咚岽東氡鸫鼕
+dǒng 懂董
+dòu 斗豆逗痘窦竇脰鬥
+dōu 都兜篼蔸
+dǒu 抖枓蚪陡
+dù 度渡妒杜肚芏蠹鍍镀
+dú 独读髑毒獨椟櫝渎瀆牍牘犊犢碡讀黩黷
+dū 督嘟
+dǔ 笃堵睹篤賭赌
+duàn 断段锻斷煅椴簖緞缎鍛
+duān 端耑
+duǎn 短
+duì 对队兌兑對怼憝碓镦隊
+duī 堆
+dùn 盾顿遁囤沌炖燉砘鈍钝頓
+dūn 敦吨噸墩惇礅蹲
+dǔn 盹趸躉
+duò 惰舵堕剁墮柁跺
+duó 夺奪踱鐸铎
+duō 多咄哆掇裰
+duǒ 躲朵哚垛綞缍
+è 恶轭饿扼愕厄呃噩垩堊惡腭苊萼詻谔軛遏鄂鍔锷阏顎颚餓鱷鳄鹗
+é 俄娥峨莪蛾訛讹锇額额鵝鹅
+ē 婀屙
+éi 诶
+èn 摁
+ēn 恩蒽
+èr 二佴貳贰
+ér 而儿兒鲕鸸
+ěr 耳尔珥洱爾迩邇铒餌饵
+fà 珐琺髮
+fá 乏罚伐垡砝筏罰閥阀
+fā 发發醱
+fǎ 法
+fàn 犯泛饭梵汎畈範范販贩飯
+fán 凡烦繁燔墦樊氾煩矾礬蘩蹯钒
+fān 翻番蕃帆幡繙藩
+fǎn 反返釩
+fàng 放
+fáng 房防妨肪鲂
+fāng 方芳坊匚枋邡钫
+fǎng 仿彷倣紡纺舫訪访
+fèi 废费沸肺吠屝廢狒痱芾費镄
+féi 肥腓淝
+fēi 非飞扉啡妃绯菲蜚霏飛鲱
+fěi 翡匪悱斐榧篚誹诽
+fèn 奋粪份忿偾奮愤憤瀵糞鲼
+fén 坟焚墳棼汾鼢
+fēn 分吩芬纷棻氛紛酚
+fěn 粉
+fèng 奉凤俸縫缝鳳
+féng 逢冯馮
+fēng 风丰封峰峯蜂疯枫楓沣烽瘋砜葑豐酆鋒锋風
+fěng 讽唪諷
+fó 佛
+fǒu 否缶
+fù 父复负富咐付妇赴復缚腹覆副婦赋附傅縛蝮複訃讣負賦賻赙阜阝馥駙驸鲋鳆
+fú 福服扶伏浮符弗俘凫匐孚幅幞彿怫拂桴氟涪砩祓紱紼绂绋罘艴芙芣苻茯莩菔蚨蜉蝠袱輻辐郛黻
+fū 夫肤敷伕呋孵稃膚趺跗鈇麩麸
+fǔ 俯府抚斧腑辅呒拊撫滏甫腐輔釜頫黼
+gà 尬
+gá 噶尜钆
+gā 呷嘎旮
+gǎ 尕
+gài 概盖丐戤溉蓋鈣钙
+gāi 该垓該賅赅陔
+gǎi 改
+gàn 幹旰榦淦绀贛赣
+gān 甘干竿杆乾坩尴尷柑泔疳矸肝苷酐
+gǎn 感敢赶橄擀桿澉秆稈趕
+gàng 戆槓筻
+gāng 刚钢冈剛岡杠綱纲缸罡肛釭鋼
+gǎng 岗港崗
+gào 告誥诰郜锆
+gāo 高羔膏槔皋睾篙糕
+gǎo 搞杲槁稿縞缟藁镐
+gè 个各個硌箇虼铬
+gé 隔格葛嗝塥搿膈镉閣閤阁革骼鬲
+gē 歌割鸽哥戈仡咯圪搁擱疙纥胳袼鴿
+gě 哿舸
+gěi 给給
+gèn 亘亙茛
+gén 哏
+gēn 跟根
+gěn 艮
+gèng 更
+gēng 耕庚羹賡赓
+gěng 梗耿哽埂绠鲠
+gòng 共贡貢
+gōng 工公功攻供恭宫弓宮肱蚣觥躬龔龚
+gǒng 拱巩廾汞珙鞏
+gòu 够诟遘垢夠媾彀搆构構觏詬購购雊
+gōu 钩勾沟佝溝篝缑鉤鞲
+gǒu 狗岣枸笱苟
+gù 顾故固顧雇僱崮梏牿痼錮锢鲴
+gū 孤辜估呱咕姑沽箍菇菰蛄觚轱酤鴣鸪
+gǔ 古谷鼓骨嘏毂汩牯瞽穀罟股臌蛊蠱詁诂轂鈷钴鹄鹘
+guà 挂卦掛褂诖
+guā 瓜刮栝聒胍颳鸹
+guǎ 寡剐
+guài 怪
+guāi 乖掴摑
+guǎi 拐枴
+guàn 灌贯惯慣掼涫盥罐貫鸛鹳
+guān 冠关观倌官棺觀關鰥鳏
+guǎn 管琯莞館馆
+guàng 逛
+guāng 光咣桄洸胱
+guǎng 广廣犷獷
+guì 贵跪貴桂刽刿劊匱柜桧檜櫃炔鱖鳜
+guī 归瑰歸规傀圭妫珪皈硅規閨闺鮭鲑龜龟
+guǐ 鬼诡匦宄庋晷癸簋詭軌轨
+gùn 棍
+gǔn 滚丨滾磙绲衮袞輥辊鯀鲧
+guò 过過
+guó 国國帼幗虢馘
+guō 呙埚堝崞蝈蟈郭鍋锅
+guǒ 果裹椁槨猓蜾
+há 蛤
+hā 哈铪
+hài 害骇亥氦駭
+hái 还孩還骸
+hāi 嗨咳
+hǎi 海胲醢
+hàn 汗旱憾翰撼悍捍撖汉漢瀚焊菡銲頷颔
+hán 寒含函晗涵焓邗邯韓韩
+hān 憨蚶酣顸鼾
+hǎn 喊罕阚
+hàng 沆
+háng 航杭珩绗颃
+hāng 夯
+hào 号浩耗昊灏皓號鄗鎬顥颢
+háo 毫豪嗥嚎壕濠蚝蠔貉
+hāo 嚆蒿薅
+hǎo 好郝
+hè 贺赫壑褐賀鶴鹤
+hé 和何合河禾涸荷劾曷核盍盒紇翮菏蚵郃闔阂阖頜颌
+hē 喝呵嗬訶诃
+hēi 黑嘿
+hèn 恨
+hén 痕
+hěn 很狠
+héng 恒横衡恆桁橫蘅
+hēng 亨哼
+hòng 訌讧鬨
+hóng 红宏洪鸿虹泓弘紅荭蕻閎闳鴻黉黌
+hōng 訇哄烘薨轟轰
+hòu 候后厚堠後逅鱟鲎
+hóu 侯喉猴瘊篌糇骺
+hǒu 吼
+hù 护互户冱岵怙戶戽扈楛沍沪滬瓠祜笏護鹱
+hú 狐湖糊胡囫壶壺弧斛槲煳猢瑚葫蝴觳醐鬍鵠鹕
+hū 呼乎忽唿惚滹烀虍轷
+hǔ 虎唬浒琥
+huà 话化划画劃桦樺畫話
+huá 华猾華滑譁铧骅
+huā 花哗嘩
+huài 坏壞
+huái 怀徊懷槐淮踝
+huàn 患唤换幻焕喚奂奐宦換擐浣涣渙漶煥痪瘓豢逭鲩
+huán 环圜寰桓洹澴環缳萑郇鍰锾鬟
+huān 欢歡獾
+huǎn 缓緩
+huáng 黄煌惶徨磺皇凰湟潢璜癀篁簧蝗蟥遑隍韹鳇黃
+huāng 荒慌肓
+huǎng 谎幌恍晃謊
+huì 会惠慧秽诲會贿匯卉哕喙彗彙恚晦汇浍烩燴穢繪绘缋荟蕙蟪誨諱讳賄
+huí 回洄茴蛔迴
+huī 辉灰挥恢徽晖咴揮暉珲虺詼诙輝隳麾
+huǐ 悔毁毀燬
+hùn 混溷诨
+hún 魂浑梡渾琿餛馄
+hūn 昏婚荤葷阍
+huò 或惑祸获嚯濩獲砉禍穫藿蠖貨货镬霍
+huó 活
+huō 豁劐攉耠锪
+huǒ 火伙夥钬
+jì 记祭既迹计纪继寂季忌济記际際寄悸技伎偈冀剂劑哜妓彐暨洎濟稷紀繼芰荠蓟薊薺覬觊計跡跽蹟霁霽驥骥髻鲚鲫
+jí 极即棘及急疾集嫉级蒺汲诘亟伋佶吉岌戢楫極殛瘠笈籍級脊蕺輯辑
+jī 基击饥机激讥积羁鸡擊機绩赍丌乩剞勣叽咭唧嘰圾墼姬屐嵇犄玑璣畸畿矶磯稽積笄箕緝績缉羈肌芨譏跻躋雞飢饑齑
+jǐ 己几挤嵴幾戟掎擠虮麂
+jià 架价稼驾價嫁駕
+jiá 戛荚恝莢蛱郏铗頰颊
+jiā 家加佳迦嘉伽傢夹夾枷浃浹珈痂笳茄葭袈豭跏镓
+jiǎ 假甲岬瘕胛賈贾鉀钾
+jiàn 见建渐件剑箭健践鉴贱見僭劍楗毽涧溅漸澗濺牮腱舰艦荐薦諫谏賤踐踺鍵鑑鑒键餞饯
+jiān 间坚艰肩监間尖煎缄兼堅奸姦戋搛歼殲湔犍監笺箋緘縑缣艱菅蒹鞯韉鲣鹣
+jiǎn 拣减剪俭检简儉囝戬捡揀撿枧柬檢減睑瞼硷碱笕筧簡繭翦茧裥謇谫趼蹇锏鹼
+jiàng 降匠彊洚犟糨絳绛酱醬
+jiāng 将江疆僵姜將浆漿礓缰茳薑豇韁
+jiǎng 讲奖桨槳獎耩蒋蔣講
+jiào 教叫较酵噍峤窖較轎轿醮
+jiāo 交浇焦骄郊礁娇僬姣嬌椒澆胶膠艽茭蕉蛟跤驕鮫鲛鹪
+jiǎo 脚角皎搅狡腳佼侥僥剿徼挢攪敫湫矫矯絞繳绞缴鉸铰餃饺
+jiè 界藉借戒诫芥介屆届疥蚧誡骱
+jié 洁结节竭結傑劫卩婕孑截拮捷杰桀潔睫碣節羯訐詰讦颉鲒
+jiē 接皆街揭阶秸喈嗟疖階
+jiě 解姐
+jìn 进尽近禁進劲浸觐勁噤妗晉晋烬燼盡縉缙荩覲赆靳
+jīn 今金襟津巾斤矜筋衿觔钅
+jǐn 紧谨锦仅僅儘卺堇廑槿瑾緊謹錦饉馑
+jìng 敬净竟静境径竞镜靖婧弪徑淨獍痉痙競胫迳逕鏡靓靜
+jīng 经精惊荆睛經兢晶旌京泾涇粳腈茎荊莖菁驚鯨鲸
+jǐng 儆景井警颈憬阱刭璟肼頸
+jiōng 冂扃
+jiǒng 窘炅炯迥
+jiù 救就旧僦厩咎廄柩桕疚臼舅舊鹫
+jiū 究揪纠啾糾赳阄鬏鳩鸠
+jiǔ 久九酒灸玖韭
+jù 惧聚拒句俱据巨炬遽倨距具剧劇屦屨懼據犋窭苣讵踞醵鉅鋸钜锯颶飓
+jú 局侷桔橘菊跼
+jū 居拘驹掬椐狙琚疽砠苴菹裾趄锔雎鞠鞫駒
+jǔ 举沮咀榉榘矩舉莒踽齟龃
+juàn 倦眷卷桊狷絹绢鄄隽雋
+juān 捐娟涓蠲鐫镌鵑鹃
+juǎn 捲锩
+jué 绝觉决掘崛抉倔劂厥噱嚼孓攫桷橛決爝爵獗玨珏矍絕蕨覺觖觼訣譎诀谲蹶镢鴃
+juē 噘撅
+jùn 峻俊捃浚濬竣郡駿骏
+jūn 君军均皲菌軍鈞钧麇
+kā 咔咖喀
+kǎ 佧卡胩
+kài 忾愒愾
+kāi 开揩锎開
+kǎi 凯慨凱剀剴垲恺愷楷蒈铠锴
+kàn 看崁瞰
+kān 堪刊勘戡龛
+kǎn 坎侃槛檻砍莰
+kàng 抗亢伉炕钪
+káng 扛
+kāng 康慷糠闶
+kào 靠犒銬铐
+kāo 尻
+kǎo 考烤拷栲
+kè 刻客克恪氪溘緙缂課课锞骒
+ké 壳殼
+kē 颗棵科嗑柯珂疴瞌磕稞窠苛蝌軻轲钶顆颏髁
+kě 可渴坷岢
+kēi 剋
+kèn 裉
+kěn 恳肯啃垦墾懇齦龈
+kēng 坑吭鏗铿阬
+kòng 控
+kōng 空倥崆硿箜
+kǒng 恐孔
+kòu 叩寇扣筘蔻釦
+kōu 抠眍芤
+kǒu 口
+kù 酷库喾庫绔裤褲
+kū 哭枯骷刳堀窟
+kǔ 苦
+kuà 跨挎胯
+kuā 夸誇
+kuǎ 垮侉
+kuài 快块侩儈哙塊狯筷脍膾郐
+kuǎi 蒯
+kuān 宽寬髋髖
+kuǎn 款
+kuàng 旷况圹壙曠況眶矿礦纩贶邝
+kuáng 狂誑诳
+kuāng 劻匡哐框筐诓
+kuǎng 夼
+kuì 愧喟溃匮愦潰篑簣聩蒉餽馈
+kuí 魁葵喹夔奎揆暌睽蝰逵隗馗
+kuī 亏盔窥岿悝窺虧
+kuǐ 跬
+kùn 困睏
+kūn 坤崑昆焜琨醌錕锟髡鲲
+kǔn 捆悃梱綑阃
+kuò 阔廓扩括擴蛞闊
+la 啦
+là 辣蜡瘌腊臘蠟
+lá 剌旯砬
+lā 拉垃邋
+lǎ 喇
+lài 赖籁赉濑瀨癞癩睐睞籟賴
+lái 来來崃徕徠涞莱萊铼
+làn 烂滥濫爛
+lán 蓝拦兰栏澜阑婪岚嵐攔斓斕欄瀾篮籃籣藍蘭褴襤谰镧闌
+lǎn 懒榄揽懶攬欖漤纜缆罱覽览
+làng 浪莨蒗
+láng 狼郎廊榔琅瑯稂螂锒阆
+lāng 啷
+lǎng 朗
+lào 涝烙耢酪
+láo 劳牢勞唠嘮崂痨癆醪铹
+lāo 捞撈
+lǎo 老佬姥栳潦铑
+le 了
+lè 乐勒仂叻樂泐鳓
+lē 肋
+lei 嘞
+lèi 泪类累淚酹類
+léi 雷缧嫘擂檑縲羸鐳镭
+lěi 垒儡壘磊耒蕾诔
+lèng 愣
+léng 塄棱楞稜
+lěng 冷
+lì 利力立丽历励粒例勵歷戾栗莅隶俐俪傈儷厉厲吏呖唳坜壢慄曆枥栎欐沥溧瀝猁疠疬痢癘砺砾礪礫笠篥粝苈荔莉蒞蛎蠣詈跞轹郦酈鎘隸雳靂麗
+lí 离狸黎犁罹藜厘漓篱喱嫠梨琍璃籬缡蓠蜊蠡貍離驪骊鲡鹂黧
+lī 哩
+lǐ 里理礼裏俚娌李浬澧禮裡逦邐醴鋰锂鯉鲤鳢
+liǎ 俩倆
+liàn 炼恋链練戀楝殓殮潋瀲煉练鍊鏈
+lián 怜连联聯镰奁奩帘廉憐涟漣濂簾臁莲蓮蠊裢連鐮鰱鲢
+liǎn 脸敛斂琏臉蔹裣
+liàng 量亮谅辆晾諒輛
+liáng 良凉粮梁墚椋樑涼粱糧踉
+liǎng 两兩魉魎
+liào 料尥廖撂瞭镣
+liáo 嘹辽缭聊僚寥寮暸燎獠疗療繚遼鹩
+liāo 撩
+liǎo 蓼钌
+liè 列烈裂冽劣埒捩洌猎獵趔躐鬣
+liě 咧
+lìn 吝膦蔺藺賃赁躏躪
+lín 临林邻霖淋琳鳞啉嶙燐璘痳瞵磷粼臨轔辚遴鄰鱗麟
+līn 拎
+lǐn 凛凜廪懍懔檩
+lìng 令另呤
+líng 灵凌靈聆伶囹零昤柃棂櫺泠玲瓴綾绫羚翎苓菱蔆蛉酃鈴铃陵鲮鴒齡龄
+lǐng 领岭嶺領
+liù 六霤餾鹨
+liú 流留旒硫刘劉榴浏瀏琉瘤遛鎏镏馏骝
+liū 溜熘
+liǔ 柳绺鉚锍
+lóng 隆笼龙聋咙嚨朧栊泷珑瓏癃矓砻窿籠聾胧茏龍
+lǒng 垄垅壟拢攏陇隴
+lòu 漏陋瘘瘺鏤镂
+lóu 髅楼偻喽嘍娄婁樓耧蒌蝼螻髏
+lǒu 嵝搂摟篓簍
+lu 氇
+lù 路露碌鹿陆录禄赂僇戮渌漉潞璐祿穋簏賂辂辘逯錄陸鷺鹭麓
+lú 芦炉庐卢垆廬栌泸瀘爐盧胪臚舻蘆轳鑪顱颅鱸鲈鸬
+lū 噜撸
+lǔ 掳虏鲁卤嚕擄橹櫓滷虜镥魯鹵
+lǘ 驴榈櫚閭闾驢
+lǚ 旅屡履侣侶吕呂屢捋稆縷缕膂褛褸鋁铝
+lǜ 虑律绿慮氯滤濾綠
+luàn 乱亂
+luán 娈孪孿峦巒挛攣栾滦灤脔銮鑾鸞鸾
+luǎn 卵
+lüè 略掠锊
+lùn 论論
+lún 沦仑伦綸纶轮侖倫囵崙淪輪
+lūn 抡掄
+luo 啰囉
+luò 落络摞泺洛漯犖珞絡荦鉻雒駱骆
+luó 逻儸椤猡玀箩籮羅脶萝蘿螺邏鏍鑼锣镙騾骡
+luō 罗
+luǒ 倮瘰蠃裸
+ma 吗嗎嘛
+mà 骂唛杩犸罵
+má 麻痲蟆
+mā 妈媽嬤嬷
+mǎ 马玛瑪码碼蚂螞馬
+mài 麦卖迈劢脈脉賣邁麥
+mái 埋霾
+mǎi 买荬買
+màn 漫幔慢蔓墁曼熳縵缦鏝镘
+mán 瞒瞞蛮蠻谩蹒鞔饅馒鰻鳗
+mān 颟
+mǎn 满滿屘螨
+máng 茫忙芒盲杗氓硭邙
+mǎng 漭莽蟒
+mào 冒貌袤帽懋瑁瞀耄茂貿贸
+máo 锚毛旄牦犛矛茅茆蝥蟊錨髦
+māo 猫貓
+mǎo 卯峁昴泖铆
+me 么麼麽
+mèi 妹昧寐媚沬袂魅
+méi 没玫梅眉媒嵋枚楣沒湄煤猸莓酶镅霉鹛黴
+měi 美每浼鎂镁
+men 们們
+mèn 闷悶懑懣焖燜
+mén 门扪捫钔門
+mèng 梦夢孟
+méng 蒙盟萌朦檬濛甍瞢矇礞艨虻
+měng 猛勐懵艋蜢蠓錳锰
+mì 蜜密秘觅冖冪嘧宓幂汨泌祕糸覓謐谧
+mí 迷弥谜靡彌瀰猕糜縻蘼謎醚麋
+mī 咪眯瞇
+mǐ 米弭敉羋脒芈
+miàn 面麵
+mián 眠绵宀棉綿
+miǎn 免冕勉偭娩沔渑湎澠眄緬缅腼黾
+miào 妙庙廟
+miáo 苗描瞄鹋
+miāo 喵
+miǎo 藐渺杪淼眇秒緲缈邈
+miè 灭滅篾蔑蠛
+miē 乜咩
+mín 民岷珉缗苠
+mǐn 悯皿敏愍憫抿泯湣閔閩闵闽鳘
+mìng 命
+míng 名明鸣铭冥暝溟瞑茗螟銘鳴
+mǐng 酩
+miù 谬謬
+mò 莫默漠末寞沫陌墨歿殁瘼秣耱茉蓦貊貘镆驀
+mó 魔摩磨模膜嫫摹糢蘑謨谟馍
+mō 摸
+mǒ 抹
+móu 谋侔牟眸繆缪蛑謀鍪
+mōu 哞
+mǒu 某
+mù 牧慕目墓木睦幕沐仫募暮穆苜钼
+mú 毪
+mǔ 母亩坶姆拇牡畝
+ń 嗯
+nà 那纳吶呐娜捺納肭衲鈉钠
+ná 拿镎
+nǎ 哪
+nài 耐奈柰萘鼐
+nǎi 乃奶氖艿迺
+nán 难南男喃楠難
+nān 囡
+nǎn 腩蝻赧
+náng 囊馕
+nāng 囔
+nǎng 攮曩
+nào 闹淖鬧
+náo 挠呶撓猱硇蛲蟯鐃铙
+nāo 孬
+nǎo 恼瑙垴惱脑腦
+ne 呢
+nè 疒訥讷
+nèi 内內
+něi 馁餒
+nèn 嫩恁
+néng 能
+nì 逆溺匿伲昵暱睨腻膩
+ní 尼泥倪坭怩猊铌霓鲵
+nī 妮
+nǐ 你祢拟妳擬旎禰
+niàn 念唸埝廿
+nián 年鲇鲶黏
+niān 拈蔫
+niǎn 捻撚撵攆涊碾輦辇辗
+niàng 酿釀
+niáng 娘孃
+niào 尿脲
+niǎo 鸟嬝嬲茑袅裊鳥
+niè 孽啮嗫囁涅聂聶臬蘖蹑躡鎳鑷镊镍陧颞齧
+niē 捏
+nín 您
+nìng 泞佞濘
+níng 宁狞凝咛嚀寧拧擰柠檸獰甯聍苧
+niú 牛
+niū 妞
+niǔ 扭忸狃紐纽鈕钮
+nòng 弄
+nóng 农浓侬儂哝噥濃穠脓膿農
+nòu 耨
+nù 怒
+nú 奴孥駑驽
+nǔ 努弩胬
+nǚ 女钕
+nǜ 恧衄
+nuǎn 暖煖
+nüè 虐疟瘧
+nuò 懦喏搦糯諾诺锘
+nuó 挪傩
+ó 哦
+ō 噢喔
+òu 怄
+ōu 讴欧歐殴毆沤瓯甌鷗鸥
+ǒu 偶呕嘔耦藕
+pà 怕帕
+pá 爬杷琶筢
+pā 啪葩趴
+pài 派湃哌蒎
+pái 牌排徘俳
+pāi 拍
+pàn 盼判叛畔泮袢襻
+pán 磐盘槃爿盤蟠蹣
+pān 攀潘
+pàng 胖
+páng 旁庞徬螃逄龐
+pāng 滂乓
+pǎng 耪
+pào 泡炮疱皰砲
+páo 袍刨匏咆庖狍
+pāo 抛拋脬
+pǎo 跑
+pèi 配佩沛帔旆珮轡辔霈
+péi 培赔陪裴賠锫
+pēi 呸胚醅
+pén 盆湓
+pēn 喷噴
+pèng 碰踫
+péng 朋棚蓬堋彭硼篷膨蟛鵬鹏
+pēng 澎砰嘭怦抨烹
+pěng 捧
+pì 辟僻媲屁淠甓睥譬闢
+pí 疲皮啤埤枇毗琵罴脾芘蚍蜱貔郫陴鼙
+pī 披批丕劈噼坯砒紕纰邳鈹铍霹
+pǐ 匹仳圮庀擗疋痞癖
+piàn 片骗騙
+pián 胼谝蹁駢骈
+piān 偏翩篇犏
+piào 嘌票
+piáo 嫖瓢
+piāo 飘漂剽缥螵飄
+piǎo 殍瞟縹
+piē 撇氕瞥
+piě 丿苤
+pìn 牝聘
+pín 贫频嫔嬪貧頻顰颦
+pīn 拚拼姘
+pǐn 品榀
+píng 平凭瓶萍苹评坪屏憑枰蘋評鲆
+pīng 乒俜娉
+pò 破迫魄珀粕釙
+pó 婆皤鄱
+pō 泼坡潑钋頗
+pǒ 叵笸钷颇
+póu 掊裒
+pōu 剖
+pù 瀑曝舖
+pú 仆葡蒲僕匍濮璞脯莆菩镤
+pū 铺扑鋪噗撲攴攵
+pǔ 普溥朴谱圃樸氆浦譜蹼镨
+qì 弃气器契泣棄憩氣汔汽砌碛磧葺訖讫迄
+qí 奇其祈齐崎旗歧祺亓俟圻岐棋淇琦琪畦祁祇綦耆脐臍芪萁蕲蛴蜞錡颀騎骐骑鰭鳍麒齊
+qī 期凄欺七妻戚栖漆嘁悽慼柒桤棲槭沏淒萋蹊
+qǐ 起岂启乞绮企啟屺杞綮綺芑豈
+qià 恰洽髂
+qiā 掐葜袷
+qiàn 欠嵌倩堑塹慊椠歉縴芡茜
+qián 前虔钱潜钳掮潛箝鈐鉗錢钤黔
+qiān 千谦牵愆迁签仟佥岍悭扦搴牽簽籤芊褰謙遷鉛钎铅阡韆騫骞
+qiǎn 遣凵浅淺缱肷譴谴
+qiàng 炝
+qiáng 强墙丬嫱強樯檣牆蔷薔
+qiāng 枪腔呛嗆戕戗槍羌蜣跄鎗鏘锖锵镪
+qiǎng 抢襁搶繈羟
+qiào 窍诮俏峭撬竅翘翹誚譙鞘
+qiáo 乔侨僑喬憔桥樵橋瞧荞谯鞒
+qiāo 敲悄劁橇硗缲跷蹺鍬锹
+qiǎo 巧愀
+qiè 切怯妾惬愜挈窃竊箧郄鍥锲
+qiě 且
+qìn 吣揿撳沁
+qín 琴勤擒禽嗪噙檎溱秦芩芹螓
+qīn 亲侵钦嶔欽衾親
+qǐn 寝寢锓
+qìng 庆罄慶磬箐謦
+qíng 情晴擎檠氰黥
+qīng 清青轻倾傾卿圊氢氫蜻輕鲭
+qǐng 请顷苘請頃
+qióng 穷穹琼瓊窮筇茕蛩跫邛銎
+qiōng 芎
+qiú 求球囚俅巯梂毬泅犰虬蝤裘赇逑遒酋鼽
+qiū 秋丘楸蚯邱鞦鰍鳅
+qiǔ 糗
+qù 去觑趣阒
+qú 劬朐氍渠璩癯瞿磲蕖蘧蠼衢鸲
+qū 屈岖驱趋躯区區嶇祛蛆蛐诎趨軀驅麴黢
+qǔ 曲取娶齲龋
+quàn 劝券勸
+quán 全权泉權痊佺拳筌荃蜷詮诠踡辁醛銓铨颧鬈
+quān 圈悛
+quǎn 犬犭畎绻
+què 却确雀卻悫榷確闋闕阕鵲鹊
+qué 瘸
+quē 缺阙
+qún 群裙
+qūn 逡
+rán 然燃蚺髯
+rǎn 染冉苒
+ràng 让讓
+ráng 瓤禳穰
+rǎng 嚷壤攘
+rào 绕繞
+ráo 饶娆嬈桡橈荛饒
+rǎo 扰擾
+rè 热熱
+rě 惹
+rèn 任认刃仞妊紉纫葚衽認軔轫韌韧飪饪
+rén 人仁亻壬
+rěn 忍稔荏
+réng 仍
+rēng 扔
+rì 日
+róng 荣容融榮熔溶嵘嶸戎榕狨絨绒肜蓉蝾鎔
+rōng 茸
+rǒng 冗
+ròu 肉
+róu 柔揉糅蹂鞣
+rù 入洳溽缛蓐褥
+rú 如儒嚅孺濡燸茹薷蠕襦铷颥
+rǔ 辱乳汝
+ruǎn 软朊軟阮
+ruì 锐枘瑞睿芮蚋銳
+ruí 蕤
+ruǐ 蕊
+rùn 润潤閏闰
+ruò 若弱偌箬篛鶸
+sà 卅脎萨薩颯飒
+sā 撒仨挲
+sǎ 洒灑
+sài 赛賽
+sāi 噻塞腮鰓鳃
+sàn 散
+sān 三叁毵
+sǎn 伞傘糁糝馓
+sàng 丧喪
+sāng 桑
+sǎng 嗓搡磉颡
+sào 埽瘙
+sāo 骚搔繅缫臊騷鳋
+sǎo 扫嫂掃
+sè 色瑟涩啬嗇澀穑穡铯
+sēn 森
+sēng 僧
+shà 厦唼啥廈歃霎
+shā 沙杀煞殺痧砂紗纱莎裟铩鯊鲨
+shǎ 傻
+shài 晒曬
+shāi 筛篩酾
+shàn 善扇剡嬗擅汕疝繕缮膳蟮訕讪贍赡鄯骟鱔鳝
+shān 山衫珊删刪埏姍姗彡杉柵潸煽縿羶膻舢芟苫跚钐
+shǎn 闪閃陕陝
+shàng 上尚绱
+shāng 伤傷商墒殇殤熵觞觴
+shǎng 赏垧晌賞
+shào 劭哨潲紹绍邵
+sháo 勺芍苕韶
+shāo 烧稍梢捎燒筲艄蛸
+shǎo 少
+shè 赦设射涉厍慑懾摄攝歙滠社設麝
+shé 舌蛇佘
+shē 奢猞畲賒赊
+shě 舍捨
+shéi 谁誰
+shèn 甚慎渗椹滲肾胂脤腎蜃
+shén 神什
+shēn 身深伸呻申娠砷紳绅莘诜
+shěn 审哂婶嬸審沈渖瀋矧谂
+shèng 圣胜盛聖勝剩嵊賸
+shéng 绳繩
+shēng 生声升牲昇甥笙聲陞
+shěng 省眚
+shì 是世事试释示势视士室逝适式饰恃誓侍嗜市仕勢噬奭弑弒拭柿氏礻筮舐螫視試谥豉贳軾轼適釋铈飾
+shí 时十实石识食實蚀埘塒拾時炻莳蝕識饣鲥
+shī 失诗施师湿狮尸屍師溼濕獅蓍虱蝨詩鲺
+shǐ 使始史驶屎矢豕駛
+shou 扌
+shòu 受兽寿售壽授狩獸瘦綬绶
+shōu 收
+shǒu 手守首艏
+shù 树数述恕束庶墅戍數朮术樹沭漱澍竖腧術豎
+shú 赎熟塾孰秫贖
+shū 书舒殊枢淑疏倏叔姝抒摅書梳樞橾殳毹纾菽蔬輸输
+shǔ 属曙暑屬署黍薯藷蜀鼠
+shuā 刷唰
+shuǎ 耍
+shuài 帅率帥蟀
+shuāi 衰摔
+shuǎi 甩
+shuàn 涮
+shuān 拴栓閂闩
+shuāng 双霜孀雙
+shuǎng 爽塽
+shui 氵
+shuì 睡稅税
+shuǐ 水
+shùn 顺瞬舜順
+shǔn 吮
+shuò 烁硕妁搠朔槊爍碩蒴鑠铄
+shuō 说說説
+sì 四似嗣祀肆兕姒寺巳汜泗笥耜飼饲駟驷
+sī 思私司丝斯嘶撕厮厶咝廝澌絲纟缌蛳锶鷥鸶
+sǐ 死
+sòng 颂送诵宋訟誦讼頌
+sōng 松凇崧嵩忪淞菘鬆
+sǒng 耸怂悚慫竦聳
+sòu 嗽
+sōu 飕搜嗖溲艘蒐螋锼颼餿馊
+sǒu 叟嗾擞擻瞍薮藪
+sù 诉速宿塑素僳嗉夙愫涑溯簌粟肃肅蔌觫訴谡
+sú 俗
+sū 稣苏囌甦穌蘇酥
+suàn 算蒜
+suān 酸狻痠
+suì 岁碎谇遂穗歲燧祟誶邃隧
+suí 随隨绥隋
+suī 虽雖濉眭睢綏荽
+suǐ 髓
+sūn 孙孫狲荪蓀飧
+sǔn 损損榫笋筍隼
+suo 嗦
+suō 缩梭唆嗍娑桫睃簑縮羧蓑
+suǒ 所锁索琐唢瑣鎖
+tà 踏挞榻拓撻蹋遝遢闼
+tā 他它她祂塌溻牠趿铊
+tǎ 塔獭獺鳎
+tài 太态泰態汰肽酞钛
+tái 抬台檯炱臺苔薹跆邰颱鲐
+tāi 胎
+tàn 叹探炭嘆歎碳
+tán 弹坛谈昙壇彈曇檀潭痰罈覃談譚谭郯锬
+tān 贪坍瘫摊攤滩灘癱貪
+tǎn 坦忐毯袒钽
+tàng 趟烫燙
+táng 堂膛唐塘搪棠樘溏瑭糖螗螳醣饧
+tāng 汤湯羰耥鏜铴镗
+tǎng 躺淌倘傥儻帑
+tào 套
+táo 逃陶萄啕桃檮洮淘鼗
+tāo 涛掏滔濤絛绦韜韬饕
+tǎo 讨討
+tè 特忑忒慝铽
+téng 腾藤疼滕籐誊謄騰
+tì 替倜剃嚏屉屜悌惕涕裼逖
+tí 提啼题蹄緹绨缇荑醍銻題鹈
+tī 梯剔踢锑
+tǐ 体體
+tiàn 掭
+tián 甜田填恬畋鈿闐阗
+tiān 天添
+tiǎn 忝殄腆舔靦
+tiào 跳眺粜覜
+tiáo 条迢條笤蜩髫鯈鲦龆
+tiāo 挑佻祧
+tiǎo 窕
+tiè 餮
+tiē 贴萜貼
+tiě 铁帖鐵
+tíng 停庭亭婷廷莛葶蜓霆
+tīng 听厅廳汀烃町聽
+tǐng 挺梃艇
+tòng 痛恸慟
+tóng 同童仝佟僮彤桐潼瞳砼茼酮銅铜
+tōng 通嗵
+tǒng 统筒捅桶統
+tòu 透
+tóu 头投亠頭骰
+tōu 偷
+tǒu 钭
+tù 兔堍
+tú 徒途涂图荼圖塗屠菟酴
+tū 突凸禿秃
+tǔ 土吐钍
+tuàn 彖
+tuán 团團抟糰
+tuān 湍
+tuǎn 疃
+tuì 退煺蛻蜕褪
+tuí 颓頹
+tuī 推
+tuǐ 腿
+tún 屯臀豚飩饨
+tūn 吞暾
+tǔn 氽
+tuò 唾柝箨
+tuó 跎沱驼佗坨橐沲砣酡陀馱駝驮鴕鸵鼍
+tuō 脱托拖乇脫託
+tuǒ 妥庹椭橢
+wa 哇
+wà 腽袜襪
+wá 娃
+wā 挖娲媧洼窪蛙
+wǎ 瓦佤
+wài 外
+wāi 歪
+wǎi 崴
+wàn 万腕萬
+wán 完顽丸汍烷玩纨芄頑
+wān 弯湾剜彎灣蜿豌
+wǎn 晚挽婉宛惋琬畹皖碗綰绾脘菀輓
+wàng 望忘旺妄
+wáng 王亡
+wāng 汪
+wǎng 往枉网惘網罔輞辋魍
+wèi 为未慰位畏卫味喂谓爲尉渭為猬胃蔚衛褽謂軎餵魏
+wéi 惟唯围违维違囗圍圩嵬帏帷幃桅沩涠潍濰維闈闱韋韦
+wēi 危微威偎巍萎煨葳薇逶隈
+wěi 伟苇委伪偉偽娓尾洧炜猥玮痿緯纬艉葦諉诿韪鮪鲔
+wèn 问問汶璺
+wén 闻文纹玟紋聞蚊阌雯
+wēn 温瘟塭溫
+wěn 稳刎吻抆穩紊
+wèng 瓮甕蕹
+wēng 嗡翁
+wěng 蓊
+wò 卧握沃幄擭斡渥硪肟臥齷龌
+wō 涡倭挝撾渦窝窩莴萵蜗蝸
+wǒ 我
+wù 物勿务误悟雾兀務坞塢婺寤戊晤杌焐痦芴誤迕鋈阢霧騖骛鹜
+wú 无毋吾芜吳吴唔梧浯無蕪蜈鼯
+wū 污乌屋呜嗚圬巫汙烏誣诬邬鎢钨
+wǔ 五舞午侮伍仵妩嫵庑忤怃憮捂武牾鵡鹉
+xì 细系戏係戲潟矽禊細繫舄阋隙饩
+xí 席习袭媳檄習蓆襲觋隰
+xī 息希西牺膝昔吸锡惜溪夕曦熄錫兮悉晰析稀僖唏嘻奚嬉晞樨欷汐浠淅烯熙熹犀犧皙硒穸粞羲翕舾菥蜥螅蟋譆谿郗醯釐鼷
+xǐ 喜洗禧玺徙屣璽葸蓰铣
+xià 下吓夏嚇罅
+xiá 瑕狭辖暇侠俠匣峡峽柙狎狹硖轄遐霞黠
+xiā 瞎煆虾蝦
+xiàn 献现限羡陷线獻僩县宪岘峴憲現線縣羨腺苋莧蜆霰餡馅
+xián 弦贤嫌闲咸涎啣娴嫻痫絃舷衔賢銜閑閒鹇鹹
+xiān 先鲜仙纤掀暹氙祆秈籼纖莶跹酰锨鮮
+xiǎn 显险冼燹猃筅藓蘚蚬跣銑險顯
+xiàng 向像象项嚮巷橡蟓項
+xiáng 翔祥详庠詳
+xiāng 相香乡镶厢廂湘瓖箱缃芗葙襄鄉鑲骧
+xiǎng 想享响響飨餉饗饷鲞
+xiào 笑效孝肖傚啸嘯校詨
+xiáo 崤淆
+xiāo 消霄逍潇嚣宵硝箫萧销哓哮嘐囂枭枵梟瀟簫绡蕭銷驍骁魈
+xiǎo 小晓曉筱篠
+xiè 谢卸懈绁泻亵屑廨械榍榭泄洩渫瀉瀣燮獬紲薤蟹褻謝躞邂
+xié 偕邪携谐鞋攜协勰協挟挾撷擷斜缬胁脅諧頡
+xiē 些歇蝎楔蠍
+xiě 写寫
+xin 忄
+xìn 信囟衅釁
+xīn 心新欣馨辛忻昕歆芯薪訢鋅鑫锌
+xìng 性幸姓倖悻杏荇
+xíng 行形刑型硎荥邢陉陘
+xīng 兴星興惺猩腥
+xǐng 醒擤
+xióng 熊雄
+xiōng 兄凶胸汹兇匈洶
+xiù 秀绣袖嗅岫溴繡鏽锈
+xiū 羞休修咻庥脩貅馐髹鸺
+xiǔ 朽
+xu 蓿
+xù 恤旭续蓄叙序煦绪勖勗卹婿敘洫溆絮緒續酗
+xú 徐
+xū 虚需须吁嘘噓墟戌盱胥虛訏須頊顼鬚
+xǔ 许栩糈許诩醑
+xuàn 绚楦泫渲炫眩碹絢鉉铉镟
+xuán 旋悬漩懸玄璇璿痃
+xuān 宣喧儇揎暄煊萱諼谖軒轩
+xuǎn 选晅癣癬選
+xuè 血谑
+xué 学穴學泶踅
+xuē 削薛靴
+xuě 雪鳕
+xùn 训訓讯迅逊巽徇殉汛潠蕈訊遜
+xún 寻旬循驯巡尋峋恂洵浔潯荀荨詢询馴鲟
+xūn 薰勋勛勳埙壎曛熏燻獯窨醺
+ya 呀
+yà 亚迓轧亞娅揠氩氬砑訝讶軋
+yá 涯崖牙芽衙伢岈琊睚蚜
+yā 压丫吖垭壓押桠鴉鴨鸦鸭
+yǎ 雅哑啞痖
+yàn 验厌焰宴艳雁厭咽唁嚥堰彥彦晏滟焱燄燕砚硯艷諺谚谳豔贗赝酽釅餍饜驗
+yán 言延筵颜严沿岩炎妍盐嚴巖檐研簷芫蜒讠閻闫阎顏鹽
+yān 烟焉淹嫣崦恹湮煙胭腌菸鄢醃阉
+yǎn 眼掩衍俨偃儼兖兗厣奄演琰縯罨郾魇魘鼴鼹
+yàng 样樣怏恙漾
+yáng 羊扬阳洋佯徉揚暘杨楊炀烊煬疡瘍蛘鍚陽颺
+yāng 央殃泱秧鞅鴦鸯
+yǎng 仰养養氧痒癢
+yào 要耀药钥曜藥鑰鷂鹞
+yáo 摇遥窑肴堯姚尧徭搖榣爻珧瑤瑶窯繇謠谣轺遙餚鳐
+yāo 腰邀吆夭妖幺
+yǎo 杳咬崾窈舀
+yè 夜业叶页晔曄曳業液烨腋葉謁谒邺鄴靥靨頁
+yé 耶揶爷爺铘
+yē 噎掖暍椰
+yě 也野冶
+yì 意义亦异益易溢忆邑翼役裔異翳谊逸毅義议亿屹悒疫诣佚佾億刈劓呓囈埸奕峄帟弈弋怿憶懿抑挹殪浥熠瘗癔睪縊繹绎缢羿翊翌肄臆艺薏藝蜴詣誼譯議译軼轶鎰镒镱驛驿
+yí 疑移宜遗夷仪怡贻儀咦圯姨嶷彝栘沂痍眙胰訑诒貽迆迤遺頤颐飴饴
+yī 一依医衣伊咿噫壹揖欹漪猗衤醫铱黟
+yǐ 已以倚矣乙偯旖椅舣苡蚁蟻酏钇
+yìn 荫印胤茚蔭
+yín 银吟垠夤寅淫狺鄞銀霪
+yīn 因音阴殷姻茵喑堙慇氤洇铟陰
+yǐn 引隐饮吲尹廴瘾癮蚓隱飲
+yìng 硬映媵
+yíng 迎盈营荧營塋嬴楹滢潆瀛熒瑩縈茔莹萤萦蓥蝇螢蠅贏赢
+yīng 应婴鹰應嘤嚶嬰撄樱櫻瑛璎瓔纓缨罂罌膺英莺鶯鷹鸚鹦
+yǐng 影瘿穎郢颍颖
+yō 哟唷喲
+yòng 用
+yóng 喁
+yōng 拥佣庸傭墉壅慵擁痈臃邕鄘镛雍饔鳙
+yǒng 永涌勇踊咏泳俑恿湧甬蛹詠踴
+yòu 又右佑诱幼宥侑囿柚祐蚴誘釉鼬
+yóu 由油犹游尤尢猶猷疣莜莸蚰蝣遊邮郵鈾铀魷鱿
+yōu 忧幽悠优優呦憂攸
+yǒu 有友卣牖莠酉铕黝
+yù 遇预欲狱玉愈育浴喻豫域御裕谕郁堉妪嫗寓峪慾昱毓澦煜燠獄瘉癒禦籲聿肀芋蓣蜮誉諭譽钰阈預饫馭驭鬱鬻鹆鹬
+yú 于余愚鱼逾愉於虞渝俞妤娛娱嵛揄榆欤歟渔漁狳瑜盂禺窬竽腴臾舁舆萸蝓褕覦觎諛谀輿隅雩餘馀魚
+yū 迂淤瘀紆纡
+yǔ 与语雨宇與屿圄予伛俣圉嶼庾敔瘐禹窳羽語齬龉
+yuàn 愿怨院願垸媛掾瑗苑
+yuán 源园原元缘圆员員園圓垣塬援橼沅湲爰猿緣螈袁轅辕騵鼋
+yuān 渊冤淵眢箢鳶鴛鸢鸳
+yuǎn 远遠
+yuè 越月悦跃岳刖嶽悅樾瀹玥籥粤粵躍軏钺閱阅龠
+yuē 约曰約
+yùn 运韵孕蕴恽愠慍熨蘊運郓酝醞韫韻
+yún 云耘勻匀昀筠紜纭芸郧雲
+yūn 晕暈氲氳
+yǔn 允殒狁陨隕
+zá 偺杂砸雜
+zā 匝咂拶紮臢
+zǎ 咋
+zài 在再载載
+zāi 哉灾栽災甾
+zǎi 宰崽
+zàn 赞暂暫瓒瓚讚贊錾鏨
+zán 咱
+zān 簪糌
+zǎn 攒昝趱
+zàng 葬脏奘臟
+zāng 臧贓赃髒
+zǎng 驵
+zào 造躁燥唣噪灶皂譟
+záo 凿鑿
+zāo 遭糟
+zǎo 早枣棗澡藻蚤
+zè 仄昃
+zé 责则择泽則啧嘖帻擇澤笮箦舴責赜迮
+zéi 贼賊鯽
+zèn 谮
+zěn 怎
+zèng 赠甑贈锃
+zēng 增憎繒缯罾
+zhà 诈榨炸乍咤搾柞栅痄蚱詐
+zhá 札铡閘闸
+zhā 扎渣吒哳喳揸楂齄
+zhǎ 眨砟
+zhài 债寨債瘵砦
+zhái 宅
+zhāi 摘斋齋
+zhǎi 窄
+zhàn 战站占佔戰栈棧湛綻绽蘸
+zhān 瞻沾旃毡氈粘詹譫谵霑
+zhǎn 展盏斩崭嶄搌斬盞輾
+zhàng 障仗帐杖账丈嶂帳幛瘴胀脹賬
+zhāng 彰张章嫜張樟漳獐璋蟑鄣
+zhǎng 掌仉涨漲
+zhào 照召兆罩棹櫂炤笊肇詔诏赵趙
+zhāo 招昭啁釗钊
+zhǎo 找沼爪
+zhe 着著
+zhè 这柘浙蔗這鷓鹧
+zhé 折哲摺磔蛰謫谪輒轍辄辙
+zhē 遮蜇
+zhě 者褶赭锗
+zhèn 阵震振镇圳朕甽賑赈鎮陣鴆鸩
+zhēn 真珍贞甄祯箴针侦偵斟桢楨榛浈砧禎胗臻蓁貞針
+zhěn 枕畛疹稹缜診诊轸
+zhèng 正证政郑帧幀症証諍證鄭
+zhēng 争征挣睁狰筝蒸峥崢怔掙爭猙癥睜箏诤錚钲铮鯖
+zhěng 拯整
+zhì 至治志智致挚制置製质帜掷峙帙幟彘忮摯擲栉桎櫛滞滯炙痔痣秩稚窒緻膣蛭觯誌豸質贽踬躓輊轾郅陟雉骘鸷
+zhí 直执职值侄埴執姪摭植殖絷職跖踯躑
+zhī 之知肢枝支脂汁卮吱栀梔泜祗織织胝芝蜘隻
+zhǐ 只旨指止祉咫址夂徵枳紙纸芷衹趾轵酯黹
+zhòng 众重仲眾
+zhōng 中忠终衷钟螽盅終舯鍾鐘锺
+zhǒng 种冢塚種肿腫踵
+zhòu 宙昼咒皱胄冑晝皺籀紂縐纣绉荮酎驟骤
+zhóu 妯軸轴
+zhōu 周舟洲州粥诌週
+zhǒu 帚肘
+zhù 住助祝注柱筑贮驻伫佇杼炷疰箸翥苎蛀註貯鑄铸駐
+zhú 逐烛燭瘃竹竺築舳躅
+zhū 诸珠硃朱猪侏株槠橥洙潴茱蛛誅諸诛豬跦邾銖铢
+zhǔ 主嘱丶囑拄渚煮瞩矚麈
+zhuā 抓
+zhuāi 拽
+zhuàn 赚僎啭囀撰篆賺馔
+zhuān 专專砖磚顓颛
+zhuǎn 转轉
+zhuàng 壮状撞壯狀
+zhuāng 庄装妆妝桩樁莊裝
+zhuì 坠墜惴綴缀缒贅赘
+zhuī 追錐锥隹骓
+zhūn 谆窀肫諄
+zhǔn 准準
+zhuó 琢啄擢斫浊浞濁濯灼禚茁诼酌鐲镯
+zhuō 捉拙桌倬卓涿
+zì 自字恣渍漬眦
+zī 滋孳资兹咨姿孜嵫淄玆粢緇缁茲觜訾諮谘貲資赀趑輜辎錙锱髭鲻龇
+zǐ 子姊滓仔紫梓秭笫籽耔
+zòng 纵粽縱
+zōng 踪宗棕蹤綜综腙鬃
+zǒng 总偬傯總
+zòu 奏揍楱
+zōu 诹邹鄒鄹陬驺鲰
+zǒu 走
+zú 足族卒鏃镞
+zū 租
+zǔ 阻诅祖组俎組詛
+zuàn 攥
+zuān 钻躜鑽
+zuǎn 纂缵
+zuì 罪最醉蕞
+zuǐ 嘴
+zūn 尊遵樽鳟
+zǔn 撙
+zuò 作座做坐唑怍祚胙阼
+zuó 昨
+zuǒ 左佐
+
+# 第二部分：多音字。字 读音 词 词 …：歌词里出现这些词时，这个字念这个音；几个词都对得上时，用最长的；一样长就用以这个字开头的。
+
+重 chóng 重新 重生 重重 重建 重现 重逢 重回 重见 重获 重复 重来 重返 重修 重归 重整 重燃 重温 重叠 重拾 重唱 重圆 重演 重振 重开 重聚 重头 重临 重得力 重活 双重 一重 几重 三重 九重 多重 千重 万重
+重 zhòng 重重压 重重的 一重担 极重 重重地 重生命
+长 zhǎng 长大 长成 成长 增长 生长 长老 长子 长进 长出 长高 家长 兄长 年长 首长 长辈 师长 部长 滋长 助长 长者 会长 牧长 尊长 长满 长兄 长起 使长 长肉 渐长
+长 cháng 长长 多长 一生长 路长进 今生长 永生长 永远长
+乐 yuè 音乐 乐器 乐团 乐曲 奏乐 乐章 鼓乐 圣乐 仙乐 声乐 乐师 军乐 乐队 礼乐 弦乐 器乐 天乐声 乐音 民乐 配乐
+行 háng 银行 行列 行业 行行 一行行
+还 huán 偿还 归还 清还 还债 奉还 还清 还给 还愿 还家 还乡 交还 送还 退还 还魂 返还 讨还 回还 还命 还童 还报 还你恩
+得 de 懂得 觉得 记得 晓得 值得 舍得 舍不得 算不得 见得 显得 变得 免得 省得 害得 弹得 飞得 跑得 说得 听得 看得 唱得 亏得 认得 巴不得 怪不得 恨不得 由不得 顾不得 怨不得 睡得 记不得
+地 de 尽情地 永远地 一直地 不住地 不停地 不断地 骄傲地 谦卑地 合意地 忙碌地 谦恭地 恳切地 完全地 无助地 条件地 更加地 加倍地 无限地 从容地 同心地 勇敢地 轻易地 很快地 更多地 快乐地 留恋地 迫切地 热切地 自由地 安静地 专心地 真诚地 虔诚地 努力地 用力地 大声地 甘心地 温柔地 亲切地 何等地 这样地 那样地 怎样地 多么地 如此地 特别地 无尽地 尽力地 全心地 喜乐地 欢喜地 亲密地 忠心地 殷勤地 痛苦地 悄然地 突然地 忽然地 坚定地 坦然地 欢然地 默然地 欣然地 仍然地 热情地 奋力地 竭力地 全然地 深切地 真实地 活泼地 仔细地 耐心地 单单地 一步地 一次地 无条件地 无私地 无声地 静默地 温暖地 诚实地 真心地 诚心地 一心地 持续地 继续地 慷慨地 欢乐地 高声地 安然地 自然地 舍己地 拼命地 疯狂地 慢慢地 紧地
+为 wéi 成为 为实 灵为 督为生 为我生命 为我力 为我磐 称为 化为 变为 以为 作为 看为 显为 转为 更为 极为 合为 认为 行为 甚为 视为 改为 分为 列为 立为 定为 尊为 献为 算为 当为 流为 沦为 名为 永为 最为 尤为 颇为 胜为 贵为 稍为 本为 原为 既为 奉为 选为 拣为 拥为 认你为 尊你为 以你为 而为 为王 为一 为大 为敌 为止 为家 为奇 为宝 为乐 为奴 为难 为基 为祭 为善 为义 为圣 为安 为旗 为友 为首 为荣 为记 为证 为仆 为生 为鉴 为尊 为念 为业 为盾 为灰 为粮 为食 为饵 为辱 为美 为贵 为肉 为父 为母 为子 为夫 为妻 为儿 为女 为期 为例 为妙 为水 为床 为衣 为邻 为伴 为神 为至 为磐 为佳 为恩 为福 所为 有为 无为 能为 难为 何所为 主为大 主为王 耶稣为王 为人子 为人师 成为主 尊为主 称为主 以为主 成为他 成为你 成为我 作为我 化为我 变为我 成为神 以为他 成为此 成为大 称为我 称为你 称为他 称为此 称为大 化为你 化为他 化为主 化为此 化为大 变为你 变为他 变为主 变为此 变为大 看为我 看为你 看为他 看为主 看为此 看为大 作为你 作为他 作为主 作为此 作为大 显为我 显为你 显为他 显为主 显为此 显为大 转为我 转为你 转为他 转为主 转为此 转为大 认为我 认为你 认为他 认为主 认为此 认为大 尊为我 尊为你 尊为他 尊为此 尊为大 视为我 视为你 视为他 视为主 视为此 视为大 立为我 立为你 立为他 立为主 立为此 立为大 当为我 当为你 当为他 当为主 当为此 当为大 以为我 以为你
+为 wèi 为何 为什 为甚 为着 为了 为此 为你 为我 为他 为她 为谁 为祢 为祂 为主 因为 特为 专为 为爱 为要 为神国 为主大 为主的 为主而 为主作 为主用 为主活 为圣徒 为基督 为神做 为神作 为神活 只为 全为 为世人 为罪人 为众人 为万人 为人代 因为王 因为一 因为大 因为敌 因为止 因为家 因为奇 因为宝 因为乐 因为奴 因为难 因为基 因为祭 因为善 因为义 因为圣 因为安 因为友 因为首 因为荣 因为尊 因为念 因为水 因为神 因为至 因为恩 因为福 因为父 因为母 因为子 因为人 因为儿 因为主 因为我 因为你 因为他
+了 liǎo 了结 了却 了断 不了 了解 了悟 未了 了不起 了不得 明了 了无 了然 了如 了愿 终了
+了 le 不了他 不了我
+着 zháo 得着 找着 寻着 遇着 睡着 不着 着急 着火 着凉 着慌 摸得着 碰着 够得着
+着 zhuó 着落 着想 执着 附着 沉着 衣着 着色 穿着衣
+着 zhe 得着急 着重担
+数 shǔ 数主 数算 数点 数不 一数 细数 要数 来数 难数 怎数 数数 数一 数说 可数 历数 倒数 数星 数恩 数你
+数 shù 数主的 数点的 数一样 无数 多数 少数
+当 dàng 当作 当成 适当 恰当 上当 妥当 当真 当为至
+当 dāng 正当时
+种 zhòng 种瓜 种豆 栽种 种植 种下 种出 种在 耕种 种田 种地 种树 种花 种菜 种麦 所种 种什么 撒种的种 怎么种 自己种
+种 zhǒng 种地方 这种 那种 何种 一种 各种 种种 三种 多种 每种 撒种在
+只 zhī 一只 那只 这只 百只 几只 两只 每只 千只 只羊 只鸽 船只 只船 只鸟 只小 只眼 只手 只脚 只杯 双只
+只 zhǐ 这只是 那只是 一只要 这只有 那只有 一只有 只小心 只手中 一只为
+分 fèn 本分 福分 身分 名分 过分 情分 缘分 充分 天分 成分 分量 有分于 职分 位分 有分 分内 分外
+分 fēn 有分别 有分开 有分离 没有分 有分享
+空 kòng 空闲 空缺 空隙 抽空 空白
+更 gēng 更新 更改 变更 更换 更生 三更 五更 夜更 几更 更替 更迭 打更 守更 更夫 更正
+更 gèng 夜更黑 更新鲜
+朝 zhāo 今朝 朝夕 朝阳 朝晖 明朝 朝朝 朝气 朝霞 朝露 一朝 朝暮 终朝 有朝 朝思 花朝 朝晨 三朝
+朝 cháo 朝朝廷 一朝见
+差 chà 差不多 太差 不差 还差 差点 差一 很差 差劲 更差
+差 chā 差错 差别 相差 误差 差异 偏差 差距 时差 以差
+差 cī 参差
+藏 zàng 宝藏 西藏 藏红花
+称 chèn 称心 相称 匀称 对称 配称 称职
+恶 wù 厌恶 憎恶 可恶 好恶 恨恶 恼恶
+恶 ě 恶心里
+发 fà 头发 白发 黑发 鬓发 秀发 毛发 发丝 发肤 银发 理发 根发
+发 fā 头发出 明白发
+干 gàn 才干 干什 能干 实干 干事 骨干 枝干 树干 干劲 苦干 躯干 干部 精干 干活 干吗 干了什
+干 qián 干坤
+冠 guàn 冠军 夺冠 冠以 冠盖 冠绝
+假 jià 假期 放假 休假 假日
+几 jī 几乎 茶几 几近
+将 jiàng 将领 将帅 将士 勇将 良将 猛将 小将 大将军
+结 jiē 结实 结果子 结满 开花结果 结出 结籽
+结 jié 团结实
+禁 jīn 不禁 禁不 禁得 自禁 弱不禁 禁受
+累 lěi 累积 月累 连累 积累 累次 牵累
+累 léi 累累 果累
+模 mú 模样 模子 模具
+强 qiǎng 勉强 强逼 强迫 强求 强留 强加 强辩 强词 牵强 强夺
+强 jiàng 倔强
+曲 qū 弯曲 屈曲 曲折 曲悖 曲解 歪曲 曲径 曲直 路曲 曲线 委曲 心曲 弯弯曲曲 曲尽 扭曲 乖曲
+舍 shè 宿舍 房舍 帐舍 茅舍 客舍 校舍 农舍 羊舍 寒舍 旅舍 屋舍 精舍 舍下来
+舍 shě 舍下一
+省 xǐng 反省 省察 自省 省悟 默省 内省 省思 省视 深省 不省 省亲
+似 shì 似的
+宿 xiù 星宿 二十八宿
+宿 xiǔ 整宿
+挑 tiǎo 挑旺 挑战 挑动 挑拨 挑逗 挑衅 挑灯
+吐 tù 呕吐 吐血
+系 jì 系紧 系鞋 系带 系上 系住 系在 系铃 系着
+载 zǎi 千载 三载 记载 登载 年载 数载 半载 几载 一载 两载 十载 刊载 转载 多载 百载 万载 五载 载入史
+转 zhuàn 打转 转圈 转转 团团转 晕头转
+参 cēn 参差
+参 shēn 人参 海参
+奔 bèn 投奔 奔头
+便 pián 便宜
+便 biàn 便宜行
+号 háo 呼号 号哭 号啕 哀号 号叫 怒号 哭号
+喝 hè 喝彩 喝令 吆喝 喝斥 喝采 大喝 喝止
+供 gòng 供奉 供物 供献 上供 供桌 供认 口供 供职
+圈 juàn 羊圈 圈中 圈外 出圈 入圈 归圈 离圈 马圈 牛圈 猪圈 圈内 圈里
+圈 quān 圈中心
+塞 sè 闭塞 堵塞 阻塞 塞责 充塞 茅塞 蔽塞
+塞 sài 要塞 塞外 边塞 塞翁
+荷 hè 负荷 重荷 肩荷 荷担 荷重
+泊 pō 湖泊 血泊 罗马泊
+漂 piào 漂亮
+漂 piǎo 漂白 漂洗
+倒 dào 倒空 倾倒 倒是 反倒 倒退 倒流 倒转 倒影 倒映 倒数 倒出 倒在杯 倒满 倒进 倒入 倒挂 倒行 倒立 倒下水 倒叙
+倒 dǎo 跌倒空 跌倒退 跌倒是 跌倒出 扑倒 推倒 打倒
+弹 dàn 导弹 子弹 炸弹 炮弹 弹药 枪弹 弹丸 原子弹
+钉 dīng 钉子 钉痕 钉洞 钉眼 铁钉 长钉 钉印 钉伤 钉孔 钉迹 钉锤 图钉 根钉
+子 zi 日子 儿子 果子 孩子 种子 枝子 幔子 鸽子 麦子 担子 样子 影子 房子 银子 金子 鞭子 杯子 盘子 镜子 瞎子 瘸子 聋子 哑子 狮子 帐子 钉子 法子 身子 肚子 脑子 步子 园子 院子 屋子 村子 叶子 竹子 绳子 车子 辈子 嫂子 妻子 桌子 椅子 筷子 瓶子 袋子 帽子 裤子 鞋子 袜子 被子 毯子 箱子 篮子 盒子 框子 柱子 梯子 窗子 轮子 骡子 驴子 兔子 猴子 蚊子 虫子 燕子 鸭子 胆子 性子 面子 例子 调子 曲子 句子 册子 稿子 点子 票子 日子里 谷子 稗子 珠子 链子 带子 旗子 牌子 刀子 斧子 锤子 杆子 棍子 架子 摊子 胖子 矮子 疯子 傻子 骗子 拐子 浪子回 鼻子 嗓子 脖子 膀子 肠子 胡子 辫子 小伙子 小子 印子 罩子 棚子 一下子
+子 zǐ 儿子民 浪子 长子 父子 母子 独生子 神子 人子 爱子 圣子 王子 弟子 赤子 天子 君子 妻子儿 妻子儿女 小子们 女子 男子 孝子 逆子 众子 游子 才子 孙子兵 子民 子孙 子女 子粒 子弟
+觉 jiào 睡觉 一觉 午觉 觉睡
+觉 jué 一觉得 睡觉悟
+识 zhì 标识
+背 bēi 背十 背起 背着 背负 背我 背重 肩背 愿背 背你 背走 背苦 背担 背架 背包 背主 背呀 背了 肯背 甘背 背他 来背 不背 所背 须背 背在 背罪 背轭 背劳 背小
+背 bèi 不背后 不背叛 不背道 不背弃 来背后 记背 背主恩 背主道 背了约 背在后 背对 踪背 背着主 肩背后 人背后 违背我 违背你 违背他 违背主 违背神 违背了 不背约 不背逆 不背离
+担 dàn 重担 担子 负担 罪担 担重 卸担 苦担 挑担 脱担 己担 孽担 担担子 扁担 十架担 劳担 诸担
+担 dān 重担当 担重任 负担当 罪担当 苦担当 担重责
+甚 shén 甚么 为甚
+角 jué 角色 主角 角逐 配角 角斗 口角
+宁 nìng 宁愿 宁可 宁肯 宁死 我宁 宁失 毋宁 宁而 宁缺 宁弃 宁作 宁受 宁为 不宁愿 宁舍
+宁 níng 我宁静 给我宁
+佛 fú 仿佛 彷佛 仿佛陀
+兴 xìng 高兴 兴趣 尽兴 兴致 兴高 扫兴 即兴 助兴 游兴 雅兴 兴味 酒兴 兴冲 诗兴
+应 yìng 应允 响应 供应 回应 答应 应验 照应 适应 感应 呼应 反应 效应 应和 顺应 应声 应召 应答 应付 应对 应时 应战 相应 对应 报应 应酬 应邀 应聘 应急 因应 接应 策应 应运
+应 yīng 相应当 对应当 应对主 应对神 我应召 你应答 应付出 因应许 照应许 对应许 照应当 回应许
+处 chǔ 处世 相处 同处 处境 共处 独处 处理 处死 惩处 处女 处罚 身处 处于 处事 处身 处决 处分 处暗 处危 处逆 处顺 处患 处黑
+处 chù 到处在 处处 何处 四处 深处 高处 住处 好处 处处在 处处于 此处于
+降 xiáng 降服 投降 归降 降伏 受降 服降 降顺 劝降 降卒 诈降 招降 降敌 降魔 降龙
+尽 jǐn 尽管 尽量 尽快 尽早 尽先 尽可能
+没 mò 淹没 沉没 埋没 吞没 没药 出没 覆没 隐没 没世 泯没 漫没 消没 湮没 没落 没收 灭没 日没 没齿 没顶 没入 神出鬼没
+没 méi 没收到 没落在
+传 zhuàn 传记 传略 水浒传
+教 jiāo 教我 教你 教他 教书 教人 教唱 教给 教学生 教她 教咱
+教 jiào 主教 管教 请教 受教 宗教 信教 佛教 教我们的教 基督教 使教会 教人惊 教人难
+调 tiáo 调和 协调 调整 调养 调配 调节 调解 空调 调味 调正 调匀 调理 调停 调皮 相调 调制 调教 调剂 失调 烹调
+难 nàn 苦难 患难 灾难 受难 遭难 急难 危难 避难 大难 遇难 落难 蒙难 磨难 劫难 逃难 殉难 难民 救难 罹难 祸难 责难 有难时 诸难 百难 七灾八难 难友 难胞 多灾多难
+难 nán 有难处 艰难 困难 难难 遇难处 遇难题
+相 xiàng 真相 相貌 形相 本相 荣相 相片 相机 丞相 宰相 照相 品相 相册 卿相 将相 扮相 相簿
+相 xiāng 面相对 面相觑 长相随 长相守 长相依 长相思 长相忆 长相伴 首相逢
+量 liáng 测量 丈量 较量 衡量 商量 打量 思量 估量 量一量 量量 掂量 端量 酌量 量度 斗量 难量 莫量 无法量 不能量
+间 jiàn 间断 间隔 离间 间谍 间接 相间 间歇
+间 jiān 间隔着
+中 zhòng 击中 看中 中暑 射中 猜中 打中 中箭
+的 dì 目的 众矢之的
+的 dí 的确 的当
+都 dū 首都 都城 京都 都市 建都 迁都
+好 hào 爱好 喜好 好奇 好学 好恶 嗜好 好战 好客 好胜 好色 癖好 好善 好施 好斗 好酒 投其所好
+与 yù 参与 与会 与闻
+和 hè 唱和 应和 附和 地和着 唱地和 一唱一和 天唱地和 曲高和寡
+看 kān 看守 看顾 看管 看护 看门 看青 看押 看羊
+要 yāo 要求 要挟 要约
+给 jǐ 供给 给养 自给 补给 给予 给与 丰给
+给 gěi 供给予
+曾 zēng 曾孙 曾祖 曾参
+卷 juǎn 卷起 席卷 卷入 卷去 卷走 卷土 风卷 卷曲 卷来 卷缩 翻卷 卷成
+挣 zhèng 挣脱 挣断 挣开 挣钱 挣得 挣来
+扎 zhá 挣扎
+扎 zā 包扎 捆扎 扎彩 结扎
+裳 shang 衣裳
+匙 shi 钥匙
+荫 yīn 树荫 绿荫 浓荫 林荫 成荫
+率 lǜ 效率 频率 速率 比率 利率 功率 几率
+吁 yù 呼吁
+剥 bāo 剥皮 剥开 剥壳
+仆 pū 仆倒 前仆 仆街 仆地
+帖 tiē 妥帖 服帖 俯首帖
+刹 shā 刹车 刹住 罗刹
+吓 hè 恐吓 恫吓
+华 huà 华山
+调 diào 曲调 声调 音调 腔调 调动 调转 情调 格调 语调 调子 同调 单调 调查 调兵 论调 基调
+着 zhù 着名 着作 名着 显着 昭着 卓着 着述 巨着 着者 原着 着称
+乘 shèng 千乘 万乘
+奇 jī 奇数
+丧 sāng 丧礼 丧事 治丧 丧服 吊丧 丧葬 奔丧 丧钟 丧家 丧乱 居丧 报丧 守丧
+冲 chòng 冲着 冲劲
+载 zài 载歌载
+藏 cáng 宝藏在 珍宝藏 宝藏于 至宝藏 埋藏
+露 lòu 露脸 露面 露馅 露一手 露马脚
+落 là 落下我 丢三落四
+落 lào 落枕
+切 qiē 切断 切开 切成 切割 切除 切片 切磋 切肉 切碎 切切磋
+切 qiè 一切断 一切开 一切成 一切除
+散 sǎn 散漫 松散 散文 散乱 懒散 散光 披散 散沙
+少 shào 少年 老少 少女 少壮 少男 年少 少爷 少妇 少小 青少 男女老少
+少 shǎo 多少年 不少年 多少女 多少男 多少主 几年少 多少小
+解 xiè 解数 浑身解
+哪 na 天哪 哪怕是
+斗 dǒu 北斗 斗星 斗室 漏斗 泰斗 星斗 烟斗 斗米 斗笠 升斗 斗胆
+模 mó 模范 模仿 模糊 规模 楷模 榜模
+糊 hu 含糊 迷糊
+咽 yān 咽喉
+咽 yè 哽咽 呜咽 悲咽
+吐 tǔ 倾吐 吐露
+作 zuō 作坊
+冠 guān 冠冕 衣冠 荣冠 冠冕堂
+监 jiàn 国子监 太监 监生
+据 jū 拮据
+划 huá 划船 划桨 划过 划算 划破 划着
+否 pǐ 否极 臧否
+绿 lù 鸭绿
+泥 nì 拘泥
+磨 mò 磨坊 磨盘 石磨 推磨 磨石 大磨
+闷 mēn 闷热 闷头 闷声
+论 lún 论语
+石 dàn 一石米
+识 shí 相识 认识 赏识 知识
+殷 yān 殷红
+炸 zhá 油炸
+抢 qiāng 呼天抢地
+畜 xù 畜牧 畜养
+核 hú 果核 杏核
+铺 pù 店铺 床铺 铺子 当铺 卧铺 药铺
+铺 pū 铺床 铺路 铺满
+藉 jí 狼藉
+扇 shān 扇动 扇风 扇火
+伺 sì 伺机 窥伺
+提 dī 提防
+屏 bǐng 屏息 屏气 屏除 屏住
+屏 píng 屏障
+埋 mán 埋怨
+薄 bò 薄荷
+哄 hǒng 哄骗 哄着 哄孩
+哄 hòng 起哄 一哄
+胜 shēng 不胜枚
+夹 jiá 夹袄
+趟 tāng 趟水
+撒 sǎ 撒种 撒播 撒在 撒下 撒满 撒遍 撒好 撒盐 撒入 撒于 撒的种 播撒 撒开种 撒出种
+得 dé 得胜 得救 得着 得赎 得释 得福 得荣 得享 得到 得见 得赦 得医 得人 得以
+似 sì 相似的 近似的 类似的 胜似的
+将 jiāng 将领我 将领你 将领受 将领人 将领他
+禁 jìn 不禁止
+干 gān 枝干枯 树干枯
+的 de 的确据 目的光
+
+# 第三部分：繁体字按哪个简体字查上面的词。
+= 丟丢乾干亂乱來来係系俱具們们倣仿傢家傳传債债傷伤傾倾僕仆儘尽償偿兒儿內内兩两冊册別别剎刹剝剥劃划劑剂勁劲動动勝胜勞劳勸劝勻匀協协卻却厭厌參参唸念啞哑喪丧單单嗎吗嗚呜嘔呕噹当嚇吓嚥咽國国園园圓圆圖图團团執执堅坚報报壓压壯壮夠够夥伙夾夹奪夺奮奋她他妳你婦妇孫孙學学實实寧宁寶宝將将專专尋寻對对導导帥帅師师帳帐帶带幹干幾几弔吊強强彆别彈弹彎弯彿佛後后徑径從从復复徬彷悶闷惡恶惱恼愛爱慇殷憶忆懇恳應应懲惩懶懒戀恋戰战挾挟捨舍捲卷掃扫掙挣掛挂採采揀拣換换搶抢摺折撥拨撲扑擁拥擊击擔担據据攤摊敘叙敵敌數数斷断於于昇升時时暈晕暉晖曆历曉晓書书會会桿杆條条棄弃業业極极榮荣槍枪槳桨樂乐標标樣样樹树機机歡欢歷历歸归殼壳氣气決决沒没沖冲涼凉淪沦測测渾浑溫温滅灭滿满漸渐潑泼濃浓災灾為为無无煙烟熱热燈灯爲为爺爷牠他牽牵獅狮獨独獲获獻献現现異异當当疊叠瘋疯發发盃杯盡尽監监盤盘眾众睏困瞭了砲炮確确祂他祇只祢你禍祸禮礼禰祢種种稱称穀谷穌稣積积穫获窺窥節节範范籃篮籲吁糧粮糰团約约紅红紮扎細细終终絃弦結结絕绝給给絲丝綑捆綠绿綵彩緊紧線线緣缘緻致縮缩繩绳繫系繼继續续纔才罰罚羅罗義义翹翘聖圣聞闻聲声職职聽听聾聋脫脱腦脑腳脚腸肠膚肤膽胆臉脸臥卧臨临與与興兴舖铺艱艰華华菸烟萬万葉叶著着蓆席蓋盖蔭荫藥药處处虛虚號号虧亏蟲虫衝冲衹只裏里補补裡里製制複复褲裤襖袄襪袜見见規规視视親亲覺觉討讨記记許许証证詐诈詞词詩诗認认語语誠诚誤误說说説说誰谁調调請请論论諜谍諸诸謙谦證证識识護护變变豐丰豬猪負负責责貴贵賜赐賞赏贖赎跡迹跤交蹟迹蹤踪軀躯車车軍军軛轭較较載载輕轻輩辈輪轮轉转辮辫辯辩農农迴回這这連连進进遊游運运過过違违遠远適适遷迁選选還还邊边鄉乡鄰邻醫医釁衅釋释釘钉鈴铃銀银鋪铺錘锤錢钱錯错鍾钟鎗枪鎚锤鏈链鏡镜鐘钟鐵铁鑑鉴鑒鉴鑰钥長长門门閉闭開开閑闲閒闲間间陞升陽阳隊队隨随隱隐隻只雙双離离難难靈灵靜静響响頂顶順顺須须頗颇領领頭头頻频題题願愿類类顧顾顯显風风飛飞養养餌饵餡馅馬马騙骗騾骡驕骄驗验驚惊驢驴髮发鬆松鬍胡鬚须鬢鬓鬥斗鬨哄鮮鲜鳥鸟鴨鸭鴿鸽鹽盐麥麦麵面麼么麽么點点齒齿齣出龍龙
+</script>
 
 <!-- 给 AI 打谱用的提示词（中文 / 意大利语），在“我要打谱”窗口里复制 -->
 <script type="text/plain" id="prompt-zh">你是一位精通简谱（数字谱）的音乐编辑。请把我上传的简谱图片，转写成下面规定格式的“歌曲文本”。这份文本会被教会的投影软件直接读取，用来投影歌词和简谱，所以格式必须严格一致。
@@ -651,6 +2123,7 @@ body.dragging #drop{display:flex}
 编号: 诗歌编号（没有就不写这一行）
 调号: 1=♭E          （照谱上写：“降E大调”写成 1=♭E，“F调”写成 1=F，“升F调”写成 1=♯F）
 拍号: 4/4
+速度: 65            （谱上写 ♩=65 就写 65；没有就不写这一行）
 顺序: 主歌1 副歌 主歌2 副歌     （实际演唱的顺序，见下面【反复、结尾和跳转】）
 
 [主歌]
@@ -674,15 +2147,24 @@ body.dragging #drop{display:flex}
   · 一个小节被两句分开时：前一行写到这一句结束为止，末尾不写 |；下一行从这个小节剩下的音接着写，写完这个小节再写 |。两行合起来正好一个小节。
   · 一句话不要拆在两行里，也不要把下一句的开头几个字写到这一行的末尾。
 - 段落从它的第一个字开始，包括弱起音。例如副歌第一句的“主耶”印在主歌最后一个小节里，这两个音要写在 [副歌] 第一行的开头，不要留在主歌末尾。
+  · 如果谱上在弱起音前面印了休止，和弱起音合成完整的一小节（例如主歌已经唱满最后一小节，副歌第一小节印的是 0 0 0 0_ 5,_ ），休止也要写，不能只写弱起音。
 - 各节歌词都写在它所在那一行“谱:”的下面：
   · 谱下方叠着好几排歌词（标着 1. 2. 3. 或 一、二、三）的，逐排写成 1: 2: 3:。
   · 第2节以后的歌词如果是印在谱下面的整段诗句，要按第1节每一行的字数切开，分别放到每一行“谱:”下面的 2: 3: 4: 里。
   · 第二排只印出和第一排不同的那几个字时，其余的字照第一排补全，整行写出来。
 
 【不写的部分】
-- 前奏、间奏、尾奏等没有歌词的器乐部分都不写；标明给乐器的旋律（如“吉他旋律”“大提琴旋律”）也不写。
+- 前奏、尾奏不写（间奏见下面【间奏】）；标明给乐器的旋律（如“吉他旋律”“大提琴旋律”）也不写。
 - 第一句歌词的弱起音如果在前奏最后一小节里，只写这几个弱起音（这一小节前面的音和休止都不写）。
-- 速度（♩=65）、作者、专辑、“原调 G♭”之类的附注不写。
+- 作者、专辑、“原调 G♭”之类的附注不写。
+
+【间奏】
+- 两段歌词之间没有歌词的器乐小节，单独写成一段 [间奏]，放在“顺序”里唱到它的位置，例如 顺序: 主歌1 副歌 间奏 主歌2 副歌。
+- 段落里写一行“小节: 几”（一共几小节）。谱上印了间奏旋律时，再照样写“谱:”行，下面不写歌词；只写了“间奏”、没有印旋律时，就只写小节数。例如：
+  [间奏]
+  小节: 4
+  谱: 3 2 3 4 | 5 - - - | 1 7, 1 2 | 3 - - - |
+- 谱上没有间奏就不要写这一段。只有一两拍的过渡音不算间奏。
 
 【反复、结尾和跳转】
 - 反复记号 |: :| 之间的部分只写一次。唱两遍就在“顺序”里写两次，如 副歌1 副歌2。两遍的字不同就分别写 1: 2:，一样就写 词:。
@@ -734,7 +2216,7 @@ body.dragging #drop{display:flex}
 - 我没有提供译文时，不要自己翻译，也不要写译文行和“标题译文”。
 
 【输出之前请逐项自查】
-1. 每小节拍数：以四分音符为 1 拍，普通数字 = 1，带 _ = 1/2，带 __ = 1/4，带 . 的再乘 1.5，每个 - 加 1。每小节合计必须等于 拍号的分子 × 4 ÷ 分母（4/4 = 4，3/4 = 3，6/8 = 3）。一个小节分在两行时，前一行末尾的半个小节和下一行开头的半个小节合起来算。只有段落开头的弱起和段落、结尾的最后一个小节可以不满。
+1. 每小节拍数：以四分音符为 1 拍，普通数字 = 1，带 _ = 1/2，带 __ = 1/4，带 . 的再乘 1.5，每个 - 加 1。每小节合计必须等于 拍号的分子 × 4 ÷ 分母（4/4 = 4，3/4 = 3，6/8 = 3）。一个小节分在两行时，前一行末尾的半个小节和下一行开头的半个小节合起来算。只有段落开头的弱起和段落、结尾的最后一个小节可以不满；而且“顺序”里相邻的两段接起来时，前一段最后一小节和后一段开头的弱起合起来要正好一小节。
 2. 每一行歌词的字数 = 这一行要唱的音的个数。
 3. 高低八度的点有没有漏：旋律突然大跳（超过六度）的地方，回到原图再看一次。
 4. 歌词用字和我提供的文字（如果有）一致。
@@ -803,7 +2285,7 @@ body.dragging #drop{display:flex}
 # 第一结尾最后留一拍，给下一遍开头的弱起“哈利”
 1谱: 6,_ 1_ 2 | [G]2 - 1
 词: 我的主耶穌。
-2谱: 6,_ 1_ 2 | [G]2 - [C]1 - ||
+2谱: 6,_ 1_ 2 | [G]2 - [C]1 ||
 词: 我的主耶穌。
 ```
 
@@ -829,6 +2311,7 @@ body.dragging #drop{display:flex}
 编号: numero dell'inno (se non c'è, ometti la riga)
 调号: 1=♭E          (come sullo spartito: 降E大调 → 1=♭E, F调 → 1=F, 升F调 → 1=♯F)
 拍号: 4/4
+速度: 65            (se sullo spartito c'è ♩=65 scrivi 65; se non c'è, ometti la riga)
 顺序: 主歌1 副歌 主歌2 副歌     (ordine in cui si canta, vedi 【Ripetizioni, finali e salti】)
 
 [主歌]
@@ -852,15 +2335,24 @@ Note:
   · Se una battuta è divisa tra due frasi: la prima riga si ferma alla fine della frase, senza | finale; la riga successiva continua con le note che restano di quella battuta e poi mette |. Le due parti insieme fanno una battuta intera.
   · Non spezzare una frase su due righe e non mettere l'inizio della frase successiva in fondo alla riga.
 - Una sezione comincia dal suo primo carattere, levare compreso. Per esempio, se le prime note del ritornello (主耶) sono stampate nell'ultima battuta della strofa, scrivile all'inizio della prima riga di [副歌], non alla fine della strofa.
+  · Se prima delle note in levare lo spartito stampa delle pause che completano la battuta (per esempio la strofa riempie già la sua ultima battuta e il ritornello comincia con 0 0 0 0_ 5,_ ), scrivi anche le pause, non solo le note in levare.
 - Il testo di ogni strofa va sotto la riga «谱:» a cui appartiene:
   · se sotto le note ci sono più righe di testo sovrapposte (numerate 1. 2. 3. oppure 一、二、三), scrivile come 1: 2: 3:.
   · se le strofe dalla 2 in poi sono stampate in fondo come blocchi di testo, dividile contando le sillabe delle righe della strofa 1 e mettile in 2: 3: 4: sotto ogni riga «谱:».
   · se la seconda riga di testo riporta solo i caratteri che cambiano, completa gli altri copiandoli dalla prima riga e scrivi la riga intera.
 
 【Cosa non scrivere】
-- Introduzione, interludi, finali strumentali senza testo: non scriverli; nemmeno le melodie indicate per uno strumento (per esempio «吉他旋律» chitarra, «大提琴旋律» violoncello).
+- Introduzione e finale strumentali: non scriverli (per gli interludi vedi 【Interludio】); nemmeno le melodie indicate per uno strumento (per esempio «吉他旋律» chitarra, «大提琴旋律» violoncello).
 - Se le prime note cantate (in levare) cadono nell'ultima battuta dell'introduzione, scrivi solo quelle note (non le note e le pause che le precedono in quella battuta).
-- Metronomo (♩=65), autori, album, note come «原调 G♭»: non scriverli.
+- Autori, album, note come «原调 G♭»: non scriverli.
+
+【Interludio】
+- Le battute strumentali senza testo tra due sezioni cantate diventano una sezione [间奏], messa in «顺序» al suo posto, per esempio 顺序: 主歌1 副歌 间奏 主歌2 副歌.
+- Nella sezione scrivi una riga «小节: N» (quante battute sono). Se la melodia dell'interludio è stampata, aggiungi le righe «谱:» senza testo; se c'è solo la scritta «间奏», basta il numero di battute. Per esempio:
+  [间奏]
+  小节: 4
+  谱: 3 2 3 4 | 5 - - - | 1 7, 1 2 | 3 - - - |
+- Se lo spartito non ha interludi, non scrivere questa sezione. Uno o due tempi di passaggio non sono un interludio.
 
 【Ripetizioni, finali e salti】
 - La parte tra i segni di ripetizione |: :| si scrive una volta sola. Se si canta due volte, mettila due volte in «顺序», per esempio 副歌1 副歌2. Se le parole dei due giri sono diverse scrivi 1: e 2:, se sono uguali scrivi 词:.
@@ -912,7 +2404,7 @@ Note:
 - Se non ti ho dato una traduzione, non tradurre tu e non scrivere righe di traduzione né «标题译文».
 
 【Prima di rispondere, controlla】
-1. I tempi di ogni battuta: la semiminima vale 1; numero semplice = 1, con _ = 1/2, con __ = 1/4, con . si moltiplica per 1,5, ogni - aggiunge 1. Il totale di ogni battuta deve essere numeratore × 4 ÷ denominatore (4/4 = 4, 3/4 = 3, 6/8 = 3). Se una battuta è divisa su due righe, conta insieme la mezza battuta alla fine di una riga e quella all'inizio della riga dopo. Possono essere incomplete solo il levare all'inizio di una sezione e l'ultima battuta di una sezione o di un finale.
+1. I tempi di ogni battuta: la semiminima vale 1; numero semplice = 1, con _ = 1/2, con __ = 1/4, con . si moltiplica per 1,5, ogni - aggiunge 1. Il totale di ogni battuta deve essere numeratore × 4 ÷ denominatore (4/4 = 4, 3/4 = 3, 6/8 = 3). Se una battuta è divisa su due righe, conta insieme la mezza battuta alla fine di una riga e quella all'inizio della riga dopo. Possono essere incomplete solo il levare all'inizio di una sezione e l'ultima battuta di una sezione o di un finale; e quando due sezioni si susseguono in «顺序», l'ultima battuta della prima e il levare della seconda insieme devono fare una battuta intera.
 2. Il numero di caratteri di ogni riga di testo = numero di note cantate di quella riga.
 3. Punti di ottava mancanti: dove la melodia fa un salto grande (più di una sesta), ricontrolla l'immagine.
 4. Il testo coincide con quello che ti ho dato (se c'è).
@@ -981,7 +2473,7 @@ Note:
 # il primo finale lascia un tempo per il levare 哈利 del giro successivo
 1谱: 6,_ 1_ 2 | [G]2 - 1
 词: 我的主耶穌。
-2谱: 6,_ 1_ 2 | [G]2 - [C]1 - ||
+2谱: 6,_ 1_ 2 | [G]2 - [C]1 ||
 词: 我的主耶穌。
 ```
 
@@ -1007,7 +2499,7 @@ const I18N={
 zh:{
   'drop':'松开即可打开（歌曲 .txt 或背景图片）',
   'bar.prev':'上一页 (←)','bar.next':'下一页 (→)','bar.zoom':'整体','bar.fit':'放到最大 (M)','bar.note':'简谱','bar.lyr':'歌词',
-  'bar.tr':'译文','bar.chord':'和弦','bar.hdr':'顶栏','bar.ftr':'底栏','bar.size':'大小','sz.max':'⤢ 最大','sz.hide':'隐藏','sz.show':'显示','sz.reset':'恢复 100%','bar.settings':'设置','bar.editor':'改谱','bar.full':'全屏',
+  'bar.tr':'译文','bar.py':'拼音','bar.ghost':'预告','bar.chord':'和弦','bar.hdr':'顶栏','bar.ftr':'底栏','bar.size':'大小','sz.max':'⤢ 最大','sz.hide':'隐藏','sz.show':'显示','sz.reset':'恢复 100%','bar.settings':'设置','bar.editor':'改谱','bar.full':'全屏',
   'bar.lang':'Passa all’italiano (L)','bar.langTo':'Italiano','bar.langShort':'IT',   // 按钮写的是要切换到的语言
   'set.title':'显示设置','win.collapse':'收起 / 展开','win.close':'关闭',
   'sec.share':'保存与分享','btn.export':'下载 HTML（可直接分享）','btn.resetLocal':'回到文件自带的设置',
@@ -1018,7 +2510,10 @@ zh:{
   'lbl.rows':'每页最多几行（按原谱的行）','opt.rows0':'自动：放得下就放','opt.rowsN':'最多 {n} 行',
   'lbl.aspect':'投影画面比例','opt.aspect.screen':'跟随显示器（窗口很扁时自动填满）','opt.aspect.window':'填满窗口',
   'btn.resetSize':'恢复默认大小和间距',
-  'sec.tr':'译文','lbl.showTr':'显示译文','hint.noTr':'（这首歌还没有译文）','lbl.trPos':'译文位置',
+  'sec.tr':'译文和拼音','lbl.showPy':'显示拼音','lbl.ggap':'预告离正文的距离','pop.py':'拼音不对时在这里改','help.py':'显示 / 隐藏拼音','toast.pyOn':'显示拼音','toast.pyOff':'隐藏拼音','toast.noPy':'这首歌没有中文歌词',
+  'hint.py':'拼音自动标在汉字上面，多音字按前后文判断。标错了，在“改谱”里点那个音改拼音，或在歌词里写 {行|háng}。快捷键 P。',
+  'inst.bars':'{n} 小节','warn.join':'[{a}] 接 [{b}]：前一段最后一小节 {x} 拍，后一段开头 {y} 拍，合起来应为 {beats} 拍。谱上弱起前面印了休止的话，休止也要写出来',
+  'lbl.showTr':'显示译文','hint.noTr':'（这首歌还没有译文）','lbl.trPos':'译文位置',
   'opt.trPos.bottom':'固定在画面下方','opt.trPos.under':'紧跟在简谱下面',
   'hint.tr':'在歌曲文件里，每行谱下面写“译:”（或“1译:”表示第 1 节），就会对应显示。',
   'sec.chords':'和弦与调号','lbl.showChords':'显示和弦','hint.noChords':'（这首歌没有标和弦）',
@@ -1031,7 +2526,7 @@ zh:{
   'sec.bg':'背景图片','btn.pickBg':'选图片…','btn.clearBg':'移除','hint.bg':'图片直接拖进窗口，就会用在当前这首歌上。遮罩和模糊跟着图片走，每张图可以不同；备份和“分享文件”会一起带上。',
   'lbl.shade':'图片遮罩（用背景色压暗图片）','lbl.shadow':'文字加阴影（背景图复杂时更清楚）',
   'sec.display':'翻页与显示','lbl.just':'每行两端对齐','lbl.flip':'翻页动画（预告滑到新一页的开头）','lbl.flipT':'动画时长','unit.sec':'{n} 秒','lbl.join':'短句放得下时并排在同一行','lbl.ghostOn':'下一页预告','lbl.ghostAlpha':'预告亮度',
-  'hint.ghost':'打开后，每一页末尾都会淡淡显示下一页的开头：行尾有空位就接一个小节，没有空位就另起一行，放下一页的整个第一行。快捷键 G。',
+  'hint.ghost':'每页最下面另起一行，淡淡显示下一页的整个第一行，最左边写着是哪一段。大小在“大小 → 预告”里调。快捷键 G。',
   'lbl.punct':'显示标点','sec.jump':'跳到','jump.title':'标题',
   'ed.title':'改谱','btn.transcribe':'我要打谱','hint.transcribe':'用 AI 把简谱图片变成歌曲文件',
   'btn.copyWarn':'把检查结果复制给 AI','btn.downloadTxt':'下载歌曲文本 .txt','btn.openTxt':'打开歌曲文件…','btn.revert':'恢复原始版本',
@@ -1094,6 +2589,17 @@ zh:{
   谱: 5, 6, 7, 2 | 1 - -          词: 敬拜讚美你。
   谱: 5,_ 5,_ | 5 - 3 2 | 1 -     词: 哈利路亞，讚美，
   段落从它的第一个字开始，弱起音也算这一段的。
+  谱上弱起前面印了休止、凑成完整一小节的，休止也要写：  谱: 0 0 0 0_ 5,_ | 3 2 3 4 |
+
+间奏（前奏、尾奏、过门、独奏也一样）：没有歌词的段落，放进“顺序”里就会显示
+  [间奏]
+  小节: 8                  ← 可以不写
+  说明: 钢琴               ← 可以不写
+  谱: 3 2 3 4 | 5 - - - |   ← 有旋律就写，不配歌词；没有就只显示“♪ 间奏 8 小节”
+  不想写段落的话，直接在“顺序”里写 间奏 或 间奏(8) 也行。
+
+歌曲信息里还可以写  速度: 72 ，会和调号、拍号一起显示在左上角。
+拼音自动标；某个字标错了，写成 {行|háng}。
 
 “顺序”里还可以写
   1=F          从这里起转到 F 调，调号和和弦跟着变
@@ -1224,7 +2730,7 @@ zh:{
 it:{
   'drop':'Rilascia per aprire (file .txt del canto o immagine di sfondo)',
   'bar.prev':'Pagina precedente (←)','bar.next':'Pagina successiva (→)','bar.zoom':'Tutto','bar.fit':'Ingrandisci al massimo (M)','bar.note':'Note','bar.lyr':'Testo',
-  'bar.tr':'Trad.','bar.chord':'Accordi','bar.hdr':'Alto','bar.ftr':'Basso','bar.size':'Dimensioni','sz.max':'⤢ Max','sz.hide':'Nascondi','sz.show':'Mostra','sz.reset':'Torna al 100%','bar.settings':'Impostazioni','bar.editor':'Spartito','bar.full':'Schermo intero',
+  'bar.tr':'Trad.','bar.py':'Pinyin','bar.ghost':'Anteprima','bar.chord':'Accordi','bar.hdr':'Alto','bar.ftr':'Basso','bar.size':'Dimensioni','sz.max':'⤢ Max','sz.hide':'Nascondi','sz.show':'Mostra','sz.reset':'Torna al 100%','bar.settings':'Impostazioni','bar.editor':'Spartito','bar.full':'Schermo intero',
   'bar.lang':'切换到中文 (L)','bar.langTo':'中文','bar.langShort':'中',
   'set.title':'Impostazioni','win.collapse':'Comprimi / espandi','win.close':'Chiudi',
   'sec.share':'Salva e condividi','btn.export':'Scarica HTML (da condividere)','btn.resetLocal':'Torna alle impostazioni del file',
@@ -1235,7 +2741,10 @@ it:{
   'lbl.rows':'Righe per pagina (righe dello spartito)','opt.rows0':'Automatico: quante ne entrano','opt.rowsN':'Al massimo {n}',
   'lbl.aspect':'Formato della proiezione','opt.aspect.screen':'Come lo schermo (riempie la finestra se è molto larga)','opt.aspect.window':'Riempi la finestra',
   'btn.resetSize':'Ripristina dimensioni e spaziature',
-  'sec.tr':'Traduzione','lbl.showTr':'Mostra la traduzione','hint.noTr':'(questo canto non ha ancora una traduzione)','lbl.trPos':'Posizione',
+  'sec.tr':'Traduzione e pinyin','lbl.showPy':'Mostra il pinyin','lbl.ggap':'Distanza dell’anteprima','pop.py':'Correggi qui il pinyin','help.py':'Mostra / nascondi il pinyin','toast.pyOn':'Pinyin visibile','toast.pyOff':'Pinyin nascosto','toast.noPy':'Questo canto non ha testo cinese',
+  'hint.py':'Il pinyin compare da solo sopra i caratteri; per quelli con più letture decide il contesto. Se è sbagliato, correggilo in «Spartito» toccando la nota, oppure scrivi {行|háng} nel testo. Tasto P.',
+  'inst.bars':'{n} battute','warn.join':'[{a}] → [{b}]: l’ultima battuta dura {x}, l’inizio della sezione seguente {y}; insieme devono fare {beats}. Se prima della levata lo spartito ha delle pause, vanno scritte',
+  'lbl.showTr':'Mostra la traduzione','hint.noTr':'(questo canto non ha ancora una traduzione)','lbl.trPos':'Posizione',
   'opt.trPos.bottom':'In fondo allo schermo','opt.trPos.under':'Subito sotto le note',
   'hint.tr':'Nel file del canto scrivi la traduzione sotto ogni riga di note con «译:» oppure «it:» («1译:» per la strofa 1).',
   'sec.chords':'Accordi e tonalità','lbl.showChords':'Mostra gli accordi','hint.noChords':'(questo canto non ha accordi)',
@@ -1248,7 +2757,7 @@ it:{
   'sec.bg':'Immagine di sfondo','btn.pickBg':'Scegli…','btn.clearBg':'Rimuovi','hint.bg':'Un’immagine trascinata nella finestra diventa lo sfondo del canto aperto. Velatura e sfocatura restano legate all’immagine: ognuna può averne di diverse, e vengono incluse nei backup e nei «file da condividere».',
   'lbl.shade':'Velatura sull’immagine','lbl.shadow':'Ombra sul testo (più leggibile su sfondi movimentati)',
   'sec.display':'Pagine e visualizzazione','lbl.just':'Righe allineate a sinistra e a destra','lbl.flip':'Cambio pagina animato (l’anteprima scorre al suo posto)','lbl.flipT':'Durata dell’animazione','unit.sec':'{n} s','lbl.join':'Frasi brevi sulla stessa riga quando c’è spazio','lbl.ghostOn':'Anteprima della pagina successiva','lbl.ghostAlpha':'Luminosità dell’anteprima',
-  'hint.ghost':'Se attiva, alla fine di ogni pagina compare in trasparenza l’inizio della pagina seguente: una battuta se c’è posto a fine riga, altrimenti tutta la prima riga su una riga a parte. Tasto G.',
+  'hint.ghost':'In fondo a ogni pagina, su una riga a parte, compare in trasparenza la prima riga della pagina seguente, con a sinistra il nome della sezione. La grandezza si regola in «Dimensioni → Anteprima». Tasto G.',
   'lbl.punct':'Mostra la punteggiatura','sec.jump':'Vai a','jump.title':'Titolo',
   'ed.title':'Spartito','btn.transcribe':'Trascrivi uno spartito','hint.transcribe':'Con l’AI, da foto a file del canto',
   'btn.copyWarn':'Copia i controlli per l’AI','btn.downloadTxt':'Scarica il testo .txt','btn.openTxt':'Apri file del canto…','btn.revert':'Ripristina l’originale',
@@ -1312,6 +2821,17 @@ Levare (la prima sillaba della frase cade nella battuta prima)
   谱: 5, 6, 7, 2 | 1 - -          词: 敬拜讚美你。
   谱: 5,_ 5,_ | 5 - 3 2 | 1 -     词: 哈利路亞，讚美，
   Una sezione comincia dal suo primo carattere, levare compreso.
+  Se prima del levare lo spartito ha delle pause che completano la battuta, vanno scritte:  谱: 0 0 0 0_ 5,_ | 3 2 3 4 |
+
+Interludio (anche 前奏 intro, 尾奏 finale, 过门 passaggio, 独奏 solo): una sezione senza testo, da mettere in «顺序»
+  [间奏]
+  小节: 8                  ← battute, facoltativo
+  说明: pianoforte         ← nota, facoltativa
+  谱: 3 2 3 4 | 5 - - - |   ← la melodia, se c'è; altrimenti compare solo «♪ 间奏 8 battute»
+  Senza scrivere la sezione, basta mettere in «顺序» 间奏 oppure 间奏(8).
+
+Tra i dati del canto si può scrivere  速度: 72  (metronomo): compare in alto a sinistra con tonalità e tempo.
+Il pinyin è automatico; per correggere un carattere: {行|háng}.
 
 In «顺序» si può scrivere anche
   1=F          da qui si passa in Fa (tonalità e accordi cambiano)
@@ -1446,7 +2966,7 @@ let uiT;function saveUI(){clearTimeout(uiT);uiT=setTimeout(()=>{try{localStorage
 function t(k,p){let s=(I18N[LANG]&&I18N[LANG][k])??I18N.zh[k]??k;if(p)s=s.replace(/\{(\w+)\}/g,(m,x)=>p[x]??'');return s}
 const HELP=[['→ Space PgDn','help.next'],['← PgUp','help.prev'],['1 … 9','help.verse'],['Home / End','help.homeEnd'],
   ['= / -','help.zoom'],['M','help.fit'],['+ / _','help.note'],['] / [','help.lyr'],['> / <','help.tr'],["' / ;",'help.chord'],
-  ['U / D / O','help.key'],['C','help.chords'],['I','help.showTr'],['G','help.ghost'],['T','help.theme'],['F','help.full'],
+  ['U / D / O','help.key'],['C','help.chords'],['I','help.showTr'],['P','help.py'],['G','help.ghost'],['T','help.theme'],['F','help.full'],
   ['B / .','help.black'],['S / E','help.windows'],['L','help.lang'],['R','help.reset'],['Ctrl+S','help.export']];
 function renderHelp(){
   const tt=$('#helpTouch');tt.innerHTML='';
@@ -1486,10 +3006,10 @@ const THEMES={
   light:{bg:'#fffdf6',fg:'#141414',ly:'#0b2e80',ch:'#a04a00',tr:'#3a3a3a'},
 };
 // 大小都以“画布短边的百分比”为单位；间距默认压到最小，一页能放更多看得清的内容
-const DEF={zoom:1,note:7,lyr:6,gap:1,cellPad:.06,pad:1,chord:3,trSize:3.4,
+const DEF={zoom:1,note:7,lyr:6,pinyin:false,pySize:2.7,gsize:.75,ggap:2.5,gap:1,cellPad:.06,pad:1,chord:3,trSize:3.4,
   chords:false,punct:true,maxRows:0,aspect:'screen',theme:'dark',...THEMES.dark,
   showTr:true,trPos:'bottom',shade:.55,shadow:false,bgFx:'',bgAmt:.5,ghostOn:true,ghost:.3,flip:true,flipT:1,ax:'center',ay:'center',head:true,nav:true,hdr:1,ftr:1,joinLines:true,justify:true};
-const SIZE_KEYS=['zoom','note','lyr','gap','cellPad','pad','chord','trSize','hdr','ftr'];
+const SIZE_KEYS=['zoom','note','lyr','gap','cellPad','pad','chord','trSize','hdr','ftr','pySize','gsize','ggap'];
 // 设置来源（后者覆盖前者）：默认值 → 文件自带的设置 → 本机在这个文件上做过的调整
 const EMB_TEXT=$('#song-data').textContent.replace(/^\s*\n/,'').replace(/\n$/,'');
 const EMB_CFG_RAW=$('#song-config').textContent.trim();
@@ -1540,7 +3060,7 @@ function applyVars(){
   const r=document.documentElement.style,z=S.zoom,px=v=>v.toFixed(2)+'px';
   r.setProperty('--u',px(U));r.setProperty('--uw',px(UW));
   r.setProperty('--note',px(S.note*z*U));r.setProperty('--lyr',px(S.lyr*z*U));r.setProperty('--gap',px(S.gap*z*U));
-  r.setProperty('--chord',px(S.chord*z*U));r.setProperty('--trs',px(S.trSize*z*U));r.setProperty('--pad',px(S.pad*UW));
+  r.setProperty('--chord',px(S.chord*z*U));r.setProperty('--trs',px(S.trSize*z*U));r.setProperty('--pys',px(S.pySize*z*U));r.setProperty('--pad',px(S.pad*UW));
   r.setProperty('--cellpad',S.cellPad);r.setProperty('--ghost',S.ghost);r.setProperty('--z',S.zoom);r.setProperty('--hk',S.hdr);r.setProperty('--fk',S.ftr);
   for(const k of ['bg','fg','ly','ch','tr']) r.setProperty('--'+k,S[k]);
 }
@@ -1558,13 +3078,13 @@ function syncControls(){
   const rng=(id,val,txt)=>{const e=$('#r'+id);if(e!==act)e.value=val;$('#v'+id).textContent=txt};
   const pct=v=>Math.round(v*100)+'%';
   rng('Gap',S.gap,S.gap.toFixed(2));rng('CellPad',S.cellPad,pct(S.cellPad));rng('Pad',S.pad,S.pad.toFixed(2));
-  rng('Ghost',S.ghost,pct(S.ghost));
+  rng('Ghost',S.ghost,pct(S.ghost));rng('GGap',S.ggap,(+S.ggap).toFixed(2));
   rng('Flip',S.flipT,t('unit.sec',{n:(+S.flipT).toFixed(1)}));
-  $('#rGhost').disabled=!S.ghostOn;$('#rFlip').disabled=S.flip===false;
+  $('#rGhost').disabled=$('#rGGap').disabled=!S.ghostOn;$('#rFlip').disabled=S.flip===false;
   $('#sRows').value=String(S.maxRows);$('#sAspect').value=S.aspect;$('#sTheme').value=S.theme;$('#sTrPos').value=S.trPos;
   for(const [id,k] of [['kFg','fg'],['kLy','ly'],['kCh','ch'],['kTr','tr'],['kBg','bg']]) if($('#'+id)!==act)$('#'+id).value=S[k];
   $('#cChords').checked=!!S.chords;$('#cPunct').checked=!!S.punct;
-  $('#cTr').checked=!!S.showTr;$('#cGhost').checked=!!S.ghostOn;$('#cJoin').checked=S.joinLines!==false;$('#cJust').checked=JUST();$('#cFlip').checked=S.flip!==false;
+  $('#cTr').checked=!!S.showTr;$('#cPy').checked=!!S.pinyin;$('#cGhost').checked=!!S.ghostOn;$('#cJoin').checked=S.joinLines!==false;$('#cJust').checked=JUST();$('#cFlip').checked=S.flip!==false;
   const pos=(y,x)=>t('pos.'+y)+' · '+t('pos.'+x);
   $$('#posGrid button').forEach(b=>{const {x,y}=b.dataset,on=x===S.ax&&y===S.ay;b.classList.toggle('on',on);b.title=pos(y==='center'?'middle':y,x);b.setAttribute('aria-label',b.title);if(on)$('#vPos').textContent=b.title});
   syncBg();sizerSync();
@@ -1575,8 +3095,10 @@ function setS(patch,msg,layout=true){Object.assign(S,patch);saveS();applyS();if(
 
 /* ======================= 解析歌曲文本 ======================= */
 const META={title:['标题','標題','title','titolo'],titleTr:['标题译文','標題譯文','译名','譯名','title_tr','titolo_it'],no:['编号','編號','no','numero'],
-  key:['调号','調號','key','tonalità'],time:['拍号','拍號','time','tempo'],order:['顺序','順序','order','ordine']};
+  key:['调号','調號','key','tonalità'],time:['拍号','拍號','time','tempo'],bpm:['速度','BPM','bpm','Bpm','velocità','Velocità','metronomo'],order:['顺序','順序','order','ordine']};
 function meta(sg,k){for(const n of META[k]) if(sg.meta[n]!=null) return sg.meta[n];return ''}
+// 没有歌词的器乐段落
+const INST=/前奏|[间間]奏|尾奏|[过過]门|過門|[独獨]奏|器[乐樂]|^(?:intro|interlu|strument|solo|outro)/i;
 const W_=(sg,k,p)=>sg.warn.push({k,p});
 
 // 支持两种写法：谱面式（[主歌] 下面 谱:/1:/1译:）和旧写法（[旋律:主歌] [歌词:主歌1] [翻译:主歌1]）
@@ -1617,8 +3139,12 @@ function parseSong(text){
       else{const vm=p.match(/^(\d+)(译|譯|it|tr)?$/);if(vm){kind=vm[2]?'tr':'lyr';verse=vm[1]}}
       if(kind)body=pm[2].trim();
     }
-    if(!kind) kind=looksLikeMelody(line)?'mel':'lyr';
     const blk=sg.blocks[cur.name];
+    if(!kind&&pm&&INST.test(cur.name)){   // 间奏段落里可以写：小节: 8、说明: 钢琴
+      if(/^(小节|小節|小节数|小節數|battute|bars)$/i.test(pm[1])){blk.bars=parseInt(pm[2])||0;return}
+      if(/^(说明|說明|备注|備註|nota|note)$/i.test(pm[1])){blk.note=pm[2].trim();return}
+    }
+    if(!kind) kind=looksLikeMelody(line)?'mel':'lyr';
     if(kind==='mel'){lastPh=parsePhrase(body,ln,sg);lastPh.key=pm?pm[1]:null;lastPh.lyr={};lastPh.tr={};lastPh.passes=passes;lastPh.idx=blk.phrases.length;blk.phrases.push(lastPh);return}
     if(!lastPh){W_(sg,'warn.noMelYet',{ln});return}
     if(kind==='lyr') lastPh.lyr[verse]=lastPh.lyr[verse]?{text:lastPh.lyr[verse].text+body,ln:lastPh.lyr[verse].ln,multi:true}:{text:body,ln};
@@ -1633,7 +3159,7 @@ function parseSong(text){
       if(nums.length) nums.forEach(n=>sg.order.push(b+n));else sg.order.push(b);
     }
   }else sg.order=Object.keys(sg.lyr).length?Object.keys(sg.lyr):Object.keys(sg.mel);
-  checkDurations(sg);
+  checkDurations(sg);checkJoins(sg);
   return sg;
 }
 function looksLikeMelody(line){const s=line.replace(/\[[^\]]*\]/g,'');return /[0-7]/.test(s)&&/^[\s0-7',_.~()\-|‖:]+$/.test(s)}
@@ -1694,7 +3220,7 @@ function beams(ms,off=0){
 // 一行的“名字”：用这一行的歌词开头，没有歌词就用开头几个音（提示里用，比行号好找）
 function snipOf(ph,v){
   const L=ph.lyr||{},x=L[v]||L['']||L['1']||Object.values(L)[0];
-  const tx=x?[...x.text.replace(/\s+/g,'')]:null;
+  const tx=x?[...x.text.replace(/\s+/g,'').replace(/\{([^|}]*)\|[^}]*\}/g,'$1')]:null;
   if(tx&&tx.length)return '“'+(tx.length>12?tx.slice(0,11).join('')+'…':tx.join(''))+'”';
   const ns=ph.measures.flatMap(m=>m.cells).slice(0,6).map(cellTok).join(' ');
   return '“'+ns+(ph.measures.flatMap(m=>m.cells).length>6?' …':'')+'”';
@@ -1728,22 +3254,63 @@ function checkDurations(sg){
     }
   }
 }
+// 段落接缝：前一段最后一小节和后一段开头，要么都满，要么合起来正好一小节（弱起）
+function checkJoins(sg){
+  const tm=meta(sg,'time').match(/(\d+)\s*\/\s*(\d+)/);if(!tm)return;
+  const b0=+tm[1]*4/+tm[2],eq=(a,b)=>Math.abs(a-b)<1e-3,done=new Set();let prev=null;
+  for(const raw of sg.order){
+    if(KEYTOK.test(raw))continue;
+    const r=SLICE.test(raw)?null:resolveSection(sg,raw),ps=r&&r.type==='block'?sg.blocks[r.block].phrases.filter(p=>!p.passes||p.passes.includes(r.verse||'1')):[];
+    if(!ps.length){prev=null;continue}
+    const f=ps[0].measures[0],lp=ps[ps.length-1].measures,l=lp[lp.length-1];if(!f||!l){prev=null;continue}
+    const beats=f.beats??b0,y=f.tot??f.dur,z=l.tot??l.dur;
+    if(prev&&prev.z<=prev.beats+1e-3&&y<=beats+1e-3&&!(eq(prev.z,prev.beats)&&eq(y,beats))&&!eq(prev.z+y,beats)){
+      const k=prev.b+'|'+r.block;if(!done.has(k)){done.add(k);W_(sg,'warn.join',{a:prev.b,b:r.block,x:+prev.z.toFixed(3),y:+y.toFixed(3),beats,ln:ps[0].ln,m:1})}}
+    prev={b:r.block,z,beats:l.beats??b0};
+  }
+}
 function parseLyrics(txt){
   const out=[],ch=[...(txt||'')];
   for(let i=0;i<ch.length;i++){
     const c=ch[i];
     if(/\s/.test(c)) continue;
-    if(c==='{'){let j=ch.indexOf('}',i);if(j<0)j=ch.length;out.push({t:ch.slice(i+1,j).join(''),p:''});i=j;continue}
+    if(c==='{'){let j=ch.indexOf('}',i);if(j<0)j=ch.length;const [t,py]=ch.slice(i+1,j).join('').split('|');out.push({t,p:'',...(py&&py.trim()?{py:py.trim()}:{})});i=j;continue}   // {行|háng}：指定拼音
     if(c==='_'){out.push({t:'',p:''});continue}
     if(/[\p{L}\p{N}]/u.test(c)){out.push({t:c,p:''});continue}
     if(out.length) out[out.length-1].p+=c;
   }
+  out.forEach(s=>s.L=out);   // 标拼音时要看整句
   return out;
+}
+/* 拼音：先查多音字的词（最长的优先），查不到就用这个字的基本读音 */
+let PY=null;
+function pyLoad(){
+  PY={base:new Map(),words:new Map(),t2s:new Map()};
+  for(const l of $('#py-data').textContent.split('\n')){
+    if(!l||l[0]==='#')continue;const p=l.trim().split(' ');
+    if(p[0]==='='){const a=[...p[1]];for(let i=0;i<a.length;i+=2)PY.t2s.set(a[i],a[i+1])}
+    else if(HAN.test(p[0])){const x=PY.words.get(p[0])||[];for(const w of p.slice(2))for(let i=w.indexOf(p[0]);i>=0;i=w.indexOf(p[0],i+1))x.push([w,i,p[1]]);PY.words.set(p[0],x)}
+    else for(const c of p[1])PY.base.set(c,p[0]);
+  }
+  for(const x of PY.words.values())x.sort((a,b)=>b[0].length-a[0].length||a[1]-b[1]);
+}
+const HAN=/\p{Script=Han}/u;
+function pinyinOf(s){
+  if(s.y!=null)return s.y;
+  if(!PY)pyLoad();
+  const cs=[],own=[];s.L.forEach(x=>{x.y=x.py||'';for(const c of x.t){cs.push(c);own.push(x)}if(x.p){cs.push('|');own.push(null)}});
+  const n=cs.map(c=>c.length>1?'?':PY.t2s.get(c)||c).join('');
+  cs.forEach((c,i)=>{const x=own[i],k=n[i];if(!x||x.py)return;
+    if(c==='/'){x.y+='/';return}
+    if(k==='地'&&i>1&&n[i-1]===n[i-2]&&HAN.test(n[i-1])){x.y+='de';return}   // 渐渐地、默默地
+    const w=(PY.words.get(k)||[]).find(([w,o])=>i>=o&&n.startsWith(w,i-o));
+    x.y+=w?w[2]:PY.base.get(c)||''});
+  return s.y;
 }
 
 /* 段落名称：中文 + 意大利语（底部导航在显示译文时双语） */
 const CN='零一二三四五六七八九十';
-const IT_NAMES={'主歌':'Strofa','副歌':'Ritornello','桥段':'Ponte','橋段':'Ponte','前奏':'Intro','间奏':'Interludio','間奏':'Interludio','尾声':'Finale','尾聲':'Finale','结尾':'Finale','結尾':'Finale'};
+const IT_NAMES={'主歌':'Strofa','副歌':'Ritornello','桥段':'Ponte','橋段':'Ponte','前奏':'Intro','间奏':'Interludio','間奏':'Interludio','尾奏':'Finale','过门':'Passaggio','過門':'Passaggio','独奏':'Solo','獨奏':'Solo','尾声':'Finale','尾聲':'Finale','结尾':'Finale','結尾':'Finale'};
 function labelsOf(name){
   const m=name.match(/^(.*?)\s*(\d+)$/),base=m?m[1]:name,n=m?m[2]:'';
   const zh=base==='主歌'&&n?'第'+(CN[+n]||n)+'节':name;
@@ -1756,6 +3323,7 @@ function resolveSection(sg,name){
   if(m&&sg.blocks[m[1]]) return {type:'block',block:m[1],verse:m[2]};
   const melName=sg.mel[name]?name:name.replace(/\s*\d+$/,'');
   if(sg.mel[melName]) return {type:'old',melName};
+  if(INST.test(name)) return {type:'inst'};   // “顺序”里直接写 间奏，不用另外写段落
   return null;
 }
 // 按“顺序”把旋律、歌词、译文配在一起；谱面式按行配字，一行出错不会连累后面
@@ -1771,10 +3339,14 @@ function buildSections(sg){
   for(const raw of sg.order){
     const km=raw.match(KEYTOK);
     if(km){const pc=mod12(PC[km[2]]+accOf(km[1]||km[3]));ko=kp==null?0:mod12(pc-kp);continue}
-    let name=raw,slice=null;
-    const sm=raw.match(SLICE);if(sm&&resolveSection(sg,sm[1])){name=sm[1];slice=[sm[2],sm[3]||sm[2]]}
+    let name=raw,slice=null,bars=0;
+    const bm=raw.match(/^(.+?)[(（](\d+)[^)）]*[)）]$/);if(bm&&INST.test(bm[1])){name=bm[1];bars=+bm[2]}   // 间奏(8)：8 小节
+    const sm=!bars&&raw.match(SLICE);if(sm&&resolveSection(sg,sm[1])){name=sm[1];slice=[sm[2],sm[3]||sm[2]]}
     const r=resolveSection(sg,name);
     if(!r){W_(sg,'warn.noSection',{name:raw});carry=null;continue}
+    const blk=r.type==='block'?sg.blocks[r.block]:null,inst=r.type==='inst'||(!!blk&&INST.test(r.block)&&!blk.phrases.some(p=>Object.keys(p.lyr).length));
+    const labels=labelsOf(name),info={labels,bars:bars||(blk&&blk.bars)||0,note:(blk&&blk.note)||''};
+    if(inst&&(!blk||!blk.phrases.length)){carry=null;out.push({name:raw,labels,inst:true,card:true,info,phrases:[{measures:[{card:info,cells:[],end:'',dur:0}]}],tr:null,ko,mkey:raw+'|'+ko});continue}
     let src,per=null,whole=null,trArr=null,oldLyr=null;
     if(r.type==='block'){
       const all=sg.blocks[r.block].phrases,pv=r.verse||'1';
@@ -1820,7 +3392,7 @@ function buildSections(sg){
         const key=r.block+'|'+per[pi].v+'|'+ph.idx;
         if(!seen.has(key)){seen.add(key);
           const vp={v:per[pi].v},line=ph.idx+1;
-          if(per[pi].text==null){if(need)W_(sg,'warn.noLyr',{block:r.block,line,verse:vp,ln:ph.ln,snip:snipOf({measures:ph.measures})})}
+          if(per[pi].text==null){if(need&&!inst)W_(sg,'warn.noLyr',{block:r.block,line,verse:vp,ln:ph.ln,snip:snipOf({measures:ph.measures})})}
           else if(syl.length!==need)W_(sg,'warn.lineSyl',{block:r.block,line,verse:vp,have:syl.length,need,ln:per[pi].ln,pln:ph.ln,snip:snipOf(ph,per[pi].v),
             diff:{k:syl.length<need?'warn.fewer':'warn.more',n:Math.abs(need-syl.length)}});
         }
@@ -1838,7 +3410,7 @@ function buildSections(sg){
       if(A.ms===B.ms&&!span.some(c=>c.grp||c.inGrp)){A.ms.cells[A.i].grp=span.length;span.slice(1).forEach(c=>c.inGrp=true)}
       else{(A.ms.cells[A.i].aOut||=[]).push(a+b);(B.ms.cells[B.i].aIn||=[]).push(a+b)}
     }
-    out.push({name:raw,labels:labelsOf(name),phrases,tr:trArr,ko,mkey:raw+'|'+ko+'|'+tiedIn+'|'+!!carry});
+    out.push({name:raw,labels,inst,info,phrases,tr:trArr,ko,mkey:raw+'|'+ko+'|'+tiedIn+'|'+!!carry});
   }
   return out;
 }
@@ -1858,6 +3430,7 @@ function spelling(ko=0){const k=origKeyPc();if(k==null)return T+ko>=0?SP_SHARP:S
 function chordText(c,ko=0){const sp=spelling(ko),tr=(l,a)=>sp[mod12(PC[l]+accOf(a)+T+ko)];
   return c.replace(/^([A-G])([b#♭♯]?)/,(m,l,a)=>tr(l,a)).replace(/\/([A-G])([b#♭♯]?)/,(m,l,a)=>'/'+tr(l,a))}
 function keyText(ko=0){const k=origKeyPc();return k==null?fmtKey(meta(song,'key')):'1='+KEYNAME[mod12(k+T+ko)]}
+const bpmText=()=>{const v=meta(song,'bpm').trim(),m=v.match(/^(\d+(?:\.\d+)?)\s*(?:bpm)?$/i);return m?'♩='+m[1]:v};   // 只写数字就当作四分音符
 function keyDesc(){return t('key.desc',{orig:fmtKey(meta(song,'key')),dir:t(T>0?'dir.up':'dir.down'),n:Math.abs(T)})}
 function loadT(){T=isEmbedded?+(LS.transpose??CFG.transpose??0)||0:CUR_ID?+(libGet(CUR_ID)?.tr||0):0}
 function setT(n){
@@ -1876,7 +3449,8 @@ const sameAt=(a,b)=>!!(a&&b&&a.ln===b.ln&&a.mi===b.mi&&a.ci===b.ci);
 function computeBad(){
   BAD={meas:new Set(),lines:new Set(),beats:{}};
   for(const w of song.warn){const p=w.p||{};
-    if(w.k==='warn.beats'||w.k==='warn.beatsCont'){const k=p.ln+':'+(p.m-1);BAD.meas.add(k);BAD.beats[k]=p.dur+'/'+p.beats;
+    if(w.k==='warn.join'){const k=p.ln+':0';BAD.meas.add(k);BAD.beats[k]=p.x+'+'+p.y+'/'+p.beats}
+    else if(w.k==='warn.beats'||w.k==='warn.beatsCont'){const k=p.ln+':'+(p.m-1);BAD.meas.add(k);BAD.beats[k]=p.dur+'/'+p.beats;
       if(p.pln2){const k2=p.pln2+':'+(p.pm2-1);BAD.meas.add(k2);BAD.beats[k2]=p.dur+'/'+p.beats}}   // 分在两行的小节，两半都标出来
     else if(w.k==='warn.lineSyl'||w.k==='warn.noLyr')BAD.lines.add(p.pln||p.ln)}
 }
@@ -1914,18 +3488,18 @@ function sylSpans(ch){
   }
   return out;
 }
-function writeLyric(lref,val){
+function writeLyric(lref,val,py){
   const L=srcLines(),i=lref.ln-1,m=L[i].match(/^(\s*(?:\d+|词|詞|歌词|歌詞|testo)\s*[:：]\s?)(.*)$/i);
   const pre=m?m[1]:'',ch=[...(m?m[2]:L[i])],sp=sylSpans(ch);
   const v=[...val.trim()],letters=v.filter(c=>/[\p{L}\p{N}]/u.test(c)).join(''),punct=v.filter(c=>!/[\p{L}\p{N}\s_{}]/u.test(c)).join('');
-  const tok=[...(!letters?'_':[...letters].length===1?letters:'{'+letters+'}'),...punct];
+  const tok=[...(!letters?'_':py?'{'+letters+'|'+py+'}':[...letters].length===1?letters:'{'+letters+'}'),...punct];
   if(lref.k<sp.length){const a=sp[lref.k];let e=a.e;if(punct)while(e<ch.length&&!/[\s\p{L}\p{N}_{]/u.test(ch[e]))e++;ch.splice(a.s,e-a.s,...tok)}
   else ch.push(...tok);                                                      // 字不够：接在这一行最后
   L[i]=pre+ch.join('');setText(L.join('\n'));
 }
 // ---- 画面和文字联动 ----
 function pageOf(test){let best=-1,bd=1e9;
-  pages.forEach((p,i)=>{if(p.title)return;if(p.items.some(it=>it.list.some(x=>!x.ghost&&test(x.ms)))){const d=Math.abs(i-cur);if(d<bd){bd=d;best=i}}});return best}
+  pages.forEach((p,i)=>{if(p.title)return;if(p.items.some(it=>it.list.some(x=>test(x.ms)))){const d=Math.abs(i-cur);if(d<bd){bd=d;best=i}}});return best}
 function phraseLnAt(L){
   let best=0;const all=[...Object.values(song.blocks).flatMap(b=>b.phrases),...Object.values(song.mel).flat()];
   for(const ph of all)if(ph.ln<=L&&ph.ln>best)best=ph.ln;
@@ -1995,6 +3569,8 @@ function fillPop(c){
   let n=0;for(let j=a.ci+1;ms.cells[j]&&ms.cells[j].k==='-';j++)n++;$('#popDash').textContent=n;
   const inp=$('#popLyr');
   if(document.activeElement!==inp){inp.disabled=!c.lref;inp.value=c.lyr?c.lyr.t+(c.lyr.p||''):'';inp.placeholder=c.lref?t('pop.lyrPh'):t('pop.noLyr')}
+  const pi=$('#popPy');pi.hidden=!(S.pinyin&&c.lref&&c.lyr&&HAN.test(c.lyr.t));
+  if(document.activeElement!==pi){pi.value=!pi.hidden&&c.lyr.py||'';pi.placeholder=pi.hidden?'':pinyinOf(c.lyr)}
   $('#pop').hidden=false;
 }
 function placePop(cellEl){
@@ -2125,10 +3701,15 @@ function renderCell(c){
   nb.append(hi,dg,ul,lo);
   const ly=el('div','ly');
   if(c.lyr){ly.textContent=c.lyr.t;if(c.lyr.p){ly.append(el('span','pu',c.lyr.p));cell.classList.add('hp')}}
-  cell.append(nb,ly);
+  cell.append(nb);if(S.pinyin)cell.append(el('div','py',c.lyr?pinyinOf(c.lyr):''));cell.append(ly);
   return cell;
 }
-function renderMeasure(ms){
+const bilingual=()=>S.showTr&&hasTr();
+const instInfo=x=>[x.bars?t('inst.bars',{n:x.bars}):'',x.note].filter(Boolean).join(' · ');
+// 间奏的名字：“♪ 间奏 Interludio  8 小节 · 钢琴”
+function instHead(e,x){const d=instInfo(x);e.append('♪ '+x.labels.zh);if(bilingual()&&x.labels.it)e.append(el('i',null,x.labels.it));if(d)e.append(el('small',null,d));return e}
+function renderMeasure(ms,ghost){
+  if(ms.card){const e=el('div','meas card');if(!ghost){const h=el('div'),d=instInfo(ms.card);instHead(h,Object.assign({},ms.card,{bars:0,note:''}));e.append(h);if(d)e.append(el('small',null,d))}else e.append(el('small',null,'♪ '+instInfo(ms.card)));return e}
   const me=el('div','meas');
   if(EDITING&&ms.ln){const key=ms.ln+':'+ms.mi;
     if(BAD.meas.has(key)){me.classList.add('bad');me.dataset.beats=BAD.beats[key]}
@@ -2150,7 +3731,7 @@ function drawMarks(row){
   if(!cells.some(e=>e._c.aOut||e._c.aIn||e._c.ts))return;
   const box=e=>(e.querySelector('.d')||e).getBoundingClientRect(),mid=e=>{const r=box(e);return (r.left+r.right)/2-R.left};
   const put=(x,e,a,b)=>{const g=e.closest('.meas.ghost');x.style.left=a+'px';x.style.width=Math.max(0,b-a)+'px';
-    if(g){x.classList.add('gh');for(const k of ['--note','--chord']){const v=g.style.getPropertyValue(k);if(v)x.style.setProperty(k,v)}}
+    if(g)x.classList.add('gh');
     x.style.setProperty('--oy',e.closest('.meas').getBoundingClientRect().top-R.top+'px');row.append(x)};
   let tri=null;
   cells.forEach((e,i)=>{const c=e._c,note=parseFloat(getComputedStyle(e.querySelector('.nb')).fontSize);
@@ -2163,26 +3744,29 @@ function drawMarks(row){
     if(c.te&&tri){const x=el('div','t3');x.append(el('i'),el('span',null,'3'),el('i'));put(x,tri,box(tri).left-R.left,box(e).right-R.left);tri=null}
   });
 }
-// 一行要显示的小节：本行的 from..to，再加上（可选的）下一页预告小节
-function measList(si,pi,from,to,ghost){
-  const out=[],ph=secs[si].phrases[pi];
-  for(let mi=from;mi<to;mi++)out.push({ms:ph.measures[mi],w:widths[si][pi][mi]});
-  if(ghost){const gp=secs[ghost.si].phrases[ghost.pi];for(let mi=ghost.from;mi<ghost.to;mi++)out.push({ms:gp.measures[mi],w:widths[ghost.si][ghost.pi][mi],ghost:true})}
-  return out;
-}
-// gs：预告的位置不够时缩小显示（1 = 原大小）；L：两端对齐时每行的宽度（0 = 不对齐）
-function renderPhrase(list,breaks,gs=1,L=0){
-  const e=el('div','phrase');let row=el('div','prow'),real=[],its=[];
-  const shrink=n=>{const z=S.zoom*U*gs,st=n.style;
-    st.setProperty('--note',S.note*z+'px');st.setProperty('--lyr',S.lyr*z+'px');st.setProperty('--chord',S.chord*z+'px')};
-  const done=()=>{const jx=L&&real.length?stretchBy(its,L):0;if(jx)stretchRow(row,real,jx);row.classList.toggle('tr3',list.some(x=>row.contains(x.el)&&hasTri(x.ms)));e.append(row);row=el('div','prow');real=[];its=[]};
+// 一行要显示的小节
+function measList(si,pi,from,to){const ph=secs[si].phrases[pi],out=[];for(let mi=from;mi<to;mi++)out.push({ms:ph.measures[mi],w:widths[si][pi][mi]});return out}
+// L：两端对齐时每行的宽度（0 = 不对齐）
+function renderPhrase(list,breaks,L=0,inst){
+  const e=el('div','phrase'+(inst?' inst':''));let row=el('div','prow'),its=[];
+  const done=()=>{const jx=L&&its.length?stretchBy(its,L):0;if(jx)stretchRow(row,its.map(x=>x.el),jx);row.classList.toggle('tr3',its.some(x=>hasTri(x.ms)));e.append(row);row=el('div','prow');its=[]};
   list.forEach((x,i)=>{
     if(i>0&&breaks&&breaks.includes(i))done();
-    const m=x.el=renderMeasure(x.ms);
-    if(x.ghost){m.classList.add('ghost');if(gs<1)shrink(m)}else{real.push(m);its.push(x)}
-    row.append(m);
+    row.append(x.el=renderMeasure(x.ms));its.push(x);
   });
   done();return e;
+}
+// 预告最左边的段落名
+function renderGlab(si){const l=secs[si].labels,b=el('div','glab');b.append(el('span',null,l.zh));if(bilingual()&&l.it)b.append(el('span','it',l.it));return b}
+// 下一页预告：g = {si, list, s 缩放, gap 离正文多远, x 往左挪多少}
+function renderGhost(g){
+  const e=el('div','phrase gphrase'+(secs[g.si].inst?' inst':'')),row=el('div','prow'),z=S.zoom*U*g.s;
+  for(const [k,v] of [['--note',S.note],['--lyr',S.lyr],['--chord',S.chord],['--pys',S.pySize]])e.style.setProperty(k,v*z+'px');
+  e.style.marginTop=g.gap-gapPx+'px';if(g.x)e.style.marginLeft=g.x+'px';
+  row.append(renderGlab(g.si));
+  g.list.forEach(x=>{const m=renderMeasure(x.ms,true);m.classList.add('ghost');row.append(m)});
+  row.classList.toggle('tr3',g.list.some(x=>hasTri(x.ms)));
+  e.append(row);return e;
 }
 // 把一行撑到 L 宽，每个音两边各要加多少：多出来的宽度平均分（小节线两边各分一半），行首和行尾不分
 function stretchBy(its,L){
@@ -2202,22 +3786,32 @@ function renderTr(lines){const b=el('div','trb');lines.forEach(s=>b.append(el('d
 function trLines(si,pis){const tr=secs[si]&&secs[si].tr;if(!S.showTr||!tr)return [];return [...new Set(pis)].map(pi=>tr[pi]||'').filter(Boolean)}
 
 /* ======================= 分页（只量一次尺寸，其余全靠计算，拖滑块也跟手） ======================= */
-let song=null,SECS0=[],secs=[],pages=[],cur=0,widths=[],rowH=0,trLH=[],W=0,H=0,gapPx=0;
+let song=null,SECS0=[],secs=[],pages=[],cur=0,widths=[],rowH=[],labW=[],cardG=[],trLH=[],W=0,H=0,gapPx=0,headH=0;
 function measureAll(){
   secs=SECS0;
   measurer.style.width=W+'px';measurer.innerHTML='';
-  const rows=[],trs=[],trb=el('div','trb'),first={};
+  const rows=[],trs=[],trb=el('div','trb'),first={},labs=[],cards=[];
   // 重复出现的段落（比如每节后面的副歌）只量一次
   const uniq=secs.map((sec,si)=>first[sec.mkey]??(first[sec.mkey]=si));
+  let hd=null;
   secs.forEach((sec,si)=>{if(uniq[si]!==si)return;
-    sec.phrases.forEach((ph,pi)=>{const p=el('div','phrase nowrap'),r=el('div','prow'+(ph.measures.some(hasTri)?' tr3':''));ph.measures.forEach(ms=>r.append(renderMeasure(ms)));p.append(r);measurer.append(p);rows.push([si,pi,r])});
+    sec.phrases.forEach((ph,pi)=>{const p=el('div','phrase nowrap'+(sec.inst?' inst':'')),r=el('div','prow'+(ph.measures.some(hasTri)?' tr3':''));ph.measures.forEach(ms=>r.append(renderMeasure(ms)));p.append(r);measurer.append(p);rows.push([si,pi,r])});
+    const box=n=>{const p=el('div','phrase nowrap');p.append(n);measurer.append(p);return n};
+    labs.push([si,box(renderGlab(si))]);
+    if(sec.card){const m=renderMeasure(sec.phrases[0].measures[0],true);m.classList.add('ghost');cards.push([si,box(m)])}
+    else if(sec.inst&&!hd)hd=box(instHead(el('div','ihead'),sec.info));
     if(sec.tr)sec.tr.forEach((s,pi)=>{if(s){const d=el('div',null,s);trb.append(d);trs.push([si,pi,d])}});
   });
   measurer.append(trb);
-  widths=secs.map(()=>[]);trLH=secs.map(()=>[]);rowH=0;
-  for(const [si,pi,r] of rows){widths[si][pi]=[...r.children].map(c=>c.getBoundingClientRect().width);rowH=Math.max(rowH,r.getBoundingClientRect().height)}
+  widths=secs.map(()=>[]);trLH=secs.map(()=>[]);rowH=secs.map(()=>0);labW=[];cardG=[];let common=0;
+  for(const [si,pi,r] of rows){const h=r.getBoundingClientRect().height;widths[si][pi]=[...r.children].map(c=>c.getBoundingClientRect().width);
+    if(secs[si].inst)rowH[si]=Math.max(rowH[si],h);else common=Math.max(common,h)}
+  secs.forEach((sec,si)=>{if(!sec.inst)rowH[si]=common});
+  for(const [si,e] of labs)labW[si]=e.getBoundingClientRect().width+parseFloat(getComputedStyle(e).marginRight);
+  for(const [si,e] of cards){const r=e.getBoundingClientRect();cardG[si]={w:r.width,h:r.height}}
+  headH=hd?hd.getBoundingClientRect().height+gapPx:0;
   for(const [si,pi,d] of trs) trLH[si][pi]=d.getBoundingClientRect().height;
-  secs.forEach((sec,si)=>{if(uniq[si]!==si){widths[si]=widths[uniq[si]];trLH[si]=trLH[uniq[si]]}});
+  secs.forEach((sec,si)=>{const u=uniq[si];if(u!==si){widths[si]=widths[u];trLH[si]=trLH[u];rowH[si]=rowH[u];labW[si]=labW[u];cardG[si]=cardG[u]}});
   measurer.innerHTML='';
   secs=[...SECS0];
   if(S.joinLines!==false)secs.forEach((_,si)=>joinSec(si));
@@ -2258,38 +3852,18 @@ function breaksFor(ws){
 }
 // 正文折行后每一行的宽度
 function rowsOf(list){
-  const real=list.filter(x=>!x.ghost).map(x=>x.w),out=[];let k=0;
+  const real=list.map(x=>x.w),out=[];let k=0;
   for(const e of [...breaksFor(real),real.length]){out.push(sum(real.slice(k,e)));k=e}
   return out;
 }
-const ghostW=list=>sum(list.filter(x=>x.ghost).map(x=>x.w));
-// 预告接在最后一行右边时的缩放（0 = 放不下，要另起一行）。
-// 两端对齐时：正文先按最长一行 L 整块放好（默认居中），预告只用右边剩下的空位，不够宽可以缩到六成，绝不推动正文
 // 整块正文左边从哪里开始
 const blockX=L=>L>W?(W-L)/2:S.ax==='left'?0:S.ax==='right'?W-L:(W-L)/2;
-const GSIDE=.6,ghostGap=()=>JUST()?S.note*S.zoom*U*.3:0;
-function ghostSide(list,L=0){
-  const real=list.filter(x=>!x.ghost),br=breaksFor(real.map(x=>x.w)),last=real.slice(br.length?br[br.length-1]:0),w=sum(last.map(x=>x.w)),gw=ghostW(list);
-  if(!JUST())return w+gw<=W-1?1:0;
-  L=Math.max(L,...rowsOf(list));
-  const s=(W-1-blockX(L)-(stretchBy(last,L)?L:w)-ghostGap())/gw;
-  return s>=1?1:s>=GSIDE?s:0;
-}
-// 正文的换行不受预告影响；预告接在最后一行后面，放不下就自己另起一行。L：本页最长一行的宽度
-function layoutOf(list,L){
-  const n=list.findIndex(x=>x.ghost),br=breaksFor((n<0?list:list.slice(0,n)).map(x=>x.w));
-  if(n>=0&&!ghostSide(list,L)) br.push(n);
-  return br;
-}
-// 一行的高度：正文几排 + （预告单独成行时）预告那一排，s 是预告缩放比例
-// 预告单独成行时的缩放：多放一行正文时预告至少 60%；一行独占一页时至少 30%（宁可缩小预告也不拆开一行）；极端放大时最小 15%
-const GPACK=.6,GMIN=.3,GFLOOR=.15;
-function phraseInfo(list,L){
-  const br=layoutOf(list,L),n=list.findIndex(x=>x.ghost),own=n>=0&&br.includes(n),r=br.length+1-(own?1:0);
-  return {br,own,h:r*rowH+(r-1)*gapPx*.7};
-}
-const ghostRowH=s=>gapPx*.7+rowH*s;
-function phraseH(list,s=1){const f=phraseInfo(list);return f.h+(f.own?ghostRowH(s):0)}
+// 正文一句占多高
+function phraseH(si,list){const r=breaksFor(list.map(x=>x.w)).length+1;return r*rowH[si]+(r-1)*gapPx*.7}
+const topH=si=>secs[si].inst&&!secs[si].card?headH:0;   // 间奏有旋律时，上面那一行名字
+// 预告占多高（原定大小）：离正文的距离 + 一排。一句大到一页只放得下它自己时，预告最多缩到三成，再不行就不显示
+const GMIN=.3,GFLOOR=.15;
+const ghostH=st=>st&&S.ghostOn?S.ggap*S.zoom*U+(cardG[st.si]?cardG[st.si].h:rowH[st.si])*S.gsize:0;
 function trBlockH(si,pis){
   if(!S.showTr||!secs[si].tr) return 0;
   const hs=[...new Set(pis)].filter(pi=>secs[si].tr[pi]).map(pi=>trLH[si][pi]||0);
@@ -2302,14 +3876,7 @@ function startAfter(si,pi,to){
   if(si+1<secs.length) return {si:si+1,pi:0,from:0};
   return null;
 }
-// 预告接在行尾时取下一页的第一小节；那一小节几乎没有字（比如弱起）就多带一个小节（太宽时只带一个）
-function ghostAt(st){
-  if(!st||!S.ghostOn) return null;
-  const ms=secs[st.si].phrases[st.pi].measures,ws=widths[st.si][st.pi];let to=st.from+1;
-  if(ms[st.from].cells.filter(c=>c.lyr).length<2&&to<ms.length&&ws[st.from]+ws[to]<=W-1) to++;
-  return {si:st.si,pi:st.pi,from:st.from,to};
-}
-// 预告另起一行时，放下一页的整个第一行（it：下一页的第一句；一句要折行时只取折行后的第一排）
+// 预告放下一页的整个第一行（it：下一页的第一句；一句要折行时只取折行后的第一排）
 function ghostRow(si,it){
   const br=breaksFor(widths[si][it.pi].slice(it.from,it.to));
   return {si,pi:it.pi,from:it.from,to:br.length?it.from+br[0]:it.to};
@@ -2323,23 +3890,20 @@ function paginate(){
   pages=[{title:true}];
   secs.forEach((sec,si)=>{
     const n=pi=>sec.phrases[pi].measures.length;
-    const hs=sec.phrases.map((ph,pi)=>phraseH(measList(si,pi,0,n(pi))));
-    // 预告打开时，每页都要给末尾的预告留出位置：接在最后一排后面，或者单独占一排
-    const rowMax=sec.phrases.map((ph,pi)=>Math.max(...rowsOf(measList(si,pi,0,n(pi)))));
-    const own=pis=>{const pi=pis[pis.length-1],g=ghostAt(startAfter(si,pi,n(pi)));return !!g&&phraseInfo(measList(si,pi,0,n(pi),g),Math.max(...pis.map(x=>rowMax[x]))).own};
-    const pageH=(pis,s)=>pis.reduce((a,pi,i)=>a+(i?gapPx:0)+hs[pi],0)+(own(pis)?ghostRowH(s):0)+trBlockH(si,pis);
+    const hs=sec.phrases.map((ph,pi)=>phraseH(si,measList(si,pi,0,n(pi)))),gmin=Math.min(1,GMIN/S.gsize);
+    // 每页都给末尾的预告留好位置；k：预告允许缩到原定的几成
+    const pageH=(pis,k=1)=>topH(si)+pis.reduce((a,pi,i)=>a+(i?gapPx:0)+hs[pi],0)+ghostH(startAfter(si,pis[pis.length-1],n(pis[pis.length-1])))*k+trBlockH(si,pis)-.5;
     const pack=cap=>{
       const out=[];let items=[];
       const flush=()=>{if(items.length)out.push({si,items});items=[]};
       sec.phrases.forEach((ph,pi)=>{
-        if(pageH([pi],GMIN)<=H){
-          // 再加一行时，预告还能保持六成以上大小才加；否则这一行另起一页
-          if(items.length&&(pageH([...items.map(it=>it.pi),pi],GPACK)>H||(cap&&items.length>=cap)))flush();
+        if(pageH([pi],gmin)<=H){
+          if(items.length&&(pageH([...items.map(it=>it.pi),pi])>H||(cap&&items.length>=cap)))flush();
           items.push({pi,from:0,to:n(pi)});
         }else{ // 一行大到一页放不下：按小节拆开（每段后面也带预告）
           flush();
-          const room=H-trBlockH(si,[pi]);let f=0;
-          const fits=(a,b)=>phraseH(measList(si,pi,a,b,ghostAt(startAfter(si,pi,b))),GMIN)<=room;
+          const room=H-trBlockH(si,[pi])-topH(si);let f=0;
+          const fits=(a,b)=>phraseH(si,measList(si,pi,a,b))+ghostH(startAfter(si,pi,b))*gmin<=room;
           while(f<n(pi)){let e=f+1;while(e<n(pi)&&fits(f,e+1))e++;out.push({si,items:[{pi,from:f,to:e}]});f=e}
         }
       });
@@ -2352,27 +3916,17 @@ function paginate(){
     best.forEach((p,i)=>{p.k=i+1;p.of=best.length;pages.push(p)});
   });
   for(let i=1;i<pages.length;i++){
-    const p=pages[i],nx=pages[i+1],last=p.items[p.items.length-1];
-    let g=nx?ghostAt({si:nx.si,pi:nx.items[0].pi,from:nx.items[0].from}):null,gs=1;
-    const L=Math.max(...p.items.flatMap(it=>rowsOf(measList(p.si,it.pi,it.from,it.to))));   // 本页最长一行，其他行都撑到这么宽
-    if(g){ // 分页时已留好位置；预告单独成行又不够高时，按剩下的空间缩小
-      let base=trBlockH(p.si,p.items.map(it=>it.pi));
-      p.items.forEach((it,k)=>{base+=(k?gapPx:0)+phraseInfo(measList(p.si,it.pi,it.from,it.to,it===last?g:null),L).h});
-      const gl=measList(p.si,last.pi,last.from,last.to,g),side=ghostSide(gl,L);
-      if(!side){
-        g=ghostRow(nx.si,nx.items[0]);
-        gs=Math.min(1,(H-base-gapPx*.7)/rowH);
-        if(gs<GFLOOR) g=null;
-        else gs=Math.min(gs,(W-1)/ghostW(measList(p.si,last.pi,last.from,last.to,g)));   // 预告比屏幕还宽时也缩小
-      }else if(base>H+1) g=null;
-      else gs=side;
-    }
-    p.ghost=g;
-    p.items.forEach(it=>{it.list=measList(p.si,it.pi,it.from,it.to,it===last?g:null);it.br=layoutOf(it.list,L);it.gs=it===last?gs:1});
-    // 两端对齐时正文整块放好，左右按最长一行算；预告另起一行时比屏幕右边还长，就只把预告往左挪
-    p.just=null;
-    if(JUST()){const own=g&&last.br.includes(last.list.findIndex(x=>x.ghost)),x=blockX(L);
-      p.just={L,x,gx:own?Math.max(-x,Math.min(0,W-x-ghostW(last.list)*gs)):0}}
+    const p=pages[i],nx=pages[i+1];
+    p.items.forEach(it=>{it.list=measList(p.si,it.pi,it.from,it.to);it.br=breaksFor(it.list.map(x=>x.w))});
+    const L=Math.max(...p.items.flatMap(it=>rowsOf(it.list))),x=blockX(L);   // 本页最长一行，其他行都撑到这么宽
+    p.just=JUST()?{L,x}:null;p.ghost=null;
+    const full=nx?ghostH({si:nx.si}):0;if(!full)continue;
+    // 预告：高度或宽度不够时一起缩小
+    const base=topH(p.si)+p.items.reduce((a,it,k)=>a+(k?gapPx:0)+phraseH(p.si,it.list),0)+trBlockH(p.si,p.items.map(it=>it.pi)),k=Math.min(1,(H-base)/full);
+    const r=ghostRow(nx.si,nx.items[0]),list=measList(r.si,r.pi,r.from,r.to);if(cardG[nx.si])list[0].w=cardG[nx.si].w;
+    const w=labW[nx.si]+sum(list.map(x=>x.w)),s=Math.min(S.gsize*k,(W-2)/w);
+    if(s<GFLOOR)continue;
+    p.ghost={si:nx.si,list,s,gap:S.ggap*S.zoom*U*k,x:!p.just?0:secs[p.si].card&&S.ax==='center'?Math.max(0,(W-w*s)/2)-x:Math.max(-x,Math.min(0,W-x-w*s))};   // 比屏幕右边还长时往左挪
   }
 }
 function posKey(){const p=pages[cur];if(!p||p.title)return null;const it=p.items[0];return {si:p.si,pi:it.pi,from:it.from,ms:secs[p.si].phrases[it.pi].measures[it.from]}}
@@ -2381,7 +3935,7 @@ function relayout(key=posKey()){
   paginate();
   let idx=0;
   if(key){
-    idx=pages.findIndex(p=>!p.title&&p.si===key.si&&p.items.some(it=>it.list.some(x=>!x.ghost&&x.ms===key.ms)));
+    idx=pages.findIndex(p=>!p.title&&p.si===key.si&&p.items.some(it=>it.list.some(x=>x.ms===key.ms)));
     if(idx<0)idx=pages.findIndex(p=>!p.title&&p.si===key.si&&p.items.some(it=>it.pi===key.pi&&it.from<=key.from&&key.from<it.to));
     if(idx<0)idx=Math.max(0,pages.findIndex(p=>p.si===key.si));
   }
@@ -2423,7 +3977,7 @@ function flip(turn){
   old.classList.add('flipold');['left','top','width','height'].forEach((k,i)=>old.style[k]=box[i]+'px');
   // 下面的时间都按“滑动 1 秒”写，再乘上设置里的动画时长
   const an=[],tm=o=>Object.assign({},o,{duration:o.duration*S.flipT,delay:(o.delay||0)*S.flipT}),run=(e,kf,o)=>{an.push(e.animate(kf,Object.assign({fill:'backwards'},tm(o))))},still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const slide=!still&&gh.length&&pages===list&&cur===at+1,moved=slide?$$('#lines .meas:not(.ghost)').slice(0,gh.length):[],end=flipParts(moved);
+  const slide=!still&&gh.length&&!gh.some(m=>m.classList.contains('card'))&&pages===list&&cur===at+1,moved=slide?$$('#lines .meas:not(.ghost)').slice(0,gh.length):[],end=flipParts(moved);
   const ok=slide&&end.length===start.length;
   if(ok){
     old.querySelectorAll('.meas.ghost,.prow>.gh').forEach(e=>e.style.visibility='hidden');
@@ -2432,7 +3986,7 @@ function flip(turn){
     // 弧线、三连音的方括号等音符到位后再出现
     const marks=[...moved.flatMap(m=>[...m.querySelectorAll('.arc')]),...$$('#lines .prow>.arc,#lines .prow>.t3')];
     marks.forEach(e=>run(e,[{opacity:0,offset:0}],{duration:280,delay:800}));
-    $$('#lines .meas').filter(m=>!moved.includes(m)).concat($$('#trbox .trb')).forEach(e=>run(e,[{opacity:0,offset:0}],{duration:540,delay:460,easing:'ease-in-out'}));
+    $$('#lines .meas').filter(m=>!moved.includes(m)).concat($$('.trb,#lines .ihead,#lines .glab')).forEach(e=>run(e,[{opacity:0,offset:0}],{duration:540,delay:460,easing:'ease-in-out'}));
   }else run(content,[{opacity:0,offset:0}],{duration:370,delay:170,easing:'ease-in-out'});
   content.after(old);   // 副本里也有 #lines，要等新一页的动画都安排好再放进来
   an.push(old.animate([{opacity:1},{opacity:0}],tm({duration:ok?430:260,easing:'ease-in-out',fill:'forwards'})));
@@ -2445,24 +3999,28 @@ function show(i){
   flipStop();
   cur=clamp(i,0,pages.length-1);
   const p=pages[cur],LN=$('#lines'),TB=$('#trbox');LN.innerHTML='';TB.innerHTML='';
-  LN.classList.toggle('just',!!p.just);LN.style.marginLeft=p.just?p.just.x+'px':'';LN.classList.toggle('tt',!!p.title);LN.style.setProperty('--gx',(p.just?p.just.gx:0)+'px');LN.style.setProperty('--ggap',ghostGap()+'px');
+  LN.classList.toggle('just',!!p.just);LN.style.marginLeft=p.just?p.just.x+'px':'';LN.classList.toggle('tt',!!p.title);LN.style.setProperty('--bx',(p.just?p.just.x:0)+'px');
   if(p.title){
     const tp=el('div','titlepage');
-    const no=meta(song,'no');if(no)tp.append(el('div','no',no));
-    tp.append(el('h1',null,meta(song,'title')||t('untitled')));
+    const h=el('h1'),no=meta(song,'no');if(no)h.append(el('span','no',no));
+    h.append(meta(song,'title')||t('untitled'));tp.append(h);
     if(meta(song,'titleTr')&&S.showTr)tp.append(el('div','ttr',meta(song,'titleTr')));
-    tp.append(el('div','sub',[keyText(),meta(song,'time')].filter(Boolean).join('　　')));
+    tp.append(el('div','sub',[keyText(),meta(song,'time'),bpmText()].filter(Boolean).join('　　')));
     if(T)tp.append(el('div','kd',keyDesc()));
     LN.append(tp);
   }else{
-    p.items.forEach(it=>LN.append(renderPhrase(it.list,it.br,it.gs,p.just?p.just.L:0)));
+    const sec=secs[p.si];
+    if(topH(p.si))LN.append(instHead(el('div','ihead'),sec.info));
+    p.items.forEach(it=>LN.append(renderPhrase(it.list,it.br,p.just?p.just.L:0,sec.inst)));
     const lines=trLines(p.si,p.items.map(it=>it.pi));
-    if(lines.length)TB.append(renderTr(lines));
+    if(lines.length)(S.trPos==='under'?LN:TB).append(renderTr(lines));   // 紧跟在简谱下面时，译文在预告上面
+    if(p.ghost){const G=renderGhost(p.ghost);LN.append(G);   // 小字的宽度会取整，和算出来的差几个像素：画好后再对一次右边
+      if(p.just){const r=G.firstChild.lastElementChild.getBoundingClientRect().right,c=content.getBoundingClientRect(),over=r-c.left-parseFloat(getComputedStyle(content).paddingLeft)-W;if(over>0)G.style.marginLeft=Math.max(-p.just.x,p.ghost.x-over)+'px'}}
     LN.querySelectorAll('.prow').forEach(drawMarks);
   }
-  const ht=$('#hTitle');ht.textContent=meta(song,'title');
+  const ht=$('#hTitle'),hn=meta(song,'no');ht.textContent='';if(hn)ht.append(el('span','hn',hn));ht.append(meta(song,'title'));
   if(meta(song,'titleTr')&&S.showTr)ht.append(el('i','htr',meta(song,'titleTr')));
-  $('#hInfo').textContent=[meta(song,'no'),keyText(p.title||!secs[p.si]?0:secs[p.si].ko),meta(song,'time')].filter(Boolean).join('   ');
+  $('#hInfo').replaceChildren(...[keyText(p.title||!secs[p.si]?0:secs[p.si].ko),meta(song,'time'),bpmText()].filter(Boolean).map(x=>el('span',null,x)));
   const hp=$('#hPage'),ps=playSet();hp.textContent=`${cur+1} / ${pages.length}`;
   if(ps){
     const chip=el('span',null,`♫ ${PLAY.i+1}/${ps.items.length}`),ne=cur===pages.length-1&&libGet(ps.items[PLAY.i+1]);chip.id='setChip';hp.append(chip);
@@ -2504,6 +4062,7 @@ function renderNav(){
 // 投影歌单时：最后一页再往后就是下一首，第一页再往前就是上一首的最后一页
 const next=()=>flip(()=>{if(PLAY&&cur>=pages.length-1&&setStep(1))return;show(cur+1)}),prev=()=>flip(()=>{if(PLAY&&cur<=0&&setStep(-1))return;show(cur-1)});
 const hasChords=()=>secs.some(s=>s.phrases.some(p=>p.measures.some(m=>m.cells.some(c=>c.chord))));
+const hasPy=()=>secs.some(s=>s.phrases.some(p=>p.measures.some(m=>m.cells.some(c=>c.lyr&&HAN.test(c.lyr.t)))));
 const hasTr=()=>secs.some(s=>s.tr&&s.tr.some(Boolean));
 
 /* ======================= 载入歌曲 ======================= */
@@ -2558,7 +4117,7 @@ function updateSongUI(){
   $('#keyNow').textContent=keyText();
   $('#keyOrig').textContent=T?keyDesc():t('key.isOrig');
   const hc=hasChords(),ht=hasTr(),b=document.body.classList;
-  b.toggle('haschords',hc);b.toggle('hastr',ht);fitBar();
+  b.toggle('haschords',hc);b.toggle('hastr',ht);b.toggle('haspy',hasPy());fitBar();
   $('#noChords').textContent=hc?'':t('hint.noChords');
   $('#noTr').textContent=ht?'':t('hint.noTr');
 }
@@ -3154,8 +4713,8 @@ function resetLocal(){
 let toastT;
 function toast(m){const x=$('#toast');x.textContent=m;x.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>x.classList.remove('show'),2000)}
 // 大小一律用“默认大小的百分之几”表示，100% 在滑杆正中间；每按一次 − + 走 5%
-const SZ_KEYS={zoom:'bar.zoom',note:'bar.note',lyr:'bar.lyr',trSize:'bar.tr',chord:'bar.chord',hdr:'bar.hdr',ftr:'bar.ftr'};
-const SZ_SHOW={trSize:'showTr',chord:'chords',hdr:'head',ftr:'nav'};   // 可以整个隐藏的几样
+const SZ_KEYS={zoom:'bar.zoom',note:'bar.note',lyr:'bar.lyr',pySize:'bar.py',trSize:'bar.tr',chord:'bar.chord',gsize:'bar.ghost',hdr:'bar.hdr',ftr:'bar.ftr'};
+const SZ_SHOW={pySize:'pinyin',gsize:'ghostOn',trSize:'showTr',chord:'chords',hdr:'head',ftr:'nav'};   // 可以整个隐藏的几样
 const szPct=k=>Math.round(S[k]/DEF[k]*100),szOn=k=>!SZ_SHOW[k]||S[SZ_SHOW[k]]!==false;
 function szSet(k,pct){pct=clamp(pct,33,300);setS({[k]:+(DEF[k]*pct/100).toFixed(3)},null,szOn(k))}
 function size(k,d){
@@ -3173,10 +4732,11 @@ function sizerToggle(on=!sizerOpen()){
 function sizerSync(){
   if(!sizerOpen())return;
   const c=document.body.classList;
-  if((SZ==='chord'&&!c.contains('haschords'))||(SZ==='trSize'&&!c.contains('hastr')))SZ='zoom';
+  if((SZ==='chord'&&!c.contains('haschords'))||(SZ==='trSize'&&!c.contains('hastr'))||(SZ==='pySize'&&!c.contains('haspy')))SZ='zoom';
   $$('#szTabs button').forEach(b=>{b.classList.toggle('on',b.dataset.sz===SZ);b.classList.toggle('off',!szOn(b.dataset.sz))});
   const v=szPct(SZ),on=szOn(SZ),m=$('#szMore');
   $('#sizer').classList.toggle('off',!on);$('#szVal').textContent=v+'%';
+  $('#szGap').hidden=SZ!=='gsize'||!on;$('#rSzGap').value=S.ggap;$('#szGap b').textContent=(+S.ggap).toFixed(2);
   if(!szDrag)$('#rSize').value=clamp(Math.log(v/100)/Math.log(3),-1,1);
   m.hidden=SZ==='note'||SZ==='lyr';m.textContent=SZ==='zoom'?t('sz.max'):t(on?'sz.hide':'sz.show');m.title=SZ==='zoom'?t('bar.fit'):'';
 }
@@ -3195,7 +4755,8 @@ $('#rSize').addEventListener('input',e=>{
   let v=Math.round(100*Math.pow(3,+e.target.value));if(Math.abs(v-100)<3)v=100;   // 靠近正中间就吸到 100%
   delete document.body.dataset.flash;szDrag=true;szSet(SZ,v);szDrag=false;sizerPlaceSoon();
 });
-$('#rSize').addEventListener('pointerup',e=>e.target.blur());   // 松手后方向键、翻页笔照常翻页
+$('#rSzGap').addEventListener('input',e=>setS({ggap:+e.target.value}));
+for(const r of ['#rSize','#rSzGap'])$(r).addEventListener('pointerup',e=>e.target.blur());   // 松手后方向键、翻页笔照常翻页
 for(const [id,d] of [['#szMinus',-1],['#szPlus',1]])$(id).onclick=()=>{size(SZ,d);sizerPlaceSoon();$(id).blur()};
 $('#szVal').onclick=()=>{szSet(SZ,100);sizerPlaceSoon();$('#szVal').blur()};
 $('#szMore').onclick=()=>{
@@ -3205,11 +4766,12 @@ $('#szMore').onclick=()=>{
 // 面板开着时：点画面上的东西就选它，点空白处收起
 document.addEventListener('click',e=>{
   if(!sizerOpen()||e.target.closest('#sizer,.win,#help,#pop,#setpop,#bar'))return;
-  const at=q=>e.target.closest(q),k=at('#hdr')?'hdr':at('#ftr')?'ftr':at('.trb')?'trSize':at('.ch')&&at('.ch').textContent?'chord':at('.ly')?'lyr':at('.meas')?'note':at('.titlepage')?'zoom':'';
+  const at=q=>e.target.closest(q),k=at('#hdr')?'hdr':at('#ftr')?'ftr':at('.trb')?'trSize':at('.gphrase')?'gsize':at('.py')?'pySize':at('.ch')&&at('.ch').textContent?'chord':at('.ly')?'lyr':at('.meas')?'note':at('.titlepage')?'zoom':'';
   e.stopPropagation();e.preventDefault();if(k)sizerPick(k);else sizerToggle(false);
 },true);
 function toggleChords(){if(!S.chords&&song&&!hasChords()){toast(t('toast.noChords'));return}setS({chords:!S.chords},t(S.chords?'toast.chordsOff':'toast.chordsOn'))}
 function toggleTr(){if(S.showTr||!song||hasTr())setS({showTr:!S.showTr},t(S.showTr?'toast.trOff':'toast.trOn'));else toast(t('toast.noTr'))}
+function togglePy(){if(!S.pinyin&&song&&!hasPy()){toast(t('toast.noPy'));return}setS({pinyin:!S.pinyin},t(S.pinyin?'toast.pyOff':'toast.pyOn'))}
 function toggleGhost(){setS({ghostOn:!S.ghostOn},t(S.ghostOn?'toast.ghostOff':'toast.ghostOn'))}
 function setTheme(name,msg){setS({theme:name,custom:false,...THEMES[name]},msg,false)}
 function themeNext(){const o=Object.keys(THEMES),n=o[(o.indexOf(S.theme)+1)%o.length];setTheme(n,t('toast.theme',{name:t('theme.'+n)}))}
@@ -3289,7 +4851,7 @@ $('#settings').addEventListener('pointerdown',e=>{if(e.target.matches('input[typ
 $$('details.sec').forEach(d=>{const k=d.dataset.sec;if(UI.secs[k]!=null)d.open=UI.secs[k];d.addEventListener('toggle',()=>{UI.secs[k]=d.open;saveUI()})});
 
 /* ======================= 设置控件 ======================= */
-const RANGES={Gap:'gap',CellPad:'cellPad',Pad:'pad',Ghost:'ghost',Flip:'flipT'};
+const RANGES={Gap:'gap',CellPad:'cellPad',Pad:'pad',Ghost:'ghost',GGap:'ggap',Flip:'flipT'};
 for(const [id,k] of Object.entries(RANGES)){
   $('#r'+id).addEventListener('input',e=>{
     const v=+e.target.value;
@@ -3306,6 +4868,7 @@ $('#sTheme').onchange=e=>{const v=e.target.value;if(THEMES[v])setTheme(v);else s
 [['kFg','fg'],['kLy','ly'],['kCh','ch'],['kTr','tr'],['kBg','bg']].forEach(([id,k])=>$('#'+id).addEventListener('input',e=>setS({[k]:e.target.value,theme:'custom',custom:true},null,false)));
 $('#cChords').onchange=e=>{if(e.target.checked&&song&&!hasChords()){e.target.checked=false;toast(t('toast.noChords'));return}setS({chords:e.target.checked})};
 $('#cTr').onchange=e=>setS({showTr:e.target.checked});
+$('#cPy').onchange=e=>setS({pinyin:e.target.checked});
 $('#cGhost').onchange=e=>setS({ghostOn:e.target.checked});
 $('#cJoin').onchange=e=>setS({joinLines:e.target.checked});
 $('#cJust').onchange=e=>setS({justify:e.target.checked});
@@ -3345,6 +4908,10 @@ $('#popLyr').addEventListener('keydown',e=>{
   e.stopPropagation();
 });
 ['click','keyup','focus'].forEach(ev=>$('#src').addEventListener(ev,()=>requestAnimationFrame(caretSync)));
+$('#popPy').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();e.target.blur()}e.stopPropagation()});
+$('#popPy').addEventListener('change',e=>{
+  const c=POP&&POP.c,v=e.target.value.trim().replace(/[{}|\s]/g,'');if(!c||!c.lref||!c.lyr)return;
+  const at=POP.at;writeLyric(c.lref,c.lyr.t+(c.lyr.p||''),v);openPopAt(at)});
 $('#src').addEventListener('scroll',drawSrcHL);
 $('#reffile').onchange=e=>{const fs=[...e.target.files];if(fs.length)addRef(fs);e.target.value=''};
 { // 原谱：拖动平移，Ctrl+滚轮缩放
@@ -3364,7 +4931,7 @@ addEventListener('keydown',e=>{
   if(e.target.matches('textarea,input[type=text],select')){if(e.key==='Escape')e.target.blur();return}
   if(e.ctrlKey||e.metaKey||e.altKey) return;
   const k=e.key;
-  if(e.target.id==='rSize'&&/^(Arrow|Home|End|Page)/.test(k))return;   // 用 Tab 选中滑杆后，方向键调大小
+  if(e.target.matches('#sizer input')&&/^(Arrow|Home|End|Page)/.test(k))return;   // 用 Tab 选中滑杆后，方向键调大小
   if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(k)) next();
   else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)) prev();
   else if(k==='Home') go(0);
@@ -3379,10 +4946,11 @@ addEventListener('keydown',e=>{
   else if(k==='<') size('trSize',-1);
   else if(k==="'"||k==='"') size('chord',1);
   else if(k===';'||k===':') size('chord',-1);
-  else if(/^[1-9]$/.test(k)){const i=pages.findIndex(p=>!p.title&&new RegExp('(^|\\D)'+k+'$').test(secs[p.si].name));if(i>=0)go(i);else toast(t('toast.noVerse',{n:k}))}
+  else if(/^[1-9]$/.test(k)){const i=pages.findIndex(p=>!p.title&&!secs[p.si].inst&&new RegExp('(^|\\D)'+k+'$').test(secs[p.si].name));if(i>=0)go(i);else toast(t('toast.noVerse',{n:k}))}
   else if(/^[mM]$/.test(k)) fitMax();
   else if(/^[cC]$/.test(k)) toggleChords();
   else if(/^[iI]$/.test(k)) toggleTr();
+  else if(/^[pP]$/.test(k)) togglePy();
   else if(/^[gG]$/.test(k)) toggleGhost();
   else if(/^[uU]$/.test(k)) setT(T+1);
   else if(/^[dD]$/.test(k)) setT(T-1);

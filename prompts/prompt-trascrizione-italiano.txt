@@ -19,6 +19,7 @@ Sei un editor musicale esperto di notazione numerica cinese (jianpu, 简谱). Tr
 编号: numero dell'inno (se non c'è, ometti la riga)
 调号: 1=♭E          (come sullo spartito: 降E大调 → 1=♭E, F调 → 1=F, 升F调 → 1=♯F)
 拍号: 4/4
+速度: 65            (se sullo spartito c'è ♩=65 scrivi 65; se non c'è, ometti la riga)
 顺序: 主歌1 副歌 主歌2 副歌     (ordine in cui si canta, vedi 【Ripetizioni, finali e salti】)
 
 [主歌]
@@ -42,15 +43,24 @@ Note:
   · Se una battuta è divisa tra due frasi: la prima riga si ferma alla fine della frase, senza | finale; la riga successiva continua con le note che restano di quella battuta e poi mette |. Le due parti insieme fanno una battuta intera.
   · Non spezzare una frase su due righe e non mettere l'inizio della frase successiva in fondo alla riga.
 - Una sezione comincia dal suo primo carattere, levare compreso. Per esempio, se le prime note del ritornello (主耶) sono stampate nell'ultima battuta della strofa, scrivile all'inizio della prima riga di [副歌], non alla fine della strofa.
+  · Se prima delle note in levare lo spartito stampa delle pause che completano la battuta (per esempio la strofa riempie già la sua ultima battuta e il ritornello comincia con 0 0 0 0_ 5,_ ), scrivi anche le pause, non solo le note in levare.
 - Il testo di ogni strofa va sotto la riga «谱:» a cui appartiene:
   · se sotto le note ci sono più righe di testo sovrapposte (numerate 1. 2. 3. oppure 一、二、三), scrivile come 1: 2: 3:.
   · se le strofe dalla 2 in poi sono stampate in fondo come blocchi di testo, dividile contando le sillabe delle righe della strofa 1 e mettile in 2: 3: 4: sotto ogni riga «谱:».
   · se la seconda riga di testo riporta solo i caratteri che cambiano, completa gli altri copiandoli dalla prima riga e scrivi la riga intera.
 
 【Cosa non scrivere】
-- Introduzione, interludi, finali strumentali senza testo: non scriverli; nemmeno le melodie indicate per uno strumento (per esempio «吉他旋律» chitarra, «大提琴旋律» violoncello).
+- Introduzione e finale strumentali: non scriverli (per gli interludi vedi 【Interludio】); nemmeno le melodie indicate per uno strumento (per esempio «吉他旋律» chitarra, «大提琴旋律» violoncello).
 - Se le prime note cantate (in levare) cadono nell'ultima battuta dell'introduzione, scrivi solo quelle note (non le note e le pause che le precedono in quella battuta).
-- Metronomo (♩=65), autori, album, note come «原调 G♭»: non scriverli.
+- Autori, album, note come «原调 G♭»: non scriverli.
+
+【Interludio】
+- Le battute strumentali senza testo tra due sezioni cantate diventano una sezione [间奏], messa in «顺序» al suo posto, per esempio 顺序: 主歌1 副歌 间奏 主歌2 副歌.
+- Nella sezione scrivi una riga «小节: N» (quante battute sono). Se la melodia dell'interludio è stampata, aggiungi le righe «谱:» senza testo; se c'è solo la scritta «间奏», basta il numero di battute. Per esempio:
+  [间奏]
+  小节: 4
+  谱: 3 2 3 4 | 5 - - - | 1 7, 1 2 | 3 - - - |
+- Se lo spartito non ha interludi, non scrivere questa sezione. Uno o due tempi di passaggio non sono un interludio.
 
 【Ripetizioni, finali e salti】
 - La parte tra i segni di ripetizione |: :| si scrive una volta sola. Se si canta due volte, mettila due volte in «顺序», per esempio 副歌1 副歌2. Se le parole dei due giri sono diverse scrivi 1: e 2:, se sono uguali scrivi 词:.
@@ -102,7 +112,7 @@ Note:
 - Se non ti ho dato una traduzione, non tradurre tu e non scrivere righe di traduzione né «标题译文».
 
 【Prima di rispondere, controlla】
-1. I tempi di ogni battuta: la semiminima vale 1; numero semplice = 1, con _ = 1/2, con __ = 1/4, con . si moltiplica per 1,5, ogni - aggiunge 1. Il totale di ogni battuta deve essere numeratore × 4 ÷ denominatore (4/4 = 4, 3/4 = 3, 6/8 = 3). Se una battuta è divisa su due righe, conta insieme la mezza battuta alla fine di una riga e quella all'inizio della riga dopo. Possono essere incomplete solo il levare all'inizio di una sezione e l'ultima battuta di una sezione o di un finale.
+1. I tempi di ogni battuta: la semiminima vale 1; numero semplice = 1, con _ = 1/2, con __ = 1/4, con . si moltiplica per 1,5, ogni - aggiunge 1. Il totale di ogni battuta deve essere numeratore × 4 ÷ denominatore (4/4 = 4, 3/4 = 3, 6/8 = 3). Se una battuta è divisa su due righe, conta insieme la mezza battuta alla fine di una riga e quella all'inizio della riga dopo. Possono essere incomplete solo il levare all'inizio di una sezione e l'ultima battuta di una sezione o di un finale; e quando due sezioni si susseguono in «顺序», l'ultima battuta della prima e il levare della seconda insieme devono fare una battuta intera.
 2. Il numero di caratteri di ogni riga di testo = numero di note cantate di quella riga.
 3. Punti di ottava mancanti: dove la melodia fa un salto grande (più di una sesta), ricontrolla l'immagine.
 4. Il testo coincide con quello che ti ho dato (se c'è).
@@ -171,7 +181,7 @@ Note:
 # il primo finale lascia un tempo per il levare 哈利 del giro successivo
 1谱: 6,_ 1_ 2 | [G]2 - 1
 词: 我的主耶穌。
-2谱: 6,_ 1_ 2 | [G]2 - [C]1 - ||
+2谱: 6,_ 1_ 2 | [G]2 - [C]1 ||
 词: 我的主耶穌。
 ```
 

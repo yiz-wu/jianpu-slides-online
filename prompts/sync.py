@@ -11,6 +11,11 @@ for sid, fn in [('prompt-zh', '打谱提示词-中文.txt'), ('prompt-it', 'prom
     pat = re.compile(r'(<script type="text/plain" id="%s">)(.*?)(</script>)' % sid, re.S)
     assert len(pat.findall(s)) == 1, sid
     s = pat.sub(lambda m: m.group(1) + body + m.group(3), s)
+# 拼音表（tools/pinyin.txt）
+pat = re.compile(r'(<script type="text/plain" id="py-data">)(.*?)(</script>)', re.S)
+assert len(pat.findall(s)) == 1
+py = (root / 'tools' / 'pinyin.txt').read_text(encoding='utf-8').strip()
+s = pat.sub(lambda m: m.group(1) + '\n' + py + '\n' + m.group(3), s)
 p.write_text(s, encoding='utf-8')
 print('synced')
 

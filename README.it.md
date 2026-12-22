@@ -16,9 +16,11 @@ Funziona su computer, Android e iPhone, senza installare nulla e senza registrar
 
 - **Trascrizione con l’AI**: si manda all’AI la foto dello spartito, l’AI lo trasforma in testo e la pagina lo mostra.
 - **Correzione con l’originale accanto**: l’AI sbaglia ogni tanto. La pagina segna in rosso i punti sospetti e basta toccare una nota per correggerla.
-- **Proiezione**: le pagine si impaginano da sole, con le righe allineate a sinistra e a destra; si va avanti con il telecomando, la tastiera o toccando lo schermo. L’inizio della pagina successiva appare in trasparenza, così si continua a cantare senza interruzioni.
+- **Proiezione**: le pagine si impaginano da sole, con le righe allineate a sinistra e a destra; si va avanti con il telecomando, la tastiera o toccando lo schermo. In fondo appare in trasparenza la prima riga della pagina successiva, con il nome della sezione, così si continua a cantare senza interruzioni.
 - **Cambio di tonalità**: tutto il canto sale o scende e gli accordi seguono.
 - **Due lingue**: si può mostrare la traduzione italiana, e anche l’interfaccia è in cinese o in italiano: si cambia con il pulsante “Italiano / 中文” nella barra in basso.
+- **Pinyin**: si può mostrare sopra il testo cinese, messo in automatico, così anche chi non legge i caratteri può cantare.
+- **Interludi**: anche le parti senza testo entrano nella scaletta del canto: “♪ 间奏 8 battute”, con la melodia se c’è.
 - **Ordine libero**: strofa e ritornello si scrivono una volta sola e si cantano nell’ordine che si vuole, per esempio “due volte la strofa, due volte il ritornello e alla fine ancora l’ultima frase del ritornello”.
 - **Canti**: i canti preparati restano salvati nella pagina; la volta dopo si scelgono dall’elenco.
 - **Scalette per il culto**: si mettono in ordine i canti del culto; durante la proiezione, finito un canto, la pagina successiva è già il canto dopo.
@@ -67,7 +69,9 @@ Collegare il computer al proiettore e premere **F** o toccare **“Schermo inter
 | Nascondere la riga in alto o in basso | “Dimensioni → Alto / Basso → Nascondi” |
 | Rallentare, accelerare o togliere l’animazione al cambio pagina | “Impostazioni → Pagine e visualizzazione”: cursore “Durata dell’animazione”, oppure togliere la spunta a “Cambio pagina animato” |
 | Cambiare tonalità | “Impostazioni → Accordi e tonalità”, oppure `U` (su di un semitono) / `D` (giù) / `O` (tonalità originale) |
-| Mostrare o nascondere accordi e traduzione | `C` / `I`, oppure in “Impostazioni” |
+| Mostrare o nascondere accordi, traduzione, pinyin | `C` / `I` / `P`, oppure in “Impostazioni” |
+| Grandezza e distanza dell’anteprima | “Dimensioni → Anteprima”; `G` la accende o la spegne |
+| Correggere un pinyin sbagliato | Con il pinyin acceso, in “Spartito” toccare la nota e cambiare il pinyin accanto alla sillaba |
 | Schermo nero per un momento | `B` |
 | Vedere tutti i tasti | Il `?` in basso a destra |
 
@@ -165,7 +169,7 @@ In “Spartito”, in cima al testo, c’è la riga “顺序:” (ordine). Lì 
 顺序: 主歌1 主歌2 副歌 副歌 副歌:末
 ```
 
-`主歌` è la strofa, `副歌` il ritornello; `副歌:末` vuol dire solo l’ultima frase del ritornello. In “Spartito”, **“Come si scrive il file del canto”** spiega tutte le possibilità.
+`主歌` è la strofa, `副歌` il ritornello; `副歌:末` vuol dire solo l’ultima frase del ritornello. In “Spartito”, **“Come si scrive il file del canto”** spiega tutte le possibilità. Per un interludio scrivere `间奏` in quel punto, oppure `间奏(8)` per 8 battute.
 
 **Com’è fatto il file di un canto?**
 Una riga “谱:” contiene la melodia di una frase, la riga “词:” sotto ne contiene il testo e “译:” la traduzione:
@@ -189,6 +193,7 @@ Una riga “谱:” contiene la melodia di una frase, la riga “词:” sotto n
 | `docs/img/` | Le immagini di questo README |
 | `离线打开-…` | Doppio clic per aprire `docs/player.html` offline: `.cmd` per Windows, `.command` per Mac |
 | `prompts/` | Prompt di trascrizione per l’AI (cinese, italiano), ciascuno con tre esempi completi |
+| `tools/pinyin.txt` | Tabella del pinyin: lettura di base di ogni carattere e parole che ne cambiano la lettura |
 | `prompts/sync.py` | Riscrive i prompt dentro `docs/player.html` e rigenera `docs/index.html`; va eseguito dopo ogni modifica a prompt, proiettore o canto di esempio |
 | `tools/build.py` | Impacchetta un canto `.txt` in un HTML autonomo: `python tools/build.py songs/*.txt --bg sfondo.jpg` |
 | `tests/` | `score.js` confronta una trascrizione dell’AI con quella corretta; `check-example.js` verifica tempi e sillabe degli esempi nei prompt |
