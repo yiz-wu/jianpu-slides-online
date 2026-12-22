@@ -16,7 +16,7 @@ Funziona su computer, Android e iPhone, senza installare nulla e senza registrar
 - **Correzione con l’originale accanto**: l’AI sbaglia ogni tanto. La pagina segna in rosso i punti sospetti e basta toccare una nota per correggerla.
 - **Proiezione**: le pagine si impaginano da sole, con le righe allineate a sinistra e a destra; si va avanti con il telecomando, la tastiera o toccando lo schermo. L’inizio della pagina successiva appare in trasparenza, così si continua a cantare senza interruzioni.
 - **Cambio di tonalità**: tutto il canto sale o scende e gli accordi seguono.
-- **Due lingue**: si può mostrare la traduzione italiana, e anche l’interfaccia è in cinese o in italiano.
+- **Due lingue**: si può mostrare la traduzione italiana, e anche l’interfaccia è in cinese o in italiano: si cambia con il pulsante “Italiano / 中文” nella barra in basso.
 - **Ordine libero**: strofa e ritornello si scrivono una volta sola e si cantano nell’ordine che si vuole, per esempio “due volte la strofa, due volte il ritornello e alla fine ancora l’ultima frase del ritornello”.
 - **I miei canti**: i canti preparati restano salvati nella pagina; la volta dopo si scelgono dall’elenco.
 - **Scalette per il culto**: si mettono in ordine i canti del culto; durante la proiezione, finito un canto, la pagina successiva è già il canto dopo.

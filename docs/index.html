@@ -128,6 +128,10 @@ body.barshow #bar{opacity:1;pointer-events:auto}
 body:not(.haschords) #bar .cgrp,body:not(.chords) #bar .cgrp{display:none}
 body:not(.hastr) #bar .tgrp,body:not(.showtr) #bar .tgrp{display:none}
 body.nofs [data-act=full]{display:none}
+/* 一排放不下时（手机横屏、小窗口）：文字换成图标；收起简谱 / 歌词 / 译文 / 和弦的大小按钮，设置里都有 */
+body.baricons:not(.narrow) #bar>button:not([data-act=lang]) .ico{display:inline}
+body.baricons:not(.narrow) #bar>button:not([data-act=lang]) .txt{display:none}
+body.bartight:not(.narrow) #bar .grp:not(.zgrp){display:none}
 /* 手机竖屏：一排大按钮，只留最常用的 */
 body.narrow #bar{left:6px;right:6px;bottom:calc(6px + env(safe-area-inset-bottom));justify-content:space-between;gap:3px;padding:5px}
 body.narrow #bar .grp:not(.zgrp),body.narrow #bar .sep,body.narrow #bar [data-act=help]{display:none}
@@ -161,9 +165,6 @@ body.narrow .win{left:0!important;right:0;top:auto!important;bottom:0;width:100%
 body.narrow #editor,body.narrow #guide{top:0!important;height:100%!important;max-height:none;border-radius:0}
 body.narrow .wh{cursor:default}
 body.narrow .win input[type=range]{height:28px}
-.lang{display:inline-flex;border:1px solid rgba(255,255,255,.2);border-radius:6px;overflow:hidden;flex:none}
-.win .lang button{border:0;border-radius:0;padding:3px 8px;background:transparent}
-.win .lang button.on{background:#ffd66b;color:#111}
 .win button.primary{background:rgba(255,214,107,.22);border-color:rgba(255,214,107,.6);color:#ffe7a6}
 details.sec{border-bottom:1px solid rgba(255,255,255,.08)}
 details.sec>summary{cursor:pointer;list-style:none;padding:9px 0;font-weight:600;color:#ddd;display:flex;align-items:center;gap:8px;user-select:none}
@@ -200,6 +201,7 @@ details.sec[open]>summary::before{transform:rotate(90deg)}
 #songs .playing{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:6px 0;padding:7px 10px;border-radius:8px;background:rgba(120,200,140,.12);border:1px solid rgba(120,200,140,.35);font-size:12.5px}
 #songs .lbl{margin-top:12px;color:#bbb}
 #shareUrl{height:110px;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.4 ui-monospace,Consolas,monospace;word-break:break-all}
+.empty .langbtn{display:block;margin:1.2em auto 0;background:none;color:inherit;opacity:.75}
 .about{font-size:12px;margin:10px 0 0;color:#9a9a9a}.about a{color:#8ab4f8;text-decoration:none}.about a:hover{text-decoration:underline}
 .win input[type=range]{width:100%;margin-top:4px}
 .win select{width:100%;margin-top:4px;padding:5px;background:rgba(0,0,0,.35);color:#eee;border:1px solid rgba(255,255,255,.2);border-radius:6px;font:13px var(--cjk)}
@@ -319,13 +321,13 @@ body.dragging #drop{display:flex}
   <button data-act="settings" data-i18n-title="bar.settings"><span class="ico">⚙</span><span class="txt" data-i18n="bar.settings"></span></button>
   <button data-act="editor" data-i18n-title="bar.editor"><span class="ico">✎</span><span class="txt" data-i18n="bar.editor"></span></button>
   <button data-act="full" data-i18n-title="bar.full"><span class="ico">⛶</span><span class="txt" data-i18n="bar.full"></span></button>
+  <button data-act="lang" data-i18n-title="bar.lang"><span class="ico" data-i18n="bar.langShort"></span><span class="txt" data-i18n="bar.langTo"></span></button>
   <button data-act="help">?</button>
 </nav>
 
 <section id="settings" class="win">
   <div class="wh">
     <b data-i18n="set.title"></b>
-    <span class="lang"><button data-lang="zh">中文</button><button data-lang="it">Italiano</button></span>
     <button data-act="collapse" data-i18n-title="win.collapse">–</button><button data-act="close" data-i18n-title="win.close">✕</button>
   </div>
   <div class="wb">
@@ -953,6 +955,7 @@ zh:{
   'drop':'松开即可打开（歌曲 .txt 或背景图片）',
   'bar.prev':'上一页 (←)','bar.next':'下一页 (→)','bar.zoom':'整体','bar.fit':'放到最大 (M)','bar.note':'简谱','bar.lyr':'歌词',
   'bar.tr':'译文','bar.chord':'和弦','bar.settings':'设置','bar.editor':'改谱','bar.full':'全屏',
+  'bar.lang':'Passa all’italiano (L)','bar.langTo':'Italiano','bar.langShort':'IT',   // 按钮写的是要切换到的语言
   'set.title':'显示设置','win.collapse':'收起 / 展开','win.close':'关闭',
   'sec.share':'保存与分享','btn.export':'下载 HTML（可直接分享）','btn.resetLocal':'回到文件自带的设置',
   'hint.share':'“分享链接”把这首歌放进一个网址，发给别人点开就能看，手机也可以。“下载 HTML”会生成一个文件，歌曲、背景图、颜色、大小、调号都在里面，适合在电脑上离线投影。在这里做的显示调整只存在这台设备上。',
@@ -1162,6 +1165,7 @@ it:{
   'drop':'Rilascia per aprire (file .txt del canto o immagine di sfondo)',
   'bar.prev':'Pagina precedente (←)','bar.next':'Pagina successiva (→)','bar.zoom':'Tutto','bar.fit':'Ingrandisci al massimo (M)','bar.note':'Note','bar.lyr':'Testo',
   'bar.tr':'Traduz.','bar.chord':'Accordi','bar.settings':'Impostazioni','bar.editor':'Spartito','bar.full':'Schermo intero',
+  'bar.lang':'切换到中文 (L)','bar.langTo':'中文','bar.langShort':'中',
   'set.title':'Impostazioni','win.collapse':'Comprimi / espandi','win.close':'Chiudi',
   'sec.share':'Salva e condividi','btn.export':'Scarica HTML (da condividere)','btn.resetLocal':'Torna alle impostazioni del file',
   'hint.share':'«Link da condividere» mette il canto in un indirizzo web: chi lo apre lo vede subito, anche dal telefono. «Scarica HTML» crea un file con canto, sfondo, colori, dimensioni e tonalità, adatto per proiettare offline dal computer. Le regolazioni fatte qui restano solo su questo dispositivo.',
@@ -1392,9 +1396,15 @@ function applyI18n(){
   $$('[data-i18n]').forEach(e=>e.textContent=t(e.dataset.i18n));
   $$('[data-i18n-title]').forEach(e=>e.title=t(e.dataset.i18nTitle));
   $$('[data-i18n-html]').forEach(e=>e.innerHTML=t(e.dataset.i18nHtml));   // 只用于自己写的界面文字
-  $$('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.lang===LANG));
   $$('#sRows option').forEach(o=>o.textContent=o.value==='0'?t('opt.rows0'):t('opt.rowsN',{n:o.value}));
-  renderHelp();updatePrompt();
+  renderHelp();updatePrompt();fitBar();
+}
+// 工具栏比屏幕宽时（意大利语的按钮文字更长）：先换成图标，再收起大小按钮，最后两样一起
+function fitBar(){
+  const c=document.body.classList,dock=c.contains('dock')?$('#editor').offsetWidth:0;
+  for(const m of [[],['baricons'],['bartight'],['bartight','baricons']]){
+    c.remove('bartight','baricons');c.add(...m);if($('#bar').offsetWidth<=innerWidth-dock-28)break;
+  }
 }
 function setLang(l){
   LANG=l;UI.lang=l;saveUI();applyI18n();
@@ -1459,7 +1469,7 @@ function fitStage(){
   const st=$('#stage').style;
   st.width=w+'px';st.height=h+'px';st.left=ax+(aw-w)/2+'px';st.top=ay+(ah-h)/2+'px';
   U=Math.min(w,h)/100;UW=w/100;                                  // 竖屏时按宽度算，字不会大到一行只放一个小节
-  document.body.classList.toggle('narrow',innerWidth<720);
+  document.body.classList.toggle('narrow',innerWidth<720);fitBar();
 }
 function applyVars(){
   const r=document.documentElement.style,z=S.zoom,px=v=>v.toFixed(2)+'px';
@@ -1473,7 +1483,7 @@ function applyS(){
   applyVars();
   const b=document.body.classList;
   b.toggle('chords',!!S.chords);b.toggle('nopunct',!S.punct);b.toggle('shadow',!!S.shadow);b.toggle('nav',!!S.nav);
-  b.toggle('showtr',!!S.showTr);b.toggle('tr-under',S.trPos==='under');
+  b.toggle('showtr',!!S.showTr);b.toggle('tr-under',S.trPos==='under');fitBar();
   $('#bgimg').style.backgroundImage=bgData?`url("${bgData}")`:'none';
   $('#shade').style.opacity=bgData?S.shade:1;
   $('#bgthumb').style.backgroundImage=bgData?`url("${bgData}")`:'none';
@@ -2376,7 +2386,7 @@ function updateSongUI(){
   $('#keyNow').textContent=keyText();
   $('#keyOrig').textContent=T?keyDesc():t('key.isOrig');
   const hc=hasChords(),ht=hasTr(),b=document.body.classList;
-  b.toggle('haschords',hc);b.toggle('hastr',ht);
+  b.toggle('haschords',hc);b.toggle('hastr',ht);fitBar();
   $('#noChords').textContent=hc?'':t('hint.noChords');
   $('#noTr').textContent=ht?'':t('hint.noTr');
 }
@@ -2384,6 +2394,7 @@ function showEmpty(){
   $('#lines').innerHTML='';$('#lines').classList.remove('just');$('#lines').style.marginLeft=$('#lines').style.paddingTop='';$('#trbox').innerHTML='';
   const e=el('div','empty');e.append(el('p',null,t('empty')));
   const b=el('button',null,t('btn.transcribe'));b.dataset.act='guide';e.append(b);
+  const lb=el('button','langbtn',t('bar.langTo'));lb.dataset.act='lang';e.append(lb);
   const ab=el('p','about'),a=el('a',null,t('about.link'));a.href='https://github.com/yiz-wu/jianpu-slides-online';a.target='_blank';a.rel='noopener';ab.append(a);e.append(ab);
   $('#lines').append(e);
 }
@@ -2767,7 +2778,7 @@ function act(a,src){
     'note-':()=>size('note',-.5),'note+':()=>size('note',.5),'lyr-':()=>size('lyr',-.5),'lyr+':()=>size('lyr',.5),
     'chord-':()=>size('chord',-.25),'chord+':()=>size('chord',.25),'tr-':()=>size('trSize',-.25),'tr+':()=>size('trSize',.25),
     keyup:()=>setT(T+1),keydown:()=>setT(T-1),keyreset:()=>setT(0),
-    settings:()=>winToggle('settings'),editor:()=>winToggle('editor'),help:()=>$('#help').classList.add('open'),
+    settings:()=>winToggle('settings'),editor:()=>winToggle('editor'),help:()=>$('#help').classList.add('open'),lang:()=>setLang(LANG==='zh'?'it':'zh'),
     guide:()=>{updatePrompt();winToggle('guide',true)},copyprompt:()=>copyText(promptText(),$('#promptBox')),usepaste:usePaste,copywarn:copyWarnForAI,
     close:()=>winToggle(src.closest('.win').id,false),
     collapse:()=>{const w=src.closest('.win');w.classList.toggle('collapsed');keepInView(w)},
@@ -2784,7 +2795,6 @@ function act(a,src){
   })[a]?.();
 }
 document.addEventListener('click',e=>{
-  const l=e.target.closest('.lang button');if(l){setLang(l.dataset.lang);return}
   const b=e.target.closest('[data-act]');if(b){act(b.dataset.act,b);b.blur()}
 });
 
@@ -2934,7 +2944,7 @@ addEventListener('keydown',e=>{
   else if(/^[tT]$/.test(k)) themeNext();
   else if(/^[sS]$/.test(k)) winToggle('settings');
   else if(/^[eE]$/.test(k)) winToggle('editor');
-  else if(/^[lL]$/.test(k)) setLang(LANG==='zh'?'it':'zh');
+  else if(/^[lL]$/.test(k)) act('lang');
   else if(/^[hH?]$/.test(k)) $('#help').classList.add('open');
   else if(/^[rR]$/.test(k)) act('reset');
   else if(k==='Escape'){if(POP){closePop();return}$$('.win.open').forEach(w=>winToggle(w.id,false));document.body.classList.remove('blackout')}
