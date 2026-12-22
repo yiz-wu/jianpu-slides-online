@@ -20,7 +20,7 @@ Funziona su computer, Android e iPhone, senza installare nulla e senza registrar
 - **Cambio di tonalità**: tutto il canto sale o scende e gli accordi seguono.
 - **Due lingue**: si può mostrare la traduzione italiana, e anche l’interfaccia è in cinese o in italiano: si cambia con il pulsante “Italiano / 中文” nella barra in basso.
 - **Ordine libero**: strofa e ritornello si scrivono una volta sola e si cantano nell’ordine che si vuole, per esempio “due volte la strofa, due volte il ritornello e alla fine ancora l’ultima frase del ritornello”.
-- **I miei canti**: i canti preparati restano salvati nella pagina; la volta dopo si scelgono dall’elenco.
+- **Canti**: i canti preparati restano salvati nella pagina; la volta dopo si scelgono dall’elenco.
 - **Scalette per il culto**: si mettono in ordine i canti del culto; durante la proiezione, finito un canto, la pagina successiva è già il canto dopo.
 - **Link da condividere**: ogni canto o scaletta è un link da mandare con WhatsApp o WeChat; chi lo apre vede subito il canto, anche su iPhone.
 - **Uso offline**: scaricato sul computer, funziona anche senza rete, su Windows e su Mac.
@@ -51,7 +51,7 @@ Toccare **“Spartito”**. A sinistra c’è il testo del canto, a destra come 
 
 ![Correzione: il riquadro rosso segna la battuta sbagliata, toccando la nota si corregge](docs/img/editor-it.png)
 
-Le modifiche vengono salvate da sole in **«I miei canti»**: non serve salvare a parte.
+Le modifiche vengono salvate da sole in **«Canti»**: non serve salvare a parte.
 
 ### Passo 3: proiettare
 
@@ -73,15 +73,15 @@ La barra dei comandi compare muovendo il mouse verso il basso, o toccando il cen
 
 ## Salvare e condividere
 
-### I miei canti
+### Canti
 
-Toccare **“I miei canti”** nella barra dei comandi (♫ sul telefono). Qui finiscono da soli i canti trascritti con l’AI, i file .txt aperti e i canti ricevuti da altri, insieme alla tonalità scelta.
+Toccare **“Canti”** nella barra dei comandi (♫ sul telefono). Qui finiscono da soli i canti trascritti con l’AI, i file .txt aperti e i canti ricevuti da altri, insieme alla tonalità scelta.
 
 - Toccando un canto lo si apre; si può cercare per titolo, numero o testo.
 - Alla riapertura, la pagina mostra l’ultimo canto aperto. Per rivedere il canto di esempio, toccare **“Apri il canto di esempio”**.
 - Se si incolla di nuovo lo stesso canto corretto dall’AI (stesso titolo), viene aggiornato quello e non se ne crea un altro; si può sempre annullare.
 
-![I miei canti](docs/img/songs-it.png)
+![Canti](docs/img/songs-it.png)
 
 I canti restano **solo nel browser di questo dispositivo**: quelli preparati sul telefono non si vedono sul computer. Quindi:
 
@@ -90,7 +90,7 @@ I canti restano **solo nel browser di questo dispositivo**: quelli preparati sul
 
 ### Scalette per il culto
 
-Nella finestra “I miei canti”, in alto, passare a **“Scalette”** e toccare **“＋ Nuova scaletta”**. La scaletta prende il nome dalla domenica successiva, per esempio “Culto di domenica 27/12”, e si può rinominare.
+Nella finestra “Canti”, in alto, passare a **“Scalette”** e toccare **“＋ Nuova scaletta”**. La scaletta prende il nome dalla domenica successiva, per esempio “Culto di domenica 27/12”, e si può rinominare.
 
 1. Toccando un canto nell’elenco sotto, lo si aggiunge in fondo alla scaletta; con **↑ ↓** si cambia l’ordine, con **✕** lo si toglie (il canto non viene eliminato). Lo stesso canto si può aggiungere due volte.
 2. Toccare **“▶ Proietta”**. All’ultima pagina di un canto, in alto a destra compare “Prossimo: …”; andando avanti si passa alla prima pagina del canto dopo. Tornando indietro si ritorna al canto precedente.
@@ -103,7 +103,7 @@ Con **“↗ Condividi scaletta”** si manda tutta la scaletta a chi suona o a 
 
 ### Link da condividere
 
-In “I miei canti” toccare **↗** accanto a un canto, oppure **“Link da condividere”** in Spartito o nelle Impostazioni. Si ottiene un link come questo:
+In “Canti” toccare **↗** accanto a un canto, oppure **“Link da condividere”** in Spartito o nelle Impostazioni. Si ottiene un link come questo:
 
 ```
 https://yiz-wu.github.io/jianpu-slides-online/#s=zdZLRatswFIbv9RT_nW1IOyTVYjX0Ys9Ril4kF8n...
@@ -117,7 +117,7 @@ Chi lo apre vede subito il canto, nella stessa tonalità, e il canto viene salva
 
 ## Telefono e iPhone
 
-Basta aprire l’indirizzo qui sopra nel browser (Safari su iPhone): trascrizione, correzione, proiezione, I miei canti e link funzionano tutti. Con il telefono in verticale, sopra si vede la proiezione e sotto la zona di correzione.
+Basta aprire l’indirizzo qui sopra nel browser (Safari su iPhone): trascrizione, correzione, proiezione, Canti e link funzionano tutti. Con il telefono in verticale, sopra si vede la proiezione e sotto la zona di correzione.
 
 <img src="docs/img/phone-it.png" alt="Correzione sul telefono" width="300">
 
@@ -137,7 +137,7 @@ Da sapere:
 
 - Si apre con Chrome o Edge. Su Mac, se mancano entrambi, si apre come pagina normale nel browser predefinito.
 - La cartella si può rinominare e spostare, ma il file di avvio deve restare al suo interno.
-- “I miei canti” della finestra offline e quelli del sito sono separati. Per portare i canti da una parte all’altra, toccare **“Backup di tutti”** sul sito e poi **“Importa backup…”** nella finestra offline.
+- “Canti” della finestra offline e quelli del sito sono separati. Per portare i canti da una parte all’altra, toccare **“Backup di tutti”** sul sito e poi **“Importa backup…”** nella finestra offline.
 - Per proiettare offline un solo canto, in “Spartito” toccare **“Scarica HTML”**: il file si apre con un doppio clic. Su iPhone non si apre: lì conviene usare il link.
 
 ## Domande frequenti
