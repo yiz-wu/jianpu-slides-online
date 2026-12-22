@@ -127,6 +127,8 @@ https://yiz-wu.github.io/jianpu-slides-online/#s=zdZLRatswFIbv9RT_nW1IOyTVYjX0Ys
 
 在 Windows 电脑上更方便的办法：在 GitHub 页面点 **Code → Download ZIP**，解压后双击 [`离线打开-Apri-offline.cmd`](离线打开-Apri-offline.cmd)。它会用 Chrome（没有就用 Edge）打开一个没有标签栏和地址栏的干净窗口，不用联网；整个文件夹可以随意改名、搬动或拷到别的电脑。第一次打开时 Windows 可能会提示文件来自网络，确认后就能运行。
 
+苹果电脑也一样：下载 ZIP 解压后，双击 [`离线打开-Apri-offline-Mac.command`](离线打开-Apri-offline-Mac.command)。装了 Chrome 或 Edge 就会打开干净的窗口，都没有就用默认浏览器打开。第一次双击时 macOS 会拦住从网上下载的文件，去 **系统设置 → 隐私与安全性**，在页面下方点 **“仍要打开”**，以后就能直接双击。
+
 **用哪个 AI 比较好？**
 能上传图片的 AI 都可以试，比如 ChatGPT、Claude、Gemini。越新、越强的模型认得越准。不管用哪个，都建议在 “改谱” 里对照原谱检查一遍。
 
@@ -158,6 +160,7 @@ https://yiz-wu.github.io/jianpu-slides-online/#s=zdZLRatswFIbv9RT_nW1IOyTVYjX0Ys
 | `docs/` | GitHub Pages 网站，在仓库 Settings → Pages 里选 `main` 分支的 `/docs` 文件夹 |
 | `docs/player.html` | 播放器本身，所有功能都在这一个文件里，不带歌 |
 | `离线打开-Apri-offline.cmd` | Windows 上双击，离线打开 `docs/player.html` |
+| `离线打开-Apri-offline-Mac.command` | 苹果电脑上双击，离线打开 `docs/player.html` |
 | `docs/index.html` | 网站首页：播放器加上示范歌，由 `docs/demo-song.txt` 生成，不要手改 |
 | `docs/img/` | README 里的截图 |
 | `prompts/` | 给 AI 的打谱提示词（中文、意大利语），各有三个完整例子 |
