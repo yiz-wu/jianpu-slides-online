@@ -1068,7 +1068,7 @@ zh:{
   'sec.bg':'背景图片','btn.pickBg':'选择图片…','btn.clearBg':'移除','hint.bg':'也可以直接把图片拖进窗口。',
   'lbl.shade':'图片遮罩（用背景色压暗图片）','lbl.shadow':'文字加阴影（背景图复杂时更清楚）',
   'sec.display':'翻页与显示','lbl.just':'每行两端对齐','lbl.join':'短句放得下时并排在同一行','lbl.ghostOn':'下一页预告','lbl.ghostAlpha':'预告亮度',
-  'hint.ghost':'打开后，每一页末尾都会淡淡显示下一页的开头（分页时会预留位置）。快捷键 G。',
+  'hint.ghost':'打开后，每一页末尾都会淡淡显示下一页的开头：行尾有空位就接一个小节，没有空位就另起一行，放下一页的整个第一行。快捷键 G。',
   'lbl.punct':'显示标点','sec.jump':'跳到','jump.title':'标题',
   'ed.title':'改谱','btn.transcribe':'我要打谱','hint.transcribe':'用 AI 把简谱图片变成歌曲文件',
   'btn.copyWarn':'把检查结果复制给 AI','btn.downloadTxt':'下载歌曲文本 .txt','btn.openTxt':'打开歌曲文件…','btn.revert':'恢复原始版本',
@@ -1283,7 +1283,7 @@ it:{
   'sec.bg':'Immagine di sfondo','btn.pickBg':'Scegli immagine…','btn.clearBg':'Rimuovi','hint.bg':'Puoi anche trascinare un’immagine nella finestra.',
   'lbl.shade':'Velatura sull’immagine','lbl.shadow':'Ombra sul testo (più leggibile su sfondi movimentati)',
   'sec.display':'Pagine e visualizzazione','lbl.just':'Righe allineate a sinistra e a destra','lbl.join':'Frasi brevi sulla stessa riga quando c’è spazio','lbl.ghostOn':'Anteprima della pagina successiva','lbl.ghostAlpha':'Luminosità dell’anteprima',
-  'hint.ghost':'Se attiva, alla fine di ogni pagina compare in trasparenza l’inizio della pagina seguente (lo spazio viene riservato). Tasto G.',
+  'hint.ghost':'Se attiva, alla fine di ogni pagina compare in trasparenza l’inizio della pagina seguente: una battuta se c’è posto a fine riga, altrimenti tutta la prima riga su una riga a parte. Tasto G.',
   'lbl.punct':'Mostra la punteggiatura','sec.jump':'Vai a','jump.title':'Titolo',
   'ed.title':'Spartito','btn.transcribe':'Trascrivi uno spartito','hint.transcribe':'Con l’AI, da foto a file del canto',
   'btn.copyWarn':'Copia i controlli per l’AI','btn.downloadTxt':'Scarica il testo .txt','btn.openTxt':'Apri file del canto…','btn.revert':'Ripristina l’originale',
@@ -2338,12 +2338,17 @@ function startAfter(si,pi,to){
   if(si+1<secs.length) return {si:si+1,pi:0,from:0};
   return null;
 }
-// 预告取下一页的第一小节；那一小节几乎没有字（比如弱起）就多带一个小节（太宽时只带一个）
+// 预告接在行尾时取下一页的第一小节；那一小节几乎没有字（比如弱起）就多带一个小节（太宽时只带一个）
 function ghostAt(st){
   if(!st||!S.ghostOn) return null;
   const ms=secs[st.si].phrases[st.pi].measures,ws=widths[st.si][st.pi];let to=st.from+1;
   if(ms[st.from].cells.filter(c=>c.lyr).length<2&&to<ms.length&&ws[st.from]+ws[to]<=W-1) to++;
   return {si:st.si,pi:st.pi,from:st.from,to};
+}
+// 预告另起一行时，放下一页的整个第一行（it：下一页的第一句；一句要折行时只取折行后的第一排）
+function ghostRow(si,it){
+  const br=breaksFor(widths[si][it.pi].slice(it.from,it.to));
+  return {si,pi:it.pi,from:it.from,to:br.length?it.from+br[0]:it.to};
 }
 function paginate(){
   const cs=getComputedStyle(content);
@@ -2391,9 +2396,10 @@ function paginate(){
       p.items.forEach((it,k)=>{base+=(k?gapPx:0)+phraseInfo(measList(p.si,it.pi,it.from,it.to,it===last?g:null),L).h});
       const gl=measList(p.si,last.pi,last.from,last.to,g),side=ghostSide(gl,L);
       if(!side){
+        g=ghostRow(nx.si,nx.items[0]);
         gs=Math.min(1,(H-base-gapPx*.7)/rowH);
         if(gs<GFLOOR) g=null;
-        else gs=Math.min(gs,(W-1)/ghostW(gl));   // 预告比屏幕还宽时也缩小
+        else gs=Math.min(gs,(W-1)/ghostW(measList(p.si,last.pi,last.from,last.to,g)));   // 预告比屏幕还宽时也缩小
       }else if(base>H+1) g=null;
       else gs=side;
     }
