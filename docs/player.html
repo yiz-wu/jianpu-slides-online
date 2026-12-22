@@ -461,6 +461,7 @@ body.dragging #drop{display:flex}
       <label><span data-i18n="lbl.ghostAlpha"></span> <span class="v" id="vGhost"></span><input type="range" id="rGhost" min="0.1" max="0.7" step="0.05"></label>
       <div class="hint" data-i18n="hint.ghost"></div>
       <label class="chk"><input type="checkbox" id="cFlip"> <span data-i18n="lbl.flip"></span></label>
+      <label><span data-i18n="lbl.flipT"></span> <span class="v" id="vFlip"></span><input type="range" id="rFlip" min="0.4" max="2.5" step="0.1"></label>
       <label class="chk"><input type="checkbox" id="cJust"> <span data-i18n="lbl.just"></span></label>
       <label class="chk"><input type="checkbox" id="cJoin"> <span data-i18n="lbl.join"></span></label>
       <label class="chk"><input type="checkbox" id="cPunct"> <span data-i18n="lbl.punct"></span></label>
@@ -1003,7 +1004,7 @@ zh:{
   'col.fg':'简谱','col.ly':'歌词','col.tr':'译文','col.ch':'和弦','col.bg':'背景',
   'sec.bg':'背景图片','btn.pickBg':'选择图片…','btn.clearBg':'移除','hint.bg':'也可以直接把图片拖进窗口。',
   'lbl.shade':'图片遮罩（用背景色压暗图片）','lbl.shadow':'文字加阴影（背景图复杂时更清楚）',
-  'sec.display':'翻页与显示','lbl.just':'每行两端对齐','lbl.flip':'翻页动画（预告滑到新一页的开头）','lbl.join':'短句放得下时并排在同一行','lbl.ghostOn':'下一页预告','lbl.ghostAlpha':'预告亮度',
+  'sec.display':'翻页与显示','lbl.just':'每行两端对齐','lbl.flip':'翻页动画（预告滑到新一页的开头）','lbl.flipT':'动画时长','unit.sec':'{n} 秒','lbl.join':'短句放得下时并排在同一行','lbl.ghostOn':'下一页预告','lbl.ghostAlpha':'预告亮度',
   'hint.ghost':'打开后，每一页末尾都会淡淡显示下一页的开头：行尾有空位就接一个小节，没有空位就另起一行，放下一页的整个第一行。快捷键 G。',
   'lbl.punct':'显示标点','sec.jump':'跳到','jump.title':'标题',
   'ed.title':'改谱','btn.transcribe':'我要打谱','hint.transcribe':'用 AI 把简谱图片变成歌曲文件',
@@ -1219,7 +1220,7 @@ it:{
   'col.fg':'Note','col.ly':'Testo','col.tr':'Traduzione','col.ch':'Accordi','col.bg':'Sfondo',
   'sec.bg':'Immagine di sfondo','btn.pickBg':'Scegli immagine…','btn.clearBg':'Rimuovi','hint.bg':'Puoi anche trascinare un’immagine nella finestra.',
   'lbl.shade':'Velatura sull’immagine','lbl.shadow':'Ombra sul testo (più leggibile su sfondi movimentati)',
-  'sec.display':'Pagine e visualizzazione','lbl.just':'Righe allineate a sinistra e a destra','lbl.flip':'Cambio pagina animato (l’anteprima scorre al suo posto)','lbl.join':'Frasi brevi sulla stessa riga quando c’è spazio','lbl.ghostOn':'Anteprima della pagina successiva','lbl.ghostAlpha':'Luminosità dell’anteprima',
+  'sec.display':'Pagine e visualizzazione','lbl.just':'Righe allineate a sinistra e a destra','lbl.flip':'Cambio pagina animato (l’anteprima scorre al suo posto)','lbl.flipT':'Durata dell’animazione','unit.sec':'{n} s','lbl.join':'Frasi brevi sulla stessa riga quando c’è spazio','lbl.ghostOn':'Anteprima della pagina successiva','lbl.ghostAlpha':'Luminosità dell’anteprima',
   'hint.ghost':'Se attiva, alla fine di ogni pagina compare in trasparenza l’inizio della pagina seguente: una battuta se c’è posto a fine riga, altrimenti tutta la prima riga su una riga a parte. Tasto G.',
   'lbl.punct':'Mostra la punteggiatura','sec.jump':'Vai a','jump.title':'Titolo',
   'ed.title':'Spartito','btn.transcribe':'Trascrivi uno spartito','hint.transcribe':'Con l’AI, da foto a file del canto',
@@ -1460,7 +1461,7 @@ const THEMES={
 // 大小都以“画布短边的百分比”为单位；间距默认压到最小，一页能放更多看得清的内容
 const DEF={zoom:1,note:7,lyr:6,gap:1,cellPad:.06,pad:1,chord:3,trSize:3.4,
   chords:false,punct:true,maxRows:0,aspect:'screen',theme:'dark',...THEMES.dark,
-  showTr:true,trPos:'bottom',shade:.55,shadow:false,ghostOn:true,ghost:.3,flip:true,ax:'center',ay:'center',head:true,nav:true,hdr:1,ftr:1,joinLines:true,justify:true};
+  showTr:true,trPos:'bottom',shade:.55,shadow:false,ghostOn:true,ghost:.3,flip:true,flipT:1,ax:'center',ay:'center',head:true,nav:true,hdr:1,ftr:1,joinLines:true,justify:true};
 const SIZE_KEYS=['zoom','note','lyr','gap','cellPad','pad','chord','trSize','hdr','ftr'];
 // 设置来源（后者覆盖前者）：默认值 → 文件自带的设置 → 本机在这个文件上做过的调整
 const EMB_TEXT=$('#song-data').textContent.replace(/^\s*\n/,'').replace(/\n$/,'');
@@ -1534,7 +1535,8 @@ function syncControls(){
   const pct=v=>Math.round(v*100)+'%';
   rng('Gap',S.gap,S.gap.toFixed(2));rng('CellPad',S.cellPad,pct(S.cellPad));rng('Pad',S.pad,S.pad.toFixed(2));
   rng('Shade',S.shade,pct(S.shade));rng('Ghost',S.ghost,pct(S.ghost));
-  $('#rGhost').disabled=!S.ghostOn;
+  rng('Flip',S.flipT,t('unit.sec',{n:(+S.flipT).toFixed(1)}));
+  $('#rGhost').disabled=!S.ghostOn;$('#rFlip').disabled=S.flip===false;
   $('#sRows').value=String(S.maxRows);$('#sAspect').value=S.aspect;$('#sTheme').value=S.theme;$('#sTrPos').value=S.trPos;
   for(const [id,k] of [['kFg','fg'],['kLy','ly'],['kCh','ch'],['kTr','tr'],['kBg','bg']]) if($('#'+id)!==act)$('#'+id).value=S[k];
   $('#cChords').checked=!!S.chords;$('#cPunct').checked=!!S.punct;$('#cShadow').checked=!!S.shadow;
@@ -2395,20 +2397,21 @@ function flip(turn){
   turn();
   const to=pages[cur];if(!to||to===from)return;
   old.classList.add('flipold');['left','top','width','height'].forEach((k,i)=>old.style[k]=box[i]+'px');
-  const an=[],run=(e,kf,o)=>{an.push(e.animate(kf,Object.assign({fill:'backwards'},o)))},still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // 下面的时间都按“滑动 1 秒”写，再乘上设置里的动画时长
+  const an=[],tm=o=>Object.assign({},o,{duration:o.duration*S.flipT,delay:(o.delay||0)*S.flipT}),run=(e,kf,o)=>{an.push(e.animate(kf,Object.assign({fill:'backwards'},tm(o))))},still=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const slide=!still&&gh.length&&pages===list&&cur===at+1,moved=slide?$$('#lines .meas:not(.ghost)').slice(0,gh.length):[],end=flipParts(moved);
   const ok=slide&&end.length===start.length;
   if(ok){
     old.querySelectorAll('.meas.ghost,.prow>.gh').forEach(e=>e.style.visibility='hidden');
     end.forEach((b,i)=>{const a=start[i],r=b.e.getBoundingClientRect(),k=a.f/b.f;
-      run(b.e,[{transformOrigin:`${b.x-r.left}px ${b.y-r.top}px`,transform:`translate(${a.x-b.x}px,${a.y-b.y}px) scale(${k})`,opacity:S.ghost},{transformOrigin:`${b.x-r.left}px ${b.y-r.top}px`,transform:'none',opacity:1}],{duration:700,easing:'cubic-bezier(.45,.05,.2,1)'})});
+      run(b.e,[{transformOrigin:`${b.x-r.left}px ${b.y-r.top}px`,transform:`translate(${a.x-b.x}px,${a.y-b.y}px) scale(${k})`,opacity:S.ghost},{transformOrigin:`${b.x-r.left}px ${b.y-r.top}px`,transform:'none',opacity:1}],{duration:1000,easing:'cubic-bezier(.45,.05,.2,1)'})});
     // 弧线、三连音的方括号等音符到位后再出现
     const marks=[...moved.flatMap(m=>[...m.querySelectorAll('.arc')]),...$$('#lines .prow>.arc,#lines .prow>.t3')];
-    marks.forEach(e=>run(e,[{opacity:0,offset:0}],{duration:200,delay:560}));
-    $$('#lines .meas').filter(m=>!moved.includes(m)).concat($$('#trbox .trb')).forEach(e=>run(e,[{opacity:0,offset:0}],{duration:380,delay:320,easing:'ease-in-out'}));
-  }else run(content,[{opacity:0,offset:0}],{duration:260,delay:120,easing:'ease-in-out'});
+    marks.forEach(e=>run(e,[{opacity:0,offset:0}],{duration:280,delay:800}));
+    $$('#lines .meas').filter(m=>!moved.includes(m)).concat($$('#trbox .trb')).forEach(e=>run(e,[{opacity:0,offset:0}],{duration:540,delay:460,easing:'ease-in-out'}));
+  }else run(content,[{opacity:0,offset:0}],{duration:370,delay:170,easing:'ease-in-out'});
   content.after(old);   // 副本里也有 #lines，要等新一页的动画都安排好再放进来
-  an.push(old.animate([{opacity:1},{opacity:0}],{duration:ok?300:180,easing:'ease-in-out',fill:'forwards'}));
+  an.push(old.animate([{opacity:1},{opacity:0}],tm({duration:ok?430:260,easing:'ease-in-out',fill:'forwards'})));
   const me=FLIP={old,an};
   Promise.all(an.map(a=>a.finished)).then(()=>{if(FLIP===me)flipStop()},()=>{});
 }
@@ -3090,11 +3093,11 @@ $('#settings').addEventListener('pointerdown',e=>{if(e.target.matches('input[typ
 $$('details.sec').forEach(d=>{const k=d.dataset.sec;if(UI.secs[k]!=null)d.open=UI.secs[k];d.addEventListener('toggle',()=>{UI.secs[k]=d.open;saveUI()})});
 
 /* ======================= 设置控件 ======================= */
-const RANGES={Gap:'gap',CellPad:'cellPad',Pad:'pad',Shade:'shade',Ghost:'ghost'};
+const RANGES={Gap:'gap',CellPad:'cellPad',Pad:'pad',Shade:'shade',Ghost:'ghost',Flip:'flipT'};
 for(const [id,k] of Object.entries(RANGES)){
   $('#r'+id).addEventListener('input',e=>{
     const v=+e.target.value;
-    setS({[k]:v},null,k!=='shade'&&k!=='ghost');
+    setS({[k]:v},null,!['shade','ghost','flipT'].includes(k));
   });
 }
 for(const y of ['top','center','bottom'])for(const x of ['left','center','right']){
