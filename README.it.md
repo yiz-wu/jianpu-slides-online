@@ -89,7 +89,7 @@ Nella finestra “I miei canti”, in alto, passare a **“Scalette”** e tocca
 
 1. Toccando un canto nell’elenco sotto, lo si aggiunge in fondo alla scaletta; con **↑ ↓** si cambia l’ordine, con **✕** lo si toglie (il canto non viene eliminato). Lo stesso canto si può aggiungere due volte.
 2. Toccare **“▶ Proietta”**. All’ultima pagina di un canto, in alto a destra compare “Prossimo: …”; andando avanti si passa alla prima pagina del canto dopo. Tornando indietro si ritorna al canto precedente.
-3. Se durante la proiezione si ricarica la pagina, si riparte dallo stesso canto della scaletta. Toccando un canto della scaletta ci si salta direttamente; con **“Esci dalla scaletta”**, o aprendo un altro canto dall’elenco, si esce dalla scaletta.
+3. Se durante la proiezione si ricarica la pagina, si riparte dallo stesso canto della scaletta. Per saltare a un altro canto, passare con il mouse su **♫ 1/3** in alto a destra (sul telefono toccarlo): compare la scaletta in piccolo, e basta toccare il titolo; con **“Esci dalla scaletta”**, o aprendo un altro canto dall’elenco, si esce dalla scaletta.
 
 ![Scaletta: a destra l’ultima pagina del primo canto, in alto a destra il canto successivo](docs/img/setlist-it.png)
 
