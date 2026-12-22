@@ -56,6 +56,7 @@ body.shadow #content,body.shadow #hdr,body.shadow #ftr{filter:drop-shadow(0 0 ca
 #lines.just,#lines.just .phrase{align-items:flex-start}
 .meas.ghost{--jx:0px;align-self:center}
 #lines.just .meas:not(.ghost)+.meas.ghost{margin-left:var(--ggap)}
+#lines.just .meas.ghost:first-child{margin-left:var(--gx)}
 .phrase.nowrap{width:max-content;max-width:none}
 .prow{display:flex;align-items:flex-start;justify-content:center}
 .meas{display:flex;align-items:flex-start}
@@ -1983,28 +1984,30 @@ function measList(si,pi,from,to,ghost){
   if(ghost){const gp=secs[ghost.si].phrases[ghost.pi];for(let mi=ghost.from;mi<ghost.to;mi++)out.push({ms:gp.measures[mi],w:widths[ghost.si][ghost.pi][mi],ghost:true})}
   return out;
 }
-// gs：预告的位置不够时缩小显示（1 = 原大小）；L：两端对齐时每行的宽度（0 = 不对齐）；inl：最后一行给预告让出位置，连预告一起占 L 宽
-function renderPhrase(list,breaks,gs=1,L=0,inl=false){
-  const e=el('div','phrase');let row=el('div','prow'),real=[],w=0;
+// gs：预告的位置不够时缩小显示（1 = 原大小）；L：两端对齐时每行的宽度（0 = 不对齐）
+function renderPhrase(list,breaks,gs=1,L=0){
+  const e=el('div','phrase');let row=el('div','prow'),real=[],its=[];
   const shrink=n=>{const z=S.zoom*U*gs,st=n.style;
     st.setProperty('--note',S.note*z+'px');st.setProperty('--lyr',S.lyr*z+'px');st.setProperty('--chord',S.chord*z+'px')};
-  const done=to=>{if(L&&real.length)stretchRow(row,real,w,to);e.append(row);row=el('div','prow');real=[];w=0};
+  const done=()=>{const jx=L&&real.length?stretchBy(its,L):0;if(jx)stretchRow(row,real,jx);e.append(row);row=el('div','prow');real=[];its=[]};
   list.forEach((x,i)=>{
-    if(i>0&&breaks&&breaks.includes(i))done(L);
+    if(i>0&&breaks&&breaks.includes(i))done();
     const m=renderMeasure(x.ms);
-    if(x.ghost){m.classList.add('ghost');if(gs<1)shrink(m)}else{real.push(m);w+=x.w}
+    if(x.ghost){m.classList.add('ghost');if(gs<1)shrink(m)}else{real.push(m);its.push(x)}
     row.append(m);
   });
-  done(inl?L-ghostGap()-ghostW(list):L);return e;
+  done();return e;
 }
-// 把一行撑到 L 宽：多出来的宽度平均分给每个音的两边（小节线两边各分一半），行首和行尾不分
-function stretchRow(row,real,w,L){
-  if(L-w<.5)return;
-  const cells=real.flatMap(m=>[...m.querySelectorAll('.cell')]),bars=real.flatMap(m=>[...m.children].filter(x=>x.classList.contains('bar')));
-  if(!cells.length)return;
-  const first=cells[0],lm=real[real.length-1].lastElementChild,bar=lm.classList.contains('bar'),last=bar?lm:cells[cells.length-1];
-  const jx=(L-w)/Math.max(1,cells.length*2+bars.length-1-(bar?.5:1));
-  if(jx>S.note*S.zoom*U)return;   // 只有两三个音的短行：硬撑开会散得看不出是一句，保持原来的宽度，靠左对齐
+// 把一行撑到 L 宽，每个音两边各要加多少：多出来的宽度平均分（小节线两边各分一半），行首和行尾不分
+function stretchBy(its,L){
+  const w=sum(its.map(x=>x.w)),n=sum(its.map(x=>x.ms.cells.length)),bars=its.filter(x=>x.ms.end).length;
+  if(L-w<.5||!n)return 0;
+  const jx=(L-w)/Math.max(1,n*2+bars-1-(its[its.length-1].ms.end?.5:1));
+  return jx>S.note*S.zoom*U?0:jx;   // 只有两三个音的短行：硬撑开会散得看不出是一句，保持原来的宽度，靠左对齐
+}
+function stretchRow(row,real,jx){
+  const cells=real.flatMap(m=>[...m.querySelectorAll('.cell')]),lm=real[real.length-1].lastElementChild;
+  const first=cells[0],last=lm.classList.contains('bar')?lm:cells[cells.length-1];
   row.style.setProperty('--jx',jx+'px');first.style.setProperty('--jl','0px');last.style.setProperty('--jr','0px');
   const g=first.parentElement;   // 行首的圆滑线：第一个音左边没有加宽，弧线的起点跟着往左挪
   if(g.classList.contains('tg')){const n=g.querySelectorAll('.cell').length;g.lastElementChild.style.marginLeft=-jx*(1-.5/n)+'px'}
@@ -2074,14 +2077,16 @@ function rowsOf(list){
   return out;
 }
 const ghostW=list=>sum(list.filter(x=>x.ghost).map(x=>x.w));
-// 预告接在最后一行右边时的缩放（0 = 放不下，要另起一行）。两端对齐时从对齐线 L 往右延伸，右边不够宽可以缩到六成
+// 预告接在最后一行右边时的缩放（0 = 放不下，要另起一行）。
+// 两端对齐时：正文先按最长一行 L 整块居中，预告只用右边剩下的空位，不够宽可以缩到六成，绝不推动正文
 const GSIDE=.6,ghostGap=()=>JUST()?S.note*S.zoom*U*.3:0;
 function ghostSide(list,L=0){
-  const rows=rowsOf(list),s=(W-1-ghostGap()-(JUST()?Math.max(L,...rows):rows[rows.length-1]))/ghostW(list);
-  return s>=1?1:JUST()&&s>=GSIDE?s:0;
+  const real=list.filter(x=>!x.ghost),br=breaksFor(real.map(x=>x.w)),last=real.slice(br.length?br[br.length-1]:0),w=sum(last.map(x=>x.w)),gw=ghostW(list);
+  if(!JUST())return w+gw<=W-1?1:0;
+  L=Math.max(L,...rowsOf(list));
+  const s=(W-1-(W-L)/2-(stretchBy(last,L)?L:w)-ghostGap())/gw;
+  return s>=1?1:s>=GSIDE?s:0;
 }
-// 右边线外面放不下预告、另起一行又会多出一页时的退路：最后一行不撑满，连同预告一起对齐到右边线
-const lastRow=list=>rowsOf(list).pop(),inlineFits=list=>JUST()&&lastRow(list)+ghostGap()+ghostW(list)<=W-1;
 // 正文的换行不受预告影响；预告接在最后一行后面，放不下就自己另起一行。L：本页最长一行的宽度
 function layoutOf(list,L){
   const n=list.findIndex(x=>x.ghost),br=breaksFor((n<0?list:list.slice(0,n)).map(x=>x.w));
@@ -2093,10 +2098,10 @@ function layoutOf(list,L){
 const GPACK=.6,GMIN=.3,GFLOOR=.15;
 function phraseInfo(list,L){
   const br=layoutOf(list,L),n=list.findIndex(x=>x.ghost),own=n>=0&&br.includes(n),r=br.length+1-(own?1:0);
-  return {br,own,must:own&&!inlineFits(list),h:r*rowH+(r-1)*gapPx*.7};
+  return {br,own,h:r*rowH+(r-1)*gapPx*.7};
 }
 const ghostRowH=s=>gapPx*.7+rowH*s;
-function phraseH(list,s=1){const f=phraseInfo(list);return f.h+(f.must?ghostRowH(s):0)}
+function phraseH(list,s=1){const f=phraseInfo(list);return f.h+(f.own?ghostRowH(s):0)}
 function trBlockH(si,pis){
   if(!S.showTr||!secs[si].tr) return 0;
   const hs=[...new Set(pis)].filter(pi=>secs[si].tr[pi]).map(pi=>trLH[si][pi]||0);
@@ -2128,7 +2133,7 @@ function paginate(){
     const hs=sec.phrases.map((ph,pi)=>phraseH(measList(si,pi,0,n(pi))));
     // 预告打开时，每页都要给末尾的预告留出位置：接在最后一排后面，或者单独占一排
     const rowMax=sec.phrases.map((ph,pi)=>Math.max(...rowsOf(measList(si,pi,0,n(pi)))));
-    const own=pis=>{const pi=pis[pis.length-1],g=ghostAt(startAfter(si,pi,n(pi)));return !!g&&phraseInfo(measList(si,pi,0,n(pi),g),Math.max(...pis.map(x=>rowMax[x]))).must};
+    const own=pis=>{const pi=pis[pis.length-1],g=ghostAt(startAfter(si,pi,n(pi)));return !!g&&phraseInfo(measList(si,pi,0,n(pi),g),Math.max(...pis.map(x=>rowMax[x]))).own};
     const pageH=(pis,s)=>pis.reduce((a,pi,i)=>a+(i?gapPx:0)+hs[pi],0)+(own(pis)?ghostRowH(s):0)+trBlockH(si,pis);
     const pack=cap=>{
       const out=[];let items=[];
@@ -2155,7 +2160,7 @@ function paginate(){
   });
   for(let i=1;i<pages.length;i++){
     const p=pages[i],nx=pages[i+1],last=p.items[p.items.length-1];
-    let g=nx?ghostAt({si:nx.si,pi:nx.items[0].pi,from:nx.items[0].from}):null,gs=1,inl=false;
+    let g=nx?ghostAt({si:nx.si,pi:nx.items[0].pi,from:nx.items[0].from}):null,gs=1,free=0;
     const L=Math.max(...p.items.flatMap(it=>rowsOf(measList(p.si,it.pi,it.from,it.to))));   // 本页最长一行，其他行都撑到这么宽
     if(g){ // 分页时已留好位置；预告单独成行又不够高时，按剩下的空间缩小
       let base=trBlockH(p.si,p.items.map(it=>it.pi));
@@ -2163,18 +2168,17 @@ function paginate(){
       const gl=measList(p.si,last.pi,last.from,last.to,g),side=ghostSide(gl,L);
       if(!side){
         gs=Math.min(1,(H-base-gapPx*.7)/rowH);
-        if(gs<GPACK&&inlineFits(gl)){gs=1;inl=true;if(base>H+1)g=null}
-        else if(gs<GFLOOR) g=null;
-        else gs=Math.min(gs,(W-1)/ghostW(gl));   // 预告比屏幕还宽
+        if(gs<GFLOOR) g=null;
+        else{gs=Math.min(gs,(W-1)/ghostW(gl));free=H-base-ghostRowH(gs)}   // 预告比屏幕还宽时也缩小
       }else if(base>H+1) g=null;
       else gs=side;
     }
     p.ghost=g;
-    p.items.forEach(it=>{it.list=measList(p.si,it.pi,it.from,it.to,it===last?g:null);it.inl=inl&&!!g&&it===last;it.br=it.inl?breaksFor(it.list.filter(x=>!x.ghost).map(x=>x.w)):layoutOf(it.list,L);it.gs=it===last?gs:1});
-    // 两端对齐时整块居中；右边要放预告又不够宽时，整块往左挪一点
+    p.items.forEach(it=>{it.list=measList(p.si,it.pi,it.from,it.to,it===last?g:null);it.br=layoutOf(it.list,L);it.gs=it===last?gs:1});
+    // 两端对齐时正文整块居中：左右按最长一行算；预告另起一行时，上下也先把正文放在正中，预告用下面的空位，不够才往上让
     p.just=null;
-    if(JUST()){const gw=g?ghostW(last.list)*gs:0,all=!g?L:last.inl?Math.max(L,lastRow(last.list)+ghostGap()+gw):ghostSide(last.list,L)?L+ghostGap()+gw:Math.max(L,gw);
-      p.just={L,x:L>W?(W-L)/2:Math.max(0,Math.min((W-L)/2,W-all))}}
+    if(JUST()){const own=g&&last.br.includes(last.list.findIndex(x=>x.ghost)),x=(W-L)/2;
+      p.just={L,x,top:own?Math.max(0,Math.min(ghostRowH(gs),free)):0,gx:own?Math.max(-x,Math.min(0,W-x-ghostW(last.list)*gs)):0}}
   }
 }
 function posKey(){const p=pages[cur];if(!p||p.title)return null;const it=p.items[0];return {si:p.si,pi:it.pi,from:it.from,ms:secs[p.si].phrases[it.pi].measures[it.from]}}
@@ -2209,7 +2213,7 @@ function show(i){
   if(!song) return;
   cur=clamp(i,0,pages.length-1);
   const p=pages[cur],LN=$('#lines'),TB=$('#trbox');LN.innerHTML='';TB.innerHTML='';
-  LN.classList.toggle('just',!!p.just);LN.style.marginLeft=p.just?p.just.x+'px':'';LN.style.setProperty('--ggap',ghostGap()+'px');
+  LN.classList.toggle('just',!!p.just);LN.style.marginLeft=p.just?p.just.x+'px':'';LN.style.paddingTop=p.just?p.just.top+'px':'';LN.style.setProperty('--gx',(p.just?p.just.gx:0)+'px');LN.style.setProperty('--ggap',ghostGap()+'px');
   if(p.title){
     const tp=el('div','titlepage');
     const no=meta(song,'no');if(no)tp.append(el('div','no',no));
@@ -2219,7 +2223,7 @@ function show(i){
     if(T)tp.append(el('div','kd',keyDesc()));
     LN.append(tp);
   }else{
-    p.items.forEach(it=>LN.append(renderPhrase(it.list,it.br,it.gs,p.just?p.just.L:0,it.inl)));
+    p.items.forEach(it=>LN.append(renderPhrase(it.list,it.br,it.gs,p.just?p.just.L:0)));
     const lines=trLines(p.si,p.items.map(it=>it.pi));
     if(lines.length)TB.append(renderTr(lines));
   }
@@ -2309,7 +2313,7 @@ function updateSongUI(){
   $('#noTr').textContent=ht?'':t('hint.noTr');
 }
 function showEmpty(){
-  $('#lines').innerHTML='';$('#lines').classList.remove('just');$('#lines').style.marginLeft='';$('#trbox').innerHTML='';
+  $('#lines').innerHTML='';$('#lines').classList.remove('just');$('#lines').style.marginLeft=$('#lines').style.paddingTop='';$('#trbox').innerHTML='';
   const e=el('div','empty');e.append(el('p',null,t('empty')));
   const b=el('button',null,t('btn.transcribe'));b.dataset.act='guide';e.append(b);
   const ab=el('p','about'),a=el('a',null,t('about.link'));a.href='https://github.com/yiz-wu/jianpu-slides-online';a.target='_blank';a.rel='noopener';ab.append(a);e.append(ab);
