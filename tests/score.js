@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path');
 const html = fs.readFileSync(path.join(__dirname, '..', 'docs', 'player.html'), 'utf8');
 const a = html.indexOf('/* ======================= 解析歌曲文本'), b = html.indexOf('/* ======================= 渲染');
 const code = html.slice(a, b);
-const api = new Function('clamp', 't', code + '\nreturn {parseSong,buildSections,chordText,keyText,setSong:s=>{song=s}};')(
+const api = new Function('clamp', 't', code + '\nreturn {cellDur,parseSong,buildSections,chordText,keyText,setSong:s=>{song=s}};')(
   (v, lo, hi) => Math.max(lo, Math.min(hi, v)), k => k);
 
 function extract(txt) {
@@ -20,9 +20,9 @@ function expand(text) {
   for (const sec of secs) {
     order.push(sec.name + (sec.ko ? '@+' + sec.ko : ''));
     for (const ph of sec.phrases) for (const ms of ph.measures) for (const c of ms.cells) {
-      if (c.k === '-') { if (notes.length) notes[notes.length - 1].dur += 1; continue; }
-      const dur = Math.pow(.5, c.ul) * (c.dot ? 1.5 : 1);
-      const n = { p: c.d === '0' ? '0' : c.d + "'".repeat(c.hi) + ','.repeat(c.lo), dur, tie: !!c.tie, lyr: c.lyr ? norm(c.lyr.t) : null, sec: sec.name };
+      if (c.k === '-') { if (notes.length) notes[notes.length - 1].dur += api.cellDur(c); continue; }
+      const dur = api.cellDur(c);
+      const n = { p: c.d === '0' ? '0' : (c.acc || '') + c.d + "'".repeat(c.hi) + ','.repeat(c.lo), dur, tie: !!c.tie, lyr: c.lyr ? norm(c.lyr.t) : null, sec: sec.name };
       notes.push(n);
       if (c.chord) chords.push(api.chordText(c.chord, c.ko || 0).replace(/♭/g, 'b').replace(/♯/g, '#'));
     }

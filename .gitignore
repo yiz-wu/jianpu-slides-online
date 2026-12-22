@@ -17,3 +17,6 @@ tests/classify.js
 __pycache__/
 .DS_Store
 Thumbs.db
+
+# 1050 首诗歌本：PPT、图片和识别结果（有版权，文件也太大），只放在本机
+1050绿本/

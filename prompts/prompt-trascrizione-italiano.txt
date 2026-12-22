@@ -85,7 +85,10 @@ Note:
 - Legatura di frase (arco su note diverse cantate su una sola sillaba): metti quelle note tra parentesi tonde, es. (3_ 2_). L'accordo va fuori dalla parentesi: [C](3_ 2_)
 - Per ogni arco decidi se è di valore (note uguali, ~) o di frase (note diverse, parentesi): non mescolarli.
 - Accordi (E♭, Fm, B♭7 … sopra le note): tra parentesi quadre prima della nota; bemolle = b minuscola, diesis = #, es. [Eb]1. [Fm]4 [Bb7]5 [C/E]3 . Se l'accordo è sopra un trattino o una pausa, scrivilo prima del - o dello 0, es. [F]-
-- Terzine, abbellimenti, corone non sono supportati: scrivi le terzine con il valore più vicino e aggiungi un commento #; ometti gli abbellimenti. Non scrivere i numeri piccoli stampati sopra le note (seconda voce o nota alternativa): aggiungi un commento #.
+- Diesis e bemolle stampati a sinistra della nota: scrivili prima del numero, es. #4  b7_ .
+- Terzina (tre note con un piccolo 3 sopra): 3{5_ 5_ 5_} ; le tre note durano quanto due (qui 1 tempo).
+- Cambio di tempo durante il canto: scrivi {2/4} prima di quella battuta; vale fino alla fine della sezione. Quando torna indietro scrivi {4/4} .
+- Ometti abbellimenti e corone. Non scrivere i numeri piccoli stampati sopra le note (seconda voce o nota alternativa): aggiungi un commento #.
 
 【Come si scrive il testo】
 - Un carattere cinese per ogni nota cantata. Non hanno sillaba: le pause 0, i trattini -, la seconda nota di una legatura di valore, le note dentro le parentesi dopo la prima.
