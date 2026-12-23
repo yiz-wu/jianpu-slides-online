@@ -172,7 +172,7 @@ Va bene qualunque AI che accetti immagini, come ChatGPT, Claude o Gemini. Più i
 **Come si cambia l’ordine delle parti?**
 In “Spartito”, la prima riga in alto è l’ordine: basta trascinare le voci. **“Sezioni e ordine…”** permette di aggiungere sezioni e interludi, ripetere una parte o cambiare tonalità.
 
-Chi preferisce il testo può aprire **“Testo del file…”**: nella riga “顺序:” (ordine) si scrivono i nomi delle parti nell’ordine in cui si cantano, separati da spazi:
+Chi preferisce il testo può toccare **“Modifica il file…”**: la finestra si apre sopra lo spartito e i due restano sempre allineati. Nella riga “顺序:” (ordine) si scrivono i nomi delle parti nell’ordine in cui si cantano, separati da spazi:
 
 ```
 顺序: 主歌1 主歌2 副歌 副歌 副歌:末

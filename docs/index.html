@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="player-version" content="2026-12-23.109e5560">
+<meta name="player-version" content="2026-12-23.90f0b429">
 <title>简谱投影</title>
 <style>
 /* 画布单位：--u = 画布短边的 1%，--uw = 画布宽度的 1%（由脚本按显示器比例算出） */
@@ -17,7 +17,7 @@
 *{box-sizing:border-box}
 html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);overflow:hidden;font-family:var(--num);-webkit-tap-highlight-color:transparent}
-body.idle:not(.win-open){cursor:none}
+body.idle:not(.win-open):not(.scoring){cursor:none}
 
 /* ---------- 背景 ---------- */
 #bgimg{position:fixed;inset:0;z-index:0}
@@ -256,6 +256,8 @@ body[data-flash=hdr] #hdr,body[data-flash=ftr] #ftr,body[data-flash=trSize] .trb
 /* 手机竖屏：设置从底部弹出；改谱和教程铺满全屏 */
 body.narrow .win{left:0!important;right:0;top:auto!important;bottom:0;width:100%!important;max-height:80vh;border-radius:14px 14px 0 0;resize:none}
 body.narrow #editor,body.narrow #guide{top:0!important;height:100%!important;max-height:none;border-radius:0}
+body.scoring .win{z-index:76;background:rgba(30,30,35,.97)}
+body.scoring #editor [data-act=dock],body.scoring #editor [data-act=editor]{display:none}
 body.narrow .wh{cursor:default}
 body.narrow .win input[type=range]{height:28px}
 .win button.primary{background:rgba(255,214,107,.22);border-color:rgba(255,214,107,.6);color:#ffe7a6}
@@ -2600,7 +2602,7 @@ zh:{
   'sec.display':'翻页与显示','lbl.just':'每行两端对齐','lbl.flip':'翻页动画（预告滑到新一页的开头）','lbl.flipT':'动画时长','unit.sec':'{n} 秒','lbl.join':'短句放得下时并排在同一行','lbl.ghostOn':'下一页预告','lbl.ghostAlpha':'预告亮度',
   'hint.ghost':'每页最下面另起一行，淡淡显示下一页的整个第一行，最左边写着是哪一段。大小在“大小 → 预告”里调。快捷键 G。',
   'lbl.punct':'显示标点','sec.jump':'跳到','jump.title':'标题',
-  'ed.title':'改文字','ed.back':'回到谱面','btn.newSong':'写新歌','se.old':'这首歌是旧写法，只能直接改文字','btn.transcribe':'我要打谱','hint.transcribe':'用 AI 把简谱图片变成歌曲文件',
+  'ed.title':'歌曲文件','ed.back':'回到谱面','btn.newSong':'写新歌','se.old':'这首歌是旧写法，只能在歌曲文件里改','btn.transcribe':'我要打谱','hint.transcribe':'用 AI 把简谱图片变成歌曲文件',
   'btn.copyWarn':'把检查结果复制给 AI','btn.downloadTxt':'下载歌曲文本 .txt','btn.openTxt':'打开歌曲文件…','btn.revert':'恢复原始版本',
   'ed.dock':'停靠在左边 / 改成浮动窗口','ed.undo':'↶ 撤销','ed.ref':'🖼 原谱对照',
   'ed.tip':'<b>点画面上的音符</b>就能直接改音、时值和字。<i style="background:rgba(255,70,70,.3)">红框</i> 拍数不对，<i style="background:rgba(255,150,40,.3)">橙底</i> 字数不对；点下面的提示会跳到那里。光标放在哪一行，画面就翻到哪一行。',
@@ -2838,7 +2840,7 @@ it:{
   'sec.display':'Pagine e visualizzazione','lbl.just':'Righe allineate a sinistra e a destra','lbl.flip':'Cambio pagina animato (l’anteprima scorre al suo posto)','lbl.flipT':'Durata dell’animazione','unit.sec':'{n} s','lbl.join':'Frasi brevi sulla stessa riga quando c’è spazio','lbl.ghostOn':'Anteprima della pagina successiva','lbl.ghostAlpha':'Luminosità dell’anteprima',
   'hint.ghost':'In fondo a ogni pagina, su una riga a parte, compare in trasparenza la prima riga della pagina seguente, con a sinistra il nome della sezione. La grandezza si regola in «Dimensioni → Anteprima». Tasto G.',
   'lbl.punct':'Mostra la punteggiatura','sec.jump':'Vai a','jump.title':'Titolo',
-  'ed.title':'Testo del file','ed.back':'Torna allo spartito','btn.newSong':'Nuovo canto','se.old':'Questo canto usa il vecchio formato: si modifica solo come testo','btn.transcribe':'Trascrivi uno spartito','hint.transcribe':'Con l’AI, da foto a file del canto',
+  'ed.title':'File del canto','ed.back':'Torna allo spartito','btn.newSong':'Nuovo canto','se.old':'Questo canto usa il vecchio formato: si modifica solo nel file','btn.transcribe':'Trascrivi uno spartito','hint.transcribe':'Con l’AI, da foto a file del canto',
   'btn.copyWarn':'Copia i controlli per l’AI','btn.downloadTxt':'Scarica il testo .txt','btn.openTxt':'Apri file del canto…','btn.revert':'Ripristina l’originale',
   'ed.dock':'Aggancia a sinistra / finestra mobile','ed.undo':'↶ Annulla','ed.ref':'🖼 Spartito originale',
   'ed.tip':'<b>Clicca una nota</b> sullo schermo per cambiarne altezza, durata e sillaba. <i style="background:rgba(255,70,70,.3)">Riquadro rosso</i>: tempi sbagliati; <i style="background:rgba(255,150,40,.3)">fondo arancione</i>: sillabe sbagliate. Clicca un avviso per andarci. Lo schermo segue la riga dove si trova il cursore.',
@@ -3131,7 +3133,7 @@ function aspectRatio(){
 }
 function fitStage(){
   const b=document.body.classList,ed=$('#editor').classList.contains('open'),nar=innerWidth<720;
-  EDITING=ed;b.toggle('editing',ed);b.toggle('dock',ed&&!nar&&!UI.edFloat);
+  EDITING=ed;b.toggle('editing',ed);b.toggle('dock',ed&&!nar&&!UI.edFloat&&!SE.on);
   // 改谱时：电脑上编辑窗口停在左边，画面放在右边；手机上画面在上、编辑在下
   let ax=0,ay=0,aw=innerWidth,ah=innerHeight;
   if(b.contains('dock')){const ew=$('#editor').classList.contains('collapsed')?0:$('#editor').offsetWidth;ax=ew;aw=innerWidth-ew}
@@ -3607,11 +3609,12 @@ function drawSrcHL(){
   hl.classList.toggle('bad',[...BAD.meas].some(k=>+k.split(':')[0]===SEL_LN)||BAD.lines.has(SEL_LN));
 }
 function caretSync(){
-  if(!song||!EDITING)return;
+  if(!song||!EDITING||SE.on&&document.activeElement!==$('#src'))return;
   const ta=$('#src'),L=ta.value.slice(0,ta.selectionStart).split('\n').length;
   if(L===lastCaret)return;lastCaret=L;
   const ln=phraseLnAt(L);if(!ln||ln===SEL_LN)return;
-  SEL_LN=ln;const pg=pageOf(ms=>ms.ln===ln);show(pg>=0?pg:cur);
+  SEL_LN=ln;if(SE.on){SE.on.to(ln);drawSrcHL();return}
+  const pg=pageOf(ms=>ms.ln===ln);show(pg>=0?pg:cur);
 }
 function scrollToLine(ln,select){
   const ta=$('#src'),L=ta.value.split('\n');let a=0;for(let i=0;i<ln-1&&i<L.length;i++)a+=L[i].length+1;
@@ -3622,6 +3625,7 @@ function scrollToLine(ln,select){
 function gotoProblem(p){
   scrollToLine(p.ln,!p.m);
   const ln=p.pln||p.ln;SEL_LN=ln;
+  if(SE.on){SE.on.to(ln,p.m);drawSrcHL();return}
   if(p.m){openPopAt({ln,mi:p.m-1,ci:0});return}
   const pg=pageOf(ms=>ms.ln===ln);show(pg>=0?pg:cur);
 }
@@ -3984,7 +3988,7 @@ function open(opt={}){
   if(!doc||!doc.secs.length){toast(t('se.old'));winToggle('editor',true);return}
   $$('.win.open').forEach(w=>winToggle(w.id,false));sizerToggle(false);hideBar();closePop();
   on=mount(doc,opt);document.body.classList.add('scoring')}
-function close(){if(!on)return;const x=on;on=null;x.stop();document.body.classList.remove('scoring');if(!song)return;
+function close(){if(!on)return;const x=on;on=null;x.stop();$$('.win.open').forEach(w=>winToggle(w.id,false));document.body.classList.remove('scoring');if(!song)return;
   load($('#src').value,{fromEditor:true});const pg=x.ln?pageOf(ms=>ms.ln===x.ln()):-1;show(pg>=0?pg:Math.min(cur,pages.length-1))}
 // 换了一首歌：不写回，直接拿走
 function drop(){if(!on)return;const x=on;on=null;x.stop();document.body.classList.remove('scoring')}
@@ -4015,7 +4019,7 @@ const HELP2=[['1–7 · 0',w('改谱时：把这个音改成别的音（选了�
 root.innerHTML=`<style>${CSS}</style><div id="r" class="${IT?'it':''}">
 <div id="top"><b id="ti" title="${w('改歌名、调号、拍号、速度','Titolo, tonalità, tempo, velocità')}"></b><span class="m" id="mi"></span><button id="iss" title="F8"></button><span class="sp"></span>
   <label class="m"><select id="wrap" aria-label="${w('每行几小节','Battute per riga')}">${[2,3,4,5,6].map(n=>`<option value="${n}">${w(`每行 ${n} 小节`,`${n} battute per riga`)}</option>`).join('')}<option value="0">${w('按歌词分句','Una frase per riga')}</option></select></label>
-  <button id="bChd">${w('和弦','Accordi')}</button><button id="bRef">${w('原谱图片','Spartito originale')}</button><button id="bTxt">${w('改文字…','Testo del file…')}</button><button id="bNew">${w('写新歌…','Nuovo canto…')}</button><button id="bHelp">${w('说明','Aiuto')}</button><button id="bEnd" class="go">✓ ${w('完成','Fine')}</button></div>
+  <button id="bChd">${w('和弦','Accordi')}</button><button id="bRef">${w('原谱图片','Spartito originale')}</button><button id="bTxt">${w('改歌曲文件…','Modifica il file…')}</button><button id="bNew">${w('写新歌…','Nuovo canto…')}</button><button id="bHelp">${w('说明','Aiuto')}</button><button id="bEnd" class="go">✓ ${w('完成','Fine')}</button></div>
 <div id="main"><div id="isl" hidden></div>
   <div id="ref" hidden><div id="refbar"><span>${w('原谱','Originale')}</span><button data-z="-">−</button><button data-z="+">＋</button><button data-z="0">${w('适合宽度','Larghezza')}</button><button id="refx">${w('清除','Togli')}</button><span style="flex:1"></span><button id="refhide">${w('收起','Nascondi')}</button></div><div id="refbox"></div></div><div id="grip"></div>
   <div id="score" tabindex="0" aria-label="${w('谱面，用方向键移动，数字键改音','Spartito: frecce per muoversi, cifre per cambiare nota')}"></div></div>
@@ -4057,8 +4061,19 @@ function check(){
     ISS.push(is)});
   sg.ask.forEach(q=>{const at=MAP[q.ln]||{};ISS.push({x:'❓ '+q.s,ask:at,...(at.s!==undefined?{s:at.s,t:first(D.secs[at.s],at.t)}:{})})})}
 // 改动马上存进这首歌；画面等关掉编辑器再重排
-let dirty=false,LAST=null;
-function store(){const ta=document.querySelector('#src');LAST??=TX;if(opt.nw||TX===LAST)return;LAST=TX;if(!dirty){dirty=true;pushUndo()}ta.value=TX;persist(TX)}
+let dirty=false,LAST=null,SRC=$2src(),fileT;const T0=SRC;
+const fileWin=()=>document.querySelector('#editor').classList.contains('open');
+function store(){const ta=document.querySelector('#src');LAST??=TX;if(opt.nw||TX===LAST)return;LAST=TX;if(!dirty){dirty=true;pushUndo()}const st=ta.scrollTop;SRC=ta.value=TX;ta.scrollTop=st;persist(TX);
+  if(fileWin()){clearTimeout(fileT);fileT=setTimeout(()=>{load($2src(),{fromEditor:true});link()},300)}}
+// 在“歌曲文件”窗口里改了文字：谱面跟着变，光标留在原处。还没写完整、读不懂的时候，谱面先不动
+function sync(tx){if(tx===SRC)return;SRC=tx;const n=parse(tx);if(!n||!n.secs.length)return;if(LYE||CBE)root.activeElement?.blur();
+  if(!dirty){dirty=true;if(HIST.at(-1)!==T0)HIST.push(T0)}UN.push(snap());if(UN.length>300)UN.shift();RE.length=0;D=n;anc=null;CD=null;keepCur();check();LAST=TX;draw(true)}
+function keepCur(){cur.s=Math.min(cur.s,D.secs.length-1);const u=sec().t;let i=Math.min(cur.t,u.length-1);while(i>0&&u[i].k!=='n')i--;cur.t=first(sec(),i);if(ver>=sec().nv)ver=0}
+// 谱面上选中的这一句，在“歌曲文件”窗口里也标出来；反过来，to()：文字里点到第几行，谱面就跳到那一句（m：第几小节）
+const lnNow=()=>{const p=phrases(sec()).find(p=>cur.t>=p.a&&cur.t<p.b);return MAP.findIndex(m=>m&&m.m&&m.s===cur.s&&m.t===p.a)};
+function link(){if(!fileWin()||document.activeElement?.id==='src')return;const n=lnNow();if(n<1||n===link.n&&SEL_LN===n)return;link.n=SEL_LN=n;scrollToLine(n,false);drawSrcHL()}
+function to(n,m){const at=MAP[n];if(!at||at.s===undefined)return;const s=D.secs[at.s];let k=at.t,c=(m||1)-1;while(c>0&&k<s.t.length){if(s.t[k].k!=='n')c--;k++}
+  if(LYE||CBE)root.activeElement?.blur();cur={s:at.s,t:first(s,k)};if(!note())cur.t=first(s,at.t);anc=null;if(ver>=s.nv)ver=0;mark();seen()}
 /* ---------- 画谱 ---------- */
 const pickup=(s,M)=>M.length>1&&!M[0].nu&&s.t[M[0].b-1].k!=='n'&&M[0].d<M[0].B-.001?Math.max(.5,M[0].d):0;
 const cn=c=>esc(c.replace(/b/g,'♭').replace(/#/g,'♯')),first=(s,a)=>{while(s.t[a]&&s.t[a].k!=='n')a++;return a},num=x=>+(+x).toFixed(3);
@@ -4124,7 +4139,7 @@ function mark(){const [a,b]=range(),I=inf(),mi=I.M.findIndex(m=>cur.t>=m.a&&cur.
   for(let i=0;i<8;i++)on(''+i,n.p===i&&cnt===1&&!q);for(let i=0;i<3;i++)on('u'+i,!q&&P.every(x=>x.ul===i));on('.',P.every(x=>x.dot));on('~',n.tie);on('tri',n.tri);on('i',INS);on('mE',!INS);on('ac#',n.ac==='#');on('acb',n.ac==='b');on('tmo',s0(m).tm);chips();
   $('#ti').textContent=[mget('no'),mget('title')||w('（没有歌名）','(senza titolo)')].filter(Boolean).join('　');const v=mget('bpm');$('#mi').textContent=[mget('key').replace(/=\s*b/,'=♭'),mget('time'),v?/^\d/.test(v)?'♩='+v.replace(/\s*bpm$/i,''):v:w('＋ 速度','＋ bpm')].filter(Boolean).join('　');
   $('#iss').textContent=ISS.length?w(`${ISS.length} 处要看 ▾`,`${ISS.length} da vedere ▾`):w('拍数和字数都对','Tempi e sillabe ok');$('#iss').className=ISS.length?'':'ok';$('#iss').disabled=!ISS.length;if(!ISS.length)$('#isl').hidden=true;else if(!$('#isl').hidden)issList();
-  $('[data-k=undo]').disabled=!UN.length;$('[data-k=redo]').disabled=!RE.length}
+  $('[data-k=undo]').disabled=!UN.length;$('[data-k=redo]').disabled=!RE.length;link()}
 const s0=m=>sec().t[first(sec(),m.a)];
 function seen(){const e=box.querySelector('.ms.cur')?.closest('.row')||box.querySelector('.card.cur');if(!e)return;const r=e.getBoundingClientRect(),b=box.getBoundingClientRect();if(r.top<b.top+20)box.scrollTop-=b.top+20-r.top+r.height*.3;else if(r.bottom>b.bottom-10)box.scrollTop+=Math.min(r.top-b.top-20,r.bottom-b.bottom+r.height*.5)}
 /* ---------- 修改 ---------- */
@@ -4309,7 +4324,9 @@ box.addEventListener('click',e=>{const q=e.target.closest('.sech button,.ord but
   const ml=e.target.closest('[data-mel]');if(ml){const i=+ml.dataset.mel;edit(()=>{delete D.secs[i].card;cur={s:i,t:0};anc=null;INS=true});tab(0);focusBox();return}
   const b=e.target.closest('[data-vs]');if(b){const [s,v]=b.dataset.vs.split(',').map(Number);vshow[s]=v;if(v>=0)ver=v;cur=cur.s===s?cur:{s,t:first(D.secs[s],0)};anc=null;draw(true)}});
 const typing=()=>root.activeElement?.matches('input,select')||$('dialog[open]');
-win('keydown',e=>{if($('dialog[open]'))return;const k=e.key,c=e.ctrlKey||e.metaKey,at=root.activeElement;let a;
+// 光标在“歌曲文件”等窗口里打字：按键和粘贴都归那边
+const away=()=>{const a=document.activeElement;return a&&a!==host&&a.matches('textarea,input,select')};
+win('keydown',e=>{if(away()){if(e.key==='Escape'){document.activeElement.blur();focusBox()}return}if($('dialog[open]'))return;const k=e.key,c=e.ctrlKey||e.metaKey,at=root.activeElement;let a;
   if(c&&/^s$/i.test(k)){e.preventDefault();say(w('已经自动保存了','Già salvato in automatico'));return}
   if(k==='F8'){e.preventDefault();nextIss();return}
   if(at?.matches('input,select'))return;
@@ -4331,8 +4348,8 @@ $('#isl').onclick=e=>{const k=e.target.closest('[data-ok]');
   if(e.target.id==='isc'){copyText(t('ai.fix')+'\n'+ISS.filter(x=>!x.ask).map(x=>'- '+x.x).join('\n'));return}
   const b=e.target.closest('[data-i]');if(b)goIss(+b.dataset.i)};
 /* ---------- 复制、粘贴；剪贴板里是图片就当原谱 ---------- */
-for(const ev of ['copy','cut'])win(ev,e=>{if(typing())return;const [a,b]=range(),C=clone(sec().t.slice(a,b+1));e.clipboardData.setData('text/plain',line(C));e.preventDefault();if(ev==='cut')edit(del);else{const n=C.filter(x=>x.k==='n').length;say(w(`复制了 ${n} 个音`,`${n} note copiate`))}});
-win('paste',e=>{const f=[...e.clipboardData.files].filter(f=>f.type.startsWith('image/'));if(f.length){e.preventDefault();addImg(f);return}if(typing()||sec().card)return;
+for(const ev of ['copy','cut'])win(ev,e=>{if(away()||typing())return;const [a,b]=range(),C=clone(sec().t.slice(a,b+1));e.clipboardData.setData('text/plain',line(C));e.preventDefault();if(ev==='cut')edit(del);else{const n=C.filter(x=>x.k==='n').length;say(w(`复制了 ${n} 个音`,`${n} note copiate`))}});
+win('paste',e=>{if(away())return;const f=[...e.clipboardData.files].filter(f=>f.type.startsWith('image/'));if(f.length){e.preventDefault();addImg(f);return}if(typing()||sec().card)return;
   const sg={warn:[]},n=toTokens(parsePhrase(e.clipboardData.getData('text/plain').trim(),0,sg));if(sg.warn.length||!n.some(x=>x.k==='n')){say(w('剪贴板里不是音符','Negli appunti non ci sono note'));return}
   edit(()=>{if(picked().length>1){const t=sec().t,[a,b]=range(),ph=t.slice(a,b+1).filter(x=>x.ph).map(x=>x.ph);if(ph.length>1){say(w('选中的部分跨了两句，请分开粘贴','La selezione copre due frasi: incolla separatamente'));return false}t.splice(a,b-a+1,...n);const i=first(sec(),a);if(ph[0])t[i].ph=ph[0];cur.t=i;anc=null}else if(note().nu){const ph=note().ph;sec().t.splice(cur.t,1,...n);cur.t=first(sec(),0);note().ph=ph}else insert(n)})});
 /* ---------- 原谱（和“原谱对照”用同一份图片，只存在这台设备上） ---------- */
@@ -4348,7 +4365,7 @@ $('#bRef').onclick=()=>refShow($('#ref').hidden);$('#refhide').onclick=()=>refSh
 $('#refbar').onclick=e=>{const z=e.target.dataset.z;if(!z)return;zoom=z==='0'?100:Math.max(50,Math.min(400,zoom*(z==='+'?1.25:.8)));ref()};
 $('#file').onchange=e=>{addImg([...e.target.files]);e.target.value=''};
 win('dragover',e=>{if(!e.dataTransfer.types.includes('Files'))return;e.preventDefault();R.classList.add('drag')});win('dragleave',e=>{if(!e.relatedTarget)R.classList.remove('drag')});
-win('drop',e=>{e.preventDefault();R.classList.remove('drag');const f=[...e.dataTransfer.files].filter(f=>f.type.startsWith('image/'));if(f.length)addImg(f)});
+win('drop',e=>{if(!e.dataTransfer.types.includes('Files'))return;e.preventDefault();R.classList.remove('drag');const f=[...e.dataTransfer.files].filter(f=>f.type.startsWith('image/'));if(f.length)addImg(f)});
 $('#grip').onpointerdown=e=>{e.preventDefault();const g=e.target;g.setPointerCapture(e.pointerId);g.onpointermove=m=>{const M=$('#main').getBoundingClientRect(),r=$('#ref'),n=R.classList.contains('nar');if(n)r.style.height=Math.max(80,Math.min(M.height-160,m.clientY-M.top))+'px';else r.style.width=Math.max(240,Math.min(M.width-340,m.clientX-M.left))+'px'};g.onpointerup=()=>{g.onpointermove=null;draw(true);ref()}};
 /* ---------- 按钮 ---------- */
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)tab(+b.dataset.tab)};
@@ -4357,14 +4374,14 @@ $('#bot').addEventListener('click',e=>{const h=e.target.closest('[data-c]');if(h
   const b=e.target.closest('[data-k]');if(!b)return;shut();act(b.dataset.k)});
 $('#wrap').value=WRAP;$('#wrap').onchange=e=>{WRAP=+e.target.value;UI.seWrap=WRAP;saveUI();D.secs.forEach(s=>s.t.forEach(n=>delete n.nl));e.target.blur();draw();focusBox()};
 $('#bChd').onclick=()=>{CHD=!CHD;draw(true)};$('#bHelp').onclick=()=>$('#dHelp').showModal();
-$('#bEnd').onclick=()=>close();$('#bTxt').onclick=()=>{close();winToggle('editor',true)};
+$('#bEnd').onclick=()=>close();$('#bTxt').onclick=()=>{shut();if(fileWin()){winToggle('editor',false);return}load($2src(),{fromEditor:true});winToggle('editor',true);link.n=0;link()};
 const size=()=>{R.classList.toggle('tb',innerWidth<(IT?1500:1180));R.classList.toggle('nar',innerWidth<900);R.classList.toggle('ph',innerWidth<640);draw(true);if(!$('#ref').hidden)ref()};
 win('resize',size);
 // 从正在投影的那一句开始
 check();LAST=TX;cur.t=first(sec(),0);
 if(opt.ln)for(const [i,s] of D.secs.entries())for(const p of phrases(s))if(MAP.findIndex(m=>m&&m.m&&m.s===i&&m.t===p.a)===opt.ln)cur={s:i,t:first(s,p.a)};
 tab(0);size();seen();if(REFS.length&&innerWidth>=900)refShow(true);focusBox();if(opt.nw)infoOpen(true);
-return {stop(){shut();ac.abort();host.remove()},ln:()=>{const p=phrases(sec()).find(p=>cur.t>=p.a&&cur.t<p.b);return MAP.findIndex(m=>m&&m.m&&m.s===cur.s&&m.t===p.a)},
+return {stop(){shut();clearTimeout(fileT);ac.abort();host.remove()},ln:lnNow,sync,to,
   get D(){return D},get cur(){return cur},set cur(x){cur=x;anc=null},get ISS(){return ISS},get INS(){return INS},root,draw,act,inf,check:()=>text(D)}}
 /* ---------- 写一首新的歌 ---------- */
 function newSong(v){drop();
@@ -4765,11 +4782,12 @@ function load(text,{fromEditor=false}={}){
   if(!fromEditor)$('#src').value=text;
   computeBad();renderWarn();renderJump();updateSongUI();
   relayout();
+  if(SE.on)SE.on.sync($('#src').value);
 }
 // emb=true：文件里自带的那首歌（用文件自带的调号）；拖进来的歌从原调开始
 // lib：“歌曲”里的一首（text 是它最初的样子，lib.text 是改过的样子）
 function openSong(text,restore,emb,lib){
-  SE.drop();
+  const re=SE.on,fw=re&&$('#editor').classList.contains('open');SE.drop();   // 改谱时换了一首歌：换完接着改
   if(!SET_OPENING&&PLAY){PLAY=null;playWrite()}   // 自己另外打开一首歌，就离开歌单
   baseText=text;editKey='jianpu-edit:'+hash(text);HIST.length=0;loadRefs();
   isEmbedded=!!emb;CUR_ID=lib?lib.id:'';loadT();
@@ -4777,6 +4795,7 @@ function openSong(text,restore,emb,lib){
   let tx=lib?lib.text:text;
   if(restore){try{const s=localStorage.getItem(editKey);if(s&&s!==text){tx=s;setTimeout(()=>toast(t('toast.restored')),700)}}catch(e){}}
   cur=0;pages=[];load(tx);show(0);renderLib();applyBg();syncBg();
+  if(re){SE.open();if(fw)winToggle('editor',true)}
 }
 function warnTexts(sg=song){
   return sg.warn.map(x=>{const p=Object.assign({},x.p);if(p.verse&&typeof p.verse==='object')p.verse=p.verse.v?t('verse.n',{n:p.verse.v}):t('verse.default');if(p.diff&&typeof p.diff==='object')p.diff=t(p.diff.k,{n:p.diff.n});return t(x.k,p)});
@@ -5538,7 +5557,7 @@ function act(a,src){
     download:()=>download(new Blob([$('#src').value],{type:'text/plain;charset=utf-8'}),(meta(song||{meta:{}},'title')||'song')+'.txt'),
     open:()=>$('#file').click(),
     revert:()=>{if(baseText&&confirm(t('confirm.revert'))){if(CUR_ID)setText(baseText);else{try{localStorage.removeItem(editKey)}catch(e){};pushUndo();load(baseText)}toast(t('toast.reverted'))}},
-    undo:undo,dock:()=>{UI.edFloat=!UI.edFloat;saveUI();placeWin($('#editor'));fitStage();applyVars();scheduleRelayout()},
+    undo:()=>SE.on?SE.on.act('undo'):undo(),dock:()=>{UI.edFloat=!UI.edFloat;saveUI();placeWin($('#editor'));fitStage();applyVars();scheduleRelayout()},
     ref:()=>{winToggle('refwin',true);renderRef()},refpick:()=>$('#reffile').click(),refclear:clearRef,
     'refz-':()=>refZoom(1/1.25),'refz+':()=>refZoom(1.25),reffit:()=>{REFZ=1;renderRef()},
   })[a]?.();
@@ -5562,11 +5581,11 @@ function winToggle(id,force){
 }
 function placeWin(w){
   if(narrow())return;
-  if(w.id==='editor'&&!UI.edFloat){w.style.left='0px';w.style.top='0px';w.style.height='';w.style.width=clamp(UI.dockW||Math.round(innerWidth*.38),340,innerWidth*.6)+'px';return}
+  if(w.id==='editor'&&!UI.edFloat&&!SE.on){w.style.left='0px';w.style.top='0px';w.style.height='';w.style.width=clamp(UI.dockW||Math.round(innerWidth*.38),340,innerWidth*.6)+'px';return}
   const pos=UI.win[w.id]||{};
   if(pos.w&&w.id!=='settings'){w.style.width=pos.w+'px';w.style.height=pos.h+'px'}
   const r=w.getBoundingClientRect();
-  moveWin(w,pos.x??(w.id==='settings'||w.id==='refwin'?innerWidth-r.width-16:16),pos.y??16);
+  moveWin(w,pos.x??(w.id==='settings'||w.id==='refwin'||SE.on?innerWidth-r.width-16:16),pos.y??(SE.on?60:16));
 }
 function moveWin(w,x,y){
   const r=w.getBoundingClientRect();
