@@ -83,14 +83,15 @@ Collegare il computer al proiettore e premere **F** o toccare **“Schermo inter
 | Per… | Come |
 |---|---|
 | Cambiare pagina | Frecce ← →, barra spaziatrice, telecomando; sul telefono toccare a destra o a sinistra, oppure scorrere |
-| Cambiare le dimensioni | **“Dimensioni”** nella barra: scegliere che cosa cambiare e trascinare il cursore; per tutto insieme anche `=` / `-` |
-| Caratteri più grandi possibile, senza pagine in più | “Dimensioni → Tutto → ⤢ Max”, oppure `M` |
-| Spostare il canto in alto, in basso, a sinistra o a destra | “Impostazioni → Dimensioni, posizione e spazi”: toccare una casella della griglia |
-| Rallentare, accelerare o togliere l’animazione al cambio pagina | “Impostazioni → Pagine e visualizzazione”: cursore “Durata dell’animazione”, oppure togliere la spunta a “Cambio pagina animato” |
-| Cambiare tonalità | “Impostazioni → Accordi e tonalità”, oppure `U` (su di un semitono) / `D` (giù) / `O` (tonalità originale) |
-| Mostrare o nascondere note, accordi, pinyin, traduzione, anteprima, riga in alto e in basso | In “Dimensioni” scegliere la voce e toccare **“Nascondi / Mostra”**, oppure “Impostazioni → Che cosa mostrare”. Tasti: note `W`, accordi `C`, pinyin `P`, traduzione `I`, anteprima `G` |
-| Mostrare solo il testo, senza note | “Dimensioni → Note → Nascondi”, oppure `W`; di nuovo per tornare alle note. La grandezza del testo si regola a parte |
-| Grandezza e distanza dell’anteprima | “Dimensioni → Anteprima” |
+| Cambiare dimensioni, colori, posizione… | **“Regola”** nella barra (o `A`): si sceglie la voce e tutte le sue opzioni sono insieme; per tutto insieme anche `=` / `-` |
+| Caratteri più grandi possibile, senza pagine in più | “Regola → Tutto → ⤢ Max”, oppure `M` |
+| Spostare il canto in alto, in basso, a sinistra o a destra | “Regola → Tutto”: toccare una casella della griglia |
+| Cambiare i colori; rallentare, accelerare o togliere l’animazione al cambio pagina | “Regola → Tutto” |
+| Spazio tra le righe, righe per pagina, formato, righe giustificate | “Regola → Pagina” |
+| Cambiare tonalità | “Regola → Accordi”, oppure `U` (su di un semitono) / `D` (giù) / `O` (tonalità originale) |
+| Mostrare o nascondere note, accordi, pinyin, traduzione, anteprima, riga in alto e in basso | In “Regola” scegliere la voce e toccare **“Nascondi / Mostra”**. Tasti: note `W`, accordi `C`, pinyin `P`, traduzione `I`, anteprima `G` |
+| Mostrare solo il testo, senza note | “Regola → Note → Nascondi”, oppure `W`; di nuovo per tornare alle note. La grandezza del testo si regola a parte |
+| Grandezza, luminosità e distanza dell’anteprima | “Regola → Anteprima” |
 | Correggere un pinyin sbagliato | Con il pinyin acceso, in “Spartito” toccare il carattere e cambiare “Pinyin” in basso |
 | Schermo nero per un momento | `B` |
 | Vedere tutti i tasti | Il `?` in basso a destra |
@@ -143,7 +144,7 @@ Chi lo apre vede subito il canto, nella stessa tonalità, e il canto viene salva
 
 ### Immagini di sfondo
 
-In “Impostazioni → Immagine di sfondo” ogni canto può avere la sua immagine; si può anche scegliere un’**immagine predefinita** per i canti che non ne hanno una. Per ogni canto si decide quale usare: la sua, la predefinita o nessuna. Sul computer basta trascinare un’immagine nella finestra per usarla nel canto aperto.
+La versione web ha già uno sfondo, che si può togliere. In “Regola → Sfondo” ogni canto può avere la sua immagine; si può anche scegliere un’**immagine predefinita** per i canti che non ne hanno una. Per ogni canto si decide quale usare: la sua, la predefinita o nessuna. Sul computer basta trascinare un’immagine nella finestra per usarla nel canto aperto.
 
 - La **velatura** scurisce l’immagine; **sfocatura** e **mosaico** la rendono meno invadente, con intensità regolabile. Restano legate all’immagine: ognuna può averne di diverse.
 - **“Backup di tutti”** mette immagini ed effetti nello stesso file di backup.
@@ -214,7 +215,7 @@ Una riga “谱:” contiene la melodia di una frase, la riga “词:” sotto n
 | `docs/player.html` | Il proiettore vuoto: tutte le funzioni stanno in questo file |
 | `docs/index.html` | Pagina iniziale del sito: il proiettore con il canto di esempio, generata da `docs/demo-song.txt` (non modificarla a mano) |
 | `docs/1050绿本投影.html` | Il proiettore con i 1045 canti dell’innario verde 1050 (mancano 726, 918, 919, 920, 922); per i diritti vedi sotto |
-| `docs/img/` | Le immagini di questo README |
+| `docs/img/` | Le immagini di questo README; `background.jpg` è lo sfondo della versione web |
 | `离线打开-…` | Doppio clic per aprire `docs/player.html` offline: `.cmd` per Windows, `.command` per Mac |
 | `prompts/` | Prompt di trascrizione per l’AI (cinese, italiano), ciascuno con tre esempi completi |
 | `tools/pinyin.txt` | Tabella del pinyin: lettura di base di ogni carattere e parole che ne cambiano la lettura |

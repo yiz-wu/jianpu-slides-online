@@ -21,9 +21,11 @@ SONG_SLOT = re.compile(r'(<script type="text/plain" id="song-data">)[\s\S]*?(</s
 CFG_SLOT = re.compile(r'(<script type="application/json" id="song-config">)[\s\S]*?(</script>)')
 
 
-def image_data_url(path: pathlib.Path) -> str:
-    """把图片缩到最长边 1920 像素、转成 JPEG 后嵌入；没有 Pillow 就原样嵌入。"""
+def image_data_url(path: pathlib.Path, raw: bool = False) -> str:
+    """把图片缩到最长边 1920 像素、转成 JPEG 后嵌入；没有 Pillow，或者 raw=True，就原样嵌入。"""
     try:
+        if raw:
+            raise ImportError
         from PIL import Image
 
         im = Image.open(path).convert("RGB")
