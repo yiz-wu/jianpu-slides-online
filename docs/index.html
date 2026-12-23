@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="player-version" content="2026-12-23.b4508cea">
+<meta name="player-version" content="2026-12-23.d5839ecc">
 <title>简谱投影</title>
 <style>
 /* 画布单位：--u = 画布短边的 1%，--uw = 画布宽度的 1%（由脚本按显示器比例算出） */
@@ -3813,6 +3813,10 @@ select{font:inherit;color:var(--fg);background:#292b30;border:1px solid #42454c;
 /* 格子：一拍一样宽，字号只跟窗口和每行几小节有关。改一个音，只有它后面的音会按拍子移动 */
 .row{display:flex;font-size:var(--fs);margin:0 0 .55em;position:relative;width:max-content}
 .row>.no{position:absolute;left:0;top:2.1em;font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+/* 译文：每一行谱的最下面一条，高度固定；长了自动缩小，一句分在两行就接着往下排 */
+#score{--trf:clamp(12px,calc(var(--fs)*.56),16px)}.withtr .row.tl{padding-bottom:calc(var(--trf)*1.75)}
+.trg{position:absolute;bottom:0;height:calc(var(--trf)*1.6);line-height:calc(var(--trf)*1.6);font-size:var(--trf);font-style:italic;color:#cfd6e2;white-space:pre;overflow:hidden;text-overflow:ellipsis;border-radius:4px;cursor:text;font-family:"Segoe UI",var(--cjk)}
+.trg:hover{background:#4a3d18}.trg.no0{color:#6d727b;font-style:normal}[data-sys="2"] .trg.on{background:#33302a;color:#fff}.trv{position:absolute;left:0;bottom:0;line-height:calc(var(--trf)*1.6);font-size:11px;color:var(--dim);white-space:nowrap}
 .ms{display:flex;position:relative;flex:none;border-radius:7px}
 .ms::before{content:"";position:absolute;inset:0 1px;border-radius:7px;pointer-events:none}.ms.cur::before{background:#ffffff0d}
 .ms.bad::before{background:#ff5a4d1f;box-shadow:inset 0 0 0 2px #ff7a7099}
@@ -3869,7 +3873,7 @@ svg.arc{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:non
 #r.tb #tools{grid-template-columns:minmax(0,1fr)}#r.tb .cat,#r.tb .cat:first-child{grid-area:1/1;visibility:hidden}#r.tb .cat.on{visibility:visible}#r.tb .cat>b{display:none}   /* 叠在一起，高度取最高的那个，换来换去不会跳 */
 #r.tb .cat>div{justify-content:flex-start}
 #r.ph .ln{flex-wrap:wrap;height:auto;gap:6px 10px}#r.ph .ln>em,#r.ph #stat .h{display:none}#r.ph #lyi{flex:1 0 100%;order:-1}#r.ph #chs{flex:1 0 100%;flex-wrap:wrap}
-#iss{min-width:134px}
+#iss{min-width:134px}#bEnd{margin-left:auto}#r.it #top{column-gap:6px}
 #r.ph #top{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:6px 10px}#r.ph #top>*{flex:none}#r.ph #ti{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#r.ph #iss{min-width:0;order:-1}#r.ph #iss.ok{max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#bLang i,#r.ph #bLang span{display:none}#r.ph #bLang i{display:inline;font-style:normal}#r.ph #bLang{order:-1}#r.ph #ti{order:-2}#r.ph #bEnd{position:sticky;right:0;box-shadow:-8px 0 8px var(--pan)}
 .ord{display:flex;flex-wrap:wrap;gap:5px 6px;align-items:center;color:var(--dim);margin:0 0 16px}.ord button{padding:2px 9px}.ord .miss{border-style:dashed;color:var(--warn)}
 .addsec{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--dim);border:2px dashed #3a3d44;border-radius:10px;padding:10px 14px}
@@ -4019,12 +4023,13 @@ const HELP2=[['1–7 · 0',w('改谱时：把这个音改成别的音（选了�
  ['← →',w('前一个、后一个音；按住 Shift 选一段','Nota prima o dopo; con Shift selezioni')],[w('空格','Spazio'),w('下一小节；Shift+空格：上一小节','Battuta dopo; Shift+Spazio: battuta prima')],
  ['↑ ↓',w('高八度、低八度','Ottava sopra, ottava sotto')],['_  .  -  =',w('下划线（四分 → 八分 → 十六分）、附点、加长一拍、减短一拍','Sottolineature (♩ → ♪ → ♬), punto, un tempo in più, uno in meno')],['~  (  T',w('延音线（连到后一个音）；圆滑线（先选一段）；三连音','Legatura di valore; legatura (prima seleziona); terzina')],['|  Delete',w('加或去掉小节线；删除选中的音','Stanghetta; elimina le note scelte')],
  ['L',w('改歌词，或直接点歌词。整句打进去或贴进去，一个字对一个音；_ 空一格；一个音唱一个外文词写 {Amen}','Testo (o clicca sul testo). Una sillaba per nota; _ lascia vuoto; una parola intera su una nota: {Amen}')],['[  ]',w('歌词从这里往前拉一格、往后推一格','Tira indietro o spingi avanti il testo da qui')],
+ [w('译文','Traduzione'),w('显示在歌词下面，是现在选中的那一段歌词的译文；点一下就能改，Enter 到下一句','Sotto il testo compare la traduzione della strofa scelta: clicca per modificarla, Invio passa alla frase dopo')],
  ['C',w('改和弦，或直接点音符上方蓝色那一条，打 Bb7 这样的字，Enter 到下一拍','Accordi (o clicca sulla striscia blu): scrivi Bb7, Invio passa al tempo dopo')],['Enter',w('这一小节另起一行，再按一次接回去（只影响改谱画面）','Manda a capo la battuta, di nuovo per riunirla (solo in questa vista)')],
  ['Ctrl+C / X / V',w('复制、剪切、粘贴选中的音；剪贴板里是图片时，贴成原谱','Copia, taglia, incolla note; un’immagine negli appunti diventa lo spartito a fianco')],['Ctrl+Z / Y',w('撤销、重做','Annulla, ripeti')],['F8',w('跳到下一处要看的地方','Prossimo punto da controllare')],[w('鼠标','Mouse'),w('点音符选一个，拖动选一段，双击选整个小节','Clic: una nota; trascina: più note; doppio clic: tutta la battuta')]];
 root.innerHTML=`<style>${CSS}</style><div id="r" class="${IT?'it':''}">
 <div id="top"><b id="ti" title="${w('改歌名、调号、拍号、速度','Titolo, tonalità, tempo, velocità')}"></b><span class="m" id="mi"></span><button id="iss" title="F8"></button><span class="sp"></span>
-  <label class="m"><select id="wrap" aria-label="${w('每行几小节','Battute per riga')}">${[2,3,4,5,6].map(n=>`<option value="${n}">${w(`每行 ${n} 小节`,`${n} battute per riga`)}</option>`).join('')}<option value="0">${w('按歌词分句','Una frase per riga')}</option></select></label>
-  <button id="bChd">${w('和弦','Accordi')}</button><button id="bRef">${w('原谱图片','Spartito originale')}</button><button id="bTxt">${w('改歌曲文件…','Modifica il file…')}</button><button id="bNew">${w('写新歌…','Nuovo canto…')}</button><button id="bHelp">${w('说明','Aiuto')}</button><button id="bLang" title="${w('Passa all’italiano','切换到中文')}"><span>${t('bar.langTo')}</span><i>${t('bar.langShort')}</i></button><button id="bEnd" class="go">✓ ${w('完成','Fine')}</button></div>
+  <label class="m"><select id="wrap" aria-label="${w('每行几小节','Battute per riga')}">${[2,3,4,5,6].map(n=>`<option value="${n}">${w(`每行 ${n} 小节`,`${n} batt. per riga`)}</option>`).join('')}<option value="0">${w('按歌词分句','Una frase per riga')}</option></select></label>
+  <button id="bChd">${w('和弦','Accordi')}</button><button id="bTr" title="${w('在歌词下面显示译文','Mostra la traduzione sotto il testo')}">${w('译文','Traduz.')}</button><button id="bRef">${w('原谱图片','Spartito originale')}</button><button id="bTxt">${w('改歌曲文件…','Modifica il file…')}</button><button id="bNew">${w('写新歌…','Nuovo canto…')}</button><button id="bHelp">${w('说明','Aiuto')}</button><button id="bLang" title="${w('Passa all’italiano','切换到中文')}"><span>${t('bar.langTo')}</span><i>${t('bar.langShort')}</i></button><button id="bEnd" class="go">✓ ${w('完成','Fine')}</button></div>
 <div id="main"><div id="isl" hidden></div>
   <div id="ref" hidden><div id="refbar"><span>${w('原谱','Originale')}</span><button data-z="-">−</button><button data-z="+">＋</button><button data-z="0">${w('适合宽度','Larghezza')}</button><button id="refx">${w('清除','Togli')}</button><span style="flex:1"></span><button id="refhide">${w('收起','Nascondi')}</button></div><div id="refbox"></div></div><div id="grip"></div>
   <div id="score" tabindex="0" aria-label="${w('谱面，用方向键移动，数字键改音','Spartito: frecce per muoversi, cifre per cambiare nota')}"></div></div>
@@ -4101,7 +4106,7 @@ function html(W0){let h=ordBar();const N=26,S=[];let pick=0,most=0;
     h+=`<div class="sec"><div class="sech"><b>${esc(nameOf(s.name))}</b>${s.nv>1?[w('全部','Tutte'),...[...Array(s.nv).keys()].map(i=>vName(i+1))].map((n,i)=>`<button data-vs="${si},${i-1}" class="${(vshow[si]??-1)===i-1?'on':''}">${n}</button>`).join(''):''}${inst?'':`<button data-av="${si}" title="${w('同样的旋律，再写一段歌词','Stessa melodia, altro testo')}">${w('＋ 一段歌词','＋ Strofa')}</button>`}</div>`;
     if(s.card){h+=`<div class="card" data-card="${si}"><strong>♪ ${esc(nameOf(s.name))}</strong><span>${w('投影时只显示这几个字','Sullo schermo compare solo il nome')}</span><label>${w('小节数','Battute')} <input data-bars="${si}" value="${esc(s.bars||'')}" inputmode="numeric" placeholder="${w('可不填','facolt.')}"></label><button data-mel="${si}">${w('要写旋律','Scrivi la melodia')}</button></div></div>`;return}
     for(const r of rows){const u=WRAP&&r.beats>full?U*full/r.beats:U,pk=r[0].pk||0;
-      h+=`<div class="row" style="padding-left:${(N+(pick-pk)*U).toFixed(1)}px"><span class="no">${r[0].m+1}</span>`+r.map(c=>{const bad=BAD[si+','+c.m],W=c.w*u,ws=wid(s,c.ix,W,u,mc);
+      h+=`<div class="row${inst?'':' tl'}" style="padding-left:${(N+(pick-pk)*U).toFixed(1)}px"><span class="no">${r[0].m+1}</span>`+r.map(c=>{const bad=BAD[si+','+c.m],W=c.w*u,ws=wid(s,c.ix,W,u,mc);
         return `<div class="ms${bad?' bad':''}" data-m="${si},${c.m}" style="width:${W.toFixed(1)}px">${bad&&c.start?`<span class="bt">${bad} ${w('拍','tempi')}</span>`:''}${c.ix.map((i,j)=>cell(s,si,i,I,show,inst,ws[j],u)).join('')}${c.bar?`<span class="bar${c.bar==='||'?' e':''}"></span>`:''}</div>`}).join('')+'</div>'}
     h+='</div>'});
   h+=`<div class="addsec">${w('加段落','Aggiungi')} ${NAMES.map(n=>`<button data-add="${n}">＋ ${nameOf(n)}</button>`).join('')}<button data-add="">${w('＋ 其他…','＋ Altro…')}</button></div>`;
@@ -4128,8 +4133,25 @@ function arcs(){const list=[...box.querySelectorAll('.c.n')];let k=0;
     const link=(a,b)=>{if(!a||!b)return;const p=at(a),q=at(b);if(p.r===q.r)put(p.r,p.x,q.x,Math.min(p.y,q.y),1,1);else{put(p.r,p.x,p.w,p.y,1,0);put(q.r,q.x-24,q.x,q.y,0,1)}};
     E.forEach(([n,e],i)=>{if(n.tie&&E[i+1])link(e,E[i+1][1]);if(n.so)op=e;if(n.sc&&op){link(op,e);op=null}
       if(n.ts)tr=e;if(n.te&&tr){const p=at(tr),q=at(e);if(p.r===q.r){const y=Math.min(p.y,q.y)-1,c=(p.x+q.x)/2;svg(p.r,`<path d="M${p.x} ${y}v-5H${c-7}M${c+7} ${y-5}H${q.x}v5"/><text class="tri" x="${c}" y="${y-1}">3</text>`)}tr=null}})})}
+/* ---------- 译文：显示正在改的那一段歌词的译文，排在对应的谱下面 ---------- */
+let TRS=false,TROFF=false,TRK='';
+const mc2=document.createElement('canvas').getContext('2d'),trVer=si=>vshow[si]>=0&&D.secs[si].nv>1?vshow[si]:si===cur.s?ver:0;
+function trFill(){if(TRS){const key=D.secs.map((s,i)=>trVer(i)).join();if(key!==TRK){TRK=key;
+    box.querySelectorAll('.trg,.trv').forEach(e=>e.remove());const base=parseFloat(getComputedStyle(box).getPropertyValue('--fs')),f0=Math.max(12,Math.min(16,base*.56)),todo=[];
+    D.secs.forEach((s,si)=>{if(s.card||INST.test(s.name))return;const v=trVer(si),P=phrases(s),first1=new Map();let pi=0,last=null;const segs=P.map(()=>[]);
+      for(const e of box.querySelectorAll(`.c.n[data-s="${si}"]`)){const t=+e.dataset.t;while(pi<P.length-1&&t>=P[pi].b)pi++;const r=e.closest('.row');
+        if(last&&last.r===r&&last.pi===pi)continue;const R=r.getBoundingClientRect(),g=e.querySelector('.g'),G=g.getBoundingClientRect();const x=G.left+G.width/2-R.left-f0*.45;
+        if(last&&last.r===r)last.w=x-last.x-f0*.7;last={r,pi,x,w:R.width-x-2};segs[pi].push(last);if(!first1.has(r))first1.set(r,1)}
+      if(s.nv>1)for(const r of first1.keys())todo.push([r,`<span class="trv">${w(`译${v+1}`,`tr.${v+1}`)}</span>`]);
+      P.forEach((p,i)=>{const G=segs[i],tx=TR(p.ph,v);if(!G.length)return;let parts=[],f=f0;
+        if(tx){const W=tx.match(/[\u3000-\u9fff\uff00-\uffef]|[^\s\u3000-\u9fff\uff00-\uffef]+\s*|\s+/g)||[];
+          for(const k of [1,.92,.84,.76,.7]){f=f0*k;mc2.font=`italic ${f}px "Segoe UI","Microsoft YaHei",sans-serif`;let q=0;parts=G.map((g,j)=>{let a='';if(j===G.length-1)a=W.slice(q).join('');else while(q<W.length&&mc2.measureText((a+W[q]).trimEnd()).width<=g.w-4)a+=W[q++];return a.trimEnd()});if(mc2.measureText(parts.at(-1)).width<=G.at(-1).w-4)break}}
+        G.forEach((g,j)=>{if(!tx&&j)return;todo.push([g.r,`<span class="trg${tx?'':' no0'}" data-tr="${si},${p.a}" title="${esc(tx)}" style="left:${g.x.toFixed(1)}px;${tx?`width:${Math.max(8,g.w).toFixed(1)}px;font-size:${f.toFixed(1)}px`:`max-width:${Math.max(8,g.w).toFixed(1)}px`}">${tx?esc(parts[j])||' ':w('＋ 译文','＋ traduzione')}</span>`])})})});
+    for(const [r,h] of todo)r.insertAdjacentHTML('beforeend',h)}
+    const p=sec().card?null:phrases(sec()).find(p=>cur.t>=p.a&&cur.t<p.b);box.querySelectorAll('.trg').forEach(e=>e.classList.toggle('on',!!p&&e.dataset.tr===cur.s+','+p.a))}}
+function trOpen(){tab(2);trI.focus();const n=trI.value.length;trI.setSelectionRange(n,n)}
 function draw(keep){norm(D);check();if(ver>=sec().nv)ver=0;const y=box.scrollTop,r=html(box.clientWidth-34);box.style.setProperty('--fs',r.fs.toFixed(2)+'px');box.innerHTML=r.h;
-  box.classList.toggle('nochd',!CHD);box.classList.toggle('withch',CHD);box.classList.toggle('ins',INS);$('#bChd').classList.toggle('on',CHD);arcs();box.scrollTop=y;mark();if(!keep)seen();store()}
+  box.classList.toggle('nochd',!CHD);box.classList.toggle('withch',CHD);box.classList.toggle('ins',INS);$('#bChd').classList.toggle('on',CHD);if(!TRS&&!TROFF&&D.secs.some(s=>s.t.some(n=>n.ph&&n.ph.tr.some(Boolean))))TRS=true;box.classList.toggle('withtr',TRS);$('#bTr').classList.toggle('on',TRS);TRK='';arcs();box.scrollTop=y;mark();if(!keep)seen();store()}
 function range(){const a=anc??cur.t;return [Math.min(a,cur.t),Math.max(a,cur.t)]}
 const picked=()=>{const [a,b]=range();return sec().t.slice(a,b+1).filter(x=>x.k==='n')};
 function mark(){const [a,b]=range(),I=inf(),mi=I.M.findIndex(m=>cur.t>=m.a&&cur.t<m.b);
@@ -4144,7 +4166,7 @@ function mark(){const [a,b]=range(),I=inf(),mi=I.M.findIndex(m=>cur.t>=m.a&&cur.
   for(let i=0;i<8;i++)on(''+i,n.p===i&&cnt===1&&!q);for(let i=0;i<3;i++)on('u'+i,!q&&P.every(x=>x.ul===i));on('.',P.every(x=>x.dot));on('~',n.tie);on('tri',n.tri);on('i',INS);on('mE',!INS);on('ac#',n.ac==='#');on('acb',n.ac==='b');on('tmo',s0(m).tm);chips();
   $('#ti').textContent=[mget('no'),mget('title')||w('（没有歌名）','(senza titolo)')].filter(Boolean).join('　');const v=mget('bpm');$('#mi').textContent=[mget('key').replace(/=\s*b/,'=♭'),mget('time'),v?/^\d/.test(v)?'♩='+v.replace(/\s*bpm$/i,''):v:w('＋ 速度','＋ bpm')].filter(Boolean).join('　');
   $('#iss').textContent=ISS.length?w(`${ISS.length} 处要看 ▾`,`${ISS.length} da vedere ▾`):w('拍数和字数都对','Tempi e sillabe ok');$('#iss').className=ISS.length?'':'ok';$('#iss').disabled=!ISS.length;if(!ISS.length)$('#isl').hidden=true;else if(!$('#isl').hidden)issList();
-  $('[data-k=undo]').disabled=!UN.length;$('[data-k=redo]').disabled=!RE.length;link()}
+  $('[data-k=undo]').disabled=!UN.length;$('[data-k=redo]').disabled=!RE.length;trFill();link()}
 const s0=m=>sec().t[first(sec(),m.a)];
 function seen(){const e=box.querySelector('.ms.cur')?.closest('.row')||box.querySelector('.card.cur');if(!e)return;const r=e.getBoundingClientRect(),b=box.getBoundingClientRect();if(r.top<b.top+20)box.scrollTop-=b.top+20-r.top+r.height*.3;else if(r.bottom>b.bottom-10)box.scrollTop+=Math.min(r.top-b.top-20,r.bottom-b.bottom+r.height*.5)}
 /* ---------- 修改 ---------- */
@@ -4304,7 +4326,7 @@ function lyFlow(){let f=false;const P=inf().P;let i=P.findIndex(p=>cur.t>=p.a&&c
 const lyDone=()=>{const f=LYE==='ly'&&lyFlow();lyKeep();LYE='';f?draw(true):mark()};
 for(const [e,k] of [[lyI,'ly'],[trI,'tr'],[pyI,'py']]){e.onfocus=()=>{if(LYE===k)return;lyB=snap();LYE=k;tab(2);mark()};e.onblur=()=>{if(LYE===k)lyDone()}}
 const typed=(e,f)=>{e.oncompositionend=()=>f();e.oninput=x=>{if(!x.isComposing)f()}};
-typed(lyI,()=>{setLY(slotNow().p.ph,ver,sylls(lyI.value));lyCnt();draw(true)});typed(trI,()=>{setTR(slotNow().p.ph,ver,trI.value.trim());check();store()});
+typed(lyI,()=>{setLY(slotNow().p.ph,ver,sylls(lyI.value));lyCnt();draw(true)});typed(trI,()=>{setTR(slotNow().p.ph,ver,trI.value.trim());draw(true)});
 typed(pyI,()=>{const {p,k}=slotNow(),L=LY(p.ph,ver),y=sylOf(L[k]),v=pyI.value.trim().replace(/[{}|\s]/g,'');L[k]=y.a+(v?`{${y.t}|${v}}`:[...y.t].length>1?`{${y.t}}`:y.t)+y.p;draw(true)});
 function lyNext(d=1){const was=LYE;if(was==='ly')lyFlow();lyKeep();const P=inf().P,i=P.findIndex(p=>cur.t>=p.a&&cur.t<p.b)+d;if(!P[i]){shut();return}anc=null;cur.t=first(sec(),P[i].a);lyB=snap();LYE='';draw();LYE=was}
 for(const e of [lyI,trI])e.onkeydown=x=>{if(x.isComposing)return;if(x.key==='Enter'){x.preventDefault();lyNext(x.shiftKey?-1:1)}else if(x.key==='Escape')shut()};
@@ -4314,10 +4336,11 @@ $('#lyt').onclick=()=>{shut();ver=(ver+1)%sec().nv;if((vshow[cur.s]??-1)>=0)vsho
 /* ---------- 鼠标和键盘 ---------- */
 let dragging=false;
 box.addEventListener('pointerdown',e=>{if(e.button)return;$('#isl').hidden=true;const cd0=e.target.closest('[data-card]');if(cd0&&!e.target.closest('input,button')){shut();cur={s:+cd0.dataset.card,t:0};anc=null;tab(3);mark();return}
+  const tg=e.target.closest('.trg');if(tg){const [s,t]=tg.dataset.tr.split(',').map(Number),vv=trVer(s),p=phrases(D.secs[s]).find(p=>p.a===t);if(LYE||CBE)root.activeElement?.blur();ver=vv;if(cur.s!==s||cur.t<p.a||cur.t>=p.b)cur={s,t:first(D.secs[s],t)};anc=null;WANT=3;tab(2);mark();return}
   const v=e.target.closest('[data-v]'),c=e.target.closest('.c[data-t]');if(!c)return;const s=+c.dataset.s,t=+c.dataset.t,z=e.target.closest('.chd')?1:v&&!INST.test(D.secs[s].name)?2:0,d=+c.dataset.d||0,vv=v&&+v.dataset.v;
   if(LYE||CBE)root.activeElement?.blur();WANT=z;
   if(v)ver=vv;if(ver>=D.secs[s].nv)ver=0;if(e.shiftKey&&s===cur.s&&!z)anc??=cur.t;else anc=null;cur={s,t};CD={s,t,d};dragging=e.pointerType==='mouse'&&!z;tab(z);mark()});
-box.addEventListener('mousedown',e=>{if(e.button||!e.target.closest('.c')&&!WANT)return;e.preventDefault();const z=WANT;WANT=0;if(z===1)cOpen();else if(z===2)lyOpen(slotNow().k);else focusBox()});
+box.addEventListener('mousedown',e=>{if(e.button||!e.target.closest('.c')&&!WANT)return;e.preventDefault();const z=WANT;WANT=0;if(z===1)cOpen();else if(z===2)lyOpen(slotNow().k);else if(z===3)trOpen();else focusBox()});
 box.addEventListener('pointermove',e=>{if(!dragging||!e.buttons){dragging=false;return}const c=root.elementFromPoint(e.clientX,e.clientY)?.closest('.c[data-t]');if(!c||+c.dataset.s!==cur.s||+c.dataset.t===cur.t)return;anc??=cur.t;cur.t=+c.dataset.t;mark()});
 box.addEventListener('change',e=>{const i=e.target.dataset.bars;if(i!==undefined)edit(()=>{D.secs[i].bars=e.target.value.replace(/\D/g,'')})});
 win('pointerup',()=>dragging=false);
@@ -4378,15 +4401,15 @@ $('#bot').addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preve
 $('#bot').addEventListener('click',e=>{const h=e.target.closest('[data-c]');if(h){const v=getCh()===h.dataset.c?'':h.dataset.c;CHD=true;if(CBE){setCh(v);draw(true);cFill()}else{if(LYE)shut();if(!sec().card)edit(()=>setCh(v))}tab(1);return}
   const b=e.target.closest('[data-k]');if(!b)return;shut();act(b.dataset.k)});
 $('#wrap').value=WRAP;$('#wrap').onchange=e=>{WRAP=+e.target.value;UI.seWrap=WRAP;saveUI();D.secs.forEach(s=>s.t.forEach(n=>delete n.nl));e.target.blur();draw();focusBox()};
-$('#bChd').onclick=()=>{CHD=!CHD;draw(true)};$('#bHelp').onclick=()=>$('#dHelp').showModal();
-$('#bLang').onclick=()=>{shut();relang({D,cur,UN,RE,dirty,T0,CHD,INS,ver,vshow,TAB,zoom,y:box.scrollTop,ref:!$('#ref').hidden,rw:$('#ref').style.cssText,file:fileWin()})};
+$('#bChd').onclick=()=>{CHD=!CHD;draw(true)};$('#bTr').onclick=()=>{TRS=!TRS;TROFF=!TRS;draw(true)};$('#bHelp').onclick=()=>$('#dHelp').showModal();
+$('#bLang').onclick=()=>{shut();relang({D,cur,UN,RE,dirty,T0,CHD,TRS,TROFF,INS,ver,vshow,TAB,zoom,y:box.scrollTop,ref:!$('#ref').hidden,rw:$('#ref').style.cssText,file:fileWin()})};
 $('#bEnd').onclick=()=>close();$('#bTxt').onclick=()=>{shut();if(fileWin()){winToggle('editor',false);return}load($2src(),{fromEditor:true});winToggle('editor',true);link.n=0;link()};
 const size=()=>{R.classList.toggle('tb',innerWidth<1180);R.classList.toggle('nar',innerWidth<900);R.classList.toggle('ph',innerWidth<640);draw(true);if(!$('#ref').hidden)ref()};
 win('resize',size);
 // 从正在投影的那一句开始
 check();LAST=TX;cur.t=first(sec(),0);
 if(opt.ln)for(const [i,s] of D.secs.entries())for(const p of phrases(s))if(MAP.findIndex(m=>m&&m.m&&m.s===i&&m.t===p.a)===opt.ln)cur={s:i,t:first(s,p.a)};
-const K=opt.keep;if(K){({cur,CHD,INS,ver,vshow,zoom}=K);UN.push(...K.UN);RE.push(...K.RE);$('#ref').style.cssText=K.rw}
+const K=opt.keep;if(K){({cur,CHD,TRS,TROFF,INS,ver,vshow,zoom}=K);UN.push(...K.UN);RE.push(...K.RE);$('#ref').style.cssText=K.rw}
 tab(K?K.TAB:0);size();if(K?K.ref:REFS.length&&innerWidth>=900)refShow(true);if(K)box.scrollTop=K.y;else seen();focusBox();if(opt.nw)infoOpen(true);
 return {stop(){shut();clearTimeout(fileT);ac.abort();host.remove()},ln:lnNow,sync,to,
   get D(){return D},get cur(){return cur},set cur(x){cur=x;anc=null},get ISS(){return ISS},get INS(){return INS},root,draw,act,inf,check:()=>text(D)}}

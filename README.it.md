@@ -50,6 +50,7 @@ Toccare **“Spartito”** (o premere `E`): tutto il canto si apre come su un fo
 
 - **Una nota**: 1–7 ne cambia l’altezza, `↑` `↓` l’ottava; durata, legature e terzine sono nei pulsanti in basso. Trascinando si scelgono più note insieme.
 - **Il testo**: si scrive direttamente, una sillaba per nota.
+- **La traduzione**: sta sotto il testo e si modifica toccandola. Con più strofe si vede quella della strofa scelta; “Traduz.” in alto a destra la nasconde.
 - **La striscia blu sopra le note**: gli accordi.
 - **Riquadro rosso**: la battuta ha il numero di tempi sbagliato; sopra c’è scritto quanti sono, per esempio “3.5 / 4” vuol dire mezzo tempo in meno. Un **？** arancione indica una sillaba mancante.
 - In alto a sinistra, **“… da vedere”** elenca tutti i punti da controllare: toccandone uno si salta lì.
