@@ -46,17 +46,21 @@ Quando l’AI risponde, copiare tutta la risposta, incollarla nel riquadro in fo
 
 ### Passo 2: correggere confrontando con l’originale
 
-Toccare **“Spartito”**. A sinistra c’è il testo del canto, a destra come apparirà sullo schermo.
+Toccare **“Spartito”** (o premere `E`): tutto il canto si apre come su un foglio, e si corregge toccando il punto giusto.
 
-- **Riquadro rosso**: la battuta ha il numero di tempi sbagliato; sopra c’è scritto quanti sono, per esempio “4.5/4” vuol dire mezzo tempo in più.
-- **Fondo arancione**: in quella frase il numero di sillabe non corrisponde alle note.
-- L’avviso giallo in alto dice quale frase e quale battuta; toccandolo si salta lì.
-- **Toccando una nota** si apre il riquadro di modifica: altezza, ottava, durata, legatura e sillaba cantata. Ogni modifica si può annullare.
-- **“Spartito originale”** apre accanto la foto dello spartito, per correggere guardandola.
+- **Una nota**: 1–7 ne cambia l’altezza, `↑` `↓` l’ottava; durata, legature e terzine sono nei pulsanti in basso. Trascinando si scelgono più note insieme.
+- **Il testo**: si scrive direttamente, una sillaba per nota.
+- **La striscia blu sopra le note**: gli accordi.
+- **Riquadro rosso**: la battuta ha il numero di tempi sbagliato; sopra c’è scritto quanti sono, per esempio “3.5 / 4” vuol dire mezzo tempo in meno. Un **？** arancione indica una sillaba mancante.
+- In alto a sinistra, **“… da vedere”** elenca tutti i punti da controllare: toccandone uno si salta lì.
+- **“Spartito originale”** apre accanto la foto dello spartito; scegliendo lo stesso numero di battute per riga il confronto è più facile.
+- `Ctrl+Z` annulla. Alla fine, **“✓ Fine”** in alto a destra riporta alla proiezione.
 
-![Correzione: il riquadro rosso segna la battuta sbagliata, toccando la nota si corregge](docs/img/editor-it.png)
+![Correzione: il riquadro rosso segna la battuta sbagliata, note, testo e accordi si correggono toccandoli](docs/img/editor-it.png)
 
 Le modifiche vengono salvate da sole in **«Canti»**: non serve salvare a parte.
+
+Si può anche scrivere un canto da zero: in **«Canti»** toccare **“Nuovo canto”**, indicare titolo, tonalità, tempo e velocità, e scrivere le note con le cifre. A battuta piena la stanghetta arriva da sola.
 
 ### Passo 3: proiettare
 
@@ -73,7 +77,7 @@ Collegare il computer al proiettore e premere **F** o toccare **“Schermo inter
 | Cambiare tonalità | “Impostazioni → Accordi e tonalità”, oppure `U` (su di un semitono) / `D` (giù) / `O` (tonalità originale) |
 | Mostrare o nascondere accordi, traduzione, pinyin | `C` / `I` / `P`, oppure in “Impostazioni” |
 | Grandezza e distanza dell’anteprima | “Dimensioni → Anteprima”; `G` la accende o la spegne |
-| Correggere un pinyin sbagliato | Con il pinyin acceso, in “Spartito” toccare la nota e cambiare il pinyin accanto alla sillaba |
+| Correggere un pinyin sbagliato | Con il pinyin acceso, in “Spartito” toccare il carattere e cambiare “Pinyin” in basso |
 | Schermo nero per un momento | `B` |
 | Vedere tutti i tasti | Il `?` in basso a destra |
 
@@ -133,7 +137,7 @@ In “Impostazioni → Immagine di sfondo” ogni canto può avere la sua immagi
 
 ## Telefono e iPhone
 
-Basta aprire l’indirizzo qui sopra nel browser (Safari su iPhone): trascrizione, correzione, proiezione, Canti e link funzionano tutti. Con il telefono in verticale, sopra si vede la proiezione e sotto la zona di correzione.
+Basta aprire l’indirizzo qui sopra nel browser (Safari su iPhone): trascrizione, correzione, proiezione, Canti e link funzionano tutti. Durante la correzione lo spartito sta sopra e i pulsanti sotto.
 
 <img src="docs/img/phone-it.png" alt="Correzione sul telefono" width="300">
 
@@ -166,13 +170,15 @@ Per aprire la pagina sì. Dove non c’è rete, vedere [Uso offline](#uso-offlin
 Va bene qualunque AI che accetti immagini, come ChatGPT, Claude o Gemini. Più il modello è recente e potente, meglio legge. In ogni caso conviene controllare il risultato in “Spartito” confrontandolo con l’originale.
 
 **Come si cambia l’ordine delle parti?**
-In “Spartito”, in cima al testo, c’è la riga “顺序:” (ordine). Lì si scrivono i nomi delle parti nell’ordine in cui si cantano, separati da spazi:
+In “Spartito”, la prima riga in alto è l’ordine: basta trascinare le voci. **“Sezioni e ordine…”** permette di aggiungere sezioni e interludi, ripetere una parte o cambiare tonalità.
+
+Chi preferisce il testo può aprire **“Testo del file…”**: nella riga “顺序:” (ordine) si scrivono i nomi delle parti nell’ordine in cui si cantano, separati da spazi:
 
 ```
 顺序: 主歌1 主歌2 副歌 副歌 副歌:末
 ```
 
-`主歌` è la strofa, `副歌` il ritornello; `副歌:末` vuol dire solo l’ultima frase del ritornello. In “Spartito”, **“Come si scrive il file del canto”** spiega tutte le possibilità. Per un interludio scrivere `间奏` in quel punto, oppure `间奏(8)` per 8 battute.
+`主歌` è la strofa, `副歌` il ritornello; `副歌:末` vuol dire solo l’ultima frase del ritornello. Nella stessa finestra, **“Come si scrive il file del canto”** spiega tutte le possibilità. Per un interludio scrivere `间奏` in quel punto, oppure `间奏(8)` per 8 battute.
 
 **Com’è fatto il file di un canto?**
 Una riga “谱:” contiene la melodia di una frase, la riga “词:” sotto ne contiene il testo e “译:” la traduzione:
