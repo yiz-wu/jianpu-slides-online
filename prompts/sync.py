@@ -1,5 +1,5 @@
 # 把 prompts/ 里的两份提示词写回 docs/player.html（我要打谱窗口里复制的就是它们）
-import re, pathlib
+import datetime, hashlib, re, pathlib
 import sys
 sys.stdout.reconfigure(encoding="utf-8")  # Windows 终端里也能显示中文
 root = pathlib.Path(__file__).resolve().parent.parent
@@ -16,8 +16,23 @@ pat = re.compile(r'(<script type="text/plain" id="py-data">)(.*?)(</script>)', r
 assert len(pat.findall(s)) == 1
 py = (root / 'tools' / 'pinyin.txt').read_text(encoding='utf-8').strip()
 s = pat.sub(lambda m: m.group(1) + '\n' + py + '\n' + m.group(3), s)
+# 版本号 = 日期.内容指纹：内容没变就不动。“更新播放器”靠它判断有没有新版
+ver = re.compile(r'(<meta name="player-version" content=")([^"]*)(">)')
+assert len(ver.findall(s)) == 1
+fp = hashlib.sha256(ver.sub('', s).encode('utf-8')).hexdigest()[:8]
+if ver.search(s)[2].split('.')[-1] != fp:
+    s = ver.sub(lambda m: f'{m[1]}{datetime.date.today()}.{fp}{m[3]}', s)
 p.write_text(s, encoding='utf-8')
-print('synced')
+print('synced', ver.search(s)[2])
+
+# 网站上的 1050 绿本 = 播放器 + 文件里原有的歌本
+book = root / 'docs' / '1050绿本投影.html'
+if book.exists():
+    pat = re.compile(r'(<script type="application/json" id="song-book">)(.*?)(</script>)', re.S)
+    songs = pat.search(book.read_text(encoding='utf-8'))[2]
+    assert songs.strip() and len(pat.findall(s)) == 1
+    book.write_text(pat.sub(lambda m: m.group(1) + songs + m.group(3), s), encoding='utf-8')
+    print('rebuilt', book.relative_to(root))
 
 # 网站首页 docs/index.html = 播放器 + 示范歌，播放器改了以后跟着重新生成
 sys.path.insert(0, str(root / 'tools'))

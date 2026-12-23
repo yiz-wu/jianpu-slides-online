@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="player-version" content="2026-12-23.ecd700ff">
 <title>简谱投影</title>
 <style>
 /* 画布单位：--u = 画布短边的 1%，--uw = 画布宽度的 1%（由脚本按显示器比例算出） */
@@ -303,6 +304,7 @@ details.sec[open]>summary::before{transform:rotate(90deg)}
 .win input[type=range]{width:100%;margin-top:4px}
 .win select{width:100%;margin-top:4px;padding:5px;background:rgba(0,0,0,.35);color:#eee;border:1px solid rgba(255,255,255,.2);border-radius:6px;font:13px var(--cjk)}
 .win .chk{display:flex;gap:8px;align-items:center}
+#upBox{font-size:12.5px;line-height:1.55;margin:12px 0 0;padding:9px 0 0;border-top:1px solid #333}#upBox p{margin:0;color:#bbb}#upBox p.bad{color:#ffb074}#upBox b{color:#ffd66b;overflow-wrap:anywhere}
 .win .btns{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}
 .colors{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px}
 .colors label{display:flex;justify-content:space-between;align-items:center;margin:4px 0}
@@ -540,6 +542,7 @@ body.dragging #drop{display:flex}
     </div></details>
 
     <details class="sec" data-sec="jump" open><summary data-i18n="sec.jump"></summary><div class="body"><div id="jump"></div></div></details>
+    <div id="upBox" aria-live="polite"></div>
     <div class="about"><a href="https://github.com/yiz-wu/jianpu-slides-online" target="_blank" rel="noopener" data-i18n="about.link"></a></div>
   </div>
 </section>
@@ -2622,6 +2625,13 @@ zh:{
   'ai.trAddon':'另外（这一条优先于上面“不要自己翻译”的规定）：我没有现成的意大利语译文。请你把每一行歌词翻译成意大利语（意思准确、语句自然、适合投影阅读），按上面的规则写成 1译: / 译: 行，加上“标题译文:”，并在文件最前面加一行注释：# 意大利语译文由 AI 翻译，需要校对。',
   'ai.fix':'下面是投影软件对这份歌曲文本的检查结果。请对照原图逐条修正，然后输出完整的修正版（同样只输出一个代码块）：',
   'about.link':'GitHub：使用说明、源代码和问题反馈 ↗',
+  'up.ver':'播放器版本：{v}','up.check':'检查更新','up.busy':'正在下载最新版…','up.latest':'已经是最新版（{v}）。',
+  'up.found':'有新版本：{v}（现在是 {o}）。只换播放器本身，歌曲、歌单、设置和背景图片都不变。',
+  'up.pick':'浏览器要你亲手选一次文件：点“更新”，选中现在打开的这个文件，再允许保存修改。','up.file':'文件名：','up.go':'更新',
+  'up.manual':'这个浏览器不能直接改文件。点“下载新版”，然后用它替换原来的文件：放在同一个文件夹，名字保持不变。文件里带的歌已经装在新版里了。','up.dl':'下载新版',
+  'up.dlDone':'已下载。替换原来的文件后重新打开就是新版。浏览器如果在名字后面加了 (1)，请改回原来的名字。',
+  'up.wrong':'选的不是现在打开的这个文件，没有改动它。请再选一次。','up.off':'下载不了，请检查网络后再试。','up.bad':'下载的内容不完整，没有更新。请过一会儿再试。',
+  'up.fail':'没能写入文件，原来的文件没有变。可以再试一次，或者下载新版自己替换。','up.done':'已更新到 {v}',
   'bar.songs':'歌曲','lib.tabSongs':'歌曲',
   'lib.tabSets':'敬拜歌单',
   'set.new':'＋ 新建歌单',
@@ -2854,6 +2864,13 @@ Le righe che iniziano con # sono commenti. Al posto di «译:» si può scrivere
   'ai.trAddon':'Inoltre (questo vale più della regola «non tradurre tu» scritta sopra): non ho una traduzione italiana. Traduci tu ogni riga del testo in italiano (fedele, naturale e adatta alla proiezione), scrivendola nelle righe 1译: / 译: secondo le regole sopra; aggiungi «标题译文:» con il titolo tradotto e metti all’inizio del file il commento: # Traduzione italiana generata dall’AI: da rivedere.',
   'ai.fix':'Ecco i controlli del programma di proiezione su questo file del canto. Correggi ogni punto guardando l’immagine originale e rispondi con il file completo corretto (sempre un solo blocco di codice):',
   'about.link':'GitHub: guida, codice sorgente e segnalazioni ↗',
+  'up.ver':'Versione: {v}','up.check':'Cerca aggiornamenti','up.busy':'Scarico l’ultima versione…','up.latest':'È già l’ultima versione ({v}).',
+  'up.found':'Nuova versione: {v} (ora: {o}). Cambia solo il programma: canti, scalette, impostazioni e sfondi restano come sono.',
+  'up.pick':'Il browser chiede di scegliere il file a mano: toccare “Aggiorna”, selezionare il file aperto adesso e consentire il salvataggio.','up.file':'Nome del file: ','up.go':'Aggiorna',
+  'up.manual':'Questo browser non può modificare il file. Toccare “Scarica la nuova versione” e sostituire il vecchio file: stessa cartella, stesso nome. I canti contenuti nel file sono già nella nuova versione.','up.dl':'Scarica la nuova versione',
+  'up.dlDone':'Scaricato. Dopo aver sostituito il vecchio file, riaprirlo. Se il browser ha aggiunto (1) al nome, rimettere il nome originale.',
+  'up.wrong':'Non è il file aperto adesso, quindi non è stato modificato. Sceglierlo di nuovo.','up.off':'Download non riuscito: controllare la connessione e riprovare.','up.bad':'Il file scaricato è incompleto: nessun aggiornamento. Riprovare più tardi.',
+  'up.fail':'Impossibile scrivere il file: quello originale non è cambiato. Riprovare, oppure scaricare la nuova versione e sostituirlo a mano.','up.done':'Aggiornato alla versione {v}',
   'bar.songs':'Canti','lib.tabSongs':'Canti',
   'lib.tabSets':'Scalette',
   'set.new':'＋ Nuova scaletta',
@@ -2979,7 +2996,7 @@ function renderHelp(){
     tr.append(a,el('td',null,t(k)));tb.append(tr);
   }
 }
-function applyI18n(){
+function applyI18n(){if($('#settings').classList.contains('open'))renderUp();
   document.documentElement.lang=LANG;
   $$('[data-i18n]').forEach(e=>e.textContent=t(e.dataset.i18n));
   $$('[data-i18n-title]').forEach(e=>e.title=t(e.dataset.i18nTitle));
@@ -3015,8 +3032,9 @@ const SIZE_KEYS=['zoom','note','lyr','gap','cellPad','pad','chord','trSize','hdr
 const EMB_TEXT=$('#song-data').textContent.replace(/^\s*\n/,'').replace(/\n$/,'');
 const EMB_CFG_RAW=$('#song-config').textContent.trim();
 let CFG={};try{CFG=EMB_CFG_RAW?JSON.parse(EMB_CFG_RAW):{}}catch(e){}
-const LOCAL_KEY='jianpu-local:'+hash(EMB_TEXT+'\u0000'+EMB_CFG_RAW);
-let LS={};try{LS=JSON.parse(localStorage.getItem(LOCAL_KEY)||'{}')}catch(e){}
+// 网站首页的示范歌以后可能会改，设置用固定的名字存，换了新版也还在；第一次从旧名字搬过来
+const LOCAL_OLD='jianpu-local:'+hash(EMB_TEXT+'\u0000'+EMB_CFG_RAW),LOCAL_KEY=CFG.demo?'jianpu-local:demo':LOCAL_OLD;
+let LS={};try{LS=JSON.parse(localStorage.getItem(LOCAL_KEY)||localStorage.getItem(LOCAL_OLD)||'{}')}catch(e){}
 function saveL(){try{localStorage.setItem(LOCAL_KEY,JSON.stringify(LS));return true}catch(e){return false}}
 let S;
 function initS(){
@@ -3027,7 +3045,8 @@ function initS(){
 initS();
 function baseS(){const b=Object.assign({},DEF,CFG.settings||{});if(THEMES[b.theme]&&!b.custom)Object.assign(b,THEMES[b.theme]);return b}
 // 只存和文件自带设置不同的部分；拖动滑块时延后写入，避免卡顿
-let saveT;function saveS(){clearTimeout(saveT);saveT=setTimeout(()=>{const b=baseS(),d={};for(const k in S)if(S[k]!==b[k])d[k]=S[k];LS.settings=d;saveL()},300)}
+let saveT;function saveS(){clearTimeout(saveT);saveT=setTimeout(()=>{LS.settings=diffS();saveL()},300)}
+function diffS(){const b=baseS(),d={};for(const k in S)if(S[k]!==b[k])d[k]=S[k];return d}
 
 /* ======================= 画布：比例跟随显示器，窗口里看到的就是全屏投影的样子 ======================= */
 let U=9,UW=16;
@@ -4708,6 +4727,57 @@ function exportHTML(){
   download(new Blob([r.html],{type:'text/html;charset=utf-8'}),r.name+'.html');
   toast(t('toast.export',{name:r.name,kb:Math.round(r.html.length/1024)}));
 }
+/* ======================= 更新播放器 =======================
+   从网站下载最新的空白播放器，把这个文件自带的歌、设置和歌本原样装进去，再写回同一个文件。
+   浏览器里存的歌曲、歌单、设置和背景不经过这里，所以不受影响。
+   网页版没有文件可换：绕过缓存重新下载后刷新。 */
+const VER=$('meta[name="player-version"]')?.content||'0',verDay=v=>v.split('.')[0],verText=v=>v.replace('.',' · ');
+const UP_SLOTS=['song-data','song-config','song-book'],upRe=id=>new RegExp('(<script type="[a-z/]+" id="'+id+'">)([\\s\\S]*?)(</'+'script>)');
+const upName=()=>{try{return decodeURIComponent(location.pathname.split('/').pop())||'player.html'}catch(e){return 'player.html'}};
+const upVer=h=>(h.match(/<meta name="player-version" content="([^"]+)"/)||[])[1];
+let UP={st:'idle'},upSeq=0;
+async function upFetch(url){
+  let r;try{r=await fetch(url,{cache:'reload'})}catch(e){}
+  if(!r||!r.ok)throw 'off';
+  let h;try{h=await r.text()}catch(e){throw 'off'}
+  if(!upVer(h)||!/<\/html>\s*$/.test(h)||!UP_SLOTS.every(id=>upRe(id).test(h)))throw 'bad';
+  return h;
+}
+const upBuild=h=>UP_SLOTS.reduce((s,id)=>s.replace(upRe(id),(m,a,b,c)=>a+$('#'+id).textContent+c),h);
+// 选中的文件里带的歌和现在打开的完全一样，才是同一个文件
+const upSame=h=>UP_SLOTS.every(id=>{const m=h.match(upRe(id));return m&&m[2].replace(/\r/g,'')===$('#'+id).textContent.replace(/\r/g,'')});
+async function upCheck(){
+  const me=++upSeq,web=/^https?:$/.test(location.protocol);upSet({st:'busy'});
+  try{
+    const h=await upFetch(web?location.pathname+location.search:SITE+'player.html'),v=upVer(h);if(me!==upSeq)return;
+    if(v===VER||verDay(v)<verDay(VER))return upSet({st:'latest'});
+    if(web)return upReload(v);
+    upSet({st:'found',v,html:upBuild(h)});
+  }catch(e){if(me===upSeq)upSet({st:'idle',err:e==='bad'?'up.bad':'up.off'})}
+}
+async function upWrite(){
+  const {v,html}=UP;let f;
+  try{[f]=await showOpenFilePicker({id:'jianpu',types:[{description:'HTML',accept:{'text/html':['.html','.htm']}}]})}catch(e){if(e.name!=='AbortError')upSet({...UP,err:'up.fail',manual:true});return}
+  try{
+    if(!upSame(await(await f.getFile()).text()))return upSet({...UP,err:'up.wrong'});
+    const w=await f.createWritable();   // 先写进临时文件，close 时才整个换上：中途出错，原文件不变
+    try{await w.write(html);await w.close()}catch(e){try{await w.abort()}catch(_){}throw e}
+  }catch(e){return upSet({...UP,err:'up.fail',manual:true})}
+  upReload(v);
+}
+function upReload(v){libWrite();clearTimeout(saveT);LS.settings=diffS();saveL();try{sessionStorage.setItem('jianpu-up',v)}catch(e){}setTimeout(()=>location.reload(),150)}
+function upSet(x){UP=x;renderUp();$('#upBox').lastElementChild.scrollIntoView({block:'nearest'})}
+function renderUp(){
+  const b=$('#upBox'),p=(s,c)=>{const e=el('p',c,s);b.append(e);return e},btns=el('div','btns'),btn=(k,a,c)=>{const x=el('button',c||null,t(k));x.dataset.act=a;btns.append(x)};
+  const can='showOpenFilePicker' in window&&!UP.manual;b.innerHTML='';
+  if(UP.st==='found'){
+    p(t('up.found',{v:verText(UP.v),o:verText(VER)}));p(t(UP.dl?'up.dlDone':can?'up.pick':'up.manual'));p(t('up.file')).append(el('b',null,upName()));
+    if(can)btn('up.go','upgo','primary');else btn('up.dl','updl','primary');
+  }else{p(t(UP.st==='busy'?'up.busy':UP.st==='latest'?'up.latest':'up.ver',{v:verText(VER)}));if(UP.st!=='busy')btn('up.check','upcheck')}
+  if(UP.err)p(t(UP.err),'bad');
+  b.append(btns);
+}
+try{const v=sessionStorage.getItem('jianpu-up');if(v){sessionStorage.removeItem('jianpu-up');if(v===VER)setTimeout(()=>toast(t('up.done',{v:verText(v)})),900)}}catch(e){}
 function resetLocal(){
   if(!confirm(t('confirm.local'))) return;
   const oldBg=LS.bgId;LS={};try{localStorage.removeItem(LOCAL_KEY)}catch(e){}
@@ -4793,6 +4863,7 @@ function act(a,src){
     reset:()=>{const b=baseS();setS(Object.fromEntries(SIZE_KEYS.map(k=>[k,b[k]])),t('toast.resetSize'))},
     songs:()=>winToggle('songs'),tabsongs:()=>{LIB_TAB='songs';renderLib()},tabsets:()=>{LIB_TAB='sets';renderLib()},sorttime:()=>{UI.libSort='time';saveUI();renderLib()},sortno:()=>{UI.libSort='no';saveUI();renderLib()},share:()=>openShare(),sharecopy:()=>copyText($('#shareUrl').value,$('#shareUrl')),sharenative:shareNative,sharefile:shareFileSave,sharefilenative:shareFileNative,
     libbackup:libBackup,librestore:()=>$('#libfile').click(),libsave:libSaveCur,libemb:()=>{try{localStorage.removeItem(LIB_LAST)}catch(e){}openSong(EMB_TEXT,true,true)},
+    upcheck:upCheck,upgo:upWrite,updl:()=>{download(new Blob([UP.html],{type:'text/html;charset=utf-8'}),upName());upSet({...UP,dl:true,err:''})},
     pickbg:()=>{BG_PICK='own';$('#bgfile').click()},pickdef:()=>{BG_PICK='def';$('#bgfile').click()},clearbg:()=>clearBackground('own'),cleardef:()=>clearBackground('def'),exporthtml:exportHTML,resetlocal:resetLocal,
     download:()=>download(new Blob([$('#src').value],{type:'text/plain;charset=utf-8'}),(meta(song||{meta:{}},'title')||'song')+'.txt'),
     open:()=>$('#file').click(),
@@ -4815,7 +4886,7 @@ function winToggle(id,force){
   w.classList.toggle('open',open);
   if(open)placeWin(w);
   if(open&&id==='songs')renderLib();
-  if(open&&id==='settings')syncBg();
+  if(open&&id==='settings'){syncBg();renderUp()}
   document.body.classList.toggle('win-open',$$('.win.open').length>0);
   if(id==='editor'){if(!open)closePop();fitStage();applyVars();scheduleRelayout()}
 }

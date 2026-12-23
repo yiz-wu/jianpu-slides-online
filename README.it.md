@@ -154,6 +154,7 @@ Da sapere:
 - Si apre con Chrome o Edge. Su Mac, se mancano entrambi, si apre come pagina normale nel browser predefinito.
 - La cartella si può rinominare e spostare, ma il file di avvio deve restare al suo interno.
 - “Canti” della finestra offline e quelli del sito sono separati. Per portare i canti da una parte all’altra, toccare **“Backup di tutti”** sul sito e poi **“Importa file…”** nella finestra offline.
+- **Aggiornare**: con la rete attiva, aprire **“Impostazioni”** e in fondo toccare **“Cerca aggiornamenti”**. Se c’è una nuova versione toccare **“Aggiorna”**, scegliere il file aperto in quel momento e consentire il salvataggio. Cambia solo il programma: canti, scalette, impostazioni e sfondi restano. Safari e Firefox non possono modificare il file: scaricano la nuova versione, da mettere al posto della vecchia. I file vecchi senza questo pulsante vanno riscaricati una volta.
 - Per proiettare offline un solo canto, in “Spartito” toccare **“Scarica HTML”**: il file si apre con un doppio clic. Su iPhone non si apre: lì conviene usare il link.
 
 ## Domande frequenti
@@ -197,7 +198,7 @@ Una riga “谱:” contiene la melodia di una frase, la riga “词:” sotto n
 | `离线打开-…` | Doppio clic per aprire `docs/player.html` offline: `.cmd` per Windows, `.command` per Mac |
 | `prompts/` | Prompt di trascrizione per l’AI (cinese, italiano), ciascuno con tre esempi completi |
 | `tools/pinyin.txt` | Tabella del pinyin: lettura di base di ogni carattere e parole che ne cambiano la lettura |
-| `prompts/sync.py` | Riscrive i prompt dentro `docs/player.html` e rigenera `docs/index.html`; va eseguito dopo ogni modifica a prompt, proiettore o canto di esempio |
+| `prompts/sync.py` | Riscrive i prompt dentro `docs/player.html` aggiorna il numero di versione e rigenera `docs/index.html` e `docs/1050绿本投影.html`; va eseguito dopo ogni modifica a prompt, proiettore o canto di esempio |
 | `tools/build.py` | Impacchetta un canto `.txt` in un HTML autonomo: `python tools/build.py songs/*.txt --bg sfondo.jpg` |
 | `tests/` | `score.js` confronta una trascrizione dell’AI con quella corretta; `check-example.js` verifica tempi e sillabe degli esempi nei prompt |
 

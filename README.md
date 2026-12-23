@@ -154,6 +154,7 @@ https://yiz-wu.github.io/jianpu-slides-online/#s=zdZLRatswFIbv9RT_nW1IOyTVYjX0Ys
 - 会用 Chrome 或 Edge 打开。苹果电脑上两个都没装时，用默认浏览器打开普通网页。
 - 文件夹可以随意改名、搬动，但不要把启动文件单独拿出来。
 - 离线窗口和网页的 “歌曲” 是分开存的。要把歌带过来，在网页里点 **“全部备份”**，再到离线窗口里点 **“导入文件…”**。
+- **更新到新版**：联网时打开 **“设置”**，拉到最下面点 **“检查更新”**。有新版就点 **“更新”**，选中现在打开的那个文件，再允许保存修改。只换播放器，歌曲、歌单、设置和背景图片都不变。Safari、Firefox 不能直接改文件，会改成下载新版，由你替换原来的文件。没有这个按钮的旧文件，需要先重新下载一次。
 - 只想离线投影一首歌，可以在改谱里点 **“下载 HTML”**，得到的文件双击就能打开。iPhone 打不开这种文件，请用分享链接。
 
 ## 常见问题
@@ -197,7 +198,7 @@ https://yiz-wu.github.io/jianpu-slides-online/#s=zdZLRatswFIbv9RT_nW1IOyTVYjX0Ys
 | `离线打开-…` | 双击离线打开 `docs/player.html`：`.cmd` 给 Windows，`.command` 给苹果电脑 |
 | `prompts/` | 给 AI 的打谱提示词（中文、意大利语），各有三个完整例子 |
 | `tools/pinyin.txt` | 拼音表：每个字的基本读音，和多音字在哪些词里念什么 |
-| `prompts/sync.py` | 把提示词和拼音表写回 `docs/player.html`，并重新生成 `docs/index.html`。改了提示词、拼音表、播放器或示范歌之后都要运行一次 |
+| `prompts/sync.py` | 把提示词和拼音表写回 `docs/player.html`，更新版本号，并重新生成 `docs/index.html` 和 `docs/1050绿本投影.html`。改了提示词、拼音表、播放器或示范歌之后都要运行一次 |
 | `tools/build.py` | 把歌曲 `.txt` 打包成独立的 HTML：`python tools/build.py songs/*.txt --bg 背景.jpg` |
 | `tests/` | `score.js` 比较 AI 打的谱和标准答案；`check-example.js` 检查提示词里的例子有没有拍数和字数错误 |
 
