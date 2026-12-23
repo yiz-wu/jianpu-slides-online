@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="player-version" content="2026-12-23.d5839ecc">
+<meta name="player-version" content="2026-12-23.205d31d9">
 <title>简谱投影</title>
 <style>
 /* 画布单位：--u = 画布短边的 1%，--uw = 画布宽度的 1%（由脚本按显示器比例算出） */
@@ -127,6 +127,12 @@ body.chords .t3{top:calc(var(--chord)*1.15 + var(--oy,0px))}
 /* 拼音：在音符和汉字之间 */
 .py{font:calc(var(--pys))/1.3 var(--num);height:1.3em;padding:0 .14em;color:var(--ly);opacity:.88;white-space:nowrap}
 .ly .pu{position:absolute;left:92%;top:0;font-size:.8em}
+/* 单歌词模式：一格就是一个字（或一个外文词），标点照常占位置，拼音对着字 */
+.cell.lc{flex-direction:row;align-items:flex-end;padding:0}.lc>div{display:flex;flex-direction:column;align-items:center}
+.lc .pu{font:var(--lyr)/1.2 var(--cjk);color:var(--ly);white-space:pre}
+.lc.sp{padding-right:calc(var(--lyr)*.28)}.lc.sp.han,body.nopunct .lc.brk{padding-right:calc(var(--lyr)*.5)}.meas:last-child>.lc:last-child{padding-right:0!important}
+body.lyset #bar [data-act=lyonly]{background:rgba(255,214,107,.22);border-color:rgba(255,214,107,.6);color:#ffe7a6}
+body.lyonly #szTabs [data-sz=note],body.lyonly #szTabs [data-sz=chord]{display:none!important}
 body.nopunct .pu{display:none}
 body:not(.nopunct) .cell.hp{padding-right:calc(var(--note)*var(--cellpad) + var(--lyr)*.28 + var(--jr,var(--jx,0px)))}
 .bar{display:flex;flex-direction:column;align-items:center;
@@ -438,6 +444,7 @@ body.dragging #drop{display:flex}
   <span class="sep"></span>
   <button data-act="size" data-i18n-title="bar.size"><span class="ico">Aa</span><span class="txt" data-i18n="bar.size"></span></button>
   <span class="sep"></span>
+  <button data-act="lyonly" data-i18n-title="bar.lyT"><span class="ico" data-i18n="bar.lyShort"></span><span class="txt" data-i18n="bar.lyo"></span></button>
   <button data-act="songs" data-i18n-title="bar.songs"><span class="ico">♫</span><span class="txt" data-i18n="bar.songs"></span></button>
   <button data-act="settings" data-i18n-title="bar.settings"><span class="ico">⚙</span><span class="txt" data-i18n="bar.settings"></span></button>
   <button data-act="editor" data-i18n-title="bar.editor"><span class="ico">✎</span><span class="txt" data-i18n="bar.editor"></span></button>
@@ -501,6 +508,7 @@ body.dragging #drop{display:flex}
     </div></details>
 
     <details class="sec" data-sec="display"><summary data-i18n="sec.display"></summary><div class="body">
+      <label class="chk"><input type="checkbox" id="cLyo"> <span data-i18n="lbl.lyo"></span></label>
       <label class="chk"><input type="checkbox" id="cGhost"> <span data-i18n="lbl.ghostOn"></span></label>
       <label><span data-i18n="lbl.ghostAlpha"></span> <span class="v" id="vGhost"></span><input type="range" id="rGhost" min="0.1" max="0.7" step="0.05"></label>
       <label><span data-i18n="lbl.ggap"></span> <span class="v" id="vGGap"></span><input type="range" id="rGGap" min="0" max="15" step="0.25"></label>
@@ -2573,6 +2581,7 @@ const I18N={
 zh:{
   'drop':'松开即可打开（歌曲 .txt 或背景图片）',
   'bar.prev':'上一页 (←)','bar.next':'下一页 (→)','bar.zoom':'整体','bar.fit':'放到最大 (M)','bar.note':'简谱','bar.lyr':'歌词',
+  'bar.lyo':'单歌词','bar.lyShort':'词','bar.lyT':'只显示歌词，不显示简谱 (W)','lbl.lyo':'单歌词模式（不显示简谱和和弦）','help.lyo':'单歌词模式 / 简谱歌词','toast.lyoOn':'单歌词模式','toast.lyoOff':'显示简谱和歌词','toast.noLy':'这首歌没有歌词','toast.lyoCh':'单歌词模式不显示和弦，按 W 换回简谱',
   'bar.tr':'译文','bar.py':'拼音','bar.ghost':'预告','bar.chord':'和弦','bar.hdr':'顶栏','bar.ftr':'底栏','bar.size':'大小','sz.max':'⤢ 最大','sz.hide':'隐藏','sz.show':'显示','sz.reset':'恢复 100%','bar.settings':'设置','bar.editor':'改谱','bar.full':'全屏',
   'bar.lang':'Passa all’italiano (L)','bar.langTo':'Italiano','bar.langShort':'IT',   // 按钮写的是要切换到的语言
   'set.title':'显示设置','win.collapse':'收起 / 展开','win.close':'关闭',
@@ -2811,6 +2820,7 @@ zh:{
 it:{
   'drop':'Rilascia per aprire (file .txt del canto o immagine di sfondo)',
   'bar.prev':'Pagina precedente (←)','bar.next':'Pagina successiva (→)','bar.zoom':'Tutto','bar.fit':'Ingrandisci al massimo (M)','bar.note':'Note','bar.lyr':'Testo',
+  'bar.lyo':'Solo testo','bar.lyShort':'T','bar.lyT':'Solo il testo, senza note (W)','lbl.lyo':'Solo testo (senza note né accordi)','help.lyo':'Solo testo / note e testo','toast.lyoOn':'Solo testo','toast.lyoOff':'Note e testo','toast.noLy':'Questo canto non ha testo','toast.lyoCh':'In «Solo testo» gli accordi non si vedono: premi W per le note',
   'bar.tr':'Trad.','bar.py':'Pinyin','bar.ghost':'Anteprima','bar.chord':'Accordi','bar.hdr':'Alto','bar.ftr':'Basso','bar.size':'Dimensioni','sz.max':'⤢ Max','sz.hide':'Nascondi','sz.show':'Mostra','sz.reset':'Torna al 100%','bar.settings':'Impostazioni','bar.editor':'Spartito','bar.full':'Schermo intero',
   'bar.lang':'切换到中文 (L)','bar.langTo':'中文','bar.langShort':'中',
   'set.title':'Impostazioni','win.collapse':'Comprimi / espandi','win.close':'Chiudi',
@@ -3054,7 +3064,7 @@ let uiT;function saveUI(){clearTimeout(uiT);uiT=setTimeout(()=>{try{localStorage
 function t(k,p){let s=(I18N[LANG]&&I18N[LANG][k])??I18N.zh[k]??k;if(p)s=s.replace(/\{(\w+)\}/g,(m,x)=>p[x]??'');return s}
 const HELP=[['→ Space PgDn','help.next'],['← PgUp','help.prev'],['1 … 9','help.verse'],['Home / End','help.homeEnd'],
   ['= / -','help.zoom'],['M','help.fit'],['+ / _','help.note'],['] / [','help.lyr'],['> / <','help.tr'],["' / ;",'help.chord'],
-  ['U / D / O','help.key'],['C','help.chords'],['I','help.showTr'],['P','help.py'],['G','help.ghost'],['T','help.theme'],['F','help.full'],
+  ['U / D / O','help.key'],['W','help.lyo'],['C','help.chords'],['I','help.showTr'],['P','help.py'],['G','help.ghost'],['T','help.theme'],['F','help.full'],
   ['B / .','help.black'],['S / E','help.windows'],['L','help.lang'],['R','help.reset'],['Ctrl+S','help.export']];
 function renderHelp(){
   const tt=$('#helpTouch');tt.innerHTML='';
@@ -3094,10 +3104,10 @@ const THEMES={
   light:{bg:'#fffdf6',fg:'#141414',ly:'#0b2e80',ch:'#a04a00',tr:'#3a3a3a'},
 };
 // 大小都以“画布短边的百分比”为单位；间距默认压到最小，一页能放更多看得清的内容
-const DEF={zoom:1,note:7,lyr:6,pinyin:false,pySize:2.7,gsize:.75,ggap:2.5,gap:1,cellPad:.06,pad:1,chord:3,trSize:3.4,
+const DEF={zoom:1,note:7,lyr:6,lyOnly:false,lySize:8,pinyin:false,pySize:2.7,gsize:.75,ggap:2.5,gap:1,cellPad:.06,pad:1,chord:3,trSize:3.4,
   chords:false,punct:true,maxRows:0,aspect:'screen',theme:'dark',...THEMES.dark,
   showTr:true,trPos:'bottom',shade:.55,shadow:false,bgFx:'',bgAmt:.5,ghostOn:true,ghost:.3,flip:true,flipT:1,ax:'center',ay:'center',head:true,nav:true,hdr:1,ftr:1,joinLines:true,justify:true};
-const SIZE_KEYS=['zoom','note','lyr','gap','cellPad','pad','chord','trSize','hdr','ftr','pySize','gsize','ggap'];
+const SIZE_KEYS=['zoom','note','lyr','gap','cellPad','pad','chord','trSize','hdr','ftr','pySize','gsize','ggap','lySize'];
 // 设置来源（后者覆盖前者）：默认值 → 文件自带的设置 → 本机在这个文件上做过的调整
 const EMB_TEXT=$('#song-data').textContent.replace(/^\s*\n/,'').replace(/\n$/,'');
 const EMB_CFG_RAW=$('#song-config').textContent.trim();
@@ -3120,6 +3130,10 @@ function diffS(){const b=baseS(),d={};for(const k in S)if(S[k]!==b[k])d[k]=S[k];
 
 /* ======================= 画布：比例跟随显示器，窗口里看到的就是全屏投影的样子 ======================= */
 let U=9,UW=16;
+// 单歌词模式：歌词大小单独存（lySize），和有简谱时的大小互不影响；这首歌没有歌词时照常显示简谱
+let LYO=false;
+const LYR=()=>LYO?S.lySize:S.lyr,PYS=()=>S.pySize*(LYO?DEF.lySize/DEF.lyr:1),GAPU=()=>S.gap+(LYO?S.lySize*.28:0);
+function syncLyo(){LYO=!!S.lyOnly&&!!song&&hasLy();document.body.classList.toggle('lyonly',LYO);document.body.classList.toggle('lyset',!!S.lyOnly)}
 function aspectRatio(){
   switch(S.aspect){
     case '16:9':return 16/9;case '16:10':return 1.6;case '4:3':return 4/3;case 'window':return 0;
@@ -3149,12 +3163,13 @@ function fitStage(){
 function applyVars(){
   const r=document.documentElement.style,z=S.zoom,px=v=>v.toFixed(2)+'px';
   r.setProperty('--u',px(U));r.setProperty('--uw',px(UW));
-  r.setProperty('--note',px(S.note*z*U));r.setProperty('--lyr',px(S.lyr*z*U));r.setProperty('--gap',px(S.gap*z*U));
-  r.setProperty('--chord',px(S.chord*z*U));r.setProperty('--trs',px(S.trSize*z*U));r.setProperty('--pys',px(S.pySize*z*U));r.setProperty('--pad',px(S.pad*UW));
+  r.setProperty('--note',px(S.note*z*U));r.setProperty('--lyr',px(LYR()*z*U));r.setProperty('--gap',px(GAPU()*z*U));
+  r.setProperty('--chord',px(S.chord*z*U));r.setProperty('--trs',px(S.trSize*z*U));r.setProperty('--pys',px(PYS()*z*U));r.setProperty('--pad',px(S.pad*UW));
   r.setProperty('--cellpad',S.cellPad);r.setProperty('--ghost',S.ghost);r.setProperty('--z',S.zoom);r.setProperty('--hk',S.hdr);r.setProperty('--fk',S.ftr);
   for(const k of ['bg','fg','ly','ch','tr']) r.setProperty('--'+k,S[k]);
 }
 function applyS(){
+  syncLyo();
   applyVars();
   const b=document.body.classList;
   b.toggle('chords',!!S.chords);b.toggle('nopunct',!S.punct);b.toggle('nav',!!S.nav);b.toggle('head',S.head!==false);
@@ -3174,7 +3189,7 @@ function syncControls(){
   $('#sRows').value=String(S.maxRows);$('#sAspect').value=S.aspect;$('#sTheme').value=S.theme;$('#sTrPos').value=S.trPos;
   for(const [id,k] of [['kFg','fg'],['kLy','ly'],['kCh','ch'],['kTr','tr'],['kBg','bg']]) if($('#'+id)!==act)$('#'+id).value=S[k];
   $('#cChords').checked=!!S.chords;$('#cPunct').checked=!!S.punct;
-  $('#cTr').checked=!!S.showTr;$('#cPy').checked=!!S.pinyin;$('#cGhost').checked=!!S.ghostOn;$('#cJoin').checked=S.joinLines!==false;$('#cJust').checked=JUST();$('#cFlip').checked=S.flip!==false;
+  $('#cTr').checked=!!S.showTr;$('#cPy').checked=!!S.pinyin;$('#cGhost').checked=!!S.ghostOn;$('#cJoin').checked=S.joinLines!==false;$('#cJust').checked=S.justify!==false;$('#cLyo').checked=!!S.lyOnly;$('#cFlip').checked=S.flip!==false;
   const pos=(y,x)=>t('pos.'+y)+' · '+t('pos.'+x);
   $$('#posGrid button').forEach(b=>{const {x,y}=b.dataset,on=x===S.ax&&y===S.ay;b.classList.toggle('on',on);b.title=pos(y==='center'?'middle':y,x);b.setAttribute('aria-label',b.title);if(on)$('#vPos').textContent=b.title});
   syncBg();sizerSync();
@@ -3478,6 +3493,7 @@ function buildSections(sg){
         }
         return x;
       })}));
+      if(per)measures.text=per[pi].text||'';
       if(per){
         const key=r.block+'|'+per[pi].v+'|'+ph.idx;
         if(!seen.has(key)){seen.add(key);
@@ -4419,8 +4435,59 @@ function newSong(v){drop();
   openSong(tx,false,false,e);open({ins:true})}
 return {open,close,drop,newSong,parse,text,info,phrases,get on(){return on}}})();
 
+/* ======================= 单歌词模式 =======================
+   把每一句歌词按标点切成几小块，当作“小节”交给下面的分页：换行、并排、预告、翻页动画都是同一套。 */
+const hasLy=()=>SECS0.some(s=>s.phrases.some(p=>/[\p{L}\p{N}]/u.test(lyText(p))));
+// 这一句歌词的原文；旧写法没有分句，从音符上收回来
+const lyText=p=>p.measures.text??p.measures.flatMap(m=>m.cells).map(c=>c.lyr?([...c.lyr.t].length>1||c.lyr.py?`{${c.lyr.t}${c.lyr.py?'|'+c.lyr.py:''}} `:c.lyr.t)+c.lyr.p:'').join('');
+// 切成一个字一格，外文一个词一格；k：是第几个字（和 parseLyrics 数法一样），用来找回对应的小节
+function lyCells(tx){
+  const out=[],L=[];let pre='',k=0;
+  for(const m of tx.match(/\{[^}]*\}?|\p{Script=Han}|(?:(?!\p{Script=Han})[\p{L}\p{N}\p{M}]|(?<=\p{L})['’](?=\p{L}))+|\s+|[^]/gu)||[]){
+    const l=out.at(-1);let w=m,py='',n=1;
+    if(/^\s/.test(m)){if(l&&!pre)l.gap=true;continue}
+    if(m==='_'){k++;continue}
+    if(m[0]==='{')[w,py='']=m.replace(/^\{|\}$/g,'').split('|');
+    else if(!/[\p{L}\p{N}]/u.test(m)){if(/[「『“‘（(《〈【\[]/.test(m)||!l||pre)pre+=m;else l.lyr.p+=m;continue}
+    else n=(m.match(/[\p{L}\p{N}]/gu)||[]).length;
+    if(w.trim()){const x={t:w.trim(),p:'',pre,L,...(py.trim()?{py:py.trim()}:{})};L.push(x);out.push({k:'L',lyr:x,n:k});pre=''}
+    k+=n}
+  if(pre&&out.length)out.at(-1).lyr.p+=pre;
+  return out;
+}
+function lyMeasures(p){
+  const at=[],ln=p.measures[0]?.ln,out=[];p.measures.forEach((m,mi)=>m.cells.forEach(c=>{if(c.lref)at[c.lref.k]=m.mi??mi}));let ms=null,mi=p.measures[0]?.mi||0;
+  for(const c of lyCells(lyText(p))){mi=at[c.n]??mi;if(!ms)out.push(ms={cells:[],end:'',ln,mi,k0:c.n});ms.cells.push(c);
+    c.brk=/[，。；：！？、,.;:!?…—]/.test(c.lyr.p);if(c.brk||c.gap)ms=null}
+  return out;
+}
+let LYC=null;   // 换了歌、改了字才重新切
+function lySecs(){
+  if(LYC?.src!==SECS0)LYC={src:SECS0,secs:SECS0.map(s=>{
+    if(s.card)return s;
+    const phrases=[],tr=[];
+    s.phrases.forEach((p,pi)=>{const measures=lyMeasures(p),x=s.tr&&s.tr[pi]||'';if(measures.length){phrases.push({measures});tr.push(x)}else if(x&&tr.length)tr[tr.length-1]+=(tr.at(-1)?' ':'')+x});
+    if(!phrases.length)return Object.assign({},s,{card:true,inst:true,phrases:[{measures:[{card:s.info,cells:[],end:'',dur:0}]}],tr:null});   // 没有歌词的段落（间奏）：只写段落名
+    return Object.assign({},s,{phrases,tr:tr.some(Boolean)?tr:null})})};
+  return LYC.secs.map(s=>Object.assign({},s,{phrases:s.phrases.map(p=>({measures:[...p.measures]}))}));
+}
+// 一小块比整个画面还宽（字调得很大时）：从中间断开，几段差不多长
+function lySplit(ms,cw,max){
+  const all=sum(cw);for(let n=Math.ceil(all/max);n<=cw.length;n++){
+    const out=[],ws=[];let a=0;cw.forEach((w,i)=>{if(!out.length||out.length<n&&a+w/2>all/n*out.length){out.push(Object.assign({},ms,{cells:[],k0:ms.cells[i].n}));ws.push(0)}out.at(-1).cells.push(ms.cells[i]);ws[ws.length-1]+=w;a+=w});
+    if(Math.max(...ws)<=max||n===cw.length)return {out,ws}}
+  return {out:[ms],ws:[all]};
+}
+function renderLyCell(c){
+  const e=el('div','cell lc'+(c.gap?' sp':'')+(c.brk?' brk':'')+(HAN.test(c.lyr.t)?' han':'')),b=el('div'),ly=el('div','ly',c.lyr.t);e._c=c;
+  if(c.lyr.pre)e.append(el('span','pu',c.lyr.pre));
+  if(S.pinyin)b.append(el('div','py',HAN.test(c.lyr.t)?pinyinOf(c.lyr):''));
+  b.append(ly);e.append(b);if(c.lyr.p)e.append(el('span','pu',c.lyr.p));return e;
+}
+
 /* ======================= 渲染 ======================= */
 function renderCell(c){
+  if(c.k==='L')return renderLyCell(c);
   const cell=el('div','cell'+(c.gl?' gl':'')+(c.gr?' gr':'')+(POP&&c.at&&sameAt(c.at,POP.at)?' selc':''));cell._c=c;
   cell.append(el('div','ch',c.chord?chordText(c.chord,c.ko||0):''));
   const nb=el('div','nb'),hi=el('div','hi'),dg=el('div','dg'),ul=el('div','ul'),lo=el('div','lo');
@@ -4495,7 +4562,7 @@ function renderGlab(si){const l=secs[si].labels,b=el('div','glab');b.append(el('
 // 下一页预告：g = {si, list, s 缩放, gap 离正文多远}
 function renderGhost(g){
   const e=el('div','phrase nowrap gphrase'+(secs[g.si].inst?' inst':'')),row=el('div','prow'),z=S.zoom*U*g.s;
-  for(const [k,v] of [['--note',S.note],['--lyr',S.lyr],['--chord',S.chord],['--pys',S.pySize]])e.style.setProperty(k,v*z+'px');
+  for(const [k,v] of [['--note',S.note],['--lyr',LYR()],['--chord',S.chord],['--pys',PYS()]])e.style.setProperty(k,v*z+'px');
   e.style.marginTop=g.gap-gapPx+'px';
   row.append(renderGlab(g.si));
   g.list.forEach(x=>{const m=renderMeasure(x.ms,true);m.classList.add('ghost');row.append(m)});
@@ -4526,9 +4593,9 @@ function renderTr(lines){const b=el('div','trb');lines.forEach(s=>b.append(el('d
 function trLines(si,pis){const tr=secs[si]&&secs[si].tr;if(!S.showTr||!tr)return [];return [...new Set(pis)].map(pi=>tr[pi]||'').filter(Boolean)}
 
 /* ======================= 分页（只量一次尺寸，其余全靠计算，拖滑块也跟手） ======================= */
-let song=null,SECS0=[],secs=[],pages=[],cur=0,widths=[],rowH=[],labW=[],cardG=[],trLH=[],W=0,H=0,gapPx=0,headH=0;
+let song=null,SECS0=[],secs=[],pages=[],cur=0,widths=[],rowH=[],labW=[],labH=[],cardG=[],trLH=[],W=0,H=0,gapPx=0,headH=0;
 function measureAll(){
-  secs=SECS0;
+  const all=LYO?lySecs():SECS0;secs=all;
   measurer.style.width=W+'px';measurer.innerHTML='';
   const rows=[],trs=[],trb=el('div','trb'),first={},labs=[],cards=[];
   // 重复出现的段落（比如每段主歌后面的副歌）只量一次
@@ -4545,18 +4612,19 @@ function measureAll(){
   measurer.append(trb);
   widths=secs.map(()=>[]);trLH=secs.map(()=>[]);rowH=secs.map(()=>0);labW=[];cardG=[];let common=0;
   for(const [si,pi,r] of rows){const h=r.getBoundingClientRect().height;widths[si][pi]=[...r.children].map(c=>c.getBoundingClientRect().width);
+    if(LYO&&!secs[si].card&&widths[si][pi].some(w=>w>W-1)){const nm=[],nw=[];secs[si].phrases[pi].measures.forEach((m,i)=>{const w=widths[si][pi][i],x=w>W-1?lySplit(m,[...r.children[i].children].map(c=>c.getBoundingClientRect().width),W-1):{out:[m],ws:[w]};nm.push(...x.out);nw.push(...x.ws)});secs[si].phrases[pi].measures=nm;widths[si][pi]=nw}
     if(secs[si].inst)rowH[si]=Math.max(rowH[si],h);else common=Math.max(common,h)}
   secs.forEach((sec,si)=>{if(!sec.inst)rowH[si]=common});
-  for(const [si,e] of labs)labW[si]=e.getBoundingClientRect().width+parseFloat(getComputedStyle(e).marginRight);
+  labH=[];for(const [si,e] of labs){const q=e.getBoundingClientRect();labW[si]=q.width+parseFloat(getComputedStyle(e).marginRight);labH[si]=q.height}
   for(const [si,e] of cards){const r=e.getBoundingClientRect();cardG[si]={w:r.width,h:r.height}}
   headH=hd?hd.getBoundingClientRect().height+gapPx:0;
   for(const [si,pi,d] of trs) trLH[si][pi]=d.getBoundingClientRect().height;
-  secs.forEach((sec,si)=>{const u=uniq[si];if(u!==si){widths[si]=widths[u];trLH[si]=trLH[u];rowH[si]=rowH[u];labW[si]=labW[u];cardG[si]=cardG[u]}});
+  secs.forEach((sec,si)=>{const u=uniq[si];if(u!==si){if(LYO)secs[si].phrases=secs[u].phrases;widths[si]=widths[u];trLH[si]=trLH[u];rowH[si]=rowH[u];labW[si]=labW[u];labH[si]=labH[u];cardG[si]=cardG[u]}});
   measurer.innerHTML='';
-  secs=[...SECS0];
+  secs=[...all];
   if(S.joinLines!==false)secs.forEach((_,si)=>joinSec(si));
 }
-const JUST=()=>S.justify!==false,sum=a=>a.reduce((x,y)=>x+y,0);
+const JUST=()=>S.justify!==false&&!LYO,sum=a=>a.reduce((x,y)=>x+y,0);
 // 相邻的几句怎么并排：排数最少的前提下，让各排长度尽量接近（两端对齐时不用撑得太开）。返回每排从第几句开始
 function evenGroups(ws){
   const n=ws.length,best=[[0,0,0]];   // [排数, 宽度平方和, 上一排的起点]
@@ -4571,7 +4639,7 @@ function evenGroups(ws){
 // 两端对齐时，排数一样多就让各排长度尽量接近；否则从头开始能放就放
 function joinSec(si){
   const sec=secs[si],ws=widths[si],tl=trLH[si];
-  const ph=[],nw=[],nt=[],tr=sec.tr?[]:null,starts=JUST()?evenGroups(ws.map(sum)):null;let g=null;
+  const ph=[],nw=[],nt=[],tr=sec.tr?[]:null,starts=JUST()||LYO?evenGroups(ws.map(sum)):null;let g=null;
   sec.phrases.forEach((p,pi)=>{
     const w=sum(ws[pi]);
     if(g&&(starts?!starts.includes(pi):g.w+w<=W-1)){g.p.measures.push(...p.measures);nw[nw.length-1].push(...ws[pi]);g.w+=w;
@@ -4603,7 +4671,7 @@ function phraseH(si,list){const r=breaksFor(list.map(x=>x.w)).length+1;return r*
 const topH=si=>secs[si].inst&&!secs[si].card?headH:0;   // 间奏有旋律时，上面那一行名字
 // 预告占多高（原定大小）：离正文的距离 + 一排。一句大到一页只放得下它自己时，预告最多缩到三成，再不行就不显示
 const GMIN=.3,GFLOOR=.15;
-const ghostH=st=>st&&S.ghostOn?S.ggap*S.zoom*U+(cardG[st.si]?cardG[st.si].h:rowH[st.si])*S.gsize:0;
+const ghostH=st=>st&&S.ghostOn?S.ggap*S.zoom*U+Math.max(cardG[st.si]?cardG[st.si].h:rowH[st.si],labH[st.si]||0)*S.gsize:0;
 function trBlockH(si,pis){
   if(!S.showTr||!secs[si].tr) return 0;
   const hs=[...new Set(pis)].filter(pi=>secs[si].tr[pi]).map(pi=>trLH[si][pi]||0);
@@ -4625,7 +4693,7 @@ function paginate(){
   const cs=getComputedStyle(content);
   W=content.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
   H=content.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
-  gapPx=S.gap*S.zoom*U;
+  gapPx=GAPU()*S.zoom*U;
   measureAll();
   pages=[{title:true}];
   secs.forEach((sec,si)=>{
@@ -4676,6 +4744,7 @@ function relayout(key=posKey()){
   let idx=0;
   if(key){
     idx=pages.findIndex(p=>!p.title&&p.si===key.si&&p.items.some(it=>it.list.some(x=>x.ms===key.ms)));
+    if(idx<0&&key.ms&&key.ms.ln)pages.forEach((p,i)=>{if(!p.title&&p.si===key.si&&p.items.some(it=>it.list.some(({ms})=>ms.ln===key.ms.ln&&(ms.k0!=null&&key.ms.k0!=null?ms.k0<=key.ms.k0:ms.mi<=key.ms.mi))))idx=i});
     if(idx<0)idx=pages.findIndex(p=>!p.title&&p.si===key.si&&p.items.some(it=>it.pi===key.pi&&it.from<=key.from&&key.from<it.to));
     if(idx<0)idx=Math.max(0,pages.findIndex(p=>p.si===key.si));
   }
@@ -4702,7 +4771,7 @@ let FLIP=null,flipAt=0;   // FLIP：正在播的动画
 function flipStop(){if(!FLIP)return;FLIP.old.remove();FLIP.an.forEach(a=>a.cancel());FLIP=null}
 // 一个小节里各自移动的零件；对齐时以数字（小节线、拍号）为准，换行撑开的间距就不会让它跳一下
 const flipParts=ms=>ms.flatMap(m=>[...m.querySelectorAll('.cell,.bar,.mt')]).map(e=>{
-  const a=(e.querySelector('.d,.dash,.bl,.mtx')||e).getBoundingClientRect(),n=e.querySelector('.nb,.bl,.mtx')||e;
+  const a=(e.querySelector('.d,.dash,.bl,.mtx')||e.querySelector('.ly')||e).getBoundingClientRect(),n=e.querySelector('.nb,.bl,.mtx')||e.querySelector('.ly')||e;
   return {e,x:(a.left+a.right)/2,y:n.getBoundingClientRect().top,f:parseFloat(getComputedStyle(n).fontSize)}});
 // 所有由人翻页的动作都经过这里；改谱、改设置引起的重画不播动画。连续快按时直接到位，不排队
 function flip(turn){
@@ -4800,7 +4869,7 @@ function renderNav(){
 }
 // 投影歌单时：最后一页再往后就是下一首，第一页再往前就是上一首的最后一页
 const next=()=>flip(()=>{if(PLAY&&cur>=pages.length-1&&setStep(1))return;show(cur+1)}),prev=()=>flip(()=>{if(PLAY&&cur<=0&&setStep(-1))return;show(cur-1)});
-const hasChords=()=>secs.some(s=>s.phrases.some(p=>p.measures.some(m=>m.cells.some(c=>c.chord))));
+const hasChords=()=>SECS0.some(s=>s.phrases.some(p=>p.measures.some(m=>m.cells.some(c=>c.chord))));
 const hasPy=()=>secs.some(s=>s.phrases.some(p=>p.measures.some(m=>m.cells.some(c=>c.lyr&&HAN.test(c.lyr.t)))));
 const hasTr=()=>secs.some(s=>s.tr&&s.tr.some(Boolean));
 
@@ -4810,7 +4879,7 @@ function load(text,{fromEditor=false}={}){
   song=parseSong(text);SECS0=secs=buildSections(song);
   document.title=(meta(song,'title')||'简谱')+' · 投影';
   if(!fromEditor)$('#src').value=text;
-  computeBad();renderWarn();renderJump();updateSongUI();
+  syncLyo();applyVars();computeBad();renderWarn();renderJump();updateSongUI();
   relayout();
   if(SE.on)SE.on.sync($('#src').value);
 }
@@ -5509,8 +5578,8 @@ function toast(m){const x=$('#toast');x.textContent=m;x.classList.add('show');cl
 // 大小一律用“默认大小的百分之几”表示，100% 在滑杆正中间；每按一次 − + 走 5%
 const SZ_KEYS={zoom:'bar.zoom',note:'bar.note',lyr:'bar.lyr',pySize:'bar.py',trSize:'bar.tr',chord:'bar.chord',gsize:'bar.ghost',hdr:'bar.hdr',ftr:'bar.ftr'};
 const SZ_SHOW={pySize:'pinyin',gsize:'ghostOn',trSize:'showTr',chord:'chords',hdr:'head',ftr:'nav'};   // 可以整个隐藏的几样
-const szPct=k=>Math.round(S[k]/DEF[k]*100),szOn=k=>!SZ_SHOW[k]||S[SZ_SHOW[k]]!==false;
-function szSet(k,pct){pct=clamp(pct,33,300);setS({[k]:+(DEF[k]*pct/100).toFixed(3)},null,szOn(k))}
+const szKey=k=>LYO&&k==='lyr'?'lySize':k,szPct=k=>Math.round(S[szKey(k)]/DEF[szKey(k)]*100),szOn=k=>!SZ_SHOW[k]||S[SZ_SHOW[k]]!==false;
+function szSet(k,pct){pct=clamp(pct,33,300);setS({[szKey(k)]:+(DEF[szKey(k)]*pct/100).toFixed(3)},null,szOn(k))}
 function size(k,d){
   const v=szPct(k);szSet(k,d>0?Math.floor(v/5)*5+5:Math.ceil(v/5)*5-5);
   if(!sizerOpen())toast(t('toast.size',{what:t(SZ_KEYS[k]),v:szPct(k)+'%'}));
@@ -5526,6 +5595,7 @@ function sizerToggle(on=!sizerOpen()){
 function sizerSync(){
   if(!sizerOpen())return;
   const c=document.body.classList;
+  if(LYO&&(SZ==='note'||SZ==='chord'))SZ='lyr';
   if((SZ==='chord'&&!c.contains('haschords'))||(SZ==='trSize'&&!c.contains('hastr'))||(SZ==='pySize'&&!c.contains('haspy')))SZ='zoom';
   $$('#szTabs button').forEach(b=>{b.classList.toggle('on',b.dataset.sz===SZ);b.classList.toggle('off',!szOn(b.dataset.sz))});
   const v=szPct(SZ),on=szOn(SZ),m=$('#szMore');
@@ -5560,10 +5630,16 @@ $('#szMore').onclick=()=>{
 // 面板开着时：点画面上的东西就选它，点空白处收起
 document.addEventListener('click',e=>{
   if(!sizerOpen()||e.target.closest('#sizer,.win,#help,#pop,#setpop,#bar'))return;
-  const at=q=>e.target.closest(q),k=at('#hdr')?'hdr':at('#ftr')?'ftr':at('.trb')?'trSize':at('.gphrase')?'gsize':at('.py')?'pySize':at('.ch')&&at('.ch').textContent?'chord':at('.ly')?'lyr':at('.meas')?'note':at('.titlepage')?'zoom':'';
+  const at=q=>e.target.closest(q),k=at('#hdr')?'hdr':at('#ftr')?'ftr':at('.trb')?'trSize':at('.gphrase')?'gsize':at('.py')?'pySize':at('.ch')&&at('.ch').textContent?'chord':at('.ly')?'lyr':at('.meas')?(LYO?'lyr':'note'):at('.titlepage')?'zoom':'';
   e.stopPropagation();e.preventDefault();if(k)sizerPick(k);else sizerToggle(false);
 },true);
-function toggleChords(){if(!S.chords&&song&&!hasChords()){toast(t('toast.noChords'));return}setS({chords:!S.chords},t(S.chords?'toast.chordsOff':'toast.chordsOn'))}
+// 单歌词模式：切换时停在同一句
+function toggleLyo(){if(!S.lyOnly&&song&&!hasLy()){toast(t('toast.noLy'));syncControls();return}
+  const now=posKey(),back=LYK&&LYK.src===SECS0&&LYK.at===cur;   // 换过去没翻页就换回来：回到原来那一页
+  setS({lyOnly:!S.lyOnly},t(S.lyOnly?'toast.lyoOff':'toast.lyoOn'),false);if(!song)return;
+  relayout(back?LYK.key:now);LYK={src:SECS0,at:cur,key:now}}
+let LYK=null;
+function toggleChords(){if(LYO){toast(t('toast.lyoCh'));return}if(!S.chords&&song&&!hasChords()){toast(t('toast.noChords'));return}setS({chords:!S.chords},t(S.chords?'toast.chordsOff':'toast.chordsOn'))}
 function toggleTr(){if(S.showTr||!song||hasTr())setS({showTr:!S.showTr},t(S.showTr?'toast.trOff':'toast.trOn'));else toast(t('toast.noTr'))}
 function togglePy(){if(!S.pinyin&&song&&!hasPy()){toast(t('toast.noPy'));return}setS({pinyin:!S.pinyin},t(S.pinyin?'toast.pyOff':'toast.pyOn'))}
 function toggleGhost(){setS({ghostOn:!S.ghostOn},t(S.ghostOn?'toast.ghostOff':'toast.ghostOn'))}
@@ -5573,7 +5649,7 @@ function full(){if(document.fullscreenElement)document.exitFullscreen();else doc
 const pageLn=()=>pages[cur]&&!pages[cur].title?secs[pages[cur].si].phrases[pages[cur].items[0].pi].measures[0]?.ln||0:0;   // 现在投影的这一句在第几行
 function act(a,src){
   ({prev,next,full,
-    size:()=>sizerToggle(),
+    size:()=>sizerToggle(),lyonly:toggleLyo,
     keyup:()=>setT(T+1),keydown:()=>setT(T-1),keyreset:()=>setT(0),
     settings:()=>winToggle('settings'),editor:()=>SE.open({ln:pageLn()}),edtext:()=>winToggle('editor'),newsong:()=>SE.open({nw:true}),help:()=>$('#help').classList.add('open'),lang:()=>setLang(LANG==='zh'?'it':'zh'),
     guide:()=>{updatePrompt();winToggle('guide',true)},copyprompt:()=>copyText(promptText(),$('#promptBox')),usepaste:usePaste,copywarn:copyWarnForAI,
@@ -5666,6 +5742,7 @@ $('#cChords').onchange=e=>{if(e.target.checked&&song&&!hasChords()){e.target.che
 $('#cTr').onchange=e=>setS({showTr:e.target.checked});
 $('#cPy').onchange=e=>setS({pinyin:e.target.checked});
 $('#cGhost').onchange=e=>setS({ghostOn:e.target.checked});
+$('#cLyo').onchange=toggleLyo;
 $('#cJoin').onchange=e=>setS({joinLines:e.target.checked});
 $('#cJust').onchange=e=>setS({justify:e.target.checked});
 $('#cFlip').onchange=e=>setS({flip:e.target.checked},null,false);
@@ -5746,6 +5823,7 @@ addEventListener('keydown',e=>{
   else if(/^[1-9]$/.test(k)){const i=pages.findIndex(p=>!p.title&&!secs[p.si].inst&&new RegExp('(^|\\D)'+k+'$').test(secs[p.si].name));if(i>=0)go(i);else toast(t('toast.noVerse',{n:k}))}
   else if(/^[mM]$/.test(k)) fitMax();
   else if(/^[cC]$/.test(k)) toggleChords();
+  else if(/^[wW]$/.test(k)) toggleLyo();
   else if(/^[iI]$/.test(k)) toggleTr();
   else if(/^[pP]$/.test(k)) togglePy();
   else if(/^[gG]$/.test(k)) toggleGhost();
