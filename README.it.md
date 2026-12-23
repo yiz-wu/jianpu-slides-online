@@ -19,7 +19,8 @@ Funziona su computer, Android e iPhone, senza installare nulla e senza registrar
 - **Trascrizione con l’AI**: si manda all’AI la foto dello spartito, l’AI lo trasforma in testo e la pagina lo mostra.
 - **Correzione con l’originale accanto**: l’AI sbaglia ogni tanto. La pagina segna in rosso i punti sospetti e basta toccare una nota per correggerla.
 - **Proiezione**: le pagine si impaginano da sole, con le righe allineate a sinistra e a destra; si va avanti con il telecomando, la tastiera o toccando lo schermo. In fondo appare in trasparenza la prima riga della pagina successiva, con il nome della sezione, così si continua a cantare senza interruzioni.
-- **Solo testo**: con un tocco restano solo le parole, in grande e senza note, per chi non legge lo spartito; traduzione e pinyin si possono tenere.
+- **Solo il testo**: le note si possono nascondere e restano le parole, in grande, per chi non legge lo spartito; traduzione e pinyin si possono tenere.
+- **Anche canti senza note**: si incolla il testo e la pagina lo divide da sola in strofe e pagine.
 - **Cambio di tonalità**: tutto il canto sale o scende e gli accordi seguono.
 - **Due lingue**: si può mostrare la traduzione italiana, e anche l’interfaccia è in cinese o in italiano: si cambia con il pulsante “Italiano / 中文” nella barra in basso.
 - **Pinyin**: si può mostrare sopra il testo cinese, messo in automatico, così anche chi non legge i caratteri può cantare.
@@ -64,6 +65,17 @@ Le modifiche vengono salvate da sole in **«Canti»**: non serve salvare a parte
 
 Si può anche scrivere un canto da zero: in **«Canti»** toccare **“Nuovo canto”**, indicare titolo, tonalità, tempo e velocità, e scrivere le note con le cifre. A battuta piena la stanghetta arriva da sola.
 
+### Canti con il solo testo, senza note
+
+Copiare tutto il testo e premere `Ctrl+V` sulla pagina di proiezione (sul telefono: **“Canti → Incolla un testo”**), controllare la divisione in strofe e toccare **“Proietta”**.
+
+- Una riga vuota inizia una nuova strofa; vengono riconosciute scritte come “Rit.”, “2.”, “Verse 1”, “副歌”.
+- Se il ritornello è ripetuto, o c’è solo scritto “Rit.”, entra da solo nell’ordine.
+- Se sotto ogni riga cinese c’è l’italiano, diventa la traduzione.
+- Va bene anche trascinare nella finestra un file .txt con il solo testo.
+
+Per modificare il testo toccare **“Spartito”**: si apre il file del canto, una frase per riga.
+
 ### Passo 3: proiettare
 
 Collegare il computer al proiettore e premere **F** o toccare **“Schermo intero”**.
@@ -74,12 +86,11 @@ Collegare il computer al proiettore e premere **F** o toccare **“Schermo inter
 | Cambiare le dimensioni | **“Dimensioni”** nella barra: scegliere che cosa cambiare e trascinare il cursore; per tutto insieme anche `=` / `-` |
 | Caratteri più grandi possibile, senza pagine in più | “Dimensioni → Tutto → ⤢ Max”, oppure `M` |
 | Spostare il canto in alto, in basso, a sinistra o a destra | “Impostazioni → Dimensioni, posizione e spazi”: toccare una casella della griglia |
-| Nascondere la riga in alto o in basso | “Dimensioni → Alto / Basso → Nascondi” |
 | Rallentare, accelerare o togliere l’animazione al cambio pagina | “Impostazioni → Pagine e visualizzazione”: cursore “Durata dell’animazione”, oppure togliere la spunta a “Cambio pagina animato” |
 | Cambiare tonalità | “Impostazioni → Accordi e tonalità”, oppure `U` (su di un semitono) / `D` (giù) / `O` (tonalità originale) |
-| Mostrare solo il testo, senza note | **“Solo testo”** nella barra, oppure `W`; di nuovo per tornare alle note. La grandezza del testo si regola a parte |
-| Mostrare o nascondere accordi, traduzione, pinyin | `C` / `I` / `P`, oppure in “Impostazioni” |
-| Grandezza e distanza dell’anteprima | “Dimensioni → Anteprima”; `G` la accende o la spegne |
+| Mostrare o nascondere note, accordi, pinyin, traduzione, anteprima, riga in alto e in basso | In “Dimensioni” scegliere la voce e toccare **“Nascondi / Mostra”**, oppure “Impostazioni → Che cosa mostrare”. Tasti: note `W`, accordi `C`, pinyin `P`, traduzione `I`, anteprima `G` |
+| Mostrare solo il testo, senza note | “Dimensioni → Note → Nascondi”, oppure `W`; di nuovo per tornare alle note. La grandezza del testo si regola a parte |
+| Grandezza e distanza dell’anteprima | “Dimensioni → Anteprima” |
 | Correggere un pinyin sbagliato | Con il pinyin acceso, in “Spartito” toccare il carattere e cambiare “Pinyin” in basso |
 | Schermo nero per un momento | `B` |
 | Vedere tutti i tasti | Il `?` in basso a destra |
