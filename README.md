@@ -10,9 +10,22 @@
 
 电脑、安卓手机、iPhone 都能用，不用安装，也不用注册。网页里已经放了一首示范歌《主恢復的獨特》，打开就可以试试翻页、换调、显示和弦和译文。
 
+**第一次用？** 打开网页会问你要不要看[使用导览](https://yiz-wu.github.io/jianpu-slides-online/#tour)，跟着点一遍，大约一分钟。
+
 [三步做好一首歌](#三步做好一首歌) · [保存和分享](#保存和分享) · [手机和 iPhone](#手机和-iphone) · [离线使用](#离线使用) · [常见问题](#常见问题)
 
 ![投影效果：简谱、和弦、中文歌词和意大利语译文](docs/img/projection.png)
+
+## 使用导览
+
+第一次打开时会自动出现，可以跳过。以后想看，点 **“设置 → 使用导览”**，或者点操作栏的 `?`。
+
+![使用导览的目录](docs/img/tour-zh.png)
+
+- 先认识播放器，再按你想做的事选：把简谱照片变成投影、在谱上改音符和歌词、只有歌词没有谱、准备敬拜歌单、分享和备份。
+- 每一步都会照亮要点的地方，有些步骤可以动手试，做对了会打勾。
+- 导览里用的是练习歌，随便点，不会动到你自己的歌和设置。
+- 可以直接把某一段发给同工，对方点开就开始：[认识播放器](https://yiz-wu.github.io/jianpu-slides-online/#tour=basics) · [从照片到投影](https://yiz-wu.github.io/jianpu-slides-online/#tour=photo) · [改谱](https://yiz-wu.github.io/jianpu-slides-online/#tour=edit) · [只有歌词](https://yiz-wu.github.io/jianpu-slides-online/#tour=lyrics) · [敬拜歌单](https://yiz-wu.github.io/jianpu-slides-online/#tour=set) · [分享和备份](https://yiz-wu.github.io/jianpu-slides-online/#tour=share)
 
 ## 它能做什么
 
@@ -236,6 +249,7 @@ https://yiz-wu.github.io/jianpu-slides-online/#s=zdZLRatswFIbv9RT_nW1IOyTVYjX0Ys
 - `docs/1050绿本投影.html` 里的诗歌只为方便教会敬拜时使用，不作商业用途，简谱和歌词的权利归原作者和出版方所有。**如果权利方认为不妥，请[开一个 Issue](https://github.com/yiz-wu/jianpu-slides-online/issues) 告诉我们，我们会随时删除。**
 - 示范歌和截图里的意大利语译文、截图里的和弦、提示词中 540 例子的第三段歌词，以及“哈利路亞”一例，都是为了演示自己编写的，不是官方版本。
 - 拼音表里的基本读音取自 Unicode 的汉字资料（[Unicode License](https://www.unicode.org/license.txt)），多音字的词表是自己整理的。
+- 使用导览里的练习歌《耶稣爱我》《平安夜》《奇异恩典》是流传已久的老诗歌，意大利语译文是为了演示自己写的，不是官方版本。
 - 用这个工具制作、投影的歌曲，请使用者自己确认有使用和投影的授权（例如教会的 CCLI 授权，或者出版方的许可）。
 - 如果你是版权方，认为这里的任何内容不妥，请[开一个 Issue](https://github.com/yiz-wu/jianpu-slides-online/issues) 联系我们。我们随时可以修改或删除相关内容。
 

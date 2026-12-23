@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="player-version" content="2026-12-23.69add289">
+<meta name="player-version" content="2026-12-23.313e12c3">
 <title>简谱投影</title>
 <style>
 /* 画布单位：--u = 画布短边的 1%，--uw = 画布宽度的 1%（由脚本按显示器比例算出） */
@@ -132,7 +132,7 @@ body.chords .t3{top:calc(var(--chord)*1.15 + var(--oy,0px))}
 .lc .pu{font:var(--lyr)/1.2 var(--cjk);color:var(--ly);white-space:pre}
 .lc.sp{padding-right:calc(var(--lyr)*.28)}.lc.sp.han,body.nopunct .lc.brk{padding-right:calc(var(--lyr)*.5)}.meas:last-child>.lc:last-child{padding-right:0!important}
 body.nomel #szTabs [data-sz=note],body.lyonly #szTabs [data-sz=chord],body.nomel #editor :is([data-act=editor],[data-act=guide],[data-act=ref],[data-act=copywarn],.tip,#warn.ok){display:none!important}
-.empty button+button:not(.langbtn){margin-left:.6em}
+.empty button+button:not(.langbtn,.tourlink){margin-left:.6em}
 body.nopunct .pu{display:none}
 body:not(.nopunct) .cell.hp{padding-right:calc(var(--note)*var(--cellpad) + var(--lyr)*.28 + var(--jr,var(--jx,0px)))}
 .bar{display:flex;flex-direction:column;align-items:center;
@@ -329,7 +329,7 @@ details.sec[open]>summary::before{transform:rotate(90deg)}
 #songs .playing{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:6px 0;padding:7px 10px;border-radius:8px;background:rgba(120,200,140,.12);border:1px solid rgba(120,200,140,.35);font-size:12.5px}
 #songs .lbl{margin-top:12px;color:#bbb}
 #shareUrl{height:110px;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.4 ui-monospace,Consolas,monospace;word-break:break-all}
-.empty .langbtn{display:block;margin:1.2em auto 0;background:none;color:inherit;opacity:.75}
+.empty :is(.langbtn,.tourlink){display:block;margin:1.2em auto 0;background:none;color:inherit;opacity:.75}
 .about{font-size:12px;margin:10px 0 0;color:#9a9a9a}.about a{color:#8ab4f8;text-decoration:none}.about a:hover{text-decoration:underline}
 .win input[type=range]{width:100%;margin-top:4px}
 .win select{width:100%;margin-top:4px;padding:5px;background:rgba(0,0,0,.35);color:#eee;border:1px solid rgba(255,255,255,.2);border-radius:6px;font:13px var(--cjk)}
@@ -386,11 +386,50 @@ details.sec[open]>summary::before{transform:rotate(90deg)}
 #help .box{background:rgba(29,29,31,.95);padding:22px 30px;border-radius:12px;max-width:700px;max-height:92vh;overflow:auto;margin:10px}
 #help kbd{display:inline-block;min-width:24px;text-align:center;background:#333;border:1px solid #555;border-radius:4px;padding:0 6px;margin:0 2px;font:13px Consolas,monospace}
 #help table td{padding:1px 14px 1px 0;vertical-align:top}
+.tourb{font:15px var(--cjk);color:#fff;background:#7b4fe0;border:1px solid #a184f0;border-radius:8px;padding:8px 16px;margin:0 0 14px;cursor:pointer}.tourb:hover{background:#8d64ec}
 #help .touch td:first-child{color:#ffd66b;white-space:nowrap}
 
 #toast{position:fixed;left:50%;bottom:12vh;transform:translateX(-50%);background:rgba(30,30,30,.92);color:#fff;
   font:16px var(--cjk);padding:10px 18px;border-radius:8px;z-index:80;opacity:0;transition:opacity .25s;pointer-events:none;max-width:86vw;text-align:center}
 #toast.show{opacity:1}
+/* ---------- 使用导览：目录 ---------- */
+#hub{position:fixed;inset:0;z-index:190;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.72);font:15px/1.5 var(--cjk);color:#eee}
+#hub.open{display:flex}
+#hub .box{width:min(520px,calc(100vw - 20px));max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);overflow:auto;box-sizing:border-box;padding:20px 22px 16px;background:#1f2024;border:1px solid rgba(255,255,255,.14);border-radius:14px;box-shadow:0 16px 60px rgba(0,0,0,.6)}
+#hub h2{margin:0;font-size:21px;flex:1}
+#hub .hh{display:flex;align-items:center;gap:10px}
+#hub button{font:inherit;color:#eee;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:6px 12px;cursor:pointer}
+#hub button:hover{background:rgba(255,255,255,.16)}
+#hub button:focus-visible{outline:2px solid #ffd66b;outline-offset:2px}
+#hub p{margin:6px 0 14px;color:#b9bbc0;font-size:14px}
+#hub .lbl{margin:14px 0 6px;color:#b9bbc0;font-size:13px}
+#hub .tr{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:9px 12px;margin:0 0 6px}
+#hub .tr i{flex:none;width:28px;text-align:center;font-style:normal;font-size:17px;color:#ffd66b}
+#hub .tr .m{flex:1;min-width:0}#hub .tr b{display:block;font-weight:600}#hub .tr small{color:#a9abb1;font-size:13px}
+#hub .tr em{font-style:normal;color:#8c8f96;font-size:18px}#hub .tr.ok em{color:#8fd6a0}
+#hub .tr.go:focus-visible{outline-color:#fff}#hub .tr.go{background:#7b4fe0;border-color:#a184f0}#hub .tr.go:hover{background:#8d64ec}#hub .tr.go :is(i,small,em){color:#fff}
+#hub .hf{display:flex;align-items:center;gap:12px;margin-top:12px}#hub .hf small{flex:1;color:#a9abb1;font-size:12.5px}#hub .hf button{flex:none}
+#tourframe{position:fixed;inset:0;z-index:200;width:100%;height:calc(100% - env(safe-area-inset-bottom,0px));border:0;background:#000;display:block}
+/* ---------- 使用导览：照亮和说明（只在导览的副本里出现） ---------- */
+#tg{position:fixed;inset:0;z-index:300;pointer-events:none}#tg[hidden]{display:none}
+#tgS{position:absolute;inset:0;background:rgba(0,0,0,.62);pointer-events:auto}#tg.lit #tgS{background:rgba(0,0,0,.22)}
+#tgV{position:absolute;inset:0;pointer-events:auto}#tg.free #tgV{display:none}#tg.tap #tgV{cursor:pointer}
+#tgR div{position:absolute;box-sizing:border-box;border:2px solid #ffd66b;border-radius:10px}
+#tg:is(.tap,.free):not(.did) #tgR div{animation:tgp 1.5s ease-out infinite}
+@keyframes tgp{0%{box-shadow:0 0 0 0 rgba(255,214,107,.6)}80%,100%{box-shadow:0 0 0 12px rgba(255,214,107,0)}}
+@media (prefers-reduced-motion:reduce){#tg #tgR div{animation:none!important}}
+#tgC{position:absolute;pointer-events:auto;box-sizing:border-box;width:min(370px,calc(100vw - 16px));padding:14px 16px 12px;background:#fbfaf6;color:#1c1d20;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.55);font:15px/1.55 var(--cjk);outline:none}
+#tgC .th{display:flex;align-items:flex-start;gap:8px}#tgT{flex:1;font-size:17px;line-height:1.4}
+#tgX{margin:5px 0 12px;white-space:pre-line}
+#tgOk{color:#1c7a3c;font-weight:600;margin:-4px 0 10px}#tgOk[hidden]{display:none}
+#tgC .tf{display:flex;align-items:center;gap:8px}#tgN{flex:1;color:#6a6d74;font-size:13px;font-variant-numeric:tabular-nums}
+#tgC button{font:inherit;color:#1c1d20;background:#e9e7e0;border:0;border-radius:8px;padding:7px 14px;cursor:pointer}#tgC button:hover{background:#dcd9cf}#tgC button:disabled{opacity:.4;cursor:default}
+#tgC #tgNext{background:#7b4fe0;color:#fff;font-weight:600}#tgC #tgNext:hover{background:#6a3fd0}
+#tgC #tgQ{background:none;padding:0 6px;color:#6a6d74;font-size:14px;line-height:24px;white-space:nowrap}#tgC #tgQ:hover{color:#1c1d20;text-decoration:underline}
+#tgC button:focus-visible{outline:2px solid #7b4fe0;outline-offset:2px}
+:lang(it) :is(#hub,#tgC){font-family:"Segoe UI","Helvetica Neue",Arial,var(--cjk)}
+body.intour #toast{display:none}body.intour.idle{cursor:auto}
+body.tgbar #bar{opacity:1;pointer-events:auto}
 #measurer{position:absolute;left:-99999px;top:0;visibility:hidden}
 /* ---------- 改谱：问题标在画面上，点音符直接改 ---------- */
 .meas{position:relative}
@@ -546,6 +585,7 @@ body.dragging #drop{display:flex}
       <div class="hint" data-i18n="hint.share"></div>
       <div class="btns"><button data-act="resetlocal" data-i18n="btn.resetLocal"></button></div>
     </div></details>
+    <div class="btns"><button data-act="tour" data-i18n="tour.open"></button></div>
     <div id="upBox" aria-live="polite"></div>
     <div class="about"><a href="https://github.com/yiz-wu/jianpu-slides-online" target="_blank" rel="noopener" data-i18n="about.link"></a></div>
   </div>
@@ -671,12 +711,26 @@ body.dragging #drop{display:flex}
 
 <div id="help"><div class="box">
   <h2 style="margin-top:0" data-i18n="help.title"></h2>
+  <button class="tourb" data-act="tour" data-i18n="tour.open"></button>
   <table class="touch" id="helpTouch"></table>
   <table id="helpRows"></table>
   <p style="color:#999;margin-bottom:0" data-i18n="help.foot"></p>
   <p class="about"><a href="https://github.com/yiz-wu/jianpu-slides-online" target="_blank" rel="noopener" data-i18n="about.link"></a></p>
 </div></div>
 <div id="toast"></div>
+
+<div id="hub" role="dialog" aria-modal="true" aria-labelledby="hubT"><div class="box">
+  <div class="hh"><h2 id="hubT"></h2><button id="hubL" data-i18n="bar.langTo"></button></div>
+  <p id="hubS"></p>
+  <div id="hubB"></div>
+  <div class="hf"><small id="hubF"></small><button id="hubX"></button></div>
+</div></div>
+<div id="tg" hidden><div id="tgS"></div><div id="tgV"></div><div id="tgR"></div>
+  <div id="tgC" role="dialog" aria-labelledby="tgT" aria-describedby="tgX" tabindex="-1">
+    <div class="th"><b id="tgT"></b><button id="tgQ" data-i18n="tour.quit"></button></div>
+    <div id="tgX"></div><div id="tgOk" data-i18n="tour.ok" role="status" hidden></div>
+    <div class="tf"><span id="tgN"></span><button id="tgBack" data-i18n="tour.back"></button><button id="tgNext"></button></div>
+  </div></div>
 
 <!-- 拼音表：由 tools/pinyin.txt 写进来（python prompts/sync.py） -->
 <script type="text/plain" id="py-data">
@@ -2650,6 +2704,11 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 function hash(s){let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+// 使用导览在 iframe 里打开这个播放器的副本（见“使用导览”）。副本存东西用内存里的一份，不碰浏览器里真正的歌和设置
+const TOUR=(()=>{const m=/^jianpu-tour:(\w+):(zh|it):[01]$/.exec(window.name);if(!m||parent===window)return '';
+  const M=new Map([['jianpu-ui',JSON.stringify({lang:m[2],tour:2})]]),box={getItem:k=>M.get(k)??null,setItem(k,v){M.set(k,String(v))},removeItem(k){M.delete(k)},key:i=>[...M.keys()][i]??null,get length(){return M.size}};
+  for(const [k,v] of [['localStorage',box],['sessionStorage',{getItem:()=>null,setItem(){},removeItem(){}}],['indexedDB',{open(){throw new Error('tour')}}]])Object.defineProperty(window,k,{value:v,configurable:true});
+  return m[1]})();
 const content=$('#content'),measurer=$('#measurer');
 const COARSE=matchMedia('(pointer: coarse)').matches;          // 手机、平板
 
@@ -2781,6 +2840,7 @@ zh:{
   'guide.empty':'还没有粘贴内容','guide.bad':'没找到歌曲内容：请确认粘贴的是 AI 回复里以“标题:”开头的那一段','guide.loaded':'已放进改谱：{title}',
   'ai.trAddon':'另外（这一条优先于上面“不要自己翻译”的规定）：我没有现成的意大利语译文。请你把每一行歌词翻译成意大利语（意思准确、语句自然、适合投影阅读），按上面的规则写成 1译: / 译: 行，加上“标题译文:”，并在文件最前面加一行注释：# 意大利语译文由 AI 翻译，需要校对。',
   'ai.fix':'下面是投影软件对这份歌曲文本的检查结果。请对照原图逐条修正，不要为了凑拍数或字数而改；如果原图就是这样印的，保持原样，并在那一行上方加一行 #? 说明。然后输出完整的修正版（同样只输出一个代码块）：',
+  'tour.open':'▶ 使用导览','tour.title':'使用导览','tour.welcome':'欢迎！先跟着走一遍？','tour.done':'看完了！','tour.next':'接下来想看哪个？也可以直接开始用。','tour.sub':'导览里用的是练习歌，可以随便点，不会动到你自己的歌和设置。','tour.cases':'你想做什么？','tour.skip':'跳过，直接使用','tour.close':'关闭','tour.later':'以后想看，点“设置”里的“使用导览”。','tour.quit':'退出导览','tour.back':'上一步','tour.fwd':'下一步','tour.end':'完成','tour.ok':'✓ 就是这样',
   'about.link':'GitHub：使用说明、源代码和问题反馈 ↗',
   'up.ver':'播放器版本：{v}','up.check':'检查更新','up.busy':'正在下载最新版…','up.latest':'已经是最新版（{v}）。',
   'up.found':'有新版本：{v}（现在是 {o}）。只换播放器本身，歌曲、歌单、设置和背景图片都不变。',
@@ -3022,6 +3082,7 @@ Le righe che iniziano con # sono commenti; quelle con #? compaiono con ❓ come 
   'guide.empty':'Non hai ancora incollato nulla','guide.bad':'Non trovo il canto: incolla la parte della risposta che inizia con «标题:»','guide.loaded':'Messo nello spartito: {title}',
   'ai.trAddon':'Inoltre (questo vale più della regola «non tradurre tu» scritta sopra): non ho una traduzione italiana. Traduci tu ogni riga del testo in italiano (fedele, naturale e adatta alla proiezione), scrivendola nelle righe 1译: / 译: secondo le regole sopra; aggiungi «标题译文:» con il titolo tradotto e metti all’inizio del file il commento: # Traduzione italiana generata dall’AI: da rivedere.',
   'ai.fix':'Ecco i controlli del programma di proiezione su questo file del canto. Correggi ogni punto guardando l’immagine originale, senza cambiare note o caratteri solo per far tornare i conti; se è stampato davvero così, lascialo com’è e aggiungi sopra quella riga un commento #? . Poi rispondi con il file completo corretto (sempre un solo blocco di codice):',
+  'tour.open':'▶ Tour guidato','tour.title':'Tour guidato','tour.welcome':'Benvenuto! Facciamo un giro?','tour.done':'Finito!','tour.next':'Cosa vuoi vedere adesso? Oppure inizia subito a usarlo.','tour.sub':'Il tour usa canti di prova: puoi toccare tutto, i tuoi canti e le tue impostazioni non cambiano.','tour.cases':'Cosa vuoi fare?','tour.skip':'Salta e inizia','tour.close':'Chiudi','tour.later':'Lo ritrovi in «Impostazioni», «Tour guidato».','tour.quit':'Esci dal tour','tour.back':'Indietro','tour.fwd':'Avanti','tour.end':'Fine','tour.ok':'✓ Proprio così',
   'about.link':'GitHub: guida, codice sorgente e segnalazioni ↗',
   'up.ver':'Versione: {v}','up.check':'Cerca aggiornamenti','up.busy':'Scarico l’ultima versione…','up.latest':'È già l’ultima versione ({v}).',
   'up.found':'Nuova versione: {v} (ora: {o}). Cambia solo il programma: canti, scalette, impostazioni e sfondi restano come sono.',
@@ -3136,6 +3197,8 @@ Le righe che iniziano con # sono commenti; quelle con #? compaiono con ❓ come 
   'confirm.revert':'Annullare tutte le modifiche e tornare all’originale?','confirm.local':'Annullare le regolazioni fatte su questo dispositivo (dimensioni, colori, sfondo, tonalità) e tornare alle impostazioni del file?',
   'untitled':'(senza titolo)'
 }};
+// 这个浏览器第一次打开播放器（还没存过任何东西）：先问要不要看导览
+const FRESH=(()=>{try{for(let i=0;i<localStorage.length;i++)if(localStorage.key(i).startsWith('jianpu-'))return false;return true}catch(e){return false}})();
 let UI={};try{UI=JSON.parse(localStorage.getItem('jianpu-ui')||'{}')}catch(e){}
 UI.win=UI.win||{};UI.secs=UI.secs||{};
 let LANG=UI.lang||'zh';                      // 默认中文；切换后这台设备会记住
@@ -4200,7 +4263,7 @@ root.innerHTML=`<style>${CSS}</style><div id="r" class="${IT?'it':''}">
   <div class="grp"><button data-k="undo" title="Ctrl+Z">${w('撤销','Annulla')}</button><button data-k="redo" title="Ctrl+Y">${w('重做','Ripeti')}</button></div></div>
   <div id="tabs">${TOOLS.map((x,i)=>`<button data-tab="${i}">${x[0].split('<br>')[0]}</button>`).join('')}</div>
   <div id="tools">${TOOLS.map(([g,k,h],i)=>`<div class="cat" data-i="${i}" style="--k:${k}"><b>${g}</b><div>${h}</div></div>`).join('')}</div></div>
-<dialog id="dHelp">${DH('',w('怎么改','Come si usa'))}<table>${HELP2.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table></dialog>
+<dialog id="dHelp">${DH('',w('怎么改','Come si usa'))}<p><button id="hTour" class="go">${w('▶ 跟着走一遍','▶ Tour guidato')}</button></p><table>${HELP2.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table></dialog>
 <dialog id="dSec">${DH('',w('段落和唱的顺序','Sezioni e ordine'))}<div id="secB"></div><p><button data-close>${w('完成','Fine')}</button></p></dialog>
 <dialog id="dNew">${DH('nwT','')}<form method="dialog">${[['nwN',w('歌名','Titolo'),'size="26"'],['nwI',w('意文歌名','Titolo it.'),'size="26"'],['nwB',w('编号','Numero'),'size="8"']].map(([i,l,a])=>`<label><span>${l}</span><input id="${i}" ${a}></label>`).join('')}<label><span>${w('调号','Tonalità')}</span><select id="nwK"></select></label><label><span>${w('拍号','Tempo')}</span><select id="nwM"></select></label><label><span>${w('速度','Velocità')}</span><input id="nwV" size="6" inputmode="numeric" placeholder="72"> <i class="d">bpm</i></label><p><button value="ok" class="on" id="nwOk"></button></p></form></dialog>
 <dialog id="dTm">${DH('',w('从这一小节起换拍号','Cambia tempo da questa battuta'))}<p class="chips" id="tmB"></p><p class="d">${w('一直有效到这一段结束，或到下一次换拍号。','Vale fino alla fine della sezione o al cambio successivo.')}</p></dialog>
@@ -4567,7 +4630,7 @@ $('#bot').addEventListener('click',e=>{const h=e.target.closest('[data-c]');if(h
 $('#wrap').value=WRAP;$('#wrap').onchange=e=>{WRAP=+e.target.value;UI.seWrap=WRAP;saveUI();D.secs.forEach(s=>s.t.forEach(n=>delete n.nl));e.target.blur();draw();focusBox()};
 $('#bChd').onclick=()=>{CHD=!CHD;draw(true)};$('#bTr').onclick=()=>{TRS=!TRS;TROFF=!TRS;draw(true)};$('#bHelp').onclick=()=>$('#dHelp').showModal();
 $('#bLang').onclick=()=>{shut();relang({D,cur,UN,RE,dirty,T0,CHD,TRS,TROFF,INS,ver,vshow,TAB,zoom,y:box.scrollTop,ref:!$('#ref').hidden,rw:$('#ref').style.cssText,file:fileWin()})};
-$('#bAI').onclick=()=>{shut();updatePrompt();guideRefSync();winToggle('guide')};
+$('#hTour').onclick=()=>{$('#dHelp').close();tourRun('edit')};$('#bAI').onclick=()=>{shut();updatePrompt();guideRefSync();winToggle('guide')};
 $('#bEnd').onclick=()=>close();$('#bTxt').onclick=()=>{shut();if(fileWin()){winToggle('editor',false);return}load($2src(),{fromEditor:true});winToggle('editor',true);link.n=0;link()};
 const size=()=>{R.classList.toggle('tb',innerWidth<1180);R.classList.toggle('nar',innerWidth<900);R.classList.toggle('ph',innerWidth<640);draw(true);if(!$('#ref').hidden)ref()};
 win('resize',size);
@@ -5161,7 +5224,7 @@ function showEmpty(){
   if(!BOOK.length){const n=el('button',null,t('btn.newSong'));n.dataset.act='newsong';const y=el('button',null,t('btn.lyPaste'));y.dataset.act='lypaste';e.append(y,n)}
   const lb=el('button','langbtn',t('bar.langTo'));lb.dataset.act='lang';e.append(lb);
   const ab=el('p','about'),a=el('a',null,t('about.link'));a.href='https://github.com/yiz-wu/jianpu-slides-online';a.target='_blank';a.rel='noopener';ab.append(a);e.append(ab);
-  $('#lines').append(e);
+  const tb=el('button','tourlink',t('tour.open'));tb.dataset.act='tour';lb.before(tb);$('#lines').append(e);
 }
 
 /* ======================= 我要打谱：复制提示词，把 AI 的回复放回改谱 ======================= */
@@ -5516,7 +5579,7 @@ async function openFromHash(){
   setTimeout(()=>toast(t(isNew?'share.added':'share.exists',{title:e.title||t('untitled')})),300);
   return true;
 }
-addEventListener('hashchange',()=>{openFromHash()});
+addEventListener('hashchange',()=>{if(!tourHash())openFromHash()});
 
 /* ======================= 敬拜歌单：几首歌排好顺序，投影时一首接一首 ======================= */
 const SET_KEY='jianpu-sets',SET_PLAY='jianpu-set-play';
@@ -5944,7 +6007,7 @@ $('#szMore').onclick=()=>{
 };
 // 面板开着时：点画面上的东西就选它，点空白处收起
 document.addEventListener('click',e=>{
-  if(!sizerOpen()||e.target.closest('#sizer,.win,#help,#pop,#setpop,#bar'))return;
+  if(!sizerOpen()||e.target.closest('#sizer,.win,#help,#pop,#setpop,#bar,#hub,#tg'))return;
   const at=q=>e.target.closest(q),k=at('#hdr')?'hdr':at('#ftr')?'ftr':at('.trb')?'trSize':at('.gphrase')?'gsize':at('.py')?'pySize':at('.ch')&&at('.ch').textContent?'chord':at('.ly')?'lyr':at('.meas')?(LYO?'lyr':'note'):at('.titlepage')?'zoom':'';
   e.stopPropagation();e.preventDefault();if(k)sizerPick(k);else sizerToggle(false);
 },true);
@@ -5976,7 +6039,7 @@ function act(a,src){
     close:()=>winToggle(src.closest('.win').id,false),
     collapse:()=>{const w=src.closest('.win');w.classList.toggle('collapsed');if(!w.classList.contains('collapsed')&&!narrow()&&!(w.id==='editor'&&!UI.edFloat)){const r=w.getBoundingClientRect();moveWin(w,Math.max(8,Math.min(r.left,innerWidth-r.width-8)),Math.max(0,Math.min(r.top,innerHeight-r.height-8)))}keepInView(w);if(w.id==='editor'){closePop();fitStage();applyVars();scheduleRelayout()}},
     reset:()=>{const b=baseS();setS(Object.fromEntries([...SIZE_KEYS,'maxRows','rowZ'].filter(k=>!COM||k in COM).map(k=>[k,b[k]])),t(COM?'toast.resetOne':'toast.resetSize'))},
-    songs:()=>winToggle('songs'),tabsongs:()=>{LIB_TAB='songs';renderLib()},tabsets:()=>{LIB_TAB='sets';renderLib()},sorttime:()=>{UI.libSort='time';saveUI();renderLib()},sortno:()=>{UI.libSort='no';saveUI();renderLib()},share:()=>openShare(),sharecopy:()=>copyText($('#shareUrl').value,$('#shareUrl')),sharenative:shareNative,sharefile:shareFileSave,sharefilenative:shareFileNative,
+    tour:()=>hubShow(),songs:()=>winToggle('songs'),tabsongs:()=>{LIB_TAB='songs';renderLib()},tabsets:()=>{LIB_TAB='sets';renderLib()},sorttime:()=>{UI.libSort='time';saveUI();renderLib()},sortno:()=>{UI.libSort='no';saveUI();renderLib()},share:()=>openShare(),sharecopy:()=>copyText($('#shareUrl').value,$('#shareUrl')),sharenative:shareNative,sharefile:shareFileSave,sharefilenative:shareFileNative,
     libbackup:libBackup,librestore:()=>$('#libfile').click(),libsave:libSaveCur,libemb:()=>{try{localStorage.removeItem(LIB_LAST)}catch(e){}openSong(EMB_TEXT,true,true)},
     upcheck:upCheck,upgo:upWrite,updl:()=>{download(new Blob([UP.html],{type:'text/html;charset=utf-8'}),upName());upSet({...UP,dl:true,err:''})},
     pickbg:()=>{BG_PICK='own';$('#bgfile').click()},pickdef:()=>{BG_PICK='def';$('#bgfile').click()},clearbg:()=>clearBackground('own'),cleardef:()=>clearBackground('def'),webdef:bgWeb,exporthtml:exportHTML,resetlocal:resetLocal,
@@ -6209,22 +6272,212 @@ addEventListener('drop',async e=>{e.preventDefault();dragN=0;document.body.class
 
 addEventListener('resize',()=>{if(sizerOpen())sizerPlaceSoon();fitStage();applyVars();$$('.win.open').forEach(keepInView);scheduleRelayout();clearTimeout(refitT);refitT=setTimeout(refit,80)});
 
+/* ======================= 使用导览 =======================
+   导览在一个独立的副本（iframe）里跑：里面是练习歌，存东西的地方也是临时的，怎么点都不会动到自己的歌和设置。
+   外面这一层只有目录（#hub）；副本里由 tg… 这些函数把界面摆好、照亮要看的地方、写一句说明。
+   每一步：at 照亮哪里（可以好几处）；go 先把界面摆成什么样；done 有的话就请人动手试，做到了打勾；tap 点照亮的地方就到下一步。 */
+const TOURS={
+ basics:{i:'▶',t:['认识播放器','Conoscere il programma'],d:['翻页、调整大小、换调、找歌，大约一分钟','Pagine, dimensioni, tonalità, canti: circa un minuto'],s:m=>[
+  {t:['这就是投影画面','Ecco la proiezione'],x:['上面是简谱，下面是歌词，最底下是译文。最后那行淡淡的字，是下一页的开头，方便接着唱。','Sopra le note, sotto il testo e in fondo la traduzione. La riga in trasparenza è l’inizio della pagina successiva.'],go:()=>{tgStage();tgUse();show(1)},at:()=>[[$('#lines'),$('#trbox')]]},
+  {t:['翻页','Girare pagina'],x:m?['点屏幕右边，翻到下一页；点左边，回上一页。左右滑也可以。试一试。','Tocca a destra per la pagina dopo, a sinistra per quella prima. Va bene anche scorrere. Prova!']:['按键盘的 → 翻到下一页，← 回上一页。空格和翻页笔也可以。试一试。','Premi → per la pagina dopo, ← per quella prima. Vanno bene anche la barra spaziatrice e il telecomando. Prova!'],
+   go:()=>{tgStage();tgUse();show(1)},at:()=>[$('#stage')],done:()=>cur!==1,keys:/^(Arrow|Page|Home|End| |Enter)/},
+  {t:['操作栏','La barra dei comandi'],x:m?['点一下屏幕中间，操作栏就会出现。所有功能都从这里进去。','Tocca il centro dello schermo e compare la barra: si parte sempre da qui.']:['鼠标移到屏幕下方，操作栏就会出现。所有功能都从这里进去。','Porta il mouse in basso e compare la barra: si parte sempre da qui.'],go:()=>{tgStage();tgUse();tgBar()},at:()=>[$('#bar')]},
+  {t:['字太小？点“调整”','Troppo piccolo? «Regola»'],x:['点“⤢ 最大”，字会自动放到最大。也可以拖滑杆自己调。试一试。','«⤢ Max» ingrandisce il più possibile. Puoi anche usare il cursore. Prova!'],go:()=>{tgStage();tgUse();if(!cur)show(1);TG.z=S.zoom;tgSize('zoom')},at:()=>[$('#sizer')],done:()=>S.zoom!==TG.z||S.maxRows!==0},
+  {t:['只要大字歌词','Solo il testo, in grande'],x:['简谱、和弦、拼音、译文……都能单独隐藏。点“隐藏”，就只剩歌词；再点一次“显示”，简谱就回来。','Note, accordi, pinyin, traduzione: ognuno si può nascondere. Tocca «Nascondi» e resta solo il testo; «Mostra» riporta le note.'],go:()=>{tgStage();tgUse();if(!cur)show(1);if(S.notes===false)toggleNotes();tgSize('note')},at:()=>[$('#sizer')],done:()=>S.notes===false},
+  {t:['换调','Cambiare tonalità'],x:['点“♯ +”升半音，“♭ −”降半音，和弦跟着一起变。试一试。','«♯ +» alza di un semitono, «♭ −» abbassa: gli accordi seguono. Prova!'],go:()=>{tgStage();tgUse();if(!cur)show(1);if(S.notes===false)toggleNotes();if(!S.chords)toggleChords();setT(0);tgSize('chord')},at:()=>[$('#sizer')],done:()=>T!==0},
+  {t:['歌曲','Canti'],x:['做过的、打开过的歌都自动存在“歌曲”里，点一下就打开，也可以搜索。','I canti preparati o aperti restano in «Canti»: si aprono con un tocco e si possono cercare.'],go:()=>{tgStage();tgUse();tgWin('songs','songs')},at:()=>[$('#songs')]},
+  {t:['歌词或音符有错？','Una nota o una parola sbagliata?'],x:['点“改谱”，直接在谱上改。','Tocca «Spartito» e correggi direttamente sulle note.'],go:()=>{tgStage();tgUse();tgBar()},at:()=>[$('#bar [data-act=editor]')]},
+  m?{t:['正式投影','Durante il culto'],x:['把手机横过来，画面更大。连上电视或投影仪，大家就能一起看。','Gira il telefono in orizzontale: si vede più grande. Collegalo alla TV o al proiettore e tutti possono seguire.'],go:()=>{tgStage();tgUse();show(1)},at:()=>[$('#stage')]}
+   :{t:['正式投影','Durante il culto'],x:['点“全屏”或按 F。\n讲道时按 B 临时黑屏，再按一次恢复。','«Schermo intero» o il tasto F.\nCon B lo schermo diventa nero, con B torna.'],go:()=>{tgStage();tgUse();show(1);tgBar()},at:()=>[$('#bar [data-act=full]')]}]},
+ photo:{i:'📷',t:['把一张简谱照片变成投影','Da una foto dello spartito alla proiezione'],d:['请 AI 认谱，改错，投影','L’AI lo trascrive, tu correggi e proietti'],s:()=>[
+  {t:['从“我要打谱”开始','Si parte da «Trascrivi uno spartito»'],x:['打开“歌曲”，点“我要打谱”。“改谱”最上面的紫色按钮也一样。\n点一下它。','Apri «Canti» e tocca «Trascrivi uno spartito». È anche il pulsante viola in «Spartito».\nToccalo.'],go:()=>{tgStage();tgWin('songs','songs')},at:()=>[$('#paneSongs [data-act=guide]')],tap:1},
+  {t:['复制提示词','Copia il prompt'],x:['这段话告诉 AI 怎么抄谱，不用看懂，点“复制提示词”就行。','Spiega all’AI come trascrivere: non serve leggerlo, basta copiarlo.'],go:()=>{tgStage();tgGuide('')},at:()=>[$('#guide [data-act=copyprompt]')],tap:1},
+  {t:['交给 AI','Passa all’AI'],x:['1. 打开 ChatGPT、Claude 或 Gemini，开一个新对话。\n2. 粘贴提示词，再上传简谱照片。照片越清楚、越正，认得越准。\n3. AI 回复以后，把整个回复复制下来。','1. Apri ChatGPT, Claude o Gemini e inizia una nuova chat.\n2. Incolla il prompt e carica la foto: più è nitida e dritta, meglio è.\n3. Quando risponde, copia tutta la risposta.'],go:()=>{tgStage();tgGuide('')},at:()=>[]},
+  {t:['贴回来','Incolla la risposta'],x:['把 AI 的回复贴进这个框，再点“放进改谱”。\n这里已经帮你贴好了一首，点一下按钮。','Incolla la risposta nel riquadro e tocca «Metti nello spartito».\nQui c’è già un canto di prova: tocca il pulsante.'],go:()=>{tgStage();tgGuide('```\n'+TG_BAD+'\n```')},at:()=>[[$('#pasteBox'),$('#guide [data-act=usepaste]')]],tap:1},
+  {t:['红框：拍数不对','Riquadro rosso: tempi sbagliati'],x:['AI 难免看错。框上写着 3.5 / 4，意思是这个小节应该有 4 拍，现在只有 3.5 拍，多半是有个音的长短抄错了。','L’AI ogni tanto sbaglia. «3.5 / 4» vuol dire che la battuta dovrebbe avere 4 tempi e ne ha 3,5: di solito è sbagliata la durata di una nota.'],go:()=>{tgEd(TG_BAD);tgNote(0,10)},at:()=>[[tgQ('.ms[data-m="0,2"]'),tgQ('.ms.bad .bt')]]},
+  {t:['改好它','Correggila'],x:['有问题的音已经选好了，它抄成了八分音符。点“四分”，红框就会消失。','La nota sbagliata è già scelta: è una croma. Tocca «Semiminima» e il riquadro rosso sparisce.'],go:()=>{tgEd(TG_BAD);tgNote(0,10);tgTab(0)},at:()=>[[tgQ('.ms[data-m="0,2"]'),tgQ('.ms.bad .bt')],tgQ('[data-k=u0]')],done:()=>SE.on&&!SE.on.ISS.length},
+  {t:['还有别的问题吗？','Ci sono altri errori?'],x:['有问题时，这里会写着“几处要看”，点它就能一处一处跳过去。现在都对了。','Se c’è qualcosa da controllare, qui compare «… da vedere»: tocca e ci salti. Ora è tutto a posto.'],go:()=>tgEd(TG_SONG),at:()=>[tgQ('#iss')]},
+  {t:['再对照一遍原谱','Confronta con l’originale'],x:['拍数对的地方，音也可能抄错。点“原谱图片”，把照片放在旁边，从头看一遍。','Anche dove i tempi tornano, una nota può essere sbagliata. «Spartito originale» mette la foto accanto per controllare.'],go:()=>tgEd(TG_SONG),at:()=>[tgQ('#bRef')]},
+  {t:['完成','Fine'],x:['改过的内容会自动保存。点“完成”，就能投影了。','Le modifiche si salvano da sole. Tocca «Fine» e si proietta.'],go:()=>tgEd(TG_SONG),at:()=>[tgQ('#bEnd')],tap:1},
+  {t:['可以投影了','Pronto da proiettare'],x:['这首歌已经存进“歌曲”，下次直接打开就行。','Il canto è già in «Canti»: la prossima volta basta aprirlo.'],go:()=>{tgStage();tgUse();show(1)},at:()=>[[$('#lines'),$('#trbox')]]}]},
+ edit:{i:'✎',t:['在谱上改音符、歌词和和弦','Correggere note, testo e accordi'],d:['也可以从头写一首新歌','Oppure scrivere un canto da zero'],s:m=>[
+  {t:['整首歌都在这里','Tutto il canto è qui'],x:['点操作栏的“改谱”就会打开。音符、歌词、和弦、译文，想改哪里就点哪里。','Si apre con «Spartito» nella barra. Note, testo, accordi, traduzione: tocca quello che vuoi cambiare.'],go:()=>{tgEd(TG_SONG);tgNote(0,0)},at:()=>[[tgQ('.sec')]]},
+  {t:['改一个音','Cambiare una nota'],x:m?['点一个音符，再点下面的数字。试一试，把它改成别的音。','Tocca una nota, poi un numero qui sotto. Prova a cambiarla!']:['点一个音符，再按键盘的 1–7，或者点下面的数字。试一试，把它改成别的音。','Clicca una nota, poi premi 1–7 sulla tastiera o i numeri qui sotto. Prova a cambiarla!'],go:()=>{tgEd(TG_SONG);tgNote(0,0);tgTab(0)},at:()=>[tgQ('.row'),tgQ('.cat[data-i="0"]')],done:()=>$('#src').value!==TG_SONG,keys:/^([0-7]|ArrowLeft|ArrowRight)$/},
+  {t:['高低和长短','Ottava e durata'],x:['“低 ↓ / 高 ↑”改高低八度；“八分”“附点”“加长”改长短。\n改错了点“撤销”，一步一步退回去。','«Giù / Su» cambia l’ottava; «Croma», «Punto», «Allunga» la durata.\n«Annulla» torna indietro un passo alla volta.'],go:()=>{tgEd();tgTab(0)},at:()=>[tgQ('.cat[data-i="0"]'),tgQ('[data-k=undo]')],free:1},
+  {t:['改歌词和译文','Testo e traduzione'],x:['点谱上的歌词，直接打字，一个字对一个音。下面还能改译文和拼音。','Tocca il testo sullo spartito e scrivi: una sillaba per nota. Sotto ci sono anche traduzione e pinyin.'],go:()=>{tgEd();tgTab(2)},at:()=>[[...tgRow('.lys')],tgQ('.cat[data-i="2"]')]},
+  {t:['写和弦','Accordi'],x:['点音符上方那一条，打 G7、F#m 这样的字，按 Enter 到下一拍。','Tocca la striscia sopra le note e scrivi per esempio G7 o F#m; Invio passa al tempo dopo.'],go:()=>{tgEd();tgTab(1)},at:()=>[[...tgRow('.chd')],tgQ('.cat[data-i="1"]')]},
+  {t:['唱的顺序','L’ordine'],x:['主歌、副歌只写一次，在这里排顺序：直接拖动，或者点“改段落和顺序…”重复一段、加间奏。','Strofa e ritornello si scrivono una volta sola; qui si decide l’ordine: trascinali, o usa «Sezioni e ordine…» per ripetere o aggiungere un interludio.'],go:()=>tgEd(),at:()=>[tgQ('.ord')]},
+  {t:['从头写一首','Un canto da zero'],x:['没有照片也可以自己写：点“写新歌”，填歌名、调号和拍号，然后按数字一个音一个音地写，小节线会自动画好。','Senza foto si può scrivere a mano: «Nuovo canto», titolo, tonalità e tempo, poi i numeri uno dopo l’altro. Le stanghette arrivano da sole.'],go:()=>tgEd(),at:()=>[tgQ('#bNew')]},
+  {t:['完成','Fine'],x:['改的内容会自动保存，点“完成”回到投影画面。','Tutto si salva da solo: «Fine» riporta alla proiezione.'],go:()=>tgEd(),at:()=>[tgQ('#bEnd')]}]},
+ lyrics:{i:'Aa',t:['只有歌词，没有谱','Solo il testo, senza note'],d:['把歌词贴进来就能投影','Si incolla il testo e si proietta'],s:m=>[
+  {t:['贴歌词','Incolla un testo'],x:m?['先在别的地方复制整首歌词，再打开“歌曲”，点“贴歌词”。点一下它。','Copia tutto il testo, poi apri «Canti» e tocca «Incolla un testo». Toccalo.']:['先复制整首歌词，再打开“歌曲”，点“贴歌词”。更快的办法：在投影画面上直接按 Ctrl+V。\n点一下它。','Copia tutto il testo, poi apri «Canti» e clicca «Incolla un testo». Ancora più veloce: Ctrl+V direttamente sulla proiezione.\nCliccalo.'],go:()=>{tgStage();tgUse();tgWin('songs','songs')},at:()=>[$('#paneSongs [data-act=lypaste]')],tap:1},
+  {t:['看一眼分段','Controlla le strofe'],x:['空一行就是新的一段，写着“副歌”的也认得。下面绿色的字，是自动排好的唱的顺序。','Una riga vuota inizia una nuova strofa; anche «Rit.» viene riconosciuto. In verde c’è l’ordine preparato in automatico.'],go:()=>{tgStage();lyOpenWin(TG_LY)},at:()=>[[$('#lyBox'),$('#lyPre')]]},
+  {t:['开始投影','Proietta'],x:['没问题就点这里。','Se va bene, tocca qui.'],go:()=>{tgStage();lyOpenWin(TG_LY)},at:()=>[$('#lywin [data-act=lyuse]')],tap:1},
+  {t:['好了','Fatto'],x:['已经自动分好页，也存进了“歌曲”。字的大小和每页几行，在“调整”里改。','Le pagine sono già pronte e il canto è in «Canti». Dimensioni e righe per pagina si cambiano in «Regola».'],go:()=>{tgStage();tgUse(TG_AG);show(1)},at:()=>[$('#lines')]}]},
+ set:{i:'☰',t:['准备主日的敬拜歌单','Preparare la scaletta del culto'],d:['排好顺序，一首接一首地投影','I canti in ordine, uno dopo l’altro'],s:m=>[
+  {t:['打开“敬拜歌单”','Apri «Scalette»'],x:['在“歌曲”窗口上方，点“敬拜歌单”。','In alto nella finestra «Canti», tocca «Scalette».'],go:()=>{tgStage();SETS=[];tgWin('songs','songs')},at:()=>[$('#songs [data-act=tabsets]')],tap:1},
+  {t:['新建一个','Creane una'],x:['会自动用最近的主日命名，名字可以改。点一下。','Prende da sola il nome della prossima domenica, e si può cambiare. Tocca.'],go:()=>{tgStage();SETS=[];SET_EDIT='';tgWin('songs','sets')},at:()=>[$('#paneSets button.primary')],tap:1},
+  {t:['加歌','Aggiungi i canti'],x:['按唱的顺序点歌名，歌就加进来。试着加两首。\n之后可以用 ↑ ↓ 调整顺序。','Tocca i titoli nell’ordine in cui si cantano. Prova ad aggiungerne due.\nCon ↑ ↓ si cambia l’ordine.'],go:()=>{tgStage();tgSet(0)},at:()=>[$('#paneSets')],done:()=>SETS[0]&&SETS[0].items.length>1},
+  {t:['开始投影','Proietta'],x:['翻到一首歌的最后，再往后翻就是下一首，不用回来找歌。点一下。','Alla fine di un canto, la pagina dopo è già il canto successivo. Tocca.'],go:()=>{tgStage();tgSet(2)},at:()=>[$('#paneSets button.primary')],tap:1},
+  {t:['换到别的歌','Saltare a un altro canto'],x:m?['一首歌唱到最后一页，右上角会提示下一首。点一下 ♫，就能从小歌单里选别的歌。','All’ultima pagina, in alto a destra c’è il canto successivo. Tocca ♫ per sceglierne un altro.']:['一首歌唱到最后一页，右上角会提示下一首。鼠标移到 ♫ 上，就能从小歌单里选别的歌。','All’ultima pagina, in alto a destra c’è il canto successivo. Porta il mouse su ♫ per sceglierne un altro.'],go:()=>{tgStage();tgSet(2);tgStage();playSong(SETS[0].id,0);show(pages.length-1);setPopShow()},at:()=>[$('#hPage'),$('#setpop')]},
+  {t:['发给司琴','Mandala ai musicisti'],x:['点“分享歌单”，整个歌单变成一个链接。对方点开就能看，手机也可以。','«Condividi scaletta» trasforma tutta la scaletta in un link: si apre anche dal telefono.'],go:()=>{tgStage();tgSet(2)},at:()=>[$$('#paneSets button').find(b=>b.textContent.includes(t('set.share')))]}]},
+ share:{i:'↗',t:['发给别人、备份、没网时用','Condividere, salvare, usare senza internet'],d:['换电脑、换手机之前请看这个','Da vedere prima di cambiare computer o telefono'],s:()=>[
+  {t:['发给别人','Condividi un canto'],x:['打开“歌曲”，点歌名旁边的 ↗。','Apri «Canti» e tocca ↗ accanto al titolo.'],go:()=>{tgStage();tgUse();tgWin('songs','songs')},at:()=>[$$('#libList .li button').find(b=>b.textContent==='↗')],tap:1},
+  {t:['一个链接就是一首歌','Un link, un canto'],x:['点“复制链接”，用微信或 WhatsApp 发出去。对方点开就能看，不用安装，也不用注册。','«Copia il link» e mandalo con WhatsApp o WeChat: chi lo apre vede subito il canto, senza installare nulla.'],go:()=>{tgStage();tgUse();openShare(LIB.find(e=>e.id===CUR_ID))},at:()=>[[$('#shareUrl'),$('#sharewin [data-act=sharecopy]')]]},
+  {t:['备份','Backup'],x:['歌只存在这台设备的这个浏览器里。换设备之前点“全部备份”，再到新设备上点“导入文件…”，歌和歌单就都过去了。','I canti stanno solo in questo browser. Prima di cambiare dispositivo fai «Backup di tutti», poi su quello nuovo «Importa file…».'],go:()=>{tgStage();tgUse();tgWin('songs','songs')},at:()=>[[$('#songs [data-act=libbackup]'),$('#songs [data-act=librestore]')]]},
+  {t:['没有网络的地方','Dove non c’è internet'],x:['在“设置”里点“下载 HTML”，当前这首歌就变成一个文件，电脑上双击就能投影。\n想把整个播放器搬到电脑上离线用，请看窗口最下面的 GitHub 说明。','In «Impostazioni», «Scarica HTML» trasforma il canto in un file: sul computer basta un doppio clic.\nPer usare offline tutto il programma, vedi la guida su GitHub in fondo alla finestra.'],go:()=>{tgStage();tgUse();winToggle('settings',true);$$('#settings details').forEach(d=>d.open=true)},at:()=>[$('#settings [data-act=exporthtml]')]}]}
+};
+/* ---------- 外面：目录 ---------- */
+let TF=null;const TW=a=>a[LANG==='it'?1:0],hubOpen=()=>$('#hub').classList.contains('open');
+function hubShow(how){   // how：'first' 第一次打开；导览的名字：刚看完这一个
+  $('#hub').classList.add('open');$('#help').classList.remove('open');hubDraw(how);const b=$('#hub .go')||$('#hub .tr');if(b)b.focus({preventScroll:true})}
+function hubHide(){if(!hubOpen())return;$('#hub').classList.remove('open');UI.tour=2;saveUI()}
+function hubDraw(how=$('#hub').dataset.how||''){
+  const H=$('#hub'),B=$('#hubB'),D=UI.toured||{};H.dataset.how=how;B.innerHTML='';
+  $('#hubT').textContent=t(how==='first'?'tour.welcome':how?'tour.done':'tour.title');$('#hubS').textContent=t(how&&how!=='first'?'tour.next':'tour.sub');
+  const next=how?Object.keys(TOURS).find(k=>!D[k]):'';
+  for(const [k,x] of Object.entries(TOURS)){if(k==='photo')B.append(el('div','lbl',t('tour.cases')));
+    const b=el('button','tr'+(k===next?' go':'')),m=el('span','m');m.append(el('b',null,TW(x.t)),el('small',null,TW(x.d)));
+    b.append(el('i',null,x.i),m,el('em',null,D[k]?'✓':'›'));if(D[k])b.classList.add('ok');b.dataset.tour=k;b.onclick=()=>tourRun(k);B.append(b)}
+  $('#hubX').textContent=t(how==='first'?'tour.skip':'tour.close');$('#hubF').textContent=t('tour.later')}
+function tourRun(id){
+  if(TOUR||TF||!TOURS[id])return;hubHide();$('#help').classList.remove('open');
+  const f=el('iframe');f.id='tourframe';f.name=`jianpu-tour:${id}:${LANG}:${+!!document.fullscreenEnabled}`;f.title=TW(TOURS[id].t);f.allow='fullscreen';
+  f.srcdoc=TEMPLATE.replace(/(<script type="text\/plain" id="song-data">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+b)
+    .replace(/(<script type="application\/json" id="song-config">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+'{"settings":{"chords":true}}'+b)
+    .replace(/(<script type="application\/json" id="song-book">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+b);
+  f.onload=()=>f.contentWindow.focus();TF=f;document.body.append(f)}
+addEventListener('message',e=>{if(!TF||e.source!==TF.contentWindow||!e.data||!e.data.tour)return;
+  TF.remove();TF=null;focus();if(e.data.end){(UI.toured||={})[e.data.tour]=1;saveUI();hubShow(e.data.tour)}else toast(t('tour.later'))});
+function tourHash(){const m=location.hash.match(/^#tour(?:=(\w+))?$/);if(!m)return false;
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}
+  if(TOURS[m[1]])tourRun(m[1]);else hubShow();return true}
+{const H=$('#hub');for(const ev of ['pointerdown','pointerup'])H.addEventListener(ev,e=>e.stopPropagation());   // 点目录不算点画面翻页
+  $('#hubX').onclick=hubHide;$('#hubL').onclick=()=>{setLang(LANG==='it'?'zh':'it');hubDraw()};
+  addEventListener('keydown',e=>{if(!hubOpen())return;e.stopImmediatePropagation();if(e.key==='Escape'){e.preventDefault();hubHide()}},true)}
+
+/* ---------- 里面：练习歌和每一步 ---------- */
+const TG_SONG=`标题: 耶稣爱我
+标题译文: Gesù mi ama
+调号: 1=D
+拍号: 4/4
+顺序: 主歌1 副歌 主歌2 副歌
+
+[主歌]
+谱: [D]5 3 3 2 | 3 5 5 - | [G]6 6 1' 6 | [D]6 5 5 - |
+1: 耶稣爱我我知道，因有圣经告诉我；
+1译: Gesù mi ama, io lo so: la Bibbia me lo dice.
+2: 耶稣爱我舍性命，将我罪恶洗干净；
+2译: Gesù mi ama, ha dato la vita, ha lavato i miei peccati.
+
+谱: [D]5 3 3 2 | 3 5 5 - | [G]6 6 [D]5 1 | [A]3 2 [D]1 - |
+1: 小小孩子主牧养，我虽软弱主强壮。
+1译: I piccoli sono Suoi: io sono debole, ma Lui è forte.
+2: 天堂宽门为我开，使小孩子跑进来。
+2译: Mi apre la porta del cielo, perché anche i piccoli entrino.
+
+[副歌]
+谱: [D]5 - 3 5 | [G]6 1' - - | [D]5 - 3 1 | [A]3 2 - - |
+词: 主耶稣爱我，主耶稣爱我，
+译: Sì, Gesù mi ama, sì, Gesù mi ama,
+
+谱: [D]5 - 3 5 | [G]6 1' - 6 | [D]5. 1_ [A]3 2 | [D]1 - - - ||
+词: 主耶稣爱我，有圣经告诉我。
+译: sì, Gesù mi ama: la Bibbia me lo dice.`,TG_BAD=TG_SONG.replace("[G]6 6 1' 6","[G]6 6_ 1' 6"),
+TG_LY=`奇异恩典
+
+奇异恩典，何等甘甜，
+我罪已得赦免；
+前我失丧，今被寻回，
+瞎眼今得看见。
+
+如此恩典，使我敬畏，
+使我心得安慰；
+初信之时，即蒙恩惠，
+真是何等宝贵。`,TG_PN=`平安夜
+
+平安夜，圣善夜！
+万暗中，光华射，
+照着圣母也照着圣婴，
+多少慈祥也多少天真，
+静享天赐安眠，
+静享天赐安眠。`;
+const TG_AG=lyricsToSong(TG_LY);
+let TG=null;
+const tgQ=s=>SE.on&&SE.on.root.querySelector(s),tgRow=s=>tgQ('.row')?tgQ('.row').querySelectorAll(s):[];
+function tgStage(){if(SE.on)SE.close();$$('.win.open').forEach(w=>winToggle(w.id,false));sizerToggle(false);setPopHide();document.body.classList.remove('tgbar','blackout')}
+function tgUse(tx=TG_SONG){const h=songHead(tx).title;let e=LIB.find(x=>x.title===h);if(!e)e=libAdd(tx);else if(e.text!==tx)Object.assign(e,{text:tx,orig:tx});
+  if(CUR_ID!==e.id||$('#src').value!==tx)openSong(tx,false,false,e)}
+const tgBar=()=>document.body.classList.add('tgbar');
+function tgSize(k){sizerToggle(true);sizerPick(k)}
+function tgWin(id,tab){if(tab)LIB_TAB=tab;winToggle(id,true)}
+function tgGuide(tx){act('guide');$('#pasteBox').value=tx}
+function tgSet(n){if(!SETS.length)setNew();const st=SETS[0];for(const e of LIB)if(st.items.length<n&&!st.items.includes(e.id))st.items.push(e.id);SET_EDIT=st.id;tgWin('songs','sets')}
+// 打开改谱；已经开着就不重开，画面不会闪。tx：要显示的内容，不写就保留刚才试着改过的
+function tgEd(tx){if(!SE.on){tgStage();tgUse(tx||TG_SONG);SE.open({})}else{$$('.win.open').forEach(w=>winToggle(w.id,false));if(tx&&$('#src').value!==tx){$('#src').value=tx;SE.on.sync(tx);persist(tx)}}}
+function tgNote(s,i){const E=SE.on;E.cur={s,t:i};if(E.INS)E.act('mE');else E.draw(true)}
+function tgTab(i){const b=tgQ(`#tabs button[data-tab="${i}"]`);if(b)b.click()}
+function tgGo(i){const G=TG,st=G.s[i];if(!st){parent.postMessage({tour:TOUR,end:i>0},'*');return}
+  G.i=i;G.ok=false;G.sig='';st.go();const P=$('#tg'),free=!!(st.done||st.free);
+  P.className=st.tap?'tap':free?'free':'';P.classList.toggle('lit',sizerOpen());$('#tgT').textContent=TW(st.t);$('#tgX').textContent=TW(st.x);$('#tgN').textContent=`${i+1} / ${G.s.length}`;$('#tgOk').hidden=true;
+  $('#tgBack').disabled=!i;$('#tgNext').textContent=t(i===G.s.length-1?'tour.end':'tour.fwd');
+  for(const e of G.els().flat())if(e.scrollIntoView&&!e.closest?.('#stage,#bar'))e.scrollIntoView({block:'nearest',inline:'center'});
+  tgPlace();setTimeout(()=>{if(G.i===i){tgPlace();$('#tgC').focus({preventScroll:true})}},60)}
+// 照亮的地方挖空，说明放在旁边不挡住的位置；界面自己会动，所以隔一会儿看一次
+function tgInk(){const o=[],g=document.createRange();for(const e of $$('#lines .cell')){const q=e.getBoundingClientRect();o.push({l:q.left,t:q.top,r:q.right,b:q.bottom})}
+  for(const e of $$('.trb>div')){g.selectNodeContents(e);for(const q of g.getClientRects())o.push({l:q.left,t:q.top,r:q.right,b:q.bottom})}return o}
+function tgPlace(){const G=TG,st=G.s[G.i],W=innerWidth,H=innerHeight,C=$('#tgC');
+  if(st.done&&!G.ok&&st.done()){G.ok=true;$('#tgOk').hidden=false;$('#tg').classList.add('did')}
+  const R=G.els().map(a=>{let l=1e9,t=1e9,r=-1,b=-1;for(const e of a){const q=e.getBoundingClientRect(),z=e.closest('#score,.wb'),Z=z&&z!==e?z.getBoundingClientRect():{top:0,bottom:H},y0=Math.max(q.top,Z.top),y1=Math.min(q.bottom,Z.bottom);if(!q.width||y1-y0<1)continue;l=Math.min(l,q.left);t=Math.min(t,y0);r=Math.max(r,q.right);b=Math.max(b,y1)}
+    l=Math.max(3,l-7);t=Math.max(3,t-7);r=Math.min(W-3,r+7);b=Math.min(H-3,b+7);return r-l>8&&b-t>8?{l,t,r,b}:null}).filter(Boolean);
+  const w=C.offsetWidth,h=C.offsetHeight,sig=JSON.stringify([R,W,H,w,h]);if(sig===G.sig)return;G.sig=sig;
+  $('#tgS').style.clipPath=`path(evenodd,"M0 0H${W}V${H}H0Z${R.map(({l,t,r,b})=>{const q=Math.min(10,(r-l)/2,(b-t)/2);return `M${l+q} ${t}H${r-q}Q${r} ${t} ${r} ${t+q}V${b-q}Q${r} ${b} ${r-q} ${b}H${l+q}Q${l} ${b} ${l} ${b-q}V${t+q}Q${l} ${t} ${l+q} ${t}Z`}).join('')}")`;
+  const rs=$('#tgR');rs.innerHTML='';for(const {l,t,r,b} of R){const d=el('div');d.style.cssText=`left:${l}px;top:${t}px;width:${r-l}px;height:${b-t}px`;rs.append(d)}
+  G.R=R;const full=R.some(q=>(q.r-q.l)*(q.b-q.t)>W*H*.6),A=full?tgInk():R,cx=x=>clamp(x,8,Math.max(8,W-w-8)),cy=y=>clamp(y,8,Math.max(8,H-h-8)),P=[];
+  if(!R.length)P.push([(W-w)/2,(H-h)/2]);
+  const U=R.length?{l:Math.min(...R.map(q=>q.l)),t:Math.min(...R.map(q=>q.t)),r:Math.max(...R.map(q=>q.r)),b:Math.max(...R.map(q=>q.b))}:null;
+  for(const q of [U,...R].filter(Boolean)){const mx=(q.l+q.r-w)/2,my=(q.t+q.b-h)/2;P.push([mx,q.b+12],[mx,q.t-h-12],[q.r+12,my],[q.l-w-12,my])}
+  P.push([(W-w)/2,H],[(W-w)/2,0],[W,H],[0,H],[W,0],[0,0]);let best=null;
+  for(const [x0,y0] of P){const x=cx(x0),y=cy(y0),o=A.reduce((s,q)=>s+Math.max(0,Math.min(x+w,q.r+4)-Math.max(x,q.l-4))*Math.max(0,Math.min(y+h,q.b+4)-Math.max(y,q.t-4)),0);if(!best||o<best.o-1)best={x,y,o}}
+  C.style.left=best.x+'px';C.style.top=best.y+'px'}
+function tourBoot(){
+  document.body.classList.add('intour');document.body.classList.toggle('nofs',!/1$/.test(window.name));$('#tg').hidden=false;
+  if(TOUR!=='photo')tgUse();for(const x of [TG_PN,...TOUR==='set'?[TG_LY]:[]])LIB.push({id:newId(),orig:lyricsToSong(x),text:lyricsToSong(x),c:Date.now(),t:Date.now()-6e5*LIB.length,tr:0,...songHead(lyricsToSong(x))});
+  if(TOUR==='photo'){const e=LIB[0];openSong(e.orig,false,false,e)}
+  TG={s:TOURS[TOUR].s(COARSE||narrow()),i:0,els(){return this.s[this.i].at().map(x=>(Array.isArray(x)?x:[x]).filter(Boolean))}};
+  const P=$('#tg'),fwd=()=>tgGo(TG.i+1),back=()=>{if(TG.i)tgGo(TG.i-1)},out=()=>parent.postMessage({tour:TOUR},'*');
+  $('#tgNext').onclick=fwd;$('#tgBack').onclick=back;$('#tgQ').onclick=out;
+  for(const ev of ['pointerdown','pointerup','pointermove','wheel'])P.addEventListener(ev,e=>e.stopPropagation(),{passive:true});
+  $('#tgV').onclick=e=>{if(P.className.startsWith('tap')&&TG.R.some(q=>e.clientX>=q.l&&e.clientX<=q.r&&e.clientY>=q.t&&e.clientY<=q.b))fwd()};
+  addEventListener('keydown',e=>{const st=TG.s[TG.i],k=e.key,at=e.composedPath()[0];
+    if(at.matches&&at.matches('input,textarea,select')&&k!=='Escape')return;
+    if(st.keys&&st.keys.test(k)&&!(at.closest&&at.closest('#tg button')))return;
+    e.stopImmediatePropagation();if(k==='Tab'||(k==='Enter'||k===' ')&&at.closest&&at.closest('#tg button'))return;
+    e.preventDefault();if(k==='Escape')out();else if(k==='ArrowRight'||k==='Enter')fwd();else if(k==='ArrowLeft')back()},true);
+  addEventListener('resize',()=>tgPlace());setInterval(tgPlace,150);tgGo(0)}
+
 /* ======================= 启动 ======================= */
 document.body.classList.toggle('nofs',!document.fullscreenEnabled);
 applyI18n();fitStage();applyS();bgMigrate();
 // 启动：分享链接 > （网站首页上）上次打开的“歌曲” > 文件自带的歌 > 上次打开的“歌曲” > 空白页
 (async()=>{
-  if(await openFromHash())return;
+  if(TOUR){tourBoot();return}
+  if(await openFromHash()){if(FRESH&&!UI.tour){UI.tour=1;saveUI()}return}   // 点别人的链接来的：先看歌，下次自己打开时再问
+  boot();
+  // 只在网站和空白播放器上自动出现；别人发来的链接、单独一首歌的文件，打开就是歌
+  if(!tourHash()&&(FRESH||UI.tour===1)&&(!EMB_TEXT.trim()||CFG.demo)){UI.tour=1;saveUI();hubShow('first')}
+})();
+function boot(){
   const ps=playSet();
   if(ps&&(!EMB_TEXT.trim()||CFG.demo)&&libGet(ps.items[PLAY.i])&&playSong(PLAY.id,PLAY.i))return;
   let last=null;try{last=libGet(localStorage.getItem(LIB_LAST)||'')}catch(e){}
   if(EMB_TEXT.trim()&&!(CFG.demo&&last)){openSong(EMB_TEXT,true,true);const h=location.hash.match(/p=(\d+)/);if(h)show(+h[1]-1)}
   else if(last)openSong(last.orig,false,false,last);
   else{showEmpty();if(BOOK.length)winToggle('songs',true)}
-})();
+}
 if(document.fonts){document.fonts.ready.then(()=>scheduleRelayout());document.fonts.addEventListener('loadingdone',()=>scheduleRelayout())}
 addEventListener('load',()=>scheduleRelayout());
-showBar(3500);setTimeout(()=>toast(t(COARSE?'toast.helpTouch':'toast.help')),600);
+if(!TOUR){showBar(3500);setTimeout(()=>{if(!hubOpen())toast(t(COARSE?'toast.helpTouch':'toast.help'))},600)}
 </script>
 </body>
 </html>

@@ -10,9 +10,22 @@ Per proiettare i canti in notazione numerica cinese (*jianpu*) sullo schermo del
 
 Funziona su computer, Android e iPhone, senza installare nulla e senza registrarsi. Nella pagina c’è già un canto di esempio, «主恢復的獨特»: aprendola si possono provare subito il cambio pagina, la trasposizione, gli accordi e la traduzione.
 
+**È la prima volta?** Aprendo la pagina viene proposto il [tour guidato](https://yiz-wu.github.io/jianpu-slides-online/#tour): circa un minuto.
+
 [Un canto in tre passi](#un-canto-in-tre-passi) · [Salvare e condividere](#salvare-e-condividere) · [Telefono e iPhone](#telefono-e-iphone) · [Uso offline](#uso-offline) · [Domande frequenti](#domande-frequenti)
 
 ![Proiezione: note, accordi, testo cinese e traduzione italiana](docs/img/projection.png)
+
+## Tour guidato
+
+Compare da solo la prima volta, e si può saltare. Si ritrova in **“Impostazioni → Tour guidato”** o con il `?` della barra.
+
+![Il menu del tour guidato](docs/img/tour-it.png)
+
+- Prima si conosce il programma, poi si sceglie cosa si vuole fare: passare da una foto alla proiezione, correggere note e testo, usare un canto senza note, preparare la scaletta, condividere e fare il backup.
+- Ogni passo illumina il punto da toccare; in alcuni si prova davvero, e una spunta conferma che è riuscito.
+- Il tour usa canti di prova: i propri canti e le impostazioni non cambiano.
+- Si può mandare a qualcuno direttamente una parte: [conoscere il programma](https://yiz-wu.github.io/jianpu-slides-online/#tour=basics) · [dalla foto alla proiezione](https://yiz-wu.github.io/jianpu-slides-online/#tour=photo) · [correggere lo spartito](https://yiz-wu.github.io/jianpu-slides-online/#tour=edit) · [solo il testo](https://yiz-wu.github.io/jianpu-slides-online/#tour=lyrics) · [scaletta](https://yiz-wu.github.io/jianpu-slides-online/#tour=set) · [condividere e backup](https://yiz-wu.github.io/jianpu-slides-online/#tour=share)
 
 ## Cosa fa
 
@@ -235,6 +248,7 @@ Il codice è distribuito con [licenza MIT](LICENSE): si può usare, modificare e
 - Il canto di esempio della pagina iniziale, «主恢復的獨特» (n. 540), e le parti di «走向新时代» citate nei prompt, nella guida e nelle immagini servono solo a mostrare e spiegare l’uso dello strumento; i diritti su note e testi appartengono ai rispettivi autori ed editori.
 - I canti in `docs/1050绿本投影.html` sono messi a disposizione solo per il culto in chiesa, senza scopo commerciale; i diritti su note e testi appartengono ai rispettivi autori ed editori. **Se un titolare dei diritti non è d’accordo, basta [aprire una Issue](https://github.com/yiz-wu/jianpu-slides-online/issues): li rimuoveremo in qualsiasi momento.**
 - La traduzione italiana del canto di esempio e delle immagini, gli accordi nelle immagini, la terza strofa dell’esempio 540 nei prompt e l’esempio «哈利路亞» sono stati scritti da noi per mostrare il formato e non sono versioni ufficiali.
+- I canti di prova del tour («耶稣爱我», «平安夜», «奇异恩典») sono inni antichi e diffusi; la traduzione italiana è stata scritta da noi come esempio e non è una versione ufficiale.
 - Chi usa lo strumento per preparare e proiettare canti è responsabile di averne i diritti di uso e proiezione (per esempio una licenza CCLI della chiesa o il permesso dell’editore).
 - Se sei titolare dei diritti e ritieni che qualcosa qui non vada bene, [apri una Issue](https://github.com/yiz-wu/jianpu-slides-online/issues): possiamo modificare o rimuovere i contenuti in qualsiasi momento.
 
