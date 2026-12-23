@@ -36,7 +36,7 @@ Funziona su computer, Android e iPhone, senza installare nulla e senza registrar
 
 ### Passo 1: l’AI legge lo spartito
 
-Aprire la pagina, toccare **“Trascrivi uno spartito”** e poi **“Copia il prompt”**.
+Aprire la pagina, toccare **“Trascrivi uno spartito”** (c’è nella pagina vuota, in “Canti” e in “Spartito”, dove è il pulsante viola in alto) e poi **“Copia il prompt”**.
 
 Aprire un’AI che legge le immagini, come ChatGPT, Claude o Gemini, iniziare una nuova conversazione, incollare il prompt e caricare la foto dello spartito. Se si ha il testo del canto o la traduzione italiana, incollarli insieme: l’AI li userà come riferimento.
 
@@ -52,11 +52,11 @@ Toccare **“Spartito”** (o premere `E`): tutto il canto si apre come su un fo
 
 - **Una nota**: 1–7 ne cambia l’altezza, `↑` `↓` l’ottava; durata, legature e terzine sono nei pulsanti in basso. Trascinando si scelgono più note insieme.
 - **Il testo**: si scrive direttamente, una sillaba per nota.
-- **La traduzione**: sta sotto il testo e si modifica toccandola. Con più strofe si vede quella della strofa scelta; “Traduz.” in alto a destra la nasconde.
+- **La traduzione**: sta sotto il testo e si modifica toccandola. Con più strofe si vede quella della strofa scelta; “Traduz.” sotto lo spartito la nasconde.
 - **La striscia blu sopra le note**: gli accordi.
 - **Riquadro rosso**: la battuta ha il numero di tempi sbagliato; sopra c’è scritto quanti sono, per esempio “3.5 / 4” vuol dire mezzo tempo in meno. Un **？** arancione indica una sillaba mancante.
 - In alto a sinistra, **“… da vedere”** elenca tutti i punti da controllare: toccandone uno si salta lì.
-- **“Spartito originale”** apre accanto la foto dello spartito; scegliendo lo stesso numero di battute per riga il confronto è più facile.
+- Sotto lo spartito, **“Spartito originale”** apre accanto la foto dello spartito; scegliendo lo stesso numero di battute per riga il confronto è più facile.
 - `Ctrl+Z` annulla. Alla fine, **“✓ Fine”** in alto a destra riporta alla proiezione.
 
 ![Correzione: il riquadro rosso segna la battuta sbagliata, note, testo e accordi si correggono toccandoli](docs/img/editor-it.png)

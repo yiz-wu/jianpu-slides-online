@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="player-version" content="2026-12-23.2a44795e">
+<meta name="player-version" content="2026-12-23.7b23be52">
 <title>简谱投影</title>
 <style>
 /* 画布单位：--u = 画布短边的 1%，--uw = 画布宽度的 1%（由脚本按显示器比例算出） */
@@ -584,7 +584,7 @@ body.dragging #drop{display:flex}
   <div class="wb">
     <ol><li data-i18n="guide.s1"></li><li data-i18n="guide.s2"></li><li data-i18n="guide.s3"></li><li data-i18n="guide.s4"></li><li data-i18n="guide.s5"></li><li data-i18n="guide.s6"></li></ol>
     <div class="hint" data-i18n="guide.tip"></div>
-    <div class="btns" style="margin:0"><button data-act="refpick" data-i18n="guide.ref"></button></div>
+    <div class="btns" style="margin:0"><button data-act="refguide" data-i18n="guide.ref"></button><span class="hint" id="guideRef"></span></div>
     <label class="chk" style="margin:2px 0"><input type="checkbox" id="cAiTr"> <span data-i18n="guide.optTr"></span></label>
     <div class="btns" style="margin:0"><button class="primary" data-act="copyprompt" data-i18n="guide.copyPrompt"></button><span class="hint" data-i18n="guide.promptLabel"></span></div>
     <textarea id="promptBox" readonly spellcheck="false"></textarea>
@@ -655,7 +655,7 @@ body.dragging #drop{display:flex}
     <div id="refbox"></div>
   </div>
 </section>
-<input type="file" id="reffile" accept="image/*" multiple hidden>
+<input type="file" id="reffile" accept="image/*" multiple hidden><input type="file" id="reffile2" accept="image/*" multiple hidden>
 
 <div id="pop" hidden>
   <div class="ph"><b id="popT"></b><button data-pact="close">✕</button></div>
@@ -2562,7 +2562,7 @@ zh:{
   'pop.keys':'键盘：0–7 改音　↑↓ 八度　←→ 换音　/ 时值　. 附点　~ 延音　Enter 改字　Delete 删除　Ctrl+Z 撤销',
   'ref.title':'原谱对照','ref.pick':'选择图片…','ref.clear':'移除','ref.fit':'适应宽度','ref.hint':'拖动平移，Ctrl+滚轮缩放',
   'ref.empty':'把原谱图片拖进来，或点“选择图片…”（好几页可以一起选）。图片只存在这台设备上，不会放进分享的文件。',
-  'ref.big':'图片太大存不下，关闭页面后要重新选择','ref.added':'已放进原谱对照','guide.ref':'🖼 选上原谱图片（改谱时对照，可选）',
+  'ref.big':'图片太大存不下，关闭页面后要重新选择','ref.added':'已放进原谱对照','guide.refN':'已选 {n} 张，点“放进改谱”后会显示在谱旁边','guide.ref':'🖼 选上原谱图片（改谱时对照，可选）',
   'toast.undo':'已撤销','toast.noUndo':'没有可以撤销的了',
   'ed.syntax':'歌曲文件的写法',
   'ed.note':'改动会实时显示，并自动存进“歌曲”（这台设备的浏览器里）。要发给别人，点“分享链接”；要在电脑上离线投影，可以“下载 HTML”。',
@@ -2802,7 +2802,7 @@ it:{
   'pop.keys':'Tastiera: 0–7 nota  ↑↓ ottava  ←→ nota vicina  / durata  . punto  ~ legatura  Invio sillaba  Canc elimina  Ctrl+Z annulla',
   'ref.title':'Spartito originale','ref.pick':'Scegli immagini…','ref.clear':'Rimuovi','ref.fit':'Adatta','ref.hint':'Trascina per spostare, Ctrl+rotella per lo zoom',
   'ref.empty':'Trascina qui le foto dello spartito o premi «Scegli immagini…» (anche più pagine). Restano solo su questo dispositivo e non finiscono nel file condiviso.',
-  'ref.big':'Immagine troppo grande da salvare: chiudendo la pagina andrà scelta di nuovo','ref.added':'Aggiunta allo spartito originale','guide.ref':'🖼 Scegli anche le foto dello spartito (per il confronto, facoltativo)',
+  'ref.big':'Immagine troppo grande da salvare: chiudendo la pagina andrà scelta di nuovo','ref.added':'Aggiunta allo spartito originale','guide.refN':'{n} foto scelte: appariranno accanto allo spartito dopo «Metti nello spartito»','guide.ref':'🖼 Scegli anche le foto dello spartito (per il confronto, facoltativo)',
   'toast.undo':'Annullato','toast.noUndo':'Niente da annullare',
   'ed.syntax':'Come si scrive il file del canto',
   'ed.note':'Le modifiche si vedono subito e vengono salvate in «Canti» di questo browser. Per mandarle ad altri usa «Link da condividere»; per proiettare offline dal computer, «Scarica HTML».',
@@ -3768,16 +3768,22 @@ function popKey(e){
   return true;
 }
 // ---- 原谱对照（图片只存在这台设备的浏览器里，不会放进分享的 HTML） ----
-let REFS=[],REFZ=1;
+let REFS=[],REFZ=1,REFG=[],REFP=null;   // REFG：在“我要打谱”里先选好的图片；REFP：交给接下来打开的那首歌
 const refKey=()=>'jianpu-ref:'+editKey;
-function loadRefs(){try{REFS=JSON.parse(localStorage.getItem(refKey())||'[]')}catch(e){REFS=[]}REFZ=1;if($('#refwin').classList.contains('open'))renderRef()}
+function saveRefs(){try{localStorage.setItem(refKey(),JSON.stringify(REFS))}catch(e){toast(t('ref.big'))}}
+function loadRefs(){try{REFS=JSON.parse(localStorage.getItem(refKey())||'[]')}catch(e){REFS=[]}if(REFP){REFS=REFP;REFP=null;saveRefs()}REFZ=1;if($('#refwin').classList.contains('open'))renderRef()}
 function shrink(file,max,q){return new Promise((ok,no)=>{const url=URL.createObjectURL(file),img=new Image();
   img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);
     cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(url);ok(cv.toDataURL('image/jpeg',q))};
   img.onerror=()=>{URL.revokeObjectURL(url);no(new Error('bad image'))};img.src=url})}
+async function guideRef(files){
+  const a=[];for(const f of files){try{a.push(await shrink(f,2200,.85))}catch(e){toast(t('toast.bgBad'))}}
+  if(a.length)REFG=a;guideRefSync();
+}
+function guideRefSync(){const n=REFG.length;$('#guideRef').textContent=n?t('guide.refN',{n}):''}
 async function addRef(files){
   for(const f of files){try{REFS.push(await shrink(f,2200,.85))}catch(e){toast(t('toast.bgBad'))}}
-  try{localStorage.setItem(refKey(),JSON.stringify(REFS))}catch(e){toast(t('ref.big'))}
+  saveRefs();
   REFZ=1;winToggle('refwin',true);renderRef();toast(t('ref.added'));
 }
 function renderRef(){
@@ -3890,7 +3896,7 @@ svg.arc{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:non
 #r.tb .cat>div{justify-content:flex-start}
 #r.ph .ln{flex-wrap:wrap;height:auto;gap:6px 10px}#r.ph .ln>em,#r.ph #stat .h{display:none}#r.ph #lyi{flex:1 0 100%;order:-1}#r.ph #chs{flex:1 0 100%;flex-wrap:wrap}
 #iss{min-width:134px}#bEnd{margin-left:auto}#r.it #top{column-gap:6px}
-#r.ph #top{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:6px 10px}#r.ph #top>*{flex:none}#r.ph #ti{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#r.ph #iss{min-width:0;order:-1}#r.ph #iss.ok{max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#bLang i,#r.ph #bLang span{display:none}#r.ph #bLang i{display:inline;font-style:normal}#r.ph #bLang{order:-1}#r.ph #ti{order:-2}#r.ph #bEnd{position:sticky;right:0;box-shadow:-8px 0 8px var(--pan)}
+#r.ph #top{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:6px 10px}#r.ph #top>*{flex:none}#r.ph #ti{max-width:clamp(56px,calc(100vw - 296px),110px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#r.ph #iss{min-width:46px;padding:4px 6px;order:-1}#r.ph #bAI{order:-2;padding:4px 10px}#bLang i,#r.ph #bLang span{display:none}#r.ph #bLang i{display:inline;font-style:normal}#r.ph #bLang{order:-1}#r.ph #ti{order:-3}#r.ph #bEnd{position:sticky;right:0;box-shadow:-8px 0 8px var(--pan)}
 .ord{display:flex;flex-wrap:wrap;gap:5px 6px;align-items:center;color:var(--dim);margin:0 0 16px}.ord button{padding:2px 9px}.ord .miss{border-style:dashed;color:var(--warn)}
 .addsec{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--dim);border:2px dashed #3a3d44;border-radius:10px;padding:10px 14px}
 #ti,#mi{cursor:pointer}#ti:hover,#mi:hover{text-decoration:underline}
@@ -3905,6 +3911,10 @@ dialog{background:#1f2125;color:var(--fg);border:1px solid #555960;border-radius
 dialog table{border-collapse:collapse;width:100%}dialog td{padding:4px 8px;border-bottom:1px solid var(--line);vertical-align:top}dialog td:first-child{white-space:nowrap;color:var(--ly)}
 dialog pre{white-space:pre-wrap;font:13px/1.6 Consolas,var(--cjk);background:#111;padding:12px;border-radius:8px;user-select:text}
 #tst{position:fixed;left:50%;bottom:200px;transform:translateX(-50%);background:#f2f2f2;color:#111;border-radius:8px;padding:7px 14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}#tst.on{opacity:1}
+#top #bAI{background:#7b4fe0;border-color:#a184f0;color:#fff;font-weight:600;padding:4px 16px}#top #bAI:hover{background:#8d64ec}#top #bAI.on{box-shadow:0 0 0 2px #d6c8ff}
+/* 看谱的选项：宽屏和状态放一行，窄屏自己一行 */
+#view{gap:6px}#r.ph #view{flex:1 1 100%;min-width:0;gap:4px}#r.ph #view select{flex:0 1 auto;min-width:0}#r.ph #view button{flex:none;padding:2px 7px}#view select,#view button{height:28px;padding:2px 9px}#r.tb #line1{flex-wrap:wrap;gap:4px 14px}#r.tb #view{order:9;flex:1 0 100%;flex-wrap:nowrap}
+#iss i,#bAI i,#bRef i,#r.ph :is(#iss,#bAI,#bRef) span,#r.ph #view .lab{display:none}#r.ph :is(#iss,#bAI,#bRef) i{display:inline;font-style:normal}
 #top .go{background:#2f7d46;border-color:#3f9a5a;color:#fff;font-weight:600;padding:4px 16px}
 .tri{font:600 11px "Segoe UI";fill:currentColor;text-anchor:middle}
 .g .tmk{position:absolute;right:calc(100% + .1em);top:0;font-size:.42em;line-height:1.05;color:var(--dim);white-space:pre;text-align:center}
@@ -4045,12 +4055,13 @@ const HELP2=[['1–7 · 0',w('改谱时：把这个音改成别的音（选了�
  ['Ctrl+C / X / V',w('复制、剪切、粘贴选中的音；剪贴板里是图片时，贴成原谱','Copia, taglia, incolla note; un’immagine negli appunti diventa lo spartito a fianco')],['Ctrl+Z / Y',w('撤销、重做','Annulla, ripeti')],['F8',w('跳到下一处要看的地方','Prossimo punto da controllare')],[w('鼠标','Mouse'),w('点音符选一个，拖动选一段，双击选整个小节','Clic: una nota; trascina: più note; doppio clic: tutta la battuta')]];
 root.innerHTML=`<style>${CSS}</style><div id="r" class="${IT?'it':''}">
 <div id="top"><b id="ti" title="${w('改歌名、调号、拍号、速度','Titolo, tonalità, tempo, velocità')}"></b><span class="m" id="mi"></span><button id="iss" title="F8"></button><span class="sp"></span>
-  <label class="m"><select id="wrap" aria-label="${w('每行几小节','Battute per riga')}">${[2,3,4,5,6].map(n=>`<option value="${n}">${w(`每行 ${n} 小节`,`${n} batt. per riga`)}</option>`).join('')}<option value="0">${w('按歌词分句','Una frase per riga')}</option></select></label>
-  <button id="bChd">${w('和弦','Accordi')}</button><button id="bTr" title="${w('在歌词下面显示译文','Mostra la traduzione sotto il testo')}">${w('译文','Traduz.')}</button><button id="bRef">${w('原谱图片','Spartito originale')}</button><button id="bTxt">${w('改歌曲文件…','Modifica il file…')}</button><button id="bNew">${w('写新歌…','Nuovo canto…')}</button><button id="bHelp">${w('说明','Aiuto')}</button><button id="bLang" title="${w('Passa all’italiano','切换到中文')}"><span>${t('bar.langTo')}</span><i>${t('bar.langShort')}</i></button><button id="bEnd" class="go">✓ ${w('完成','Fine')}</button></div>
+  <button id="bAI" title="${w('把简谱图片交给 AI 认谱','Dalla foto dello spartito, con l’AI')}"><span>${t('btn.transcribe')}</span><i>${w('我要打谱','Trascrivi')}</i></button><button id="bNew">${w('写新歌…','Nuovo canto…')}</button><button id="bTxt">${w('改歌曲文件…','Modifica il file…')}</button><button id="bHelp">${w('说明','Aiuto')}</button><button id="bLang" title="${w('Passa all’italiano','切换到中文')}"><span>${t('bar.langTo')}</span><i>${t('bar.langShort')}</i></button><button id="bEnd" class="go">✓ ${w('完成','Fine')}</button></div>
 <div id="main"><div id="isl" hidden></div>
   <div id="ref" hidden><div id="refbar"><span>${w('原谱','Originale')}</span><button data-z="-">−</button><button data-z="+">＋</button><button data-z="0">${w('适合宽度','Larghezza')}</button><button id="refx">${w('清除','Togli')}</button><span style="flex:1"></span><button id="refhide">${w('收起','Nascondi')}</button></div><div id="refbox"></div></div><div id="grip"></div>
   <div id="score" tabindex="0" aria-label="${w('谱面，用方向键移动，数字键改音','Spartito: frecce per muoversi, cifre per cambiare nota')}"></div></div>
-<div id="bot"><div id="line1"><div class="seg"><button data-k="mE" title="${w('按数字是改掉选中的音','Le cifre cambiano la nota scelta')}">${w('改谱','Modifica')}</button><button data-k="i" title="${w('按数字是在后面写新的音（I）','Le cifre aggiungono note (I)')}">${w('写谱','Scrivi')}</button></div><div id="stat"></div><div class="grp"><button data-k="undo" title="Ctrl+Z">${w('撤销','Annulla')}</button><button data-k="redo" title="Ctrl+Y">${w('重做','Ripeti')}</button></div></div>
+<div id="bot"><div id="line1"><div class="seg"><button data-k="mE" title="${w('按数字是改掉选中的音','Le cifre cambiano la nota scelta')}">${w('改谱','Modifica')}</button><button data-k="i" title="${w('按数字是在后面写新的音（I）','Le cifre aggiungono note (I)')}">${w('写谱','Scrivi')}</button></div><div id="stat"></div>
+  <div id="view" class="grp"><span class="lab">${w('显示','Vista')}</span><select id="wrap" aria-label="${w('每行几小节','Battute per riga')}">${[2,3,4,5,6].map(n=>`<option value="${n}">${w(`每行 ${n} 小节`,`${n} batt. per riga`)}</option>`).join('')}<option value="0">${w('按歌词分句','Una frase per riga')}</option></select><button id="bChd">${w('和弦','Accordi')}</button><button id="bTr" title="${w('在歌词下面显示译文','Mostra la traduzione sotto il testo')}">${w('译文','Traduz.')}</button><button id="bRef"><span>${w('原谱图片','Spartito originale')}</span><i>${w('原谱图片','Originale')}</i></button></div>
+  <div class="grp"><button data-k="undo" title="Ctrl+Z">${w('撤销','Annulla')}</button><button data-k="redo" title="Ctrl+Y">${w('重做','Ripeti')}</button></div></div>
   <div id="tabs">${TOOLS.map((x,i)=>`<button data-tab="${i}">${x[0].split('<br>')[0]}</button>`).join('')}</div>
   <div id="tools">${TOOLS.map(([g,k,h],i)=>`<div class="cat" data-i="${i}" style="--k:${k}"><b>${g}</b><div>${h}</div></div>`).join('')}</div></div>
 <dialog id="dHelp">${DH('',w('怎么改','Come si usa'))}<table>${HELP2.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table></dialog>
@@ -4182,7 +4193,7 @@ function mark(){const [a,b]=range(),I=inf(),mi=I.M.findIndex(m=>cur.t>=m.a&&cur.
   const on=(k,v)=>all(`[data-k="${k}"]`).forEach(e=>e.classList.toggle('on',!!v)),q=n.nu||n.h;
   for(let i=0;i<8;i++)on(''+i,n.p===i&&cnt===1&&!q);for(let i=0;i<3;i++)on('u'+i,!q&&P.every(x=>x.ul===i));on('.',P.every(x=>x.dot));on('~',n.tie);on('tri',n.tri);on('i',INS);on('mE',!INS);on('ac#',n.ac==='#');on('acb',n.ac==='b');on('tmo',s0(m).tm);chips();
   $('#ti').textContent=[mget('no'),mget('title')||w('（没有歌名）','(senza titolo)')].filter(Boolean).join('　');const v=mget('bpm');$('#mi').textContent=[mget('key').replace(/=\s*b/,'=♭'),mget('time'),v?/^\d/.test(v)?'♩='+v.replace(/\s*bpm$/i,''):v:w('＋ 速度','＋ bpm')].filter(Boolean).join('　');
-  $('#iss').textContent=ISS.length?w(`${ISS.length} 处要看 ▾`,`${ISS.length} da vedere ▾`):w('拍数和字数都对','Tempi e sillabe ok');$('#iss').className=ISS.length?'':'ok';$('#iss').disabled=!ISS.length;if(!ISS.length)$('#isl').hidden=true;else if(!$('#isl').hidden)issList();
+  $('#iss').innerHTML=ISS.length?`<span>${w(`${ISS.length} 处要看 ▾`,`${ISS.length} da vedere ▾`)}</span><i>⚠ ${ISS.length}</i>`:`<span>${w('拍数和字数都对','Tempi e sillabe ok')}</span><i>✓</i>`;$('#iss').className=ISS.length?'':'ok';$('#iss').disabled=!ISS.length;if(!ISS.length)$('#isl').hidden=true;else if(!$('#isl').hidden)issList();
   $('[data-k=undo]').disabled=!UN.length;$('[data-k=redo]').disabled=!RE.length;trFill();link()}
 const s0=m=>sec().t[first(sec(),m.a)];
 function seen(){const e=box.querySelector('.ms.cur')?.closest('.row')||box.querySelector('.card.cur');if(!e)return;const r=e.getBoundingClientRect(),b=box.getBoundingClientRect();if(r.top<b.top+20)box.scrollTop-=b.top+20-r.top+r.height*.3;else if(r.bottom>b.bottom-10)box.scrollTop+=Math.min(r.top-b.top-20,r.bottom-b.bottom+r.height*.5)}
@@ -4420,6 +4431,7 @@ $('#bot').addEventListener('click',e=>{const h=e.target.closest('[data-c]');if(h
 $('#wrap').value=WRAP;$('#wrap').onchange=e=>{WRAP=+e.target.value;UI.seWrap=WRAP;saveUI();D.secs.forEach(s=>s.t.forEach(n=>delete n.nl));e.target.blur();draw();focusBox()};
 $('#bChd').onclick=()=>{CHD=!CHD;draw(true)};$('#bTr').onclick=()=>{TRS=!TRS;TROFF=!TRS;draw(true)};$('#bHelp').onclick=()=>$('#dHelp').showModal();
 $('#bLang').onclick=()=>{shut();relang({D,cur,UN,RE,dirty,T0,CHD,TRS,TROFF,INS,ver,vshow,TAB,zoom,y:box.scrollTop,ref:!$('#ref').hidden,rw:$('#ref').style.cssText,file:fileWin()})};
+$('#bAI').onclick=()=>{shut();updatePrompt();guideRefSync();winToggle('guide')};
 $('#bEnd').onclick=()=>close();$('#bTxt').onclick=()=>{shut();if(fileWin()){winToggle('editor',false);return}load($2src(),{fromEditor:true});winToggle('editor',true);link.n=0;link()};
 const size=()=>{R.classList.toggle('tb',innerWidth<1180);R.classList.toggle('nar',innerWidth<900);R.classList.toggle('ph',innerWidth<640);draw(true);if(!$('#ref').hidden)ref()};
 win('resize',size);
@@ -4429,7 +4441,7 @@ if(opt.ln)for(const [i,s] of D.secs.entries())for(const p of phrases(s))if(MAP.f
 const K=opt.keep;if(K){({cur,CHD,TRS,TROFF,INS,ver,vshow,zoom}=K);UN.push(...K.UN);RE.push(...K.RE);$('#ref').style.cssText=K.rw}
 tab(K?K.TAB:0);size();if(K?K.ref:REFS.length&&innerWidth>=900)refShow(true);if(K)box.scrollTop=K.y;else seen();focusBox();if(opt.nw)infoOpen(true);
 return {stop(){shut();clearTimeout(fileT);ac.abort();host.remove()},ln:lnNow,sync,to,
-  get D(){return D},get cur(){return cur},set cur(x){cur=x;anc=null},get ISS(){return ISS},get INS(){return INS},root,draw,act,inf,check:()=>text(D)}}
+  get D(){return D},get cur(){return cur},set cur(x){cur=x;anc=null},get ISS(){return ISS},get INS(){return INS},root,draw,act,inf,refs(){zoom=100;refShow(true)},check:()=>text(D)}}
 /* ---------- 写一首新的歌 ---------- */
 function newSong(v){drop();
   const tx=[['title',v.title],['titleTr',v.titleTr],['no',v.no],['key',v.key],['time',v.time],['bpm',v.bpm],['order','主歌']].filter(x=>x[1]).map(([k,x])=>META[k][0]+': '+x).join('\n')+'\n\n[主歌]\n',e=libAdd(tx);
@@ -5113,10 +5125,10 @@ function usePaste(){
   const text=extractSong(raw);
   if(!text){toast(t('guide.bad'));return}
   // 同一首歌（比如让 AI 改正后的新版本）覆盖当前这首，可以撤销；别的歌另外存一首
-  const curE=CUR_ID&&libGet(CUR_ID);
-  if(curE&&curE.title&&curE.title===songHead(text).title){setText(text);show(0)}
-  else openSong(text,false,false,libAdd(text));
-  winToggle('guide',false);SE.open({});
+  const curE=CUR_ID&&libGet(CUR_ID),pics=REFG;REFG=[];
+  if(curE&&curE.title&&curE.title===songHead(text).title){setText(text);show(0);if(pics.length){REFS=pics;saveRefs();if(SE.on)SE.on.refs()}}
+  else{REFP=pics.length?pics:null;openSong(text,false,false,libAdd(text))}
+  winToggle('guide',false);$('#pasteBox').value='';SE.open({});
   toast(t('guide.loaded',{title:meta(song,'title')||t('untitled')}));
 }
 function copyWarnForAI(){
@@ -5824,7 +5836,7 @@ function act(a,src){
     size:()=>sizerToggle(),
     keyup:()=>setT(T+1),keydown:()=>setT(T-1),keyreset:()=>setT(0),
     settings:()=>winToggle('settings'),editor:()=>SE.open({ln:pageLn()}),edtext:()=>winToggle('editor'),newsong:()=>SE.open({nw:true}),lypaste:()=>lyOpenWin(''),lyuse:lyUse,help:()=>$('#help').classList.add('open'),lang:()=>setLang(LANG==='zh'?'it':'zh'),
-    guide:()=>{updatePrompt();winToggle('guide',true)},copyprompt:()=>copyText(promptText(),$('#promptBox')),usepaste:usePaste,copywarn:copyWarnForAI,
+    guide:()=>{updatePrompt();guideRefSync();winToggle('guide',true)},copyprompt:()=>copyText(promptText(),$('#promptBox')),usepaste:usePaste,copywarn:copyWarnForAI,
     close:()=>winToggle(src.closest('.win').id,false),
     collapse:()=>{const w=src.closest('.win');w.classList.toggle('collapsed');if(!w.classList.contains('collapsed')&&!narrow()&&!(w.id==='editor'&&!UI.edFloat)){const r=w.getBoundingClientRect();moveWin(w,Math.max(8,Math.min(r.left,innerWidth-r.width-8)),Math.max(0,Math.min(r.top,innerHeight-r.height-8)))}keepInView(w);if(w.id==='editor'){closePop();fitStage();applyVars();scheduleRelayout()}},
     reset:()=>{const b=baseS();setS(Object.fromEntries([...SIZE_KEYS,'maxRows','rowZ'].filter(k=>!COM||k in COM).map(k=>[k,b[k]])),t(COM?'toast.resetOne':'toast.resetSize'))},
@@ -5836,7 +5848,7 @@ function act(a,src){
     open:()=>$('#file').click(),
     revert:()=>{if(baseText&&confirm(t('confirm.revert'))){if(CUR_ID)setText(baseText);else{try{localStorage.removeItem(editKey)}catch(e){};pushUndo();load(baseText)}toast(t('toast.reverted'))}},
     undo:()=>SE.on?SE.on.act('undo'):undo(),dock:()=>{UI.edFloat=!UI.edFloat;saveUI();placeWin($('#editor'));fitStage();applyVars();scheduleRelayout()},
-    ref:()=>{winToggle('refwin',true);renderRef()},refpick:()=>$('#reffile').click(),refclear:clearRef,
+    ref:()=>{winToggle('refwin',true);renderRef()},refpick:()=>$('#reffile').click(),refguide:()=>$('#reffile2').click(),refclear:clearRef,
     'refz-':()=>refZoom(1/1.25),'refz+':()=>refZoom(1.25),reffit:()=>{REFZ=1;renderRef()},
   })[a]?.();
 }
@@ -5955,6 +5967,7 @@ $('#popPy').addEventListener('change',e=>{
   const c=POP&&POP.c,v=e.target.value.trim().replace(/[{}|\s]/g,'');if(!c||!c.lref||!c.lyr)return;
   const at=POP.at;writeLyric(c.lref,c.lyr.t+(c.lyr.p||''),v);openPopAt(at)});
 $('#src').addEventListener('scroll',drawSrcHL);
+$('#reffile2').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)guideRef(fs)};
 $('#reffile').onchange=e=>{const fs=[...e.target.files];if(fs.length)addRef(fs);e.target.value=''};
 { // 原谱：拖动平移，Ctrl+滚轮缩放
   const b=$('#refbox');let d=null;
