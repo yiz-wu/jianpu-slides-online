@@ -84,10 +84,12 @@ Collegare il computer al proiettore e premere **F** o toccare **“Schermo inter
 |---|---|
 | Cambiare pagina | Frecce ← →, barra spaziatrice, telecomando; sul telefono toccare a destra o a sinistra, oppure scorrere |
 | Cambiare dimensioni, colori, posizione… | **“Regola”** nella barra (o `A`): si sceglie la voce e tutte le sue opzioni sono insieme; per tutto insieme anche `=` / `-` |
-| Caratteri più grandi possibile, senza pagine in più | “Regola → Tutto → ⤢ Max”, oppure `M` |
+| Caratteri più grandi possibile, senza pagine in più | “Regola → Tutto → ⤢ Max”, oppure `M`. Le righe si dividono da sole; entrando o uscendo dallo schermo intero la misura si riadatta |
+| Da 1 a 4 righe per pagina | “Regola → Tutto → Righe per pagina”: il testo si ingrandisce al massimo; con “Auto” torna come prima |
 | Spostare il canto in alto, in basso, a sinistra o a destra | “Regola → Tutto”: toccare una casella della griglia |
 | Cambiare i colori; rallentare, accelerare o togliere l’animazione al cambio pagina | “Regola → Tutto” |
-| Spazio tra le righe, righe per pagina, formato, righe giustificate | “Regola → Pagina” |
+| Tutto di seguito, oppure una frase per riga | “Regola → Pagina → A capo”. Di seguito: testo e note vanno a capo secondo lo spazio, di preferenza a fine frase o dopo un segno di punteggiatura |
+| Spazio tra righe e note, formato, righe giustificate | “Regola → Pagina” |
 | Cambiare tonalità | “Regola → Accordi”, oppure `U` (su di un semitono) / `D` (giù) / `O` (tonalità originale) |
 | Mostrare o nascondere note, accordi, pinyin, traduzione, anteprima, riga in alto e in basso | In “Regola” scegliere la voce e toccare **“Nascondi / Mostra”**. Tasti: note `W`, accordi `C`, pinyin `P`, traduzione `I`, anteprima `G` |
 | Mostrare solo il testo, senza note | “Regola → Note → Nascondi”, oppure `W`; di nuovo per tornare alle note. La grandezza del testo si regola a parte |
