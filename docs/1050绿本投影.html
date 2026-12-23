@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="player-version" content="2026-12-23.21f363e2">
+<meta name="player-version" content="2026-12-23.bc701730">
 <title>简谱投影</title>
 <style>
 /* 画布单位：--u = 画布短边的 1%，--uw = 画布宽度的 1%（由脚本按显示器比例算出） */
@@ -4928,8 +4928,8 @@ function extractSong(raw){
   return i>=0?s.trim():'';
 }
 /* ======================= 只有歌词的歌：贴进来自动分段 ======================= */
-// 已经是歌曲文件了吗：有 [段落]，还有“标题:”“谱:”这样的行
-const isSong=tx=>/^\s*\[[^\]]+\]\s*$/m.test(tx)&&(/^\s*(?:\d[\d,，、]*)?(?:谱|譜|词|詞|译|譯)\d*\s*[:：]/m.test(tx)||/^\s*\[(?:旋律|歌词|歌詞)\s*[:：]/m.test(tx)||Object.values(META).flat().some(k=>new RegExp('^\\s*'+k+'\\s*[:：]','mi').test(tx)));
+// 已经是歌曲文件了吗：有 [段落]，还有“标题:”“谱:”这样的行，或者读得出音符（“谱:”可以省略不写）
+const isSong=tx=>/^\s*\[[^\]]+\]\s*$/m.test(tx)&&(parseSong(tx).blockOrder.length&&Object.values(parseSong(tx).blocks).some(b=>b.phrases.some(p=>p.measures.reduce((n,m)=>n+m.cells.length,0)>1))||/^\s*(?:\d[\d,，、]*)?(?:谱|譜|词|詞|译|譯)\d*\s*[:：]/m.test(tx)||/^\s*\[(?:旋律|歌词|歌詞)\s*[:：]/m.test(tx)||Object.values(META).flat().some(k=>new RegExp('^\\s*'+k+'\\s*[:：]','mi').test(tx)));
 const LYNUM=x=>/^\d+$/.test(x)?+x:x?([...x].reduce((a,c)=>c==='十'?(a||1)*10:a+Math.max(0,CN.indexOf(c)),0)||0):0;
 const LYHEAD=[['主歌',/^(?:第\s*([一二三四五六七八九十\d]+)\s*[节節段]|(?:主歌|verse|strofa|vers|v)\s*\.?\s*([\d一二三四五六七八九十]*)|([一二三四五六七八九十]+)|(\d{1,2}))$/i],
   ['副歌',/^(?:副歌|副|和|chorus|refrain|ritornello|rit|coro)\s*\.?\s*([\d一二三四五]*)$/i],['桥段',/^(?:桥段|橋段|桥|橋|bridge|ponte)\s*\.?\s*([\d]*)$/i],
