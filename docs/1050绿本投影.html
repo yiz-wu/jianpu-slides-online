@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="player-version" content="2026-12-23.313e12c3">
+<meta name="player-version" content="2026-12-24.822da3c2">
 <title>简谱投影</title>
 <style>
 /* 画布单位：--u = 画布短边的 1%，--uw = 画布宽度的 1%（由脚本按显示器比例算出） */
@@ -392,6 +392,28 @@ details.sec[open]>summary::before{transform:rotate(90deg)}
 #toast{position:fixed;left:50%;bottom:12vh;transform:translateX(-50%);background:rgba(30,30,30,.92);color:#fff;
   font:16px var(--cjk);padding:10px 18px;border-radius:8px;z-index:80;opacity:0;transition:opacity .25s;pointer-events:none;max-width:86vw;text-align:center}
 #toast.show{opacity:1}
+/* ---------- 投影窗口：这边最上面的状态条 ---------- */
+body{--live:0px}body.live{--live:46px}
+#live{display:none;position:fixed;left:0;right:0;top:0;height:var(--live);z-index:77;box-sizing:border-box;align-items:center;gap:8px;padding:0 10px;background:#24262b;border-bottom:1px solid #44474f;font:14px/1.3 var(--cjk);color:#eee;white-space:nowrap}
+:lang(it) #live{font-family:"Segoe UI","Helvetica Neue",Arial,var(--cjk)}
+body.live #live{display:flex}
+#live .lvd{flex:none;font-weight:600;font-size:13px;color:#fff;background:#c0322b;border-radius:6px;padding:4px 9px}
+#live .ln{flex:1;min-width:0;display:flex;align-items:baseline;gap:10px;overflow:hidden}#live .ln>*{flex:none}#live .ln b{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;color:#ffd66b}
+#live .pg{color:#c6c8ce;font-variant-numeric:tabular-nums}#live .ln .lvn{flex:0 100 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;color:#9da0a8;font-size:13px}
+#live em{font-style:normal;color:#ffb074}#live .ok{flex:none;color:#8fd6a0;font-size:13px}
+#live button{flex:none;font:inherit;color:#eee;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.2);border-radius:7px;padding:5px 11px;cursor:pointer}#live button:hover{background:rgba(255,255,255,.2)}
+#live button.go{background:#ffd66b;border-color:#ffd66b;color:#1b1600;font-weight:600}#live button.go:hover{background:#ffe08e}#live button.hot{background:#c0322b;border-color:#e0645d}
+@media(max-width:1000px){#live .lvn,#live .ok{display:none!important}}@media(max-width:760px){#live{gap:5px;padding:0 6px}#live .lvd,#live .fs{display:none}#live button{padding:5px 8px}}
+body.live #sced{top:var(--live)}
+body.live :is(#settings,#editor,#guide,#songs,#refwin,#lywin,#sharewin){max-height:calc(100vh - 62px)}
+body.live.dock #editor{top:var(--live)!important;max-height:none}
+body.noscr #bar [data-act=screen],body.narrow #bar [data-act=screen],body.live #bar [data-act=screen]{display:none}
+/* 大屏那个窗口：只有诗歌 */
+body.screen :is(#bar,#sizer,.win,#setpop,#toast,#hub){display:none!important}
+body.screen .sc{pointer-events:none}
+#scrHint{position:fixed;z-index:60;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 24px));box-sizing:border-box;background:#fbfaf6;color:#1c1d20;border-radius:12px;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.6);font:15px/1.55 var(--cjk);white-space:pre-line}
+#scrHint[hidden]{display:none}#scrHint p{margin:4px 0 12px}#scrHint button{font:inherit;border:0;border-radius:8px;padding:7px 14px;margin-right:8px;cursor:pointer;background:#e9e7e0;color:#1c1d20}#scrHint #scrFs{background:#7b4fe0;color:#fff;font-weight:600}
+
 /* ---------- 使用导览：目录 ---------- */
 #hub{position:fixed;inset:0;z-index:190;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.72);font:15px/1.5 var(--cjk);color:#eee}
 #hub.open{display:flex}
@@ -504,6 +526,7 @@ body.dragging #drop{display:flex}
   <button data-act="songs" data-i18n-title="bar.songs"><span class="ico">♫</span><span class="txt" data-i18n="bar.songs"></span></button>
   <button data-act="settings" data-i18n-title="bar.settings"><span class="ico">⚙</span><span class="txt" data-i18n="bar.settings"></span></button>
   <button data-act="editor" data-i18n-title="bar.editor"><span class="ico">✎</span><span class="txt" data-i18n="bar.editor"></span></button>
+  <button data-act="screen" data-i18n-title="scr.barT"><span class="ico">⧉</span><span class="txt" data-i18n="scr.bar"></span></button>
   <button data-act="full" data-i18n-title="bar.full"><span class="ico">⛶</span><span class="txt" data-i18n="bar.full"></span></button>
   <button data-act="lang" data-i18n-title="bar.lang"><span class="ico" data-i18n="bar.langShort"></span><span class="txt" data-i18n="bar.langTo"></span></button>
   <button data-act="help">?</button>
@@ -718,6 +741,8 @@ body.dragging #drop{display:flex}
   <p class="about"><a href="https://github.com/yiz-wu/jianpu-slides-online" target="_blank" rel="noopener" data-i18n="about.link"></a></p>
 </div></div>
 <div id="toast"></div>
+<div id="live" role="status"></div>
+<div id="scrHint" hidden><b data-i18n="scr.hintT"></b><p data-i18n="scr.hint"></p><button id="scrFs" data-i18n="bar.full"></button><button id="scrHx" data-i18n="tour.close"></button></div>
 
 <div id="hub" role="dialog" aria-modal="true" aria-labelledby="hubT"><div class="box">
   <div class="hh"><h2 id="hubT"></h2><button id="hubL" data-i18n="bar.langTo"></button></div>
@@ -2641,6 +2666,11 @@ const TOUR=(()=>{const m=/^jianpu-tour:(\w+):(zh|it):[01]$/.exec(window.name);if
   const M=new Map([['jianpu-ui',JSON.stringify({lang:m[2],tour:2})]]),box={getItem:k=>M.get(k)??null,setItem(k,v){M.set(k,String(v))},removeItem(k){M.delete(k)},key:i=>[...M.keys()][i]??null,get length(){return M.size}};
   for(const [k,v] of [['localStorage',box],['sessionStorage',{getItem:()=>null,setItem(){},removeItem(){}}],['indexedDB',{open(){throw new Error('tour')}}]])Object.defineProperty(window,k,{value:v,configurable:true});
   return m[1]})();
+// 投影窗口里的那一份（见“投影窗口”）：只听打开它的窗口，什么都不写进浏览器
+const SCREEN=!TOUR&&window.name==='jianpu-screen'&&!!window.opener&&!window.opener.closed;
+if(SCREEN){const M=new Map();try{M.set('jianpu-ui',localStorage.getItem('jianpu-ui')||'{}')}catch(e){}
+  Object.defineProperty(window,'localStorage',{configurable:true,value:{getItem:k=>M.get(k)??null,setItem(k,v){M.set(k,String(v))},removeItem(k){M.delete(k)},key:i=>[...M.keys()][i]??null,get length(){return M.size}}})}
+let SCR=null,scrT=0,scrFollow=false,scrGot=false,scrKey='';   // SCR：{w 窗口, st 大屏报来的现状, sig 上次同步时的设置, pack 上次发过去的歌, data}
 const content=$('#content'),measurer=$('#measurer');
 const COARSE=matchMedia('(pointer: coarse)').matches;          // 手机、平板
 
@@ -2772,6 +2802,9 @@ zh:{
   'guide.empty':'还没有粘贴内容','guide.bad':'没找到歌曲内容：请确认粘贴的是 AI 回复里以“标题:”开头的那一段','guide.loaded':'已放进改谱：{title}',
   'ai.trAddon':'另外（这一条优先于上面“不要自己翻译”的规定）：我没有现成的意大利语译文。请你把每一行歌词翻译成意大利语（意思准确、语句自然、适合投影阅读），按上面的规则写成 1译: / 译: 行，加上“标题译文:”，并在文件最前面加一行注释：# 意大利语译文由 AI 翻译，需要校对。',
   'ai.fix':'下面是投影软件对这份歌曲文本的检查结果。请对照原图逐条修正，不要为了凑拍数或字数而改；如果原图就是这样印的，保持原样，并在那一行上方加一行 #? 说明。然后输出完整的修正版（同样只输出一个代码块）：',
+  'scr.bar':'投影窗口','scr.barT':'另开一个窗口给大屏，这边可以继续找歌、改谱（V）','scr.win':'投影窗口','scr.on':'大屏','scr.wait':'正在打开投影窗口…','scr.link':'一起翻页','scr.push':'投到大屏','scr.pushT':'把这边现在的这一页放到大屏上','scr.update':'更新大屏','scr.updateT':'这首歌改过了，大屏上还是改之前的','scr.lookT':'这边的大小、颜色或调和大屏不一样，点一下让大屏也用这边的','scr.back':'回到大屏这首','scr.backT':'这边也打开大屏正在投的那一页',
+  'scr.prev':'大屏上一页（PageUp）','scr.next':'大屏下一页（PageDown，翻页笔）','scr.black':'黑屏','scr.isBlack':'大屏现在是黑的','scr.unfull':'退出全屏','scr.stop':'结束投影','scr.ask':'关掉投影窗口吗？大屏上的诗歌会消失。','scr.ended':'投影窗口已关闭','scr.none':'先打开一首歌，再打开投影窗口','scr.blocked':'浏览器拦住了新窗口：请在地址栏旁边允许弹出窗口，再试一次','scr.pressF':'投影窗口已经选中，按 F 全屏','scr.one':'只找到一块屏幕：接上投影仪，按 Win+P 选“扩展”',
+  'scr.hintT':'这是给大家看的窗口','scr.hint':'把它拖到投影仪那块屏幕上，再点“全屏”，或者双击画面、按 F。\n电脑的显示方式要选“扩展”（Windows 按 Win+P）。','help.screen':'打开投影窗口：大屏和这边分开',
   'tour.open':'▶ 使用导览','tour.title':'使用导览','tour.welcome':'欢迎！先跟着走一遍？','tour.done':'看完了！','tour.next':'接下来想看哪个？也可以直接开始用。','tour.sub':'导览里用的是练习歌，可以随便点，不会动到你自己的歌和设置。','tour.cases':'你想做什么？','tour.skip':'跳过，直接使用','tour.close':'关闭','tour.later':'以后想看，点“设置”里的“使用导览”。','tour.quit':'退出导览','tour.back':'上一步','tour.fwd':'下一步','tour.end':'完成','tour.ok':'✓ 就是这样',
   'about.link':'GitHub：使用说明、源代码和问题反馈 ↗',
   'up.ver':'播放器版本：{v}','up.check':'检查更新','up.busy':'正在下载最新版…','up.latest':'已经是最新版（{v}）。',
@@ -3014,6 +3047,9 @@ Le righe che iniziano con # sono commenti; quelle con #? compaiono con ❓ come 
   'guide.empty':'Non hai ancora incollato nulla','guide.bad':'Non trovo il canto: incolla la parte della risposta che inizia con «标题:»','guide.loaded':'Messo nello spartito: {title}',
   'ai.trAddon':'Inoltre (questo vale più della regola «non tradurre tu» scritta sopra): non ho una traduzione italiana. Traduci tu ogni riga del testo in italiano (fedele, naturale e adatta alla proiezione), scrivendola nelle righe 1译: / 译: secondo le regole sopra; aggiungi «标题译文:» con il titolo tradotto e metti all’inizio del file il commento: # Traduzione italiana generata dall’AI: da rivedere.',
   'ai.fix':'Ecco i controlli del programma di proiezione su questo file del canto. Correggi ogni punto guardando l’immagine originale, senza cambiare note o caratteri solo per far tornare i conti; se è stampato davvero così, lascialo com’è e aggiungi sopra quella riga un commento #? . Poi rispondi con il file completo corretto (sempre un solo blocco di codice):',
+  'scr.bar':'Proiettore','scr.barT':'Apre una finestra per il proiettore: qui puoi continuare a lavorare (V)','scr.win':'Proiettore','scr.on':'Schermo','scr.wait':'Apro la finestra per il proiettore…','scr.link':'Pagine insieme','scr.push':'Manda sullo schermo','scr.pushT':'Mostra sul proiettore la pagina che vedi qui','scr.update':'Aggiorna lo schermo','scr.updateT':'Hai modificato il canto: sullo schermo c’è ancora la versione di prima','scr.lookT':'Dimensioni, colori o tonalità sono diversi da quelli sullo schermo: tocca per usarli anche lì','scr.back':'Torna al canto proiettato','scr.backT':'Apre anche qui la pagina che si vede sul proiettore',
+  'scr.prev':'Schermo: pagina prima (PagSu)','scr.next':'Schermo: pagina dopo (PagGiù, telecomando)','scr.black':'Nero','scr.isBlack':'Lo schermo ora è nero','scr.unfull':'Esci da schermo intero','scr.stop':'Termina la proiezione','scr.ask':'Chiudere la finestra del proiettore? Il canto sparirà dallo schermo.','scr.ended':'Finestra del proiettore chiusa','scr.none':'Apri prima un canto, poi la finestra del proiettore','scr.blocked':'Il browser ha bloccato la finestra: consenti i popup accanto all’indirizzo e riprova','scr.pressF':'La finestra del proiettore è selezionata: premi F per lo schermo intero','scr.one':'C’è un solo schermo: collega il proiettore e con Win+P scegli «Estendi»',
+  'scr.hintT':'Questa finestra è per il proiettore','scr.hint':'Trascinala sullo schermo del proiettore, poi «Schermo intero», doppio clic o tasto F.\nIl computer deve essere impostato su «Estendi» (Windows: Win+P).','help.screen':'Finestra per il proiettore, separata da questa',
   'tour.open':'▶ Tour guidato','tour.title':'Tour guidato','tour.welcome':'Benvenuto! Facciamo un giro?','tour.done':'Finito!','tour.next':'Cosa vuoi vedere adesso? Oppure inizia subito a usarlo.','tour.sub':'Il tour usa canti di prova: puoi toccare tutto, i tuoi canti e le tue impostazioni non cambiano.','tour.cases':'Cosa vuoi fare?','tour.skip':'Salta e inizia','tour.close':'Chiudi','tour.later':'Lo ritrovi in «Impostazioni», «Tour guidato».','tour.quit':'Esci dal tour','tour.back':'Indietro','tour.fwd':'Avanti','tour.end':'Fine','tour.ok':'✓ Proprio così',
   'about.link':'GitHub: guida, codice sorgente e segnalazioni ↗',
   'up.ver':'Versione: {v}','up.check':'Cerca aggiornamenti','up.busy':'Scarico l’ultima versione…','up.latest':'È già l’ultima versione ({v}).',
@@ -3138,7 +3174,7 @@ let uiT;function saveUI(){clearTimeout(uiT);uiT=setTimeout(()=>{try{localStorage
 function t(k,p){let s=(I18N[LANG]&&I18N[LANG][k])??I18N.zh[k]??k;if(p)s=s.replace(/\{(\w+)\}/g,(m,x)=>p[x]??'');return s}
 const HELP=[['→ Space PgDn','help.next'],['← PgUp','help.prev'],['1 … 9','help.verse'],['Home / End','help.homeEnd'],
   ['= / -','help.zoom'],['M','help.fit'],['+ / _','help.note'],['] / [','help.lyr'],['> / <','help.tr'],["' / ;",'help.chord'],
-  ['U / D / O','help.key'],['W','help.notes'],['C','help.chords'],['I','help.showTr'],['P','help.py'],['G','help.ghost'],['T','help.theme'],['F','help.full'],
+  ['U / D / O','help.key'],['W','help.notes'],['C','help.chords'],['I','help.showTr'],['P','help.py'],['G','help.ghost'],['T','help.theme'],['F','help.full'],['V','help.screen'],
   ['B / .','help.black'],['A','help.adjust'],['S / E','help.windows'],['L','help.lang'],['R','help.reset'],['Ctrl+S','help.export']];
 function renderHelp(){
   const tt=$('#helpTouch');tt.innerHTML='';
@@ -3188,7 +3224,7 @@ let CFG={};try{CFG=EMB_CFG_RAW?JSON.parse(EMB_CFG_RAW):{}}catch(e){}
 // 网站首页的示范歌以后可能会改，设置用固定的名字存，换了新版也还在；第一次从旧名字搬过来
 const LOCAL_OLD='jianpu-local:'+hash(EMB_TEXT+'\u0000'+EMB_CFG_RAW),LOCAL_KEY=CFG.demo?'jianpu-local:demo':LOCAL_OLD;
 let LS={};try{LS=JSON.parse(localStorage.getItem(LOCAL_KEY)||localStorage.getItem(LOCAL_OLD)||'{}')}catch(e){}
-function saveL(){try{localStorage.setItem(LOCAL_KEY,JSON.stringify(LS));return true}catch(e){return false}}
+function saveL(){scrTouch();try{localStorage.setItem(LOCAL_KEY,JSON.stringify(LS));return true}catch(e){return false}}
 /* 每首歌可以有自己的排版（调整 → 只这首歌）。S 永远是现在生效的设置；用自己的排版时，COM 记着所有歌共用的那一份。
    自己的排版存在歌里（look，只存和默认值不同的），文件自带的歌存在 LS.look。颜色、显示或隐藏等不在里面，仍然所有歌一样。 */
 const LOOK=['zoom','note','lyr','lySize','pySize','trSize','chord','gsize','ggap','gap','cellPad','pad','joinLines','maxRows','rowZ'];
@@ -3202,7 +3238,7 @@ function initS(){
 initS();
 function baseS(){const b=Object.assign({},DEF,CFG.settings||{});if(THEMES[b.theme]&&!b.custom)Object.assign(b,THEMES[b.theme]);return b}
 // 只存和文件自带设置不同的部分；拖动滑块时延后写入，避免卡顿
-let saveT=0;function saveS(quiet){if(!quiet)LKT=true;clearTimeout(saveT);saveT=setTimeout(flushS,300)}
+let saveT=0;function saveS(quiet){if(!quiet)LKT=true;scrTouch();clearTimeout(saveT);saveT=setTimeout(flushS,300)}
 function flushS(){clearTimeout(saveT);saveT=0;LS.settings=diffS();if(COM)lookPut();LKT=false;saveL()}
 function diffS(){const b=baseS(),d={};for(const k in S){const v=COM&&k in COM?COM[k]:S[k];if(v!==b[k])d[k]=v}return d}
 const lookOfS=()=>Object.fromEntries(LOOK.map(k=>[k,S[k]]));
@@ -3260,6 +3296,7 @@ let LYO=false;
 const LYR=()=>LYO?S.lySize:S.lyr,PYS=()=>S.pySize*(LYO?DEF.lySize/DEF.lyr:1),GAPU=()=>S.gap+(LYO?S.lySize*.28:0);
 function syncLyo(){const m=!song||hasMel();LYO=!!song&&hasLy()&&(S.notes===false||!m);document.body.classList.toggle('lyonly',LYO);document.body.classList.toggle('nomel',!m)}
 function aspectRatio(){
+  if(SCR&&SCR.st)return SCR.st.ar;                             // 开着投影窗口：和大屏一样的形状，看到的就是大屏上的样子
   switch(S.aspect){
     case '16:9':return 16/9;case '16:10':return 1.6;case '4:3':return 4/3;case 'window':return 0;
     default:{
@@ -3274,11 +3311,11 @@ function fitStage(){
   const b=document.body.classList,ed=$('#editor').classList.contains('open'),nar=innerWidth<720;
   EDITING=ed;b.toggle('editing',ed);b.toggle('dock',ed&&!nar&&!UI.edFloat&&!SE.on);
   // 改谱时：电脑上编辑窗口停在左边，画面放在右边；手机上画面在上、编辑在下
-  let ax=0,ay=0,aw=innerWidth,ah=innerHeight;
+  const top=SCR?46:0;let ax=0,ay=top,aw=innerWidth,ah=innerHeight-top;
   if(b.contains('dock')){const ew=$('#editor').classList.contains('collapsed')?0:$('#editor').offsetWidth;ax=ew;aw=innerWidth-ew}
-  else if(ed&&nar)ah=Math.round(innerHeight*.42);
+  else if(ed&&nar)ah=Math.round(innerHeight*.42)-top;
   let ar=aspectRatio(),w=aw,h=ah;
-  if(S.aspect==='screen'&&ar&&aw/ah>ar)ar=0;                     // 窗口比显示器扁（浏览器的标签栏占了高度）：左右不留空，用满整个窗口
+  if(S.aspect==='screen'&&!scrOn()&&ar&&aw/ah>ar)ar=0;                     // 窗口比显示器扁（浏览器的标签栏占了高度）：左右不留空，用满整个窗口
   if(ar){if(w/h>ar)w=h*ar;else h=w/ar}
   const st=$('#stage').style;
   st.width=w+'px';st.height=h+'px';st.left=ax+(aw-w)/2+'px';st.top=ay+(ah-h)/2+'px';
@@ -3675,7 +3712,7 @@ function setT(n){
   T=clamp(n,-11,11);
   if(isEmbedded){LS.transpose=T;saveL()}
   else if(CUR_ID){const e=libGet(CUR_ID);if(e){e.tr=T;libSave()}}
-  scheduleRelayout();updateSongUI();
+  scheduleRelayout();updateSongUI();scrTouch();
   toast(T?t('toast.key',{key:keyText(),desc:keyDesc()}):t('toast.keyOrig',{key:keyText()}));
 }
 
@@ -4154,7 +4191,7 @@ function open(opt={}){
   $$('.win.open').forEach(w=>winToggle(w.id,false));sizerToggle(false);hideBar();closePop();
   on=mount(doc,opt);document.body.classList.add('scoring')}
 function close(){if(!on)return;const x=on;on=null;x.stop();$$('.win.open').forEach(w=>winToggle(w.id,false));document.body.classList.remove('scoring');if(!song)return;
-  load($('#src').value,{fromEditor:true});const pg=x.ln?pageOf(ms=>ms.ln===x.ln()):-1;show(pg>=0?pg:Math.min(cur,pages.length-1))}
+  load($('#src').value,{fromEditor:true});const pg=x.ln?pageOf(ms=>ms.ln===x.ln()):-1;show(scrLink()?scrFind(SCR.st.pos):pg>=0?pg:Math.min(cur,pages.length-1))}
 // 换了一首歌：不写回，直接拿走
 function drop(){if(!on)return;const x=on;on=null;x.stop();document.body.classList.remove('scoring')}
 // 换语言：界面重画一遍，歌、光标、撤销记录、开着的窗口都留着
@@ -5019,7 +5056,7 @@ function flip(turn){
   const me=FLIP={old,an};
   Promise.all(an.map(a=>a.finished)).then(()=>{if(FLIP===me)flipStop()},()=>{});
 }
-const go=i=>flip(()=>show(i));
+const go=i=>scrLink()?scrDo('go',scrPos(clamp(i,0,pages.length-1))):flip(()=>show(i));
 function show(i){
   if(!song) return;
   flipStop();
@@ -5046,7 +5083,7 @@ function show(i){
   const ht=$('#hTitle'),hn=meta(song,'no');ht.textContent='';if(hn)ht.append(el('span','hn',hn));ht.append(meta(song,'title'));
   if(meta(song,'titleTr')&&S.showTr)ht.append(el('i','htr',meta(song,'titleTr')));
   $('#hInfo').replaceChildren(...[keyText(p.title||!secs[p.si]?0:secs[p.si].ko),meta(song,'time'),bpmText()].filter(Boolean).map(x=>el('span',null,x)));
-  const hp=$('#hPage'),ps=playSet();hp.textContent=`${cur+1} / ${pages.length}`;
+  const hp=$('#hPage'),ps=!SCREEN&&playSet();hp.textContent=`${cur+1} / ${pages.length}`;
   if(ps){
     const chip=el('span',null,`♫ ${PLAY.i+1}/${ps.items.length}`),ne=cur===pages.length-1&&libGet(ps.items[PLAY.i+1]);chip.id='setChip';hp.append(chip);
     if(ne)hp.append(t('set.next')+[ne.no,ne.title||t('untitled')].filter(Boolean).join(' '));
@@ -5055,6 +5092,7 @@ function show(i){
   renderNav();
   if(POP)syncPop();
   drawSrcHL();
+  if(SCREEN)scrTell();else if(SCR)scrDraw();
 }
 // 底部段落导航：当前段落高亮，小圆点表示这一段的第几页；显示译文时附上意大利语名称
 // 屏幕太窄放不下时，只显示当前段落和前后两段
@@ -5085,7 +5123,7 @@ function renderNav(){
   }
 }
 // 投影歌单时：最后一页再往后就是下一首，第一页再往前就是上一首的最后一页
-const next=()=>flip(()=>{if(PLAY&&cur>=pages.length-1&&setStep(1))return;show(cur+1)}),prev=()=>flip(()=>{if(PLAY&&cur<=0&&setStep(-1))return;show(cur-1)});
+const next=()=>scrLink()?scrDo('next'):flip(()=>{if(PLAY&&cur>=pages.length-1&&setStep(1))return;show(cur+1)}),prev=()=>scrLink()?scrDo('prev'):flip(()=>{if(PLAY&&cur<=0&&setStep(-1))return;show(cur-1)});
 const hasChords=()=>SECS0.some(s=>s.phrases.some(p=>p.measures.some(m=>m.cells.some(c=>c.chord))));
 const hasPy=()=>secs.some(s=>s.phrases.some(p=>p.measures.some(m=>m.cells.some(c=>c.lyr&&HAN.test(c.lyr.t)))));
 const hasTr=()=>secs.some(s=>s.tr&&s.tr.some(Boolean));
@@ -5111,7 +5149,7 @@ function openSong(text,restore,emb,lib){
   if(lib)try{localStorage.setItem(LIB_LAST,lib.id)}catch(e){}
   let tx=lib?lib.text:text;
   if(restore){try{const s=localStorage.getItem(editKey);if(s&&s!==text){tx=s;setTimeout(()=>toast(t('toast.restored')),700)}}catch(e){}}
-  lookLoad();cur=0;pages=[];load(tx);show(0);refit();renderLib();applyBg();syncControls();
+  if(SCREEN)initS();lookLoad();cur=0;pages=[];load(tx);show(0);refit();renderLib();applyBg();syncControls();
   if(re){SE.open();if(fw)winToggle('editor',true)}
 }
 function warnTexts(sg=song){
@@ -5281,8 +5319,8 @@ if(BOOK.length){const by=new Map(LIB.map(e=>[e.id,e]));
     else LIB.push({id:b.id,text:b.text,orig:b.text,c:b.t,t:b.t,tr:0,book:true,emb:true,...songHead(b.text)})}}
 // 没改过的歌，原文和现在的文字一样，只存一份：歌多的时候能省一半空间
 const libPack=(keep=()=>false)=>LIB.filter(e=>!e.emb||e.text!==e.orig||e.tr||e.bg||e.bgUse||e.look||keep(e)).map(e=>{const {orig,book,emb,...x}=e;return orig!==e.text?{...x,orig}:x});
-function libWrite(){clearTimeout(libT);try{localStorage.setItem(LIB_KEY,JSON.stringify(libPack()));return true}catch(e){toast(t('lib.full'));return false}}
-function libSave(){clearTimeout(libT);libT=setTimeout(libWrite,400)}
+function libWrite(){clearTimeout(libT);scrTouch();try{localStorage.setItem(LIB_KEY,JSON.stringify(libPack()));return true}catch(e){toast(t('lib.full'));return false}}
+function libSave(){scrTouch();clearTimeout(libT);libT=setTimeout(libWrite,400)}
 addEventListener('pagehide',()=>{if(saveT)flushS();if(libT)libWrite()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(saveT)flushS();if(libT)libWrite()}});   // iPhone 切到别的 App 时也先存好
 function songHead(tx){
@@ -5330,6 +5368,7 @@ function libItems(kw){
   return a.map(e=>[e,hit(e),noKey(e)]).sort((x,y)=>y[1]-x[1]||(by&&x[2]!==y[2]?x[2]-y[2]:0)||(by?String(x[0].no).localeCompare(String(y[0].no)):0)||y[0].t-x[0].t).map(x=>x[0]);
 }
 function renderLib(){
+  if(scrFollow&&document.activeElement&&document.activeElement.closest('#songs')&&document.activeElement.matches('input'))return;   // 大屏翻到下一首时，不打断正在打字的人
   if(!$('#songs').classList.contains('open'))return;
   $$('#songs .tabs button').forEach(b=>b.classList.toggle('on',b.dataset.act===(LIB_TAB==='sets'?'tabsets':'tabsongs')));
   $('#paneSongs').hidden=LIB_TAB==='sets';$('#paneSets').hidden=LIB_TAB!=='sets';
@@ -5518,7 +5557,7 @@ const SET_KEY='jianpu-sets',SET_PLAY='jianpu-set-play';
 let SETS=[],PLAY=null,SET_EDIT='',LIB_TAB='songs',SET_OPENING=false;   // PLAY：正在投影的歌单 {id, i=第几首}
 try{SETS=JSON.parse(localStorage.getItem(SET_KEY)||'[]');if(!Array.isArray(SETS))SETS=[]}catch(e){SETS=[]}
 try{PLAY=JSON.parse(localStorage.getItem(SET_PLAY)||'null')}catch(e){PLAY=null}
-function setsWrite(){try{localStorage.setItem(SET_KEY,JSON.stringify(SETS));return true}catch(e){toast(t('lib.full'));return false}}
+function setsWrite(){scrTouch();try{localStorage.setItem(SET_KEY,JSON.stringify(SETS));return true}catch(e){toast(t('lib.full'));return false}}
 function playWrite(){try{PLAY?localStorage.setItem(SET_PLAY,JSON.stringify(PLAY)):localStorage.removeItem(SET_PLAY)}catch(e){}}
 const setGet=id=>SETS.find(x=>x.id===id);
 const playSet=()=>PLAY&&setGet(PLAY.id);
@@ -5538,7 +5577,7 @@ function playSong(id,i,atEnd){
   return true;
 }
 function setStep(d){const st=playSet();if(!st)return false;const i=PLAY.i+d;if(i<0||i>=st.items.length)return false;return playSong(st.id,i,d<0)}
-function setStop(){PLAY=null;playWrite();if(song)show(cur);renderLib()}
+function setStop(){const live=scrLink();PLAY=null;playWrite();if(song)show(cur);renderLib();if(live)scrPut(null)}
 function startSet(st){if(playSong(st.id,0)&&narrow())winToggle('songs',false)}
 function setAdd(st,e){st.items.push(e.id);setTouch(st);if(PLAY&&PLAY.id===st.id&&song)show(cur);renderLib();toast(t('set.added',{title:e.title||t('untitled')}))}
 function setMove(st,i,d){
@@ -5674,10 +5713,10 @@ let BGM={};try{BGM=JSON.parse(localStorage.getItem(BG_KEY)||'{}')||{}}catch(e){}
 BGM.look=BGM.look||{};
 // 网页自带的图片（web-bg，编号 'web'）：没有选过默认图片时用它；移除以后 BGM.def 是空字符串，就不再出现
 const WEBBG=$('#web-bg').textContent.trim(),bgDef=()=>BGM.def??(WEBBG?'web':'');
-let bgmT;function bgmSave(now){clearTimeout(bgmT);const f=()=>{try{localStorage.setItem(BG_KEY,JSON.stringify(BGM))}catch(e){}};if(now)f();else bgmT=setTimeout(f,300)}
+let bgmT;function bgmSave(now){scrTouch();clearTimeout(bgmT);const f=()=>{try{localStorage.setItem(BG_KEY,JSON.stringify(BGM))}catch(e){}};if(now)f();else bgmT=setTimeout(f,300)}
 let bgDB=null;const BGC=new Map();   // BGC：最近用过的图片，不用每次从数据库读
 function bgOpen(){return bgDB||(bgDB=new Promise((ok,no)=>{const r=indexedDB.open('jianpu',1);r.onupgradeneeded=()=>r.result.createObjectStore('bg');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}).catch(e=>{bgDB=null;throw e}))}
-function bgTx(mode,fn){return bgOpen().then(db=>new Promise((ok,no)=>{const x=db.transaction('bg',mode),r=fn(x.objectStore('bg'));x.oncomplete=()=>ok(r.result);x.onerror=x.onabort=()=>no(x.error)}))}
+function bgTx(mode,fn){if(SCREEN&&mode!=='readonly')return Promise.reject(new Error('screen'));return bgOpen().then(db=>new Promise((ok,no)=>{const x=db.transaction('bg',mode),r=fn(x.objectStore('bg'));x.oncomplete=()=>ok(r.result);x.onerror=x.onabort=()=>no(x.error)}))}
 function bgKeep(id,d){BGC.delete(id);BGC.set(id,d);while(BGC.size>12)BGC.delete(BGC.keys().next().value)}
 async function bgGet(id){
   if(!id)return '';if(id==='file')return CFG.bg||'';if(id==='web')return WEBBG;
@@ -5916,7 +5955,7 @@ function sizerSync(){
 function sizerPlace(){
   const P=$('#sizer'),e=SZ==='ftr'?$('#ftr'):SZ==='trSize'&&S.trPos!=='under'?$('#trbox'):null,r=e&&e.getBoundingClientRect();
   P.style.bottom=r&&r.height?Math.min(innerHeight*.5,innerHeight-r.top+8)+'px':'';
-  P.style.maxHeight=innerHeight-(parseFloat(getComputedStyle(P).bottom)||0)-8+'px';
+  P.style.maxHeight=innerHeight-(parseFloat(getComputedStyle(P).bottom)||0)-8-(SCR?46:0)+'px';
 }
 const sizerPlaceSoon=()=>{clearTimeout(szPlaceT);szPlaceT=setTimeout(()=>{if(sizerOpen()&&!szDrag)sizerPlace()},600)};   // 等手停下来再挪，按钮不会从手底下跑掉
 function sizerPick(k){
@@ -5960,7 +5999,7 @@ const SHOWTOG={notes:()=>toggleNotes(),chords:()=>toggleChords(),pinyin:()=>togg
 function toggleGhost(){setS({ghostOn:!S.ghostOn},t(S.ghostOn?'toast.ghostOff':'toast.ghostOn'))}
 function setTheme(name,msg){setS({theme:name,custom:false,...THEMES[name]},msg,false)}
 function themeNext(){const o=Object.keys(THEMES),n=o[(o.indexOf(S.theme)+1)%o.length];setTheme(n,t('toast.theme',{name:t('theme.'+n)}))}
-function full(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(()=>{})}
+function full(){if(SCR){scrFull();return}if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(()=>{})}
 const pageLn=()=>pages[cur]&&!pages[cur].title?secs[pages[cur].si].phrases[pages[cur].items[0].pi].measures[0]?.ln||0:0;   // 现在投影的这一句在第几行
 function act(a,src){
   ({prev,next,full,
@@ -5971,7 +6010,7 @@ function act(a,src){
     close:()=>winToggle(src.closest('.win').id,false),
     collapse:()=>{const w=src.closest('.win');w.classList.toggle('collapsed');if(!w.classList.contains('collapsed')&&!narrow()&&!(w.id==='editor'&&!UI.edFloat)){const r=w.getBoundingClientRect();moveWin(w,Math.max(8,Math.min(r.left,innerWidth-r.width-8)),Math.max(0,Math.min(r.top,innerHeight-r.height-8)))}keepInView(w);if(w.id==='editor'){closePop();fitStage();applyVars();scheduleRelayout()}},
     reset:()=>{const b=baseS();setS(Object.fromEntries([...SIZE_KEYS,'maxRows','rowZ'].filter(k=>!COM||k in COM).map(k=>[k,b[k]])),t(COM?'toast.resetOne':'toast.resetSize'))},
-    tour:()=>hubShow(),songs:()=>winToggle('songs'),tabsongs:()=>{LIB_TAB='songs';renderLib()},tabsets:()=>{LIB_TAB='sets';renderLib()},sorttime:()=>{UI.libSort='time';saveUI();renderLib()},sortno:()=>{UI.libSort='no';saveUI();renderLib()},share:()=>openShare(),sharecopy:()=>copyText($('#shareUrl').value,$('#shareUrl')),sharenative:shareNative,sharefile:shareFileSave,sharefilenative:shareFileNative,
+    tour:()=>hubShow(),screen:scrOpen,songs:()=>winToggle('songs'),tabsongs:()=>{LIB_TAB='songs';renderLib()},tabsets:()=>{LIB_TAB='sets';renderLib()},sorttime:()=>{UI.libSort='time';saveUI();renderLib()},sortno:()=>{UI.libSort='no';saveUI();renderLib()},share:()=>openShare(),sharecopy:()=>copyText($('#shareUrl').value,$('#shareUrl')),sharenative:shareNative,sharefile:shareFileSave,sharefilenative:shareFileNative,
     libbackup:libBackup,librestore:()=>$('#libfile').click(),libsave:libSaveCur,libemb:()=>{try{localStorage.removeItem(LIB_LAST)}catch(e){}openSong(EMB_TEXT,true,true)},
     upcheck:upCheck,upgo:upWrite,updl:()=>{download(new Blob([UP.html],{type:'text/html;charset=utf-8'}),upName());upSet({...UP,dl:true,err:''})},
     pickbg:()=>{BG_PICK='own';$('#bgfile').click()},pickdef:()=>{BG_PICK='def';$('#bgfile').click()},clearbg:()=>clearBackground('own'),cleardef:()=>clearBackground('def'),webdef:bgWeb,exporthtml:exportHTML,resetlocal:resetLocal,
@@ -6006,11 +6045,11 @@ function placeWin(w){
   const pos=UI.win[w.id]||{};
   if(pos.w&&w.id!=='settings'){w.style.width=pos.w+'px';w.style.height=pos.h+'px'}
   const r=w.getBoundingClientRect();
-  moveWin(w,pos.x??(w.id==='settings'||w.id==='refwin'||SE.on?innerWidth-r.width-16:16),pos.y??(SE.on?60:16));
+  moveWin(w,pos.x??(w.id==='settings'||w.id==='refwin'||SE.on?innerWidth-r.width-16:16),pos.y??(SE.on?60:16)+(SCR?46:0));
 }
 function moveWin(w,x,y){
   const r=w.getBoundingClientRect();
-  x=clamp(x,Math.min(0,80-r.width),innerWidth-80);y=clamp(y,0,innerHeight-44);
+  x=clamp(x,Math.min(0,80-r.width),innerWidth-80);y=clamp(y,SCR?46:0,innerHeight-44);
   w.style.left=x+'px';w.style.top=y+'px';
 }
 function keepInView(w){if(w.classList.contains('open')&&!narrow()){const r=w.getBoundingClientRect();moveWin(w,r.left,r.top)}}
@@ -6144,7 +6183,8 @@ addEventListener('keydown',e=>{
   else if(/^[dD]$/.test(k)) setT(T-1);
   else if(/^[oO]$/.test(k)) setT(0);
   else if(/^[fF]$/.test(k)) full();
-  else if(/^[bB.]$/.test(k)) document.body.classList.toggle('blackout');
+  else if(/^[bB.]$/.test(k)) scrOn()?scrDo('black'):document.body.classList.toggle('blackout');
+  else if(/^[vV]$/.test(k)) scrOpen();
   else if(/^[tT]$/.test(k)) themeNext();
   else if(/^[aA]$/.test(k)) sizerToggle();
   else if(/^[sS]$/.test(k)) winToggle('settings');
@@ -6204,6 +6244,124 @@ addEventListener('drop',async e=>{e.preventDefault();dragN=0;document.body.class
 
 addEventListener('resize',()=>{if(sizerOpen())sizerPlaceSoon();fitStage();applyVars();$$('.win.open').forEach(keepInView);scheduleRelayout();clearTimeout(refitT);refitT=setTimeout(refit,80)});
 
+/* ======================= 投影窗口 =======================
+   大屏是另外一个窗口（SCREEN），自己有完整的歌、歌单和设置（都在内存里，不写进浏览器），自己会翻页；这边关掉或刷新，它照样能用。
+   这边（SCR）只在三种时候改大屏：翻页（两边是同一首时）、在“调整”里改正在投的这首、按“投到大屏”。
+   歌单里加歌、挪位置会悄悄告诉大屏，画面不变，翻到那里才看得到。 */
+const scrPost=(w,x,o)=>{try{w.postMessage({scr:x},o||(/^https?:$/.test(location.protocol)?location.origin:'*'))}catch(e){}};
+const scrSig=()=>hash(JSON.stringify([{...S,zoom:FIT&&FIT.z===S.zoom?'fit':S.zoom},T,bgNow(),bgNow()&&lookOf(bgNow())]));
+function scrPos(i=cur){const p=pages[i];return !p?null:{i,n:pages.length,...(p.title?{title:1}:{si:p.si,pi:p.items[0].pi,from:p.items[0].from})}}
+// 按页码或者按歌词的位置，找到同一页（两边窗口形状一样时，页码就一样）
+function scrFind(q){if(!q||!pages.length)return 0;if(q.n===pages.length)return q.i;if(q.title)return 0;
+  const has=p=>!p.title&&p.si===q.si&&p.items.some(it=>it.pi===q.pi&&it.from<=q.from&&q.from<it.to),i=pages.findIndex(has);
+  return i>=0?i:Math.max(0,pages.findIndex(p=>!p.title&&p.si===q.si))}
+function scrLine(p){if(!p||p.title||!secs[p.si])return '';const a=p.items.flatMap(it=>it.list.flatMap(({ms})=>(ms.cells||[]).map(c=>c.lyr?c.lyr.t+(c.lyr.p||''):''))).filter(Boolean),s=a.join('');
+  return (HAN.test(s)?s:a.join(' ')).slice(0,60)||'♪ '+secs[p.si].labels.zh}
+
+/* ---------- 大屏那边 ---------- */
+let scrHintT;
+const scrTell=()=>{if(SCREEN&&scrGot&&song)scrPost(window.opener,{st:{id:CUR_ID,emb:isEmbedded,play:PLAY,pos:scrPos(),h:hash($('#src').value),sig:scrSig(),title:meta(song,'title'),no:meta(song,'no'),
+  zh:pages[cur].title?'':secs[pages[cur].si].labels.zh,it:pages[cur].title?'':secs[pages[cur].si].labels.it||'',line:scrLine(pages[cur]),
+  nx:pages[cur+1]?scrLine(pages[cur+1]):'',nxs:!pages[cur+1]&&PLAY&&playSet()&&libGet(playSet().items[PLAY.i+1])?.title||'',
+  black:document.body.classList.contains('blackout'),full:!!document.fullscreenElement,ar:AR}})};
+function scrHint(ms){clearTimeout(scrHintT);const on=!document.fullscreenElement&&ms>0;$('#scrHint').hidden=!on;if(on)scrHintT=setTimeout(()=>scrHint(0),ms)}
+function scrBoot(){
+  document.body.classList.add('screen');$('#black').style.zIndex=95;const op=window.opener;
+  addEventListener('message',e=>{const x=e.data&&e.data.scr;if(x&&e.source===op)scrCmd(x)});
+  addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||!/^(Arrow\w+|Page\w+|Home|End|Enter|Backspace| |[1-9.bBfF])$/.test(e.key))e.stopImmediatePropagation()},true);
+  for(const ev of ['paste','drop','dragenter'])addEventListener(ev,e=>{e.preventDefault();e.stopImmediatePropagation()},true);
+  document.addEventListener('fullscreenchange',()=>{scrHint(0);scrTell()});
+  addEventListener('mousemove',()=>{if($('#scrHint').hidden)scrHint(4000)});$('#stage').addEventListener('dblclick',full);
+  $('#scrFs').onclick=full;$('#scrHx').onclick=()=>scrHint(0);
+  new MutationObserver(scrTell).observe(document.body,{attributes:true,attributeFilter:['class']});
+  setInterval(()=>scrGot?scrTell():scrPost(op,{ready:1}),1000);scrPost(op,{ready:1})}
+function scrCmd(x){
+  if(x.put)return scrTake(x.put);if(!scrGot)return;
+  if(x.data){const d=x.data,old=PLAY&&playSet(),id=CUR_ID;LIB=[...d.lib,...LIB.filter(e=>!d.lib.some(y=>y.id===e.id))];LS=d.ls;BGM=d.bgm;
+    if(PLAY){const st=d.sets.find(s=>s.id===PLAY.id);SETS=d.sets;
+      if(st&&st.items[PLAY.i]!==id){let b=-1;st.items.forEach((y,i)=>{if(y===id&&(b<0||Math.abs(i-PLAY.i)<Math.abs(b-PLAY.i)))b=i});PLAY.i=b>=0?b:Math.min(PLAY.i,st.items.length)-1}}   // 顺序变了：找回自己的位置；这首被拿掉了：下一首接着唱
+    return scrTell()}
+  const c=x.cmd;if(c==='next')next();else if(c==='prev')prev();else if(c==='go')go(scrFind(x.pos));
+  else if(c==='black')document.body.classList.toggle('blackout');else if(c==='bye')window.close();
+  else if(c==='full')document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{})}
+function scrTake(d){
+  const src=d.id?(d.lib.find(e=>e.id===d.id)||{}).text:d.text,same=scrGot&&song&&d.id===CUR_ID&&src===$('#src').value;
+  LIB=d.lib;SETS=d.sets;LS=d.ls;BGM=d.bgm;PLAY=d.play;scrGot=true;LANG=d.lang;document.documentElement.lang=LANG;
+  if(same){const at=scrPos();clearTimeout(saveT);saveT=0;initS();lookLoad();loadT();fitStage();applyS();relayout();if(d.pos)show(scrFind(d.pos));else show(scrFind(at));refit();updateSongUI()}
+  else{const e=d.id&&libGet(d.id);clearTimeout(saveT);saveT=0;const at=d.id===CUR_ID&&song?scrPos():null;SET_OPENING=true;try{openSong(e?e.orig??e.text:d.text,false,!e&&d.emb,e||undefined)}finally{SET_OPENING=false}show(scrFind(d.pos||at))}
+  document.title=t('scr.win')+' · '+(meta(song,'title')||'');scrTell()}
+
+/* ---------- 这边：打开、发送、跟随 ---------- */
+const scrOn=()=>!!(SCR&&SCR.st);
+const scrSame=()=>{const s=SCR.st;return !!song&&s.id===CUR_ID&&s.emb===isEmbedded&&(!PLAY||!!s.play&&s.play.id===PLAY.id&&s.play.i===PLAY.i)};
+const scrText=()=>hash($('#src').value)===SCR.st.h;
+const scrLink=()=>scrOn()&&!SCREEN&&!SE.on&&scrSame()&&scrText();   // 两边是同一首、文字也一样：一起翻页
+const scrDo=(cmd,pos)=>{if(SCR)scrPost(SCR.w,{cmd,pos})};
+function scrPack(id,play){if(saveT)flushS();const st=play&&setGet(play.id),ids=new Set([id,...st?st.items:[]]);
+  return {lib:LIB.filter(e=>ids.has(e.id)).map(({emb,...e})=>e),sets:st?[st]:[],ls:LS,bgm:BGM,lang:LANG}}
+function scrPut(pos){SCR.pack={...scrPack(CUR_ID,PLAY),id:CUR_ID,emb:isEmbedded,text:isEmbedded||!CUR_ID?$('#src').value:'',play:PLAY};SCR.data=JSON.stringify(scrPack(CUR_ID,PLAY));SCR.sig=scrSig();SCR.at=Date.now();scrPost(SCR.w,{put:{...SCR.pack,pos}})}
+// 设置、歌单、歌曲有改动以后都会来这里：该让大屏知道的才发
+function scrTouch(){if(!SCR||scrT)return;scrT=setTimeout(()=>{scrT=0;if(!scrOn())return;
+  if(scrLink()&&scrSig()!==SCR.sig)scrPut(null);
+  else{const p=scrPack(SCR.st.id,SCR.st.play),j=JSON.stringify(p);if(j!==SCR.data){SCR.data=j;scrPost(SCR.w,{data:p})}}scrDraw()},120)}
+function scrPush(){if(!scrOn()||!song)return;
+  if(PLAY&&!playSet())PLAY=null;const upd=scrSame();   // 只是改了正在投的这首：大屏留在原来那一页
+  scrPut(upd?null:SE.on?{i:0,n:-1,title:1}:scrPos())}
+// 这边回到大屏正在投的那首、那一页
+function scrBack(){if(!scrOn())return;const s=SCR.st;scrFollow=true;try{
+    if(!song||s.id!==CUR_ID||s.emb!==isEmbedded||(s.play&&s.play.i)!==(PLAY&&PLAY.i)||(s.play&&s.play.id)!==(PLAY&&PLAY.id)){
+      if(SE.on)SE.close();const e=s.id&&libGet(s.id);if(s.id&&!e){toast(t('set.missing'));return}
+      if(s.play&&setGet(s.play.id)&&setGet(s.play.id).items[s.play.i]===s.id)playSong(s.play.id,s.play.i);
+      else if(e)openSong(e.orig,false,false,e);else openSong(EMB_TEXT,true,true)}
+    show(scrFind(s.pos))}finally{scrFollow=false}SCR.sig=scrSig();scrDraw()}
+function scrHear(x){
+  if(x.ready){const s=SCR.st;if(s&&SCR.pack)scrPost(SCR.w,{put:{...SCR.pack,...scrPack(s.id,s.play),id:s.id,emb:s.emb,play:s.play,pos:s.pos}});   // 大屏那个窗口刷新了：放回原来的歌和页
+    else if(song)scrPut(scrPos());return}
+  if(!x.st)return;const link=scrLink(),was=SCR.st,s=SCR.st=x.st;
+  if(Math.abs(s.ar-AR)>.004||!was)scrFit();
+  if(link||!was&&scrLink()){
+    if(!scrSame()||s.play&&!PLAY&&JSON.stringify(s.play)!==JSON.stringify(was&&was.play)&&setGet(s.play.id)?.items[s.play.i]===s.id)scrBack();
+    else{const i=scrFind(s.pos);if(i!==cur)flip(()=>show(i))}}
+  scrDraw()}
+function scrFit(){if(SE.on){fitStage();return}document.body.classList.toggle('live',!!SCR);fitStage();applyVars();$$('.win.open').forEach(keepInView);if(song){relayout();refit()}if(SCR)SCR.sig=scrSig()}
+function scrStart(w){SCR={w,st:null,sig:'',pack:null,data:''};document.body.classList.add('live');scrDraw();scrFit();
+  SCR.iv=setInterval(()=>{if(SCR.w.closed)scrEnd();else scrDraw()},500)}
+function scrEnd(){if(!SCR)return;clearInterval(SCR.iv);SCR=null;document.body.classList.remove('live');$('#live').innerHTML='';scrKey='';scrFit();toast(t('scr.ended'))}
+function scrOpen(){
+  if(TOUR||SCREEN)return;if(SCR){SCR.w.focus();return}if(!song){toast(t('scr.none'));return}
+  const w=window.open(location.href.split('#')[0],'jianpu-screen',`popup,width=${Math.min(1100,screen.availWidth-80)},height=${Math.min(660,screen.availHeight-80)}`);
+  if(!w){toast(t('scr.blocked'));return}
+  sizerToggle(false);scrStart(w);
+  // Chrome、Edge 的网页版：允许以后，窗口自己放到另一块屏幕上。别的情况由人拖过去
+  (async()=>{try{if(!window.getScreenDetails||!screen.isExtended)return;const d=await getScreenDetails(),o=d.screens.find(s=>s!==d.currentScreen);if(o){w.moveTo(o.availLeft,o.availTop);w.resizeTo(o.availWidth,o.availHeight)}}catch(e){}})()}
+// 全屏要由那个窗口自己来；Chrome、Edge 可以把这一下点击交给它，不行的话就把它选中，请人按 F
+function scrFull(){if(!scrOn())return;const w=SCR.w,was=SCR.st.full;
+  if(/^https?:$/.test(location.protocol))scrPost(w,{cmd:'full'},{targetOrigin:location.origin,delegate:'fullscreen'});else scrDo('full');
+  if(!was)setTimeout(()=>{if(scrOn()&&!SCR.st.full){toast(t('scr.pressF'));w.focus()}},900)}
+const cutL=x=>{const n=HAN.test(x)?12:24;return x.length>n?x.slice(0,n)+'…':x};   // 这一页和下一页开头的几个字
+function scrDraw(){
+  if(!SCR)return;const s=SCR.st,B=$('#live'),L=LANG==='it';
+  const st=!s?'wait':!song?'none':scrSame()?!scrText()?'upd':!SE.on&&s.sig!==scrSig()&&Date.now()-(SCR.at||0)>900?'look':'link':'other',one=window.isSecureContext&&screen.isExtended===false;
+  const key=JSON.stringify([s,st,LANG,one]);if(key===scrKey)return;scrKey=key;B.innerHTML='';B.dataset.st=st;
+  const btn=(txt,fn,cls,title)=>{const b=el('button',cls||null,txt);if(title)b.title=title;b.onclick=()=>{fn();b.blur()};return b};
+  B.append(el('b','lvd',t('scr.on')));
+  if(!s){B.append(el('span','ln',t('scr.wait')),btn('✕',scrStop,null,t('scr.stop')));return}
+  const tx=el('span','ln');tx.append(el('b',null,[s.no,s.title||t('untitled')].filter(Boolean).join(' ')),el('span','pg',[L&&s.it||s.zh,`${s.pos.i+1} / ${s.pos.n}`].filter(Boolean).join(' · ')));
+  if(s.black)tx.append(el('em',null,t('scr.isBlack')));else if(one&&!s.full)tx.append(el('em',null,t('scr.one')));
+  else tx.append(el('span','lvn',(s.line?cutL(s.line)+'　':'')+(s.nx?'→ '+cutL(s.nx):s.nxs?'→ ♫ '+s.nxs:'')));tx.title=tx.textContent;B.append(tx);
+  if(st==='link'||st==='look')B.append(el('span','ok',t('scr.link')));
+  if(st==='look')B.append(btn(t('scr.update'),scrPush,'go',t('scr.lookT')));
+  if(st!=='link'&&st!=='look'){if(st!=='none')B.append(btn(t(st==='upd'?'scr.update':'scr.push'),scrPush,'go',t(st==='upd'?'scr.updateT':'scr.pushT')));if(st!=='upd')B.append(btn(t('scr.back'),scrBack,null,t('scr.backT')))}
+  B.append(btn('◀',()=>scrDo('prev'),'pn',t('scr.prev')),btn('▶',()=>scrDo('next'),'pn',t('scr.next')),btn(t('scr.black'),()=>scrDo('black'),s.black?'hot':null,'B'),
+    btn(t(s.full?'scr.unfull':'bar.full'),scrFull,'fs','F'),btn('✕',scrStop,null,t('scr.stop')))}
+function scrStop(){if(SCR&&SCR.st&&!confirm(t('scr.ask')))return;if(!SCR)return;scrDo('bye');try{SCR.w.close()}catch(e){}scrEnd()}
+if(!SCREEN&&!TOUR){
+  addEventListener('message',e=>{const x=e.data&&e.data.scr;if(!x||!e.source||e.source===window)return;
+    if(!SCR&&(e.origin===location.origin||location.protocol==='file:'&&e.origin==='null')&&(x.st||x.ready)&&e.source!==parent)scrStart(e.source);   // 这边刷新过：接回还开着的投影窗口
+    if(SCR&&e.source===SCR.w)scrHear(x)});
+  // 翻页笔不管这边在做什么，都只管大屏
+  addEventListener('keydown',e=>{if(!scrOn()||TF||e.key!=='PageDown'&&e.key!=='PageUp')return;e.preventDefault();e.stopImmediatePropagation();scrDo(e.key==='PageDown'?'next':'prev')},true)}
+
 /* ======================= 使用导览 =======================
    导览在一个独立的副本（iframe）里跑：里面是练习歌，存东西的地方也是临时的，怎么点都不会动到自己的歌和设置。
    外面这一层只有目录（#hub）；副本里由 tg… 这些函数把界面摆好、照亮要看的地方、写一句说明。
@@ -6220,7 +6378,8 @@ const TOURS={
   {t:['歌曲','Canti'],x:['做过的、打开过的歌都自动存在“歌曲”里，点一下就打开，也可以搜索。','I canti preparati o aperti restano in «Canti»: si aprono con un tocco e si possono cercare.'],go:()=>{tgStage();tgUse();tgWin('songs','songs')},at:()=>[$('#songs')]},
   {t:['歌词或音符有错？','Una nota o una parola sbagliata?'],x:['点“改谱”，直接在谱上改。','Tocca «Spartito» e correggi direttamente sulle note.'],go:()=>{tgStage();tgUse();tgBar()},at:()=>[$('#bar [data-act=editor]')]},
   m?{t:['正式投影','Durante il culto'],x:['把手机横过来，画面更大。连上电视或投影仪，大家就能一起看。','Gira il telefono in orizzontale: si vede più grande. Collegalo alla TV o al proiettore e tutti possono seguire.'],go:()=>{tgStage();tgUse();show(1)},at:()=>[$('#stage')]}
-   :{t:['正式投影','Durante il culto'],x:['点“全屏”或按 F。\n讲道时按 B 临时黑屏，再按一次恢复。','«Schermo intero» o il tasto F.\nCon B lo schermo diventa nero, con B torna.'],go:()=>{tgStage();tgUse();show(1);tgBar()},at:()=>[$('#bar [data-act=full]')]}]},
+   :{t:['一边投影，一边找下一首','Proiettare e intanto preparare'],x:['接着投影仪时，点“投影窗口”：大屏单独一个窗口，你在这边找歌、加歌、改谱，大家都看不到。准备好了再点“投到大屏”。','Con il proiettore collegato, «Proiettore» apre una finestra a parte: qui cerchi canti, li aggiungi e correggi senza che si veda. Quando è pronto, «Manda sullo schermo».'],go:()=>{tgStage();tgUse();show(1);tgBar()},at:()=>[$('#bar [data-act=screen]')]},
+   m?null:{t:['正式投影','Durante il culto'],x:['点“全屏”或按 F。\n讲道时按 B 临时黑屏，再按一次恢复。','«Schermo intero» o il tasto F.\nCon B lo schermo diventa nero, con B torna.'],go:()=>{tgStage();tgUse();show(1);tgBar()},at:()=>[$('#bar [data-act=full]')]}]},
  photo:{i:'📷',t:['把一张简谱照片变成投影','Da una foto dello spartito alla proiezione'],d:['请 AI 认谱，改错，投影','L’AI lo trascrive, tu correggi e proietti'],s:()=>[
   {t:['从“我要打谱”开始','Si parte da «Trascrivi uno spartito»'],x:['打开“歌曲”，点“我要打谱”。“改谱”最上面的紫色按钮也一样。\n点一下它。','Apri «Canti» e tocca «Trascrivi uno spartito». È anche il pulsante viola in «Spartito».\nToccalo.'],go:()=>{tgStage();tgWin('songs','songs')},at:()=>[$('#paneSongs [data-act=guide]')],tap:1},
   {t:['复制提示词','Copia il prompt'],x:['这段话告诉 AI 怎么抄谱，不用看懂，点“复制提示词”就行。','Spiega all’AI come trascrivere: non serve leggerlo, basta copiarlo.'],go:()=>{tgStage();tgGuide('')},at:()=>[$('#guide [data-act=copyprompt]')],tap:1},
@@ -6376,7 +6535,7 @@ function tourBoot(){
   document.body.classList.add('intour');document.body.classList.toggle('nofs',!/1$/.test(window.name));$('#tg').hidden=false;
   if(TOUR!=='photo')tgUse();for(const x of [TG_PN,...TOUR==='set'?[TG_LY]:[]])LIB.push({id:newId(),orig:lyricsToSong(x),text:lyricsToSong(x),c:Date.now(),t:Date.now()-6e5*LIB.length,tr:0,...songHead(lyricsToSong(x))});
   if(TOUR==='photo'){const e=LIB[0];openSong(e.orig,false,false,e)}
-  TG={s:TOURS[TOUR].s(COARSE||narrow()),i:0,els(){return this.s[this.i].at().map(x=>(Array.isArray(x)?x:[x]).filter(Boolean))}};
+  TG={s:TOURS[TOUR].s(COARSE||narrow()).filter(Boolean),i:0,els(){return this.s[this.i].at().map(x=>(Array.isArray(x)?x:[x]).filter(Boolean))}};
   const P=$('#tg'),fwd=()=>tgGo(TG.i+1),back=()=>{if(TG.i)tgGo(TG.i-1)},out=()=>parent.postMessage({tour:TOUR},'*');
   $('#tgNext').onclick=fwd;$('#tgBack').onclick=back;$('#tgQ').onclick=out;
   for(const ev of ['pointerdown','pointerup','pointermove','wheel'])P.addEventListener(ev,e=>e.stopPropagation(),{passive:true});
@@ -6389,11 +6548,12 @@ function tourBoot(){
   addEventListener('resize',()=>tgPlace());setInterval(tgPlace,150);tgGo(0)}
 
 /* ======================= 启动 ======================= */
-document.body.classList.toggle('nofs',!document.fullscreenEnabled);
+document.body.classList.toggle('nofs',!document.fullscreenEnabled);document.body.classList.toggle('noscr',COARSE);
 applyI18n();fitStage();applyS();bgMigrate();
 // 启动：分享链接 > （网站首页上）上次打开的“歌曲” > 文件自带的歌 > 上次打开的“歌曲” > 空白页
 (async()=>{
   if(TOUR){tourBoot();return}
+  if(SCREEN){scrBoot();scrHint(30000);return}
   if(await openFromHash()){if(FRESH&&!UI.tour){UI.tour=1;saveUI()}return}   // 点别人的链接来的：先看歌，下次自己打开时再问
   boot();
   // 只在网站和空白播放器上自动出现；别人发来的链接、单独一首歌的文件，打开就是歌
@@ -6409,7 +6569,7 @@ function boot(){
 }
 if(document.fonts){document.fonts.ready.then(()=>scheduleRelayout());document.fonts.addEventListener('loadingdone',()=>scheduleRelayout())}
 addEventListener('load',()=>scheduleRelayout());
-if(!TOUR){showBar(3500);setTimeout(()=>{if(!hubOpen())toast(t(COARSE?'toast.helpTouch':'toast.help'))},600)}
+if(!TOUR&&!SCREEN){showBar(3500);setTimeout(()=>{if(!hubOpen())toast(t(COARSE?'toast.helpTouch':'toast.help'))},600)}
 </script>
 </body>
 </html>

@@ -40,6 +40,7 @@ Compare da solo la prima volta, e si può saltare. Si ritrova in **“Impostazio
 - **Interludi**: anche le parti senza testo entrano nella scaletta del canto: “♪ 间奏 8 battute”, con la melodia se c’è.
 - **Ordine libero**: strofa e ritornello si scrivono una volta sola e si cantano nell’ordine che si vuole, per esempio “due volte la strofa, due volte il ritornello e alla fine ancora l’ultima frase del ritornello”.
 - **Canti**: i canti preparati restano salvati nella pagina; la volta dopo si scelgono dall’elenco.
+- **Finestra per il proiettore**: lo schermo ha una finestra tutta sua; intanto si cercano, si aggiungono e si correggono canti senza che nessuno lo veda.
 - **Scalette per il culto**: si mettono in ordine i canti del culto; durante la proiezione, finito un canto, la pagina successiva è già il canto dopo.
 - **Link da condividere**: ogni canto o scaletta è un link da mandare con WhatsApp o WeChat; chi lo apre vede subito il canto, anche su iPhone.
 - **Immagini di sfondo**: una diversa per ogni canto, da scurire, sfocare o rendere a mosaico; vengono incluse nei backup e nei file condivisi.
@@ -113,6 +114,28 @@ Collegare il computer al proiettore e premere **F** o toccare **“Schermo inter
 | Vedere tutti i tasti | Il `?` in basso a destra |
 
 La barra dei comandi compare muovendo il mouse verso il basso, o toccando il centro dello schermo sul telefono.
+
+### Finestra per il proiettore: proiettare e intanto lavorare
+
+Con il proiettore collegato, lo schermo della sala e quello del computer possono mostrare cose diverse.
+
+1. Impostare il computer su **“Estendi”** (Windows: `Win+P`; Mac: Impostazioni di Sistema → Schermi, senza duplicazione).
+2. Aprire un canto e toccare **“Proiettore”** nella barra (o premere `V`). Si apre una seconda finestra: trascinarla sullo schermo del proiettore, poi doppio clic o `F` per lo schermo intero.
+3. Tornare alla propria finestra. In alto c’è una striscia che dice quale canto e quale pagina si vedono sullo schermo, e che cosa viene dopo.
+
+![A sinistra la propria finestra, già sul canto successivo; a destra lo schermo, ancora sul canto di prima](docs/img/screen-it.png)
+
+| Che cosa fai | Che cosa succede sullo schermo |
+|---|---|
+| Giri pagina, con lo stesso canto da entrambe le parti | Gira insieme |
+| Apri un altro canto, cerchi, correggi | Niente. **“Manda sullo schermo”** lo mostra; **“Torna al canto proiettato”** riporta indietro |
+| Aggiungi o sposti canti nella scaletta in corso | Niente subito: il nuovo ordine vale andando avanti |
+| Modifichi il canto proiettato | Niente finché non tocchi **“Aggiorna lo schermo”**; resta sulla stessa pagina |
+| Cambi dimensioni, colori (“Regola”) o tonalità del canto proiettato | Cambia subito |
+| Usi il telecomando (Pag↑ / Pag↓) o ◀ ▶ nella striscia | Gira solo lo schermo, qualunque cosa tu stia facendo |
+| Tocchi **“Nero”** o premi `B` | Solo lo schermo diventa nero |
+
+Se si ricarica o si chiude per sbaglio la propria finestra, lo schermo continua a funzionare e gira le pagine da solo; se è stata chiusa, riaprire il programma, toccare di nuovo “Proiettore” e chiudere la vecchia finestra. Non è disponibile su telefoni e tablet.
 
 ## Salvare e condividere
 
