@@ -6,6 +6,8 @@ Per proiettare i canti in notazione numerica cinese (*jianpu*) sullo schermo del
 
 **👉 Si usa direttamente qui: <https://yiz-wu.github.io/jianpu-slides-online/>**
 
+**📗 [Innario verde 1050 (1050绿本)](https://yiz-wu.github.io/jianpu-slides-online/1050%E7%BB%BF%E6%9C%AC%E6%8A%95%E5%BD%B1.html)**: lo stesso proiettore con 1045 canti cinesi già dentro, da cercare per numero, titolo o testo. Gli spartiti sono stati trascritti con l’IA: i canti segnati con ❓ hanno ancora punti incerti, meglio confrontarli con l’originale prima dell’uso. [Diritti d’autore](#diritti-dautore)
+
 Funziona su computer, Android e iPhone, senza installare nulla e senza registrarsi. Nella pagina c’è già un canto di esempio, «主恢復的獨特»: aprendola si possono provare subito il cambio pagina, la trasposizione, gli accordi e la traduzione.
 
 [Un canto in tre passi](#un-canto-in-tre-passi) · [Salvare e condividere](#salvare-e-condividere) · [Telefono e iPhone](#telefono-e-iphone) · [Uso offline](#uso-offline) · [Domande frequenti](#domande-frequenti)
@@ -190,6 +192,7 @@ Una riga “谱:” contiene la melodia di una frase, la riga “词:” sotto n
 | `docs/` | Il sito GitHub Pages: in Settings → Pages del repository scegliere il ramo `main` e la cartella `/docs` |
 | `docs/player.html` | Il proiettore vuoto: tutte le funzioni stanno in questo file |
 | `docs/index.html` | Pagina iniziale del sito: il proiettore con il canto di esempio, generata da `docs/demo-song.txt` (non modificarla a mano) |
+| `docs/1050绿本投影.html` | Il proiettore con i 1045 canti dell’innario verde 1050 (mancano 726, 918, 919, 920, 922); per i diritti vedi sotto |
 | `docs/img/` | Le immagini di questo README |
 | `离线打开-…` | Doppio clic per aprire `docs/player.html` offline: `.cmd` per Windows, `.command` per Mac |
 | `prompts/` | Prompt di trascrizione per l’AI (cinese, italiano), ciascuno con tre esempi completi |
@@ -200,11 +203,12 @@ Una riga “谱:” contiene la melodia di una frase, la riga “词:” sotto n
 
 ## Licenza
 
-Il codice è distribuito con [licenza MIT](LICENSE): si può usare, modificare e ridistribuire liberamente. La licenza MIT vale solo per il codice, non per i testi e gli spartiti citati negli esempi (vedi sotto).
+Il codice è distribuito con [licenza MIT](LICENSE): si può usare, modificare e ridistribuire liberamente. La licenza MIT vale solo per il codice, non per i testi e gli spartiti citati negli esempi né per i canti contenuti in `docs/1050绿本投影.html` (vedi sotto).
 
 ## Diritti d’autore
 
 - Il canto di esempio della pagina iniziale, «主恢復的獨特» (n. 540), e le parti di «走向新时代» citate nei prompt, nella guida e nelle immagini servono solo a mostrare e spiegare l’uso dello strumento; i diritti su note e testi appartengono ai rispettivi autori ed editori.
+- I canti in `docs/1050绿本投影.html` sono messi a disposizione solo per il culto in chiesa, senza scopo commerciale; i diritti su note e testi appartengono ai rispettivi autori ed editori. **Se un titolare dei diritti non è d’accordo, basta [aprire una Issue](https://github.com/yiz-wu/jianpu-slides-online/issues): li rimuoveremo in qualsiasi momento.**
 - La traduzione italiana del canto di esempio e delle immagini, gli accordi nelle immagini, la terza strofa dell’esempio 540 nei prompt e l’esempio «哈利路亞» sono stati scritti da noi per mostrare il formato e non sono versioni ufficiali.
 - Chi usa lo strumento per preparare e proiettare canti è responsabile di averne i diritti di uso e proiezione (per esempio una licenza CCLI della chiesa o il permesso dell’editore).
 - Se sei titolare dei diritti e ritieni che qualcosa qui non vada bene, [apri una Issue](https://github.com/yiz-wu/jianpu-slides-online/issues): possiamo modificare o rimuovere i contenuti in qualsiasi momento.

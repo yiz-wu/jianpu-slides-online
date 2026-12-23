@@ -2,6 +2,7 @@
 *.html
 !docs/player.html
 !docs/index.html
+!docs/1050绿本投影.html
 
 # 自己的歌曲文件（可能有版权），只放在本机
 songs/
@@ -18,5 +19,5 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
-# 1050 首诗歌本：PPT、图片和识别结果（有版权，文件也太大），只放在本机
+# 1050 首诗歌本：PPT、图片和识别过程的文件（太大），只放在本机；做好的投影文件在 docs/1050绿本投影.html
 1050绿本/

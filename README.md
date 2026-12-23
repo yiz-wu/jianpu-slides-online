@@ -6,6 +6,8 @@
 
 **👉 直接打开使用：<https://yiz-wu.github.io/jianpu-slides-online/>**
 
+**📗 [1050 绿本投影](https://yiz-wu.github.io/jianpu-slides-online/1050%E7%BB%BF%E6%9C%AC%E6%8A%95%E5%BD%B1.html)**：同一个播放器，已经装好 1045 首诗歌，按编号、歌名或歌词搜索就能投影。谱是 AI 认的，标着 ❓ 的歌还有不确定的地方，用之前请对照原谱。[版权声明](#版权声明)
+
 电脑、安卓手机、iPhone 都能用，不用安装，也不用注册。网页里已经放了一首示范歌《主恢復的獨特》，打开就可以试试翻页、换调、显示和弦和译文。
 
 [三步做好一首歌](#三步做好一首歌) · [保存和分享](#保存和分享) · [手机和 iPhone](#手机和-iphone) · [离线使用](#离线使用) · [常见问题](#常见问题)
@@ -190,6 +192,7 @@ https://yiz-wu.github.io/jianpu-slides-online/#s=zdZLRatswFIbv9RT_nW1IOyTVYjX0Ys
 | `docs/` | GitHub Pages 网站，在仓库 Settings → Pages 里选 `main` 分支的 `/docs` 文件夹 |
 | `docs/player.html` | 播放器本身，所有功能都在这一个文件里，不带歌 |
 | `docs/index.html` | 网站首页：播放器加上示范歌，由 `docs/demo-song.txt` 生成，不要手改 |
+| `docs/1050绿本投影.html` | 播放器加上 1050 绿本的 1045 首歌（缺 726、918、919、920、922），版权见下面的声明 |
 | `docs/img/` | README 里的截图 |
 | `离线打开-…` | 双击离线打开 `docs/player.html`：`.cmd` 给 Windows，`.command` 给苹果电脑 |
 | `prompts/` | 给 AI 的打谱提示词（中文、意大利语），各有三个完整例子 |
@@ -200,11 +203,12 @@ https://yiz-wu.github.io/jianpu-slides-online/#s=zdZLRatswFIbv9RT_nW1IOyTVYjX0Ys
 
 ## 许可证
 
-代码使用 [MIT 许可证](LICENSE)，可以自由使用、修改和分发。MIT 许可证只适用于代码，不适用于例子里引用的歌词和简谱（见下面的版权声明）。
+代码使用 [MIT 许可证](LICENSE)，可以自由使用、修改和分发。MIT 许可证只适用于代码，不适用于例子里引用的歌词和简谱，也不适用于 `docs/1050绿本投影.html` 里的诗歌（见下面的版权声明）。
 
 ## 版权声明
 
 - 网站首页的示范歌《主恢復的獨特》（540），以及提示词、网页说明和截图里引用的《走向新时代》片段，只用来展示和说明这个工具的用法，简谱和歌词的版权归原作者和出版方所有。
+- `docs/1050绿本投影.html` 里的诗歌只为方便教会敬拜时使用，不作商业用途，简谱和歌词的权利归原作者和出版方所有。**如果权利方认为不妥，请[开一个 Issue](https://github.com/yiz-wu/jianpu-slides-online/issues) 告诉我们，我们会随时删除。**
 - 示范歌和截图里的意大利语译文、截图里的和弦、提示词中 540 例子的第三节歌词，以及“哈利路亞”一例，都是为了演示自己编写的，不是官方版本。
 - 拼音表里的基本读音取自 Unicode 的汉字资料（[Unicode License](https://www.unicode.org/license.txt)），多音字的词表是自己整理的。
 - 用这个工具制作、投影的歌曲，请使用者自己确认有使用和投影的授权（例如教会的 CCLI 授权，或者出版方的许可）。
