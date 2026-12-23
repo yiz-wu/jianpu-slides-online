@@ -70,9 +70,10 @@ body.ax-right .trb,body.ax-right #lines .trb{align-items:flex-end;text-align:rig
 body.ay-top #lines:not(.tt),body.ay-top.tr-under #content:not(:has(.tt)){justify-content:flex-start}
 body.ay-bottom #lines:not(.tt),body.ay-bottom.tr-under #content:not(:has(.tt)){justify-content:flex-end}
 body #lines.just,body #lines.just .phrase{align-items:flex-start!important}
-/* 下一页预告：另起一行，最左边写着是哪一段 */
+/* 下一页预告：另起一行，和正文一样居左、居中或居右；段落名接在它左边，字的样子和预告的歌词一样 */
 .gphrase{--jx:0px}
-.glab{align-self:center;flex:none;display:flex;flex-direction:column;align-items:center;font:600 calc(var(--lyr)*.62)/1.25 var(--cjk);color:var(--ly);opacity:min(1,calc(var(--ghost)*2));white-space:nowrap;
+#lines .gphrase{align-self:flex-start}
+.glab{align-self:center;flex:none;display:flex;flex-direction:column;align-items:center;font-size:var(--lyr);line-height:1.2;font-family:var(--cjk);color:var(--ly);opacity:var(--ghost);white-space:nowrap;
   padding-right:.55em;margin-right:.55em;border-right:max(1px,.06em) solid currentColor}
 .glab .it{font:italic 400 .72em/1.2 var(--num);color:var(--tr)}
 /* 间奏：没有歌词的段落。有旋律时上面写段落名，没有旋律时整页只有段落名和小节数 */
@@ -3758,15 +3759,21 @@ function renderPhrase(list,breaks,L=0,inst){
 }
 // 预告最左边的段落名
 function renderGlab(si){const l=secs[si].labels,b=el('div','glab');b.append(el('span',null,l.zh));if(bilingual()&&l.it)b.append(el('span','it',l.it));return b}
-// 下一页预告：g = {si, list, s 缩放, gap 离正文多远, x 往左挪多少}
+// 下一页预告：g = {si, list, s 缩放, gap 离正文多远}
 function renderGhost(g){
-  const e=el('div','phrase gphrase'+(secs[g.si].inst?' inst':'')),row=el('div','prow'),z=S.zoom*U*g.s;
+  const e=el('div','phrase nowrap gphrase'+(secs[g.si].inst?' inst':'')),row=el('div','prow'),z=S.zoom*U*g.s;
   for(const [k,v] of [['--note',S.note],['--lyr',S.lyr],['--chord',S.chord],['--pys',S.pySize]])e.style.setProperty(k,v*z+'px');
-  e.style.marginTop=g.gap-gapPx+'px';if(g.x)e.style.marginLeft=g.x+'px';
+  e.style.marginTop=g.gap-gapPx+'px';
   row.append(renderGlab(g.si));
   g.list.forEach(x=>{const m=renderMeasure(x.ms,true);m.classList.add('ghost');row.append(m)});
   row.classList.toggle('tr3',g.list.some(x=>hasTri(x.ms)));
   e.append(row);return e;
+}
+// 左右位置：先让预告的谱和歌词按正文的对齐方式放好，段落名再接在左边；左边不够放段落名时，整行才往右让。画好后按实际宽度算
+function placeGhost(G){
+  const r=G.firstChild,a=r.getBoundingClientRect(),end=r.lastElementChild.getBoundingClientRect().right,n=end-r.children[1].getBoundingClientRect().left,w=end-a.left;
+  const lo=content.getBoundingClientRect().left+parseFloat(getComputedStyle(content).paddingLeft),x=S.ax==='left'?0:S.ax==='right'?W-n:(W-n)/2;
+  G.style.marginLeft=lo+Math.max(0,Math.min(x-(w-n),W-w))-a.left+'px';
 }
 // 把一行撑到 L 宽，每个音两边各要加多少：多出来的宽度平均分（小节线两边各分一半），行首和行尾不分
 function stretchBy(its,L){
@@ -3926,7 +3933,7 @@ function paginate(){
     const r=ghostRow(nx.si,nx.items[0]),list=measList(r.si,r.pi,r.from,r.to);if(cardG[nx.si])list[0].w=cardG[nx.si].w;
     const w=labW[nx.si]+sum(list.map(x=>x.w)),s=Math.min(S.gsize*k,(W-2)/w);
     if(s<GFLOOR)continue;
-    p.ghost={si:nx.si,list,s,gap:S.ggap*S.zoom*U*k,x:!p.just?0:secs[p.si].card&&S.ax==='center'?Math.max(0,(W-w*s)/2)-x:Math.max(-x,Math.min(0,W-x-w*s))};   // 比屏幕右边还长时往左挪
+    p.ghost={si:nx.si,list,s,gap:S.ggap*S.zoom*U*k};
   }
 }
 function posKey(){const p=pages[cur];if(!p||p.title)return null;const it=p.items[0];return {si:p.si,pi:it.pi,from:it.from,ms:secs[p.si].phrases[it.pi].measures[it.from]}}
@@ -4014,8 +4021,7 @@ function show(i){
     p.items.forEach(it=>LN.append(renderPhrase(it.list,it.br,p.just?p.just.L:0,sec.inst)));
     const lines=trLines(p.si,p.items.map(it=>it.pi));
     if(lines.length)(S.trPos==='under'?LN:TB).append(renderTr(lines));   // 紧跟在简谱下面时，译文在预告上面
-    if(p.ghost){const G=renderGhost(p.ghost);LN.append(G);   // 小字的宽度会取整，和算出来的差几个像素：画好后再对一次右边
-      if(p.just){const r=G.firstChild.lastElementChild.getBoundingClientRect().right,c=content.getBoundingClientRect(),over=r-c.left-parseFloat(getComputedStyle(content).paddingLeft)-W;if(over>0)G.style.marginLeft=Math.max(-p.just.x,p.ghost.x-over)+'px'}}
+    if(p.ghost){const G=renderGhost(p.ghost);LN.append(G);placeGhost(G)}
     LN.querySelectorAll('.prow').forEach(drawMarks);
   }
   const ht=$('#hTitle'),hn=meta(song,'no');ht.textContent='';if(hn)ht.append(el('span','hn',hn));ht.append(meta(song,'title'));
