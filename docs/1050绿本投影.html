@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="player-version" content="2026-12-23.b4ccba61">
+<meta name="player-version" content="2026-12-23.2a44795e">
 <title>简谱投影</title>
 <style>
 /* 画布单位：--u = 画布短边的 1%，--uw = 画布宽度的 1%（由脚本按显示器比例算出） */
@@ -299,6 +299,7 @@ details.sec[open]>summary::before{transform:rotate(90deg)}
 .win .hint{font-size:12px;color:#9a9a9a;margin:4px 0}
 #songs{width:400px;height:min(620px,calc(100vh - 24px));max-height:none;resize:both;overflow:hidden;min-width:300px;min-height:240px}
 .bgm{margin-left:6px;font-size:.85em;font-weight:400;opacity:.8}
+.bgm.own{color:#ffd66b}
 #libSort{display:flex;gap:5px;align-items:center;font-size:12px;color:#aaa;margin:0 0 5px}
 #libSort button{font-size:12px;padding:3px 9px}
 #libSort button.on{background:rgba(255,214,107,.22);color:#ffd66b;border-color:rgba(255,214,107,.5)}
@@ -476,6 +477,8 @@ body.dragging #drop{display:flex}
     <button data-sz="zoom" data-i18n="bar.zoom"></button><button data-sz="page" data-i18n="bar.page"></button><button data-sz="bg" data-i18n="bar.bg"></button><i></i>
     <button data-sz="note" data-i18n="bar.note"></button><button data-sz="lyr" data-i18n="bar.lyr"></button><button data-sz="pySize" data-i18n="bar.py"></button><button data-sz="trSize" data-i18n="bar.tr"></button><button data-sz="chord" data-i18n="bar.chord"></button><button data-sz="gsize" data-i18n="bar.ghost"></button><button data-sz="hdr" data-i18n="bar.hdr"></button><button data-sz="ftr" data-i18n="bar.ftr"></button>
   </div><button id="szClose" data-act="size" data-i18n-title="win.close">✕</button></div>
+  <div class="sr" id="szOwn" data-i18n-title="own.hint"><span class="l" data-i18n="own.lbl"></span>
+    <div class="seg"><button data-own="0" data-i18n="own.all"></button><button data-own="1" data-i18n="own.one"></button></div></div>
   <div class="sr" id="szMain"><button class="pm" id="szMinus">−</button><input type="range" id="rSize" min="-1" max="1" step="0.005"><button class="pm" id="szPlus">+</button>
     <button id="szVal" data-i18n-title="sz.reset"></button><input type="color" id="szCol" data-i18n-title="sz.col"><button id="szMore"></button></div>
   <div id="szX">
@@ -2528,7 +2531,7 @@ zh:{
   'lbl.pos':'位置','pos.top':'靠上','pos.middle':'上下居中','pos.bottom':'靠下','pos.left':'靠左','pos.center':'左右居中','pos.right':'靠右',
   'hint.fit':'选几行就排成几行，字自动放到最大',
   'lbl.gap':'行间距','lbl.cellPad':'字间距','lbl.pad':'左右留白',
-  'lbl.break':'分行','opt.flow':'整段连排','opt.lines':'一句一行','hint.flow':'整段连起来，按画面大小分行，尽量在句子结尾换行','lbl.rows':'每页几行','opt.rows0':'自动',
+  'own.lbl':'改动用在','own.all':'所有歌','own.one':'只这首歌','own.hint':'大小、行数、间距可以只改这首歌；颜色、显示或隐藏始终所有歌一样','own.onT':'接下来调的大小、行数、间距，只用在这首歌','own.backT':'已找回这首歌自己的排版','own.offT':'这首歌改回所有歌共用的排版','own.mark':'有自己的排版','own.tag':'（只这首歌）','toast.resetOne':'这首歌已恢复默认大小和间距','share.lookAsk':'分享来的歌里，有 {n} 首在这里已经有自己的排版。要换成分享来的吗？','lbl.break':'分行','opt.flow':'整段连排','opt.lines':'一句一行','hint.flow':'整段连起来，按画面大小分行，尽量在句子结尾换行','lbl.rows':'每页几行','opt.rows0':'自动',
   'lbl.aspect':'画面比例','opt.aspect.screen':'自动','opt.aspect.window':'填满窗口',
   'btn.resetSize':'恢复默认大小和间距',
   'lbl.ggap':'离正文的距离','pop.py':'拼音不对时在这里改','help.py':'显示 / 隐藏拼音','toast.pyOn':'显示拼音','toast.pyOff':'隐藏拼音','toast.noPy':'这首歌没有中文歌词',
@@ -2680,7 +2683,7 @@ zh:{
   'set.next':'下一首：',
   'share.titleSet':'分享这个歌单',
   'share.hintSet':'把下面的链接发给别人，对方点开就能看到整个歌单，歌单和里面的歌都会自动存进他们的“歌曲”。',
-  'share.infoSet':'链接共 {n} 个字符，里面是 {k} 首歌的歌曲文字和调号，不含背景图。以后改了歌单或歌，需要重新分享。',
+  'share.infoSet':'链接共 {n} 个字符，里面是 {k} 首歌的文字、调号和各自的排版（如果有），不含背景图。以后改了歌单或歌，需要重新分享。',
   'share.setAdded':'已打开分享的歌单《{name}》（{n} 首），已存入“歌曲”',
   'lib.restored2':'已导入 {n} 首歌、{m} 个歌单',
   
@@ -2708,7 +2711,7 @@ zh:{
   'share.hint':'把下面的链接发给别人，对方点开就能看到这首歌，并自动存进他们的“歌曲”。也可以存到备忘录或书签里，当作备份。',
   'share.copy':'复制链接',
   'share.native':'用其他 App 分享…',
-  'share.info':'链接共 {n} 个字符，里面是歌曲文字和调号，不含背景图和显示设置。以后改了歌，需要重新分享。',
+  'share.info':'链接共 {n} 个字符，里面是歌曲文字、调号和这首歌自己的排版（如果有），不含背景图。以后改了歌，需要重新分享。',
   'share.bad':'这个分享链接打不开，可能没有复制完整。',
   'share.old':'这个浏览器太旧，打不开分享链接，请先更新浏览器。',
   'share.added':'已打开分享的歌《{title}》，并存入“歌曲”',
@@ -2768,7 +2771,7 @@ it:{
   'lbl.pos':'Posizione','pos.top':'in alto','pos.middle':'a metà altezza','pos.bottom':'in basso','pos.left':'a sinistra','pos.center':'al centro','pos.right':'a destra',
   'hint.fit':'Sceglie quante righe mostrare e ingrandisce il testo al massimo',
   'lbl.gap':'Spazio tra righe','lbl.cellPad':'Spazio tra note','lbl.pad':'Margini laterali',
-  'lbl.break':'A capo','opt.flow':'Tutto di seguito','opt.lines':'Una frase per riga','hint.flow':'Le frasi della sezione si susseguono e vanno a capo secondo lo spazio, di preferenza a fine frase','lbl.rows':'Righe per pagina','opt.rows0':'Auto',
+  'own.lbl':'Vale per','own.all':'Tutti i canti','own.one':'Solo questo','own.hint':'Dimensioni, righe e spazi possono valere solo per questo canto; colori e voci mostrate valgono sempre per tutti','own.onT':'Da ora dimensioni, righe e spazi cambiano solo in questo canto','own.backT':'Ripristinate le dimensioni di questo canto','own.offT':'Questo canto usa di nuovo le dimensioni comuni','own.mark':'Ha le sue dimensioni','own.tag':' (solo questo canto)','toast.resetOne':'Dimensioni ripristinate per questo canto','share.lookAsk':'{n} canti condivisi hanno già qui dimensioni proprie. Sostituirle con quelle condivise?','lbl.break':'A capo','opt.flow':'Tutto di seguito','opt.lines':'Una frase per riga','hint.flow':'Le frasi della sezione si susseguono e vanno a capo secondo lo spazio, di preferenza a fine frase','lbl.rows':'Righe per pagina','opt.rows0':'Auto',
   'lbl.aspect':'Formato','opt.aspect.screen':'Automatico','opt.aspect.window':'Riempi la finestra',
   'btn.resetSize':'Ripristina dimensioni e spaziature',
   'lbl.ggap':'Distanza','pop.py':'Correggi qui il pinyin','help.py':'Mostra / nascondi il pinyin','toast.pyOn':'Pinyin visibile','toast.pyOff':'Pinyin nascosto','toast.noPy':'Questo canto non ha testo cinese',
@@ -2921,7 +2924,7 @@ Le righe che iniziano con # sono commenti. Al posto di «译:» si può scrivere
   'set.next':'Prossimo: ',
   'share.titleSet':'Condividi questa scaletta',
   'share.hintSet':'Manda questo link ad altri: aprendolo vedono tutta la scaletta, che viene salvata insieme ai suoi canti tra i loro canti.',
-  'share.infoSet':'Il link è lungo {n} caratteri e contiene testo e tonalità di {k} canti, non gli sfondi. Se poi modifichi la scaletta o i canti, va condivisa di nuovo.',
+  'share.infoSet':'Il link è lungo {n} caratteri e contiene {k} canti con testo, tonalità e dimensioni proprie (se ci sono), non gli sfondi. Se poi modifichi la scaletta o i canti, va condivisa di nuovo.',
   'share.setAdded':'Aperta la scaletta condivisa «{name}» ({n} canti) e salvata tra i tuoi canti',
   'lib.restored2':'Importati {n} canti e {m} scalette',
   
@@ -2949,7 +2952,7 @@ Le righe che iniziano con # sono commenti. Al posto di «译:» si può scrivere
   'share.hint':'Manda questo link ad altri: aprendolo vedono subito il canto, che viene salvato anche tra i loro canti. Puoi anche conservarlo in Note o nei preferiti come copia di sicurezza.',
   'share.copy':'Copia il link',
   'share.native':'Condividi con un’altra app…',
-  'share.info':'Il link è lungo {n} caratteri e contiene il testo del canto e la tonalità, non lo sfondo né le impostazioni. Se poi modifichi il canto, va condiviso di nuovo.',
+  'share.info':'Il link è lungo {n} caratteri e contiene testo, tonalità e le dimensioni proprie del canto (se ci sono), non lo sfondo. Se poi modifichi il canto, va condiviso di nuovo.',
   'share.bad':'Questo link non si apre: forse non è stato copiato per intero.',
   'share.old':'Questo browser è troppo vecchio per aprire i link condivisi: aggiornalo.',
   'share.added':'Aperto il canto condiviso «{title}» e salvato tra i tuoi canti',
@@ -3055,8 +3058,12 @@ let CFG={};try{CFG=EMB_CFG_RAW?JSON.parse(EMB_CFG_RAW):{}}catch(e){}
 const LOCAL_OLD='jianpu-local:'+hash(EMB_TEXT+'\u0000'+EMB_CFG_RAW),LOCAL_KEY=CFG.demo?'jianpu-local:demo':LOCAL_OLD;
 let LS={};try{LS=JSON.parse(localStorage.getItem(LOCAL_KEY)||localStorage.getItem(LOCAL_OLD)||'{}')}catch(e){}
 function saveL(){try{localStorage.setItem(LOCAL_KEY,JSON.stringify(LS));return true}catch(e){return false}}
-let S;
+/* 每首歌可以有自己的排版（调整 → 只这首歌）。S 永远是现在生效的设置；用自己的排版时，COM 记着所有歌共用的那一份。
+   自己的排版存在歌里（look，只存和默认值不同的），文件自带的歌存在 LS.look。颜色、显示或隐藏等不在里面，仍然所有歌一样。 */
+const LOOK=['zoom','note','lyr','lySize','pySize','trSize','chord','gsize','ggap','gap','cellPad','pad','joinLines','maxRows','rowZ'];
+let S,COM=null,FIT=null,LKT=false;   // FIT：现在这首歌“放到最大”时的条件；LKT：排版是用户自己改的（不是换屏幕自动重算的）
 function initS(){
+  COM=null;
   S=Object.assign({},DEF,CFG.settings||{},LS.settings||{});
   if(THEMES[S.theme]&&!S.custom) Object.assign(S,THEMES[S.theme]);
   if(!(S.ghost>0)) S.ghost=DEF.ghost;                     // 旧版本用 0 表示关闭
@@ -3064,11 +3071,59 @@ function initS(){
 initS();
 function baseS(){const b=Object.assign({},DEF,CFG.settings||{});if(THEMES[b.theme]&&!b.custom)Object.assign(b,THEMES[b.theme]);return b}
 // 只存和文件自带设置不同的部分；拖动滑块时延后写入，避免卡顿
-let saveT;function saveS(){clearTimeout(saveT);saveT=setTimeout(()=>{LS.settings=diffS();saveL()},300)}
-function diffS(){const b=baseS(),d={};for(const k in S)if(S[k]!==b[k])d[k]=S[k];return d}
+let saveT=0;function saveS(quiet){if(!quiet)LKT=true;clearTimeout(saveT);saveT=setTimeout(flushS,300)}
+function flushS(){clearTimeout(saveT);saveT=0;LS.settings=diffS();if(COM)lookPut();LKT=false;saveL()}
+function diffS(){const b=baseS(),d={};for(const k in S){const v=COM&&k in COM?COM[k]:S[k];if(v!==b[k])d[k]=v}return d}
+const lookOfS=()=>Object.fromEntries(LOOK.map(k=>[k,S[k]]));
+const lookFull=l=>Object.fromEntries(LOOK.map(k=>[k,typeof l[k]===typeof DEF[k]?l[k]:DEF[k]]));
+const lookHome=()=>CUR_ID?libGet(CUR_ID)||null:isEmbedded?LS:null;   // 这首歌的排版存在哪里
+function lookPut(){
+  const h=lookHome();if(!h)return;
+  const l={};for(const k of LOOK)if(S[k]!==DEF[k])l[k]=S[k];
+  if(FIT&&FIT.z===S.zoom&&FIT.n===S.maxRows)l.fit=FIT;
+  if(JSON.stringify(l)===JSON.stringify(h.look))return;
+  h.look=l;if(h!==LS){if(LKT)h.t=Date.now();libSave()}
+}
+// 换歌以后：这首有自己的排版就用自己的，没有就用共用的
+function lookLoad(){
+  if(COM){Object.assign(S,COM);COM=null}
+  const h=lookHome(),l=h&&h.look;
+  if(l){COM=lookOfS();Object.assign(S,lookFull(l))}
+  FIT=l?l.fit||null:LS.fit||CFG.fit||null;
+}
+const LOOK_WAS=new Map();   // 改回共用的以后，再点“只这首歌”能找回来（关掉网页前有效）
+function setOwn(on){
+  const h=lookHome();if(!h||on===!!COM)return;
+  if(saveT)flushS();
+  const key=posKey(),was=LOOK_WAS.get(CUR_ID);
+  if(on){h.look=was||{};LKT=true;if(was)lookLoad();else{COM=lookOfS();lookPut()}LKT=false}
+  else{LOOK_WAS.set(CUR_ID,h.look);delete h.look;lookLoad()}
+  if(h===LS)saveL();else{h.t=Date.now();libWrite()}
+  applyS();relayout(key);refit();renderLib();toast(t(on?was?'own.backT':'own.onT':'own.offT'));
+}
+// 别处来的排版：只收认识的项目，数字限制在滑杆的范围里
+const LOOK_MAX={zoom:4,gap:10,cellPad:.4,pad:10,ggap:15,maxRows:4,rowZ:4};
+function lookClean(l){
+  if(!l||typeof l!=='object'||Array.isArray(l))return null;
+  const o={},num=v=>typeof v==='number'&&isFinite(v);
+  for(const k of LOOK){const v=l[k],d=DEF[k];if(typeof v!==typeof d||v===d)continue;
+    if(k==='joinLines')o[k]=v;else if(num(v))o[k]=k==='maxRows'?clamp(Math.round(v),0,4):clamp(v,k==='zoom'?.33:LOOK_MAX[k]?0:d*.3,LOOK_MAX[k]||d*3.1)}
+  const f=l.fit,b=f&&f.b;
+  if(b&&[f.z,f.n,f.ar,b.p,b.r,b.s,b.m].every(num)&&f.ar>0)o.fit={k:String(f.k),z:f.z,n:f.n,b:{p:b.p,r:b.r,s:b.s,m:b.m},ar:f.ar,z0:num(f.z0)?clamp(f.z0,.33,4):1};
+  return o;
+}
+// 两份排版是不是一样；都放到最大过的，字号随屏幕变，不比较
+function lookSame(a,b){const x=lookFull(a),y=lookFull(b);if(a.fit&&b.fit)x.zoom=y.zoom=x.rowZ=y.rowZ=0;return JSON.stringify(x)===JSON.stringify(y)}
+// 收下分享里带来的排版 [[歌, 排版]]；这里已经调过、又不一样的，先问一次
+function lookTake(L){
+  L=L.map(([e,l])=>[e,lookClean(l)]).filter(([e,l])=>l&&!(e.look&&lookSame(e.look,l)));if(!L.length)return;
+  const n=L.filter(([e])=>e.look).length,swap=!n||confirm(t('share.lookAsk',{n}));
+  for(const [e,l] of L)if(!e.look||swap)Object.assign(e,{look:l,t:Date.now()});
+  libWrite();
+}
 
 /* ======================= 画布：比例跟随显示器，窗口里看到的就是全屏投影的样子 ======================= */
-let U=9,UW=16;
+let U=9,UW=16,AR=16/9;
 // LYO：现在只显示歌词（隐藏了简谱，或这首歌没有谱）。这时的歌词大小单独存（lySize），和有简谱时的大小互不影响；这首歌没有歌词时照常显示简谱
 let LYO=false;
 const LYR=()=>LYO?S.lySize:S.lyr,PYS=()=>S.pySize*(LYO?DEF.lySize/DEF.lyr:1),GAPU=()=>S.gap+(LYO?S.lySize*.28:0);
@@ -3096,7 +3151,7 @@ function fitStage(){
   if(ar){if(w/h>ar)w=h*ar;else h=w/ar}
   const st=$('#stage').style;
   st.width=w+'px';st.height=h+'px';st.left=ax+(aw-w)/2+'px';st.top=ay+(ah-h)/2+'px';
-  U=Math.min(w,h)/100;UW=w/100;                                  // 竖屏时按宽度算，字不会大到一行只放一个小节
+  AR=w/h;U=Math.min(w,h)/100;UW=w/100;                                  // 竖屏时按宽度算，字不会大到一行只放一个小节
   document.body.classList.toggle('narrow',innerWidth<720);fitBar();
 }
 function applyVars(){
@@ -4751,7 +4806,8 @@ function metrics(){   // p 页数，r 总行数，s 拆开的句子，m 一页�
   return {p,r,s,m};
 }
 // 放到最大：页数不增加（一句一行时，行数也不增加）的前提下，整体缩放取最大
-function fitRun(base,key,lo=.33,hi=4){
+const fitK=()=>hash($('#src').value.trim());
+function fitRun(base,key,z0=1,lo=.33,hi=4,quiet){
   const N=S.maxRows,J=S.joinLines!==false,ok=z=>{S.zoom=z;if(!FAST)applyVars();paginate();const m=metrics();return m.p<=base.p&&m.s<=base.s&&(N?m.m<=Math.max(N,base.m):J||m.r<=base.r)};
   const L=Math.floor(lo*100),H=Math.floor(hi*100),at=x=>ok(x/100);
   let a=lo,b=hi;FAST=true;if(ok(hi))a=hi;else for(let k=0;k<12;k++){const mid=(a+b)/2;if(ok(mid))a=mid;else b=mid}FAST=false;
@@ -4759,15 +4815,22 @@ function fitRun(base,key,lo=.33,hi=4){
   if(at(y)){for(;y+d<=H;d*=2){if(at(y+d))y+=d;else{n=y+d;break}}}
   else for(n=y;;d*=2){y=n-d;if(y<=L){y=L;break}if(at(y))break;n=y}
   while(n-y>1){const m=(n+y)>>1;if(at(m))y=m;else n=m}
-  S.zoom=y/100;LS.fit={k:hash($('#src').value),z:S.zoom,n:N,b:base,ar:UW/U};saveL();saveS();applyS();relayout(key);
+  S.zoom=y/100;FIT={k:fitK(),z:S.zoom,n:N,b:base,ar:AR,z0};if(!COM)LS.fit=FIT;saveL();saveS(quiet);applyS();relayout(key);
 }
 function fitMax(){
   if(!song) return;
-  const key=posKey();paginate();fitRun(metrics(),key,S.zoom,Math.min(4,S.zoom*3));
+  const key=posKey(),f=FIT,z0=f&&f.z===S.zoom&&f.n===S.maxRows&&f.k===fitK()?f.z0||1:S.zoom;paginate();fitRun(metrics(),key,z0,S.zoom,Math.min(4,S.zoom*3));
   toast(t('toast.fit',{v:Math.round(S.zoom*100)}));
 }
-// 放到最大以后，窗口比例变了（比如进入全屏）：按新的比例重新放到最大，不会突然多出几页
-let refitT;function refit(){const f=LS.fit;if(!f||!song||EDITING||SE.on||f.z!==S.zoom||f.n!==S.maxRows||Math.abs(f.ar-UW/U)<.01||f.k!==hash($('#src').value))return;fitRun(f.b,posKey())}
+// 放到最大以后，窗口比例变了（进入全屏、换了投影机）：按新的比例重新放到最大，不会突然多出几页。
+// 横屏竖屏互换、比例差很多时，保持原来的页数会让字太小，就从放大以前的大小重新算
+let refitT;function refit(){
+  const f=FIT;if(!f||!song||EDITING||SE.on||f.z!==S.zoom||f.n!==S.maxRows||Math.abs(f.ar-AR)<.01||f.k!==fitK())return;
+  if(COARSE&&document.activeElement?.matches('textarea,input:not([type=range]):not([type=checkbox])'))return;   // 手机上弹出键盘不算换屏幕
+  const key=posKey(),far=(f.ar>1.05)!==(AR>1.05)||Math.abs(Math.log(f.ar/AR))>.4;let b=f.b;
+  if(far){S.zoom=f.z0||1;CAP=!!f.n;applyVars();paginate();b=metrics();CAP=false}
+  fitRun(b,key,f.z0||1,far&&!f.n?S.zoom:.33,4,true);
+}
 // 每页几行：排成 n 行，字自动放到最大；页数和“最多 n 行、默认大小”时一样。选回“自动”就回到原来的大小
 function setRows(n){
   if(n===S.maxRows)return;
@@ -4897,6 +4960,7 @@ function load(text,{fromEditor=false}={}){
 // emb=true：文件里自带的那首歌（用文件自带的调号）；拖进来的歌从原调开始
 // lib：“歌曲”里的一首（text 是它最初的样子，lib.text 是改过的样子）
 function openSong(text,restore,emb,lib){
+  if(saveT)flushS();   // 上一首刚改的排版先存好
   const re=SE.on,fw=re&&$('#editor').classList.contains('open');SE.drop();   // 改谱时换了一首歌：换完接着改
   if(!SET_OPENING&&PLAY){PLAY=null;playWrite()}   // 自己另外打开一首歌，就离开歌单
   baseText=text;editKey='jianpu-edit:'+hash(text);HIST.length=0;loadRefs();
@@ -4904,7 +4968,7 @@ function openSong(text,restore,emb,lib){
   if(lib)try{localStorage.setItem(LIB_LAST,lib.id)}catch(e){}
   let tx=lib?lib.text:text;
   if(restore){try{const s=localStorage.getItem(editKey);if(s&&s!==text){tx=s;setTimeout(()=>toast(t('toast.restored')),700)}}catch(e){}}
-  cur=0;pages=[];load(tx);show(0);refit();renderLib();applyBg();syncBg();
+  lookLoad();cur=0;pages=[];load(tx);show(0);refit();renderLib();applyBg();syncControls();
   if(re){SE.open();if(fw)winToggle('editor',true)}
 }
 function warnTexts(sg=song){
@@ -5073,11 +5137,11 @@ if(BOOK.length){const by=new Map(LIB.map(e=>[e.id,e]));
     if(e){if(e.text===e.orig)Object.assign(e,{text:b.text},songHead(b.text));Object.assign(e,{orig:b.text,book:true})}
     else LIB.push({id:b.id,text:b.text,orig:b.text,c:b.t,t:b.t,tr:0,book:true,emb:true,...songHead(b.text)})}}
 // 没改过的歌，原文和现在的文字一样，只存一份：歌多的时候能省一半空间
-const libPack=(keep=()=>false)=>LIB.filter(e=>!e.emb||e.text!==e.orig||e.tr||e.bg||e.bgUse||keep(e)).map(e=>{const {orig,book,emb,...x}=e;return orig!==e.text?{...x,orig}:x});
+const libPack=(keep=()=>false)=>LIB.filter(e=>!e.emb||e.text!==e.orig||e.tr||e.bg||e.bgUse||e.look||keep(e)).map(e=>{const {orig,book,emb,...x}=e;return orig!==e.text?{...x,orig}:x});
 function libWrite(){clearTimeout(libT);try{localStorage.setItem(LIB_KEY,JSON.stringify(libPack()));return true}catch(e){toast(t('lib.full'));return false}}
 function libSave(){clearTimeout(libT);libT=setTimeout(libWrite,400)}
-addEventListener('pagehide',()=>{if(libT)libWrite()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&libT)libWrite()});   // iPhone 切到别的 App 时也先存好
+addEventListener('pagehide',()=>{if(saveT)flushS();if(libT)libWrite()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(saveT)flushS();if(libT)libWrite()}});   // iPhone 切到别的 App 时也先存好
 function songHead(tx){
   const g=ks=>{for(const k of ks){const m=tx.match(new RegExp('^[ \\t]*'+k+'[ \\t]*[:：][ \\t]*(.*)$','mi'));if(m&&m[1].trim())return m[1].trim()}return ''};
   return {title:g(META.title),no:g(META.no)};
@@ -5105,9 +5169,11 @@ async function openTextFiles(files){
 }
 async function libSaveCur(){
   if(!song||CUR_ID)return;
+  if(saveT)flushS();
   let bg=bgOwn();const use=bgUse();if(bg==='file'){const l=lookOf('file');bg=(await bgPut(CFG.bg)).id;BGM.look[bg]=BGM.look[bg]||l;bgmSave(true)}
   if(CUR_ID)return;
   const e=libAdd($('#src').value,baseText,T);CUR_ID=e.id;isEmbedded=false;if(bg||use){Object.assign(e,{bg,bgUse:use});libWrite()}
+  if(COM){e.look=LS.look;libWrite()}
   try{localStorage.setItem(LIB_LAST,e.id)}catch(_){}
   applyBg();renderLib();toast(t('lib.saved'));
 }
@@ -5150,17 +5216,18 @@ function renderLib(){
     list.append(li);
   }
 }
-const bgMark=(b,e)=>{if(e&&e.bg){const m=el('span','bgm','🖼');m.title=t('bg.own');b.append(m)}};
+const bgMark=(b,e)=>{if(e&&e.bg){const m=el('span','bgm','🖼');m.title=t('bg.own');b.append(m)}if(e&&e.look){const m=el('span','bgm own','Aa');m.title=t('own.mark');b.append(m)}};
 function libDelete(e){
   const title=e.title||t('untitled');
   if(!confirm(t('lib.confirmDel',{title})))return;
+  if(saveT)flushS();
   LIB=LIB.filter(x=>x!==e);libWrite();bgDrop(e.bg);
   // 歌单里也拿掉这首
   for(const st of SETS){if(!st.items.includes(e.id))continue;
     if(PLAY&&PLAY.id===st.id){if(st.items[PLAY.i]===e.id)PLAY=null;else PLAY.i-=st.items.slice(0,PLAY.i).filter(x=>x===e.id).length;playWrite()}
     st.items=st.items.filter(x=>x!==e.id);st.t=Date.now()}
   setsWrite();
-  if(e.id===CUR_ID){CUR_ID='';try{localStorage.removeItem(LIB_LAST)}catch(_){}}
+  if(e.id===CUR_ID){CUR_ID='';try{localStorage.removeItem(LIB_LAST)}catch(_){}const key=posKey(),was=COM;lookLoad();syncControls();if(was){applyS();relayout(key)}}
   renderLib();toast(t('lib.deleted',{title}));
 }
 const ymd=()=>{const d=new Date();return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')};
@@ -5179,7 +5246,7 @@ async function bgUnpack(d){
 async function libBackup(){
   libWrite();
   const songs=libPack(e=>SETS.some(s=>s.items.includes(e.id))),bg=await bgPack([...songs.map(e=>e.bg),BGM.def]);
-  const blob=new Blob([JSON.stringify({app:'jianpu-slides-online',v:3,songs,sets:SETS,bgDef:BGM.def||'',...bg},null,1)],{type:'application/json'});
+  const blob=new Blob([JSON.stringify({app:'jianpu-slides-online',v:4,songs,sets:SETS,bgDef:BGM.def||'',...bg},null,1)],{type:'application/json'});
   download(blob,'jianpu-songs-'+ymd()+'.json');
   const k=Object.keys(bg.bgs).length;toast(t('lib.backedUp',{n:LIB.length})+(k?t('lib.backedBg',{k,mb:fmtMB(blob.size)}):''));
 }
@@ -5191,18 +5258,19 @@ async function importFiles(files){
 }
 async function libRestore(f){
   let d;try{d=JSON.parse(await f.text())}catch(e){toast(t('lib.badFile'));return}
+  if(saveT)flushS();
   const arr=Array.isArray(d)?d:d&&d.songs;
   if(!Array.isArray(arr)){toast(t('lib.badFile'));return}
-  const bgMap=await bgUnpack(d),bgOf=s=>({bg:bgMap[s.bg]||'',bgUse:['def','none'].includes(s.bgUse)?s.bgUse:''}),was=LIB.map(e=>e.bg);
+  const bgMap=await bgUnpack(d),bgOf=s=>({bg:bgMap[s.bg]||'',bgUse:['def','none'].includes(s.bgUse)?s.bgUse:''}),was=LIB.map(e=>e.bg),lookOwn=s=>lookClean(s.look)||undefined;
   if(d.share){openShared(d,arr,bgOf);return}
   let n=0,m=0;const idMap={};   // 备份里的歌 → 这里的歌（歌单要用）
   for(const s of arr){
     if(!s||typeof s.text!=='string'||!s.text.trim())continue;
     const ex=s.id&&libGet(s.id);
-    if(ex){if((+s.t||0)>ex.t){Object.assign(ex,s,{orig:ex.book?ex.orig:typeof s.orig==='string'?s.orig:s.text},songHead(s.text),d.v>=3?bgOf(s):{bg:ex.bg,bgUse:ex.bgUse});n++}else if(!ex.bg&&bgMap[s.bg])Object.assign(ex,bgOf(s));idMap[s.id]=ex.id;continue}
-    const same=libFind(s.text);if(same){if(!same.bg&&bgMap[s.bg])Object.assign(same,bgOf(s));if(s.id)idMap[s.id]=same.id;continue}
+    if(ex){if((+s.t||0)>ex.t){Object.assign(ex,s,{orig:ex.book?ex.orig:typeof s.orig==='string'?s.orig:s.text},songHead(s.text),d.v>=3?bgOf(s):{bg:ex.bg,bgUse:ex.bgUse},{look:d.v>=4?lookOwn(s):ex.look});n++}else{if(!ex.bg&&bgMap[s.bg])Object.assign(ex,bgOf(s));ex.look=ex.look||lookOwn(s)}idMap[s.id]=ex.id;continue}
+    const same=libFind(s.text);if(same){if(!same.bg&&bgMap[s.bg])Object.assign(same,bgOf(s));same.look=same.look||lookOwn(s);if(s.id)idMap[s.id]=same.id;continue}
     const now=Date.now(),id=s.id||newId();
-    LIB.push({id,text:s.text,orig:typeof s.orig==='string'?s.orig:s.text,c:+s.c||now,t:+s.t||now,tr:+s.tr||0,...songHead(s.text),...bgOf(s)});idMap[id]=id;n++;
+    LIB.push({id,text:s.text,orig:typeof s.orig==='string'?s.orig:s.text,c:+s.c||now,t:+s.t||now,tr:+s.tr||0,...songHead(s.text),...bgOf(s),look:lookOwn(s)});idMap[id]=id;n++;
   }
   for(const st of (d&&Array.isArray(d.sets)?d.sets:[])){
     if(!st||!Array.isArray(st.items))continue;
@@ -5212,7 +5280,7 @@ async function libRestore(f){
     const now=Date.now();SETS.push({id:st.id||newId(),name:String(st.name||''),items,c:+st.c||now,t:+st.t||now});m++;
   }
   if(!BGM.def&&bgMap[d.bgDef]){BGM.def=bgMap[d.bgDef];bgmSave(true)}
-  libWrite();setsWrite();[...was,...Object.values(bgMap)].forEach(bgDrop);applyBg();syncBg();renderLib();
+  libWrite();setsWrite();[...was,...Object.values(bgMap)].forEach(bgDrop);const key=posKey();lookLoad();applyS();if(song&&pages.length){relayout(key);refit()}renderLib();
   const k=Object.keys(bgMap).length;toast((m?t('lib.restored2',{n,m}):t('lib.restored',{n}))+(k?t('lib.restoredBg',{k}):''));
 }
 $('#libfile').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)importFiles(fs)};
@@ -5241,15 +5309,16 @@ let SHARE={kind:'song',url:'',title:''};
 async function openShare(e){
   const text=(e?e.text:$('#src').value).replace(/\s+$/,'');
   if(!text.trim()){toast(t('toast.exportEmpty'));return}
-  const tr=e?+e.tr||0:T;
-  SHARE={kind:'song',url:shareBase()+'#s='+await shareCode(text)+(tr?'&k='+tr:''),title:(e?e.title:song&&meta(song,'title'))||t('untitled'),songs:[{text,tr,bg:e?bgPick(e.bg,e.bgUse):bgNow()}]};
+  if(saveT)flushS();
+  const tr=e?+e.tr||0:T,look=((e||lookHome())||{}).look;
+  SHARE={kind:'song',url:shareBase()+'#s='+await shareCode(text)+(tr?'&k='+tr:'')+(look?'&y='+await shareCode(JSON.stringify(look)):''),title:(e?e.title:song&&meta(song,'title'))||t('untitled'),songs:[{text,tr,look,bg:e?bgPick(e.bg,e.bgUse):bgNow()}]};
   showShareWin();
 }
 function showShareWin(){$('#shareUrl').value=SHARE.url;$('#shareNative').hidden=!navigator.share;shareInfo();shareFileInfo();winToggle('sharewin',true)}
 // 带背景图的分享文件：一个文件里有歌、歌单顺序、调号和图片。对方看到的和这里一样，所以用默认图片的歌也把图片带上
 async function shareBuild(){
   const S0=SHARE,bg=await bgPack(S0.songs.map(x=>x.bg)),n=Object.keys(bg.bgs).length;
-  const f={app:'jianpu-slides-online',v:3,share:S0.kind,name:S0.kind==='set'?S0.name||'':'',songs:S0.songs.map(x=>({text:x.text,tr:x.tr,bg:bg.bgs[x.bg]?x.bg:''})),...bg};
+  const f={app:'jianpu-slides-online',v:3,share:S0.kind,name:S0.kind==='set'?S0.name||'':'',songs:S0.songs.map(x=>({text:x.text,tr:x.tr,look:x.look,bg:bg.bgs[x.bg]?x.bg:''})),...bg};
   return {blob:new Blob([JSON.stringify(f)],{type:'application/json'}),n,name:(S0.title.replace(/[\\/:*?"<>|]/g,'').trim()||'jianpu')+'.json'};
 }
 async function shareFileInfo(){
@@ -5272,7 +5341,7 @@ function openShared(d,arr,bgOf){
   if(!L.length){toast(t('lib.badFile'));return}
   const diff=L.filter(x=>x.e&&x.b&&x.e.bg&&x.e.bg!==x.b),swap=!diff.length||confirm(t('share.bgAsk',{n:diff.length})),old=diff.map(x=>x.e.bg);
   const ids=L.map(({s,b})=>{const e=libFind(s.text)||libAdd(s.text,s.text,clamp(+s.tr||0,-11,11));if(b&&(!e.bg||swap)&&(e.bg!==b||e.bgUse))Object.assign(e,{bg:b,bgUse:'',t:Date.now()});return e.id});
-  libWrite();[...old,...L.map(x=>x.b)].forEach(bgDrop);
+  libWrite();[...old,...L.map(x=>x.b)].forEach(bgDrop);lookTake(L.map(({s},i)=>[libGet(ids[i]),s.look]));
   if(d.share==='set')setShared(String(d.name||'').slice(0,100),ids);
   else{const e=libGet(ids[0]);openSong(e.orig,false,false,e);renderLib();toast(t('share.added',{title:e.title||t('untitled')}))}
 }
@@ -5292,6 +5361,8 @@ async function openFromHash(){
   const k=clamp(+(location.hash.match(/[#&]k=(-?\d+)/)||[])[1]||0,-11,11);
   let e=libFind(text);const isNew=!e;
   if(isNew)e=libAdd(text,text,k);
+  const y=location.hash.match(/[#&]y=([zp][A-Za-z0-9_-]+)/);
+  if(y){if(saveT)flushS();try{lookTake([[e,JSON.parse(await readShareCode(y[1]))]])}catch(_){}}   // 排版读不出来，歌照样打开
   try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}
   openSong(e.orig,false,false,e);
   setTimeout(()=>toast(t(isNew?'share.added':'share.exists',{title:e.title||t('untitled')})),300);
@@ -5426,18 +5497,20 @@ function renderSets(){
   q.oninput=drawPick;drawPick();
 }
 async function openShareSet(st){
+  if(saveT)flushS();
   const songs=st.items.map(libGet).filter(Boolean);if(!songs.length){toast(t('set.emptyPlay'));return}
-  const json=JSON.stringify({n:st.name,s:songs.map(e=>e.tr?{x:e.text,k:e.tr}:{x:e.text})});
-  SHARE={kind:'set',url:shareBase()+'#l='+await shareCode(json),title:st.name||t('set.noName'),name:st.name,n:songs.length,songs:songs.map(e=>({text:e.text,tr:+e.tr||0,bg:bgPick(e.bg,e.bgUse)}))};
+  const json=JSON.stringify({n:st.name,s:songs.map(e=>({x:e.text,k:e.tr||undefined,y:e.look}))});
+  SHARE={kind:'set',url:shareBase()+'#l='+await shareCode(json),title:st.name||t('set.noName'),name:st.name,n:songs.length,songs:songs.map(e=>({text:e.text,tr:+e.tr||0,look:e.look,bg:bgPick(e.bg,e.bgUse)}))};
   showShareWin();
 }
 // 打开别人分享的歌单：歌存进“歌曲”（同样的歌不重复），歌单也存下来，然后从第一首开始
 async function openSetFromHash(code){
   let d;try{d=JSON.parse(await readShareCode(code))}catch(e){toast(t(e.message==='old'?'share.old':'share.bad'));return false}
   if(!d||!Array.isArray(d.s)){toast(t('share.bad'));return false}
-  const ids=[];
-  for(const x of d.s){if(!x||typeof x.x!=='string'||!x.x.trim())continue;const e=libFind(x.x)||libAdd(x.x,x.x,clamp(+x.k||0,-11,11));ids.push(e.id)}
+  const ids=[],looks=[];
+  for(const x of d.s){if(!x||typeof x.x!=='string'||!x.x.trim())continue;const e=libFind(x.x)||libAdd(x.x,x.x,clamp(+x.k||0,-11,11));ids.push(e.id);looks.push([e,x.y])}
   if(!ids.length){toast(t('share.bad'));return false}
+  if(saveT)flushS();lookTake(looks);
   try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}
   setShared(String(d.n||'').slice(0,100),ids);
   return true;
@@ -5583,7 +5656,7 @@ function exportString(){
   const text=$('#src').value.replace(/\s+$/,'');
   if(!text.trim()) throw new Error(t('toast.exportEmpty'));
   if(/<\/script/i.test(text)) throw new Error(t('toast.exportScript'));
-  const cfg={settings:Object.assign({},S),transpose:T,bg:(bgShown&&(bgShown==='file'?CFG.bg:bgShown==='web'?WEBBG:BGC.get(bgShown)))||''};if(cfg.bg)Object.assign(cfg.settings,lookOf(bgShown));
+  const cfg={settings:Object.assign({},S),fit:FIT&&FIT.z===S.zoom&&FIT.n===S.maxRows?FIT:undefined,transpose:T,bg:(bgShown&&(bgShown==='file'?CFG.bg:bgShown==='web'?WEBBG:BGC.get(bgShown)))||''};if(cfg.bg)Object.assign(cfg.settings,lookOf(bgShown));
   const json=JSON.stringify(cfg).replace(/</g,'\\u003c');
   const html=TEMPLATE
     .replace(/(<script type="text\/plain" id="song-data">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+'\n'+text+'\n'+b)
@@ -5637,7 +5710,7 @@ async function upWrite(){
   }catch(e){return upSet({...UP,err:'up.fail',manual:true})}
   upReload(v);
 }
-function upReload(v){libWrite();clearTimeout(saveT);LS.settings=diffS();saveL();try{sessionStorage.setItem('jianpu-up',v)}catch(e){}setTimeout(()=>location.reload(),150)}
+function upReload(v){flushS();libWrite();try{sessionStorage.setItem('jianpu-up',v)}catch(e){}setTimeout(()=>location.reload(),150)}
 function upSet(x){UP=x;renderUp();$('#upBox').lastElementChild.scrollIntoView({block:'nearest'})}
 function renderUp(){
   const b=$('#upBox'),p=(s,c)=>{const e=el('p',c,s);b.append(e);return e},btns=el('div','btns'),btn=(k,a,c)=>{const x=el('button',c||null,t(k));x.dataset.act=a;btns.append(x)};
@@ -5654,7 +5727,7 @@ function resetLocal(){
   if(!confirm(t('confirm.local'))) return;
   const oldBg=LS.bgId;LS={};try{localStorage.removeItem(LOCAL_KEY)}catch(e){}
   delete BGM.look[bgLookId('file')];bgmSave();bgDrop(oldBg);
-  initS();fitStage();applyS();loadT();updateSongUI();relayout();toast(t('toast.local'));
+  clearTimeout(saveT);saveT=0;initS();lookLoad();fitStage();applyS();loadT();updateSongUI();relayout();toast(t('toast.local'));
 }
 
 /* ======================= 操作 ======================= */
@@ -5668,7 +5741,7 @@ const szKey=k=>LYO&&k==='lyr'?'lySize':k,szPct=k=>Math.round(S[szKey(k)]/DEF[szK
 function szSet(k,pct){pct=clamp(pct,33,300);setS({[szKey(k)]:+(DEF[szKey(k)]*pct/100).toFixed(3)},null,szOn(k))}
 function size(k,d){
   const v=szPct(k);szSet(k,d>0?Math.floor(v/5)*5+5:Math.ceil(v/5)*5-5);
-  if(!sizerOpen())toast(t('toast.size',{what:t(SZ_KEYS[k]),v:szPct(k)+'%'}));
+  if(!sizerOpen())toast(t('toast.size',{what:t(SZ_KEYS[k]),v:szPct(k)+'%'})+(COM&&LOOK.includes(k)?t('own.tag'):''));
 }
 let SZ='zoom',szDrag=false,szFlashT,szPlaceT;   // SZ：现在调的是哪一样
 const sizerOpen=()=>document.body.classList.contains('sizing');
@@ -5686,6 +5759,8 @@ function sizerSync(){
   $$('#szTabs button').forEach(b=>{b.classList.toggle('on',b.dataset.sz===SZ);b.classList.toggle('off',!szOn(b.dataset.sz))});
   const sz=!!SZ_KEYS[SZ],on=szOn(SZ),m=$('#szMore'),nc=SZ==='chord'&&!c.contains('haschords');
   $('#szMain').hidden=!sz||nc;$$('#szX>div').forEach(d=>d.hidden=d.dataset.p!==SZ||!on&&SZ!=='chord');$('#szX').hidden=!$('#szX>div:not([hidden])');
+  const all=SZ==='hdr'||SZ==='ftr',own=!!COM&&!all;$('#szOwn').hidden=SZ==='bg';
+  $$('#szOwn button').forEach(b=>{b.classList.toggle('on',(b.dataset.own==='1')===own);b.disabled=all||!lookHome()});
   if(SZ==='bg')syncBg();
   if(!sz)return;
   const v=szPct(SZ),k=SZ_COL[SZ],q=$('#szCol');
@@ -5706,6 +5781,7 @@ function sizerPick(k){
   document.body.dataset.flash=k;clearTimeout(szFlashT);szFlashT=setTimeout(()=>{delete document.body.dataset.flash},700);
 }
 $('#szTabs').addEventListener('click',e=>{const b=e.target.closest('[data-sz]');if(b){sizerPick(b.dataset.sz);b.blur()}});
+$('#szOwn').addEventListener('click',e=>{const b=e.target.closest('[data-own]');if(b){setOwn(b.dataset.own==='1');b.blur()}});
 $('#rSize').addEventListener('input',e=>{
   let v=Math.round(100*Math.pow(3,+e.target.value));if(Math.abs(v-100)<3)v=100;   // 靠近正中间就吸到 100%
   delete document.body.dataset.flash;szDrag=true;szSet(SZ,v);szDrag=false;sizerPlaceSoon();
@@ -5751,7 +5827,7 @@ function act(a,src){
     guide:()=>{updatePrompt();winToggle('guide',true)},copyprompt:()=>copyText(promptText(),$('#promptBox')),usepaste:usePaste,copywarn:copyWarnForAI,
     close:()=>winToggle(src.closest('.win').id,false),
     collapse:()=>{const w=src.closest('.win');w.classList.toggle('collapsed');if(!w.classList.contains('collapsed')&&!narrow()&&!(w.id==='editor'&&!UI.edFloat)){const r=w.getBoundingClientRect();moveWin(w,Math.max(8,Math.min(r.left,innerWidth-r.width-8)),Math.max(0,Math.min(r.top,innerHeight-r.height-8)))}keepInView(w);if(w.id==='editor'){closePop();fitStage();applyVars();scheduleRelayout()}},
-    reset:()=>{const b=baseS();setS(Object.fromEntries([...SIZE_KEYS,'maxRows','rowZ'].map(k=>[k,b[k]])),t('toast.resetSize'))},
+    reset:()=>{const b=baseS();setS(Object.fromEntries([...SIZE_KEYS,'maxRows','rowZ'].filter(k=>!COM||k in COM).map(k=>[k,b[k]])),t(COM?'toast.resetOne':'toast.resetSize'))},
     songs:()=>winToggle('songs'),tabsongs:()=>{LIB_TAB='songs';renderLib()},tabsets:()=>{LIB_TAB='sets';renderLib()},sorttime:()=>{UI.libSort='time';saveUI();renderLib()},sortno:()=>{UI.libSort='no';saveUI();renderLib()},share:()=>openShare(),sharecopy:()=>copyText($('#shareUrl').value,$('#shareUrl')),sharenative:shareNative,sharefile:shareFileSave,sharefilenative:shareFileNative,
     libbackup:libBackup,librestore:()=>$('#libfile').click(),libsave:libSaveCur,libemb:()=>{try{localStorage.removeItem(LIB_LAST)}catch(e){}openSong(EMB_TEXT,true,true)},
     upcheck:upCheck,upgo:upWrite,updl:()=>{download(new Blob([UP.html],{type:'text/html;charset=utf-8'}),upName());upSet({...UP,dl:true,err:''})},

@@ -86,6 +86,7 @@ Collegare il computer al proiettore e premere **F** o toccare **“Schermo inter
 | Cambiare dimensioni, colori, posizione… | **“Regola”** nella barra (o `A`): si sceglie la voce e tutte le sue opzioni sono insieme; per tutto insieme anche `=` / `-` |
 | Caratteri più grandi possibile, senza pagine in più | “Regola → Tutto → ⤢ Max”, oppure `M`. Le righe si dividono da sole; entrando o uscendo dallo schermo intero la misura si riadatta |
 | Da 1 a 4 righe per pagina | “Regola → Tutto → Righe per pagina”: il testo si ingrandisce al massimo; con “Auto” torna come prima |
+| Dimensioni, righe e spazi solo per un canto | In “Regola” mettere **“Vale per”** su **“Solo questo”** e poi regolare: il canto conserva le sue dimensioni. Con **“Tutti i canti”** torna a quelle comuni |
 | Spostare il canto in alto, in basso, a sinistra o a destra | “Regola → Tutto”: toccare una casella della griglia |
 | Cambiare i colori; rallentare, accelerare o togliere l’animazione al cambio pagina | “Regola → Tutto” |
 | Tutto di seguito, oppure una frase per riga | “Regola → Pagina → A capo”. Di seguito: testo e note vanno a capo secondo lo spazio, di preferenza a fine frase o dopo un segno di punteggiatura |
@@ -114,7 +115,7 @@ Toccare **“Canti”** nella barra dei comandi (♫ sul telefono). Qui finiscon
 
 I canti restano **solo nel browser di questo dispositivo**: quelli preparati sul telefono non si vedono sul computer. Quindi:
 
-- Prima di cambiare telefono o computer, toccare **“Backup di tutti”** per scaricare un file di backup (con canti, scalette e sfondi), e sul nuovo dispositivo **“Importa file…”**.
+- Prima di cambiare telefono o computer, toccare **“Backup di tutti”** per scaricare un file di backup (con canti, scalette, dimensioni proprie dei canti e sfondi), e sul nuovo dispositivo **“Importa file…”**.
 - Su iPhone, in Safari toccare “Condividi → Aggiungi alla schermata Home” e poi aprire la pagina sempre dall’icona. Altrimenti Safari può cancellare i dati dei siti non aperti da tempo.
 
 ### Scalette per il culto
@@ -141,7 +142,7 @@ https://yiz-wu.github.io/jianpu-slides-online/#s=zdZLRatswFIbv9RT_nW1IOyTVYjX0Ys
 Chi lo apre vede subito il canto, nella stessa tonalità, e il canto viene salvato anche tra i suoi canti.
 
 - Tutto il canto, compresso, sta nel link: per questo è lungo, ed è normale. Non si carica nessun file e la parte dopo `#` non viene inviata al server del sito.
-- Il link contiene il canto com’era al momento della condivisione: se poi lo si modifica, va condiviso di nuovo. Sfondo e impostazioni di visualizzazione non sono nel link: per mandare anche le immagini usare il file da condividere, descritto qui sotto.
+- Il link contiene il canto com’era al momento della condivisione: se poi lo si modifica, va condiviso di nuovo. Le dimensioni proprie del canto sono nel link; lo sfondo e le impostazioni comuni no: per mandare anche le immagini usare il file da condividere, descritto qui sotto.
 - Il link si può anche conservare in Note o nei preferiti, come copia di sicurezza.
 
 ### Immagini di sfondo
