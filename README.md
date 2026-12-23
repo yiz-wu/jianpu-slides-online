@@ -220,7 +220,7 @@ https://yiz-wu.github.io/jianpu-slides-online/#s=zdZLRatswFIbv9RT_nW1IOyTVYjX0Ys
 | `docs/1050绿本投影.html` | 播放器加上 1050 绿本的 1045 首歌（缺 726、918、919、920、922），版权见下面的声明 |
 | `docs/img/` | README 里的截图；`background.jpg` 是网页版自带的背景图 |
 | `离线打开-…` | 双击离线打开 `docs/player.html`：`.cmd` 给 Windows，`.command` 给苹果电脑 |
-| `prompts/` | 给 AI 的打谱提示词（中文、意大利语），各有三个完整例子 |
+| `prompts/` | 给 AI 的打谱提示词（中文、意大利语），各有四个例子 |
 | `tools/pinyin.txt` | 拼音表：每个字的基本读音，和多音字在哪些词里念什么 |
 | `prompts/sync.py` | 把提示词和拼音表写回 `docs/player.html`，更新版本号，并重新生成 `docs/index.html` 和 `docs/1050绿本投影.html`。改了提示词、拼音表、播放器或示范歌之后都要运行一次 |
 | `tools/build.py` | 把歌曲 `.txt` 打包成独立的 HTML：`python tools/build.py songs/*.txt --bg 背景.jpg` |

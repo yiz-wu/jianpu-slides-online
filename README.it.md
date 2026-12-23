@@ -220,7 +220,7 @@ Una riga “谱:” contiene la melodia di una frase, la riga “词:” sotto n
 | `docs/1050绿本投影.html` | Il proiettore con i 1045 canti dell’innario verde 1050 (mancano 726, 918, 919, 920, 922); per i diritti vedi sotto |
 | `docs/img/` | Le immagini di questo README; `background.jpg` è lo sfondo della versione web |
 | `离线打开-…` | Doppio clic per aprire `docs/player.html` offline: `.cmd` per Windows, `.command` per Mac |
-| `prompts/` | Prompt di trascrizione per l’AI (cinese, italiano), ciascuno con tre esempi completi |
+| `prompts/` | Prompt di trascrizione per l’AI (cinese, italiano), ciascuno con quattro esempi |
 | `tools/pinyin.txt` | Tabella del pinyin: lettura di base di ogni carattere e parole che ne cambiano la lettura |
 | `prompts/sync.py` | Riscrive i prompt dentro `docs/player.html` aggiorna il numero di versione e rigenera `docs/index.html` e `docs/1050绿本投影.html`; va eseguito dopo ogni modifica a prompt, proiettore o canto di esempio |
 | `tools/build.py` | Impacchetta un canto `.txt` in un HTML autonomo: `python tools/build.py songs/*.txt --bg sfondo.jpg` |
