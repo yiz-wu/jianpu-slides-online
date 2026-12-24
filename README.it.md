@@ -2,41 +2,32 @@
 
 [中文](README.md) | [Italiano](README.it.md)
 
-Per proiettare i canti in notazione numerica cinese (*jianpu*) sullo schermo della chiesa: sopra le note, sotto il testo cinese e in fondo la traduzione italiana.
+Note in *jianpu*, testo cinese e traduzione italiana, insieme sullo schermo della chiesa. Si apre nel browser, senza installare nulla.
 
-**👉 Si usa direttamente qui: <https://yiz-wu.github.io/jianpu-slides-online/>**
+**👉 [Aprire il programma](https://yiz-wu.github.io/jianpu-slides-online/)** · **📗 [Innario verde 1050, con 1045 canti](https://yiz-wu.github.io/jianpu-slides-online/1050%E7%BB%BF%E6%9C%AC%E6%8A%95%E5%BD%B1.html)** · [Prima volta? Il tour guidato](https://yiz-wu.github.io/jianpu-slides-online/#tour)
 
-**📗 [Innario verde 1050 (1050绿本)](https://yiz-wu.github.io/jianpu-slides-online/1050%E7%BB%BF%E6%9C%AC%E6%8A%95%E5%BD%B1.html)**: lo stesso proiettore con 1045 canti cinesi già dentro, da cercare per numero, titolo o testo. Gli spartiti sono stati trascritti con l’IA: i canti segnati con ❓ hanno ancora punti incerti, meglio confrontarli con l’originale prima dell’uso. [Diritti d’autore](#diritti-dautore)
+![Proiezione: note, accordi, pinyin, testo cinese e traduzione italiana](docs/img/projection.png)
 
-Funziona su computer, Android e iPhone, senza installare nulla e senza registrarsi. Nella pagina c’è già un canto di esempio, «主恢復的獨特»: aprendola si possono provare subito il cambio pagina, la trasposizione, gli accordi e la traduzione.
-
-**È la prima volta?** Aprendo la pagina viene proposto il [tour guidato](https://yiz-wu.github.io/jianpu-slides-online/#tour): circa un minuto.
-
-[Un canto in tre passi](#un-canto-in-tre-passi) · [Salvare e condividere](#salvare-e-condividere) · [Telefono e iPhone](#telefono-e-iphone) · [Uso offline](#uso-offline) · [Domande frequenti](#domande-frequenti)
-
-![Proiezione: note, accordi, testo cinese e traduzione italiana](docs/img/projection.png)
+[Un canto in tre passi](#un-canto-in-tre-passi) · [Salvare e condividere](#salvare-e-condividere) · [Telefono e iPhone](#telefono-e-iphone) · [Uso offline](#uso-offline) · [Domande frequenti](#domande-frequenti) · [Diritti d’autore](#diritti-dautore)
 
 ## Cosa fa
 
-Questo programma è nato per una chiesa in cui si canta in cinese e in italiano. Molti dei nostri canti esistono solo su carta, in notazione numerica: la foto proiettata è piccola e non si può trasporre, rifarla in diapositive richiede molto tempo, e chi non legge il cinese non riesce a seguire.
+**Si fotografa lo spartito, l’AI lo trascrive, e si corregge toccando il punto sbagliato.** In rosso le battute che non tornano.
 
-L’uso principale è questo:
+![Lo spartito aperto: in rosso una battuta con i tempi che non tornano](docs/img/editor-it.png)
 
-1. **Prima del culto**: si fotografa lo spartito, l’AI lo trasforma in testo, lo si corregge con l’originale accanto e si mettono i canti in una scaletta.
-2. **Durante il culto**: si proietta la scaletta; finito un canto, la pagina successiva è già il canto dopo.
-3. **Se serve un altro canto**: lo si cerca e lo si aggiunge dalla propria finestra, senza toccare quello che si vede sullo schermo.
+**Sullo schermo si canta questo; nella propria finestra si cerca il prossimo.**
 
 ![A sinistra la propria finestra, già sul canto successivo; a destra lo schermo, ancora sul canto di prima](docs/img/screen-it.png)
 
-Che cosa lo rende comodo:
+**Una scaletta, un canto dopo l’altro; anche dal telefono.**
 
-- **Note, testo e traduzione nella stessa pagina**: può cantare insieme chi legge lo spartito, chi segue solo le parole e chi legge l’italiano; si può aggiungere anche il pinyin.
-- **L’impaginazione è automatica**: le pagine si adattano allo schermo e in fondo si intravede la frase che segue.
-- **Cambiare tonalità è semplice**: si sceglie quella nuova e gli accordi si adeguano.
-- **Un canto preparato resta**: è salvato nel browser e si può mandare con un link; chi lo riceve non deve installare nulla.
-- **Funziona anche senza rete**, dopo averlo scaricato sul computer.
+<p>
+<img src="docs/img/setlist-it.png" alt="La scaletta per il culto" width="74%">
+<img src="docs/img/phone-it.png" alt="Lo spartito sul telefono" width="19.2%">
+</p>
 
-Una cosa da tenere presente: l’AI a volte sbaglia. Il programma segnala le battute con i tempi che non tornano e le sillabe mancanti, ma non sempre si accorge di una nota sbagliata. Prima di proiettare, è bene ricontrollare il canto con l’originale.
+L’AI può sbagliare: prima di proiettare, ricontrollare il canto con l’originale. Vale anche per i canti segnati con ❓ nell’innario verde.
 
 <details>
 <summary>Tutte le funzioni</summary>
@@ -62,14 +53,11 @@ Una cosa da tenere presente: l’AI a volte sbaglia. Il programma segnala le bat
 
 ## Tour guidato
 
-Compare da solo la prima volta, e si può saltare. Si ritrova in **“Impostazioni → Tour guidato”** o con il `?` della barra.
-
 ![Il menu del tour guidato](docs/img/tour-it.png)
 
-- Prima si conosce il programma, poi si sceglie cosa si vuole fare: passare da una foto alla proiezione, correggere note e testo, usare un canto senza note, preparare la scaletta, condividere e fare il backup.
-- Ogni passo illumina il punto da toccare; in alcuni si prova davvero, e una spunta conferma che è riuscito.
-- Il tour usa canti di prova: i propri canti e le impostazioni non cambiano.
-- Si può mandare a qualcuno direttamente una parte: [conoscere il programma](https://yiz-wu.github.io/jianpu-slides-online/#tour=basics) · [dalla foto alla proiezione](https://yiz-wu.github.io/jianpu-slides-online/#tour=photo) · [correggere lo spartito](https://yiz-wu.github.io/jianpu-slides-online/#tour=edit) · [solo il testo](https://yiz-wu.github.io/jianpu-slides-online/#tour=lyrics) · [scaletta](https://yiz-wu.github.io/jianpu-slides-online/#tour=set) · [condividere e backup](https://yiz-wu.github.io/jianpu-slides-online/#tour=share)
+Compare da solo la prima volta; poi si trova in **“Impostazioni → Tour guidato”**. Usa canti di prova: si può toccare tutto.
+
+Andare subito a una parte: [conoscere il programma](https://yiz-wu.github.io/jianpu-slides-online/#tour=basics) · [dalla foto alla proiezione](https://yiz-wu.github.io/jianpu-slides-online/#tour=photo) · [correggere lo spartito](https://yiz-wu.github.io/jianpu-slides-online/#tour=edit) · [solo il testo](https://yiz-wu.github.io/jianpu-slides-online/#tour=lyrics) · [scaletta](https://yiz-wu.github.io/jianpu-slides-online/#tour=set) · [condividere e backup](https://yiz-wu.github.io/jianpu-slides-online/#tour=share)
 
 ## Un canto in tre passi
 

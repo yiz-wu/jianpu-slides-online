@@ -2,41 +2,32 @@
 
 [中文](README.md) | [Italiano](README.it.md)
 
-把简谱投影到教会的大屏幕上：上面是简谱，下面是中文歌词，最底下是意大利语译文。
+把简谱、中文歌词和意大利语译文一起投到教会的大屏幕上。打开网页就能用，不用安装。
 
-**👉 直接打开使用：<https://yiz-wu.github.io/jianpu-slides-online/>**
+**👉 [打开使用](https://yiz-wu.github.io/jianpu-slides-online/)** · **📗 [1050 绿本投影，1045 首](https://yiz-wu.github.io/jianpu-slides-online/1050%E7%BB%BF%E6%9C%AC%E6%8A%95%E5%BD%B1.html)** · [第一次用？看导览](https://yiz-wu.github.io/jianpu-slides-online/#tour)
 
-**📗 [1050 绿本投影](https://yiz-wu.github.io/jianpu-slides-online/1050%E7%BB%BF%E6%9C%AC%E6%8A%95%E5%BD%B1.html)**：同一个播放器，已经装好 1045 首诗歌，按编号、歌名或歌词搜索就能投影。谱是 AI 认的，标着 ❓ 的歌还有不确定的地方，用之前请对照原谱。[版权声明](#版权声明)
+![投影效果：简谱、和弦、拼音、中文歌词和意大利语译文](docs/img/projection.png)
 
-电脑、安卓手机、iPhone 都能用，不用安装，也不用注册。网页里已经放了一首示范歌《主恢復的獨特》，打开就可以试试翻页、换调、显示和弦和译文。
-
-**第一次用？** 打开网页会问你要不要看[使用导览](https://yiz-wu.github.io/jianpu-slides-online/#tour)，跟着点一遍，大约一分钟。
-
-[三步做好一首歌](#三步做好一首歌) · [保存和分享](#保存和分享) · [手机和 iPhone](#手机和-iphone) · [离线使用](#离线使用) · [常见问题](#常见问题)
-
-![投影效果：简谱、和弦、中文歌词和意大利语译文](docs/img/projection.png)
+[三步做好一首歌](#三步做好一首歌) · [保存和分享](#保存和分享) · [手机和 iPhone](#手机和-iphone) · [离线使用](#离线使用) · [常见问题](#常见问题) · [版权声明](#版权声明)
 
 ## 它能做什么
 
-这个播放器是为中文和意大利语双语的教会做的。我们唱的很多诗歌只有纸上的简谱：直接投照片，字太小，也不能换调；做成幻灯片，一首歌要排很久；不懂中文的弟兄姊妹也跟不上。
+**拍下简谱，AI 认谱，哪里不对点哪里改。** 红框是拍数不对的小节。
 
-它最主要的用法是这样的：
+![改谱：红框标出拍数不对的小节](docs/img/editor-zh.png)
 
-1. **聚会前**：拍下简谱，让 AI 认成文字，对照原谱改好，再把这次要唱的歌排成歌单。
-2. **聚会时**：打开歌单投影，一首唱完，往后翻就是下一首。
-3. **临时要加歌**：在自己的窗口里找歌、加进歌单，大屏上的画面不受影响。
+**大屏唱着这首，你在自己的窗口里找下一首。**
 
 ![左边是你的窗口，正在看下一首；右边大屏还是原来那首](docs/img/screen-zh.png)
 
-用起来比较方便的地方：
+**排好歌单，一首接一首；手机上也能用。**
 
-- **谱、歌词、译文在同一页上**：看谱的、只看歌词的、看意大利语的，可以一起唱；还可以加上拼音。
-- **排版不用自己动手**：网页会根据屏幕大小分页，并在每页下面预告下一句。
-- **换调很简单**：选一个调，音高（1=）和和弦跟着变。
-- **一首歌做好以后可以一直用**：存在浏览器里，也可以发链接给别人，对方不用安装就能打开。
-- **没有网络也能用**：下载到电脑上就行。
+<p>
+<img src="docs/img/setlist-zh.png" alt="敬拜歌单" width="74%">
+<img src="docs/img/phone-zh.png" alt="手机上改谱" width="19.2%">
+</p>
 
-也有要留意的地方：AI 认谱会出错。网页能查出拍数不对、少了字这类问题，但音高认错了它不一定看得出来，所以投影之前请对照原谱看一遍。
+AI 会认错，投影之前请对照原谱看一遍；1050 绿本里标着 ❓ 的歌也是这样。
 
 <details>
 <summary>全部功能</summary>
@@ -62,14 +53,11 @@
 
 ## 使用导览
 
-第一次打开时会自动出现，可以跳过。以后想看，点 **“设置 → 使用导览”**，或者点操作栏的 `?`。
-
 ![使用导览的目录](docs/img/tour-zh.png)
 
-- 先认识播放器，再按你想做的事选：把简谱照片变成投影、在谱上改音符和歌词、只有歌词没有谱、准备敬拜歌单、分享和备份。
-- 每一步都会照亮要点的地方，有些步骤可以动手试，做对了会打勾。
-- 导览里用的是练习歌，随便点，不会动到你自己的歌和设置。
-- 可以直接把某一段发给同工，对方点开就开始：[认识播放器](https://yiz-wu.github.io/jianpu-slides-online/#tour=basics) · [从照片到投影](https://yiz-wu.github.io/jianpu-slides-online/#tour=photo) · [改谱](https://yiz-wu.github.io/jianpu-slides-online/#tour=edit) · [只有歌词](https://yiz-wu.github.io/jianpu-slides-online/#tour=lyrics) · [敬拜歌单](https://yiz-wu.github.io/jianpu-slides-online/#tour=set) · [分享和备份](https://yiz-wu.github.io/jianpu-slides-online/#tour=share)
+第一次打开时自动出现，以后在 **“设置 → 使用导览”** 里。用的是练习歌，随便点。
+
+直接看某一段：[认识播放器](https://yiz-wu.github.io/jianpu-slides-online/#tour=basics) · [从照片到投影](https://yiz-wu.github.io/jianpu-slides-online/#tour=photo) · [改谱](https://yiz-wu.github.io/jianpu-slides-online/#tour=edit) · [只有歌词](https://yiz-wu.github.io/jianpu-slides-online/#tour=lyrics) · [敬拜歌单](https://yiz-wu.github.io/jianpu-slides-online/#tour=set) · [分享和备份](https://yiz-wu.github.io/jianpu-slides-online/#tour=share)
 
 ## 三步做好一首歌
 
