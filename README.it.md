@@ -18,27 +18,25 @@ Funziona su computer, Android e iPhone, senza installare nulla e senza registrar
 
 ## Cosa fa
 
-### Una foto dello spartito, e il canto è sullo schermo.
+Questo programma è nato per una chiesa in cui si canta in cinese e in italiano. Molti dei nostri canti esistono solo su carta, in notazione numerica: la foto proiettata è piccola e non si può trasporre, rifarla in diapositive richiede molto tempo, e chi non legge il cinese non riesce a seguire.
 
-La foto di uno spartito, proiettata così com’è, ha le parole troppo piccole, non cambia tonalità e lascia fuori chi non legge il cinese. Rifarla in PowerPoint vuol dire riscrivere tutto, nota per nota, e ricominciare se cambia la tonalità.
+L’uso principale è questo:
 
-**Jianpu Slides trasforma quella foto in un canto “vivo”**: parole grandi, pagine già pronte, tonalità che si cambia al volo, cinese e italiano insieme.
-
-| | Prima | Adesso |
-|---|---|---|
-| **Preparare un canto** | Si scrive una nota alla volta | Si manda la foto all’AI; le battute che non tornano sono in rosso e si correggono con un tocco |
-| **Cambiare tonalità** | Si rifà tutto | Un tocco: note e accordi cambiano insieme |
-| **Chi non legge il cinese** | Un foglio a parte con la traduzione | La traduzione è sotto il testo, e c’è anche il pinyin |
-| **Aggiungere un canto all’ultimo momento** | Tutti guardano mentre si cerca | Lo schermo resta fermo: si cerca e si prepara nella propria finestra |
-| **Passarlo agli altri** | File da mandare e programmi da installare | Un link: si apre e si canta |
-
-**Quello che vede la sala e quello che fai tu sono due cose diverse.** A sinistra si cerca il prossimo canto, a destra lo schermo resta su quello che si sta cantando:
+1. **Prima del culto**: si fotografa lo spartito, l’AI lo trasforma in testo, lo si corregge con l’originale accanto e si mettono i canti in una scaletta.
+2. **Durante il culto**: si proietta la scaletta; finito un canto, la pagina successiva è già il canto dopo.
+3. **Se serve un altro canto**: lo si cerca e lo si aggiunge dalla propria finestra, senza toccare quello che si vede sullo schermo.
 
 ![A sinistra la propria finestra, già sul canto successivo; a destra lo schermo, ancora sul canto di prima](docs/img/screen-it.png)
 
-**1045** canti già pronti · **2** lingue · **0** installazioni, **0** registrazioni, **0** costi · funziona anche senza rete
+Che cosa lo rende comodo:
 
-**Il modo migliore per capirlo è provarlo: [aprire il canto di esempio](https://yiz-wu.github.io/jianpu-slides-online/) o [fare il tour di un minuto](https://yiz-wu.github.io/jianpu-slides-online/#tour=basics).**
+- **Note, testo e traduzione nella stessa pagina**: può cantare insieme chi legge lo spartito, chi segue solo le parole e chi legge l’italiano; si può aggiungere anche il pinyin.
+- **L’impaginazione è automatica**: le pagine si adattano allo schermo e in fondo si intravede la frase che segue.
+- **Cambiare tonalità è semplice**: si sceglie quella nuova e gli accordi si adeguano.
+- **Un canto preparato resta**: è salvato nel browser e si può mandare con un link; chi lo riceve non deve installare nulla.
+- **Funziona anche senza rete**, dopo averlo scaricato sul computer.
+
+Una cosa da tenere presente: l’AI a volte sbaglia. Il programma segnala le battute con i tempi che non tornano e le sillabe mancanti, ma non sempre si accorge di una nota sbagliata. Prima di proiettare, è bene ricontrollare il canto con l’originale.
 
 <details>
 <summary>Tutte le funzioni</summary>
