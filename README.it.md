@@ -16,18 +16,32 @@ Funziona su computer, Android e iPhone, senza installare nulla e senza registrar
 
 ![Proiezione: note, accordi, testo cinese e traduzione italiana](docs/img/projection.png)
 
-## Tour guidato
-
-Compare da solo la prima volta, e si può saltare. Si ritrova in **“Impostazioni → Tour guidato”** o con il `?` della barra.
-
-![Il menu del tour guidato](docs/img/tour-it.png)
-
-- Prima si conosce il programma, poi si sceglie cosa si vuole fare: passare da una foto alla proiezione, correggere note e testo, usare un canto senza note, preparare la scaletta, condividere e fare il backup.
-- Ogni passo illumina il punto da toccare; in alcuni si prova davvero, e una spunta conferma che è riuscito.
-- Il tour usa canti di prova: i propri canti e le impostazioni non cambiano.
-- Si può mandare a qualcuno direttamente una parte: [conoscere il programma](https://yiz-wu.github.io/jianpu-slides-online/#tour=basics) · [dalla foto alla proiezione](https://yiz-wu.github.io/jianpu-slides-online/#tour=photo) · [correggere lo spartito](https://yiz-wu.github.io/jianpu-slides-online/#tour=edit) · [solo il testo](https://yiz-wu.github.io/jianpu-slides-online/#tour=lyrics) · [scaletta](https://yiz-wu.github.io/jianpu-slides-online/#tour=set) · [condividere e backup](https://yiz-wu.github.io/jianpu-slides-online/#tour=share)
-
 ## Cosa fa
+
+### Una foto dello spartito, e il canto è sullo schermo.
+
+La foto di uno spartito, proiettata così com’è, ha le parole troppo piccole, non cambia tonalità e lascia fuori chi non legge il cinese. Rifarla in PowerPoint vuol dire riscrivere tutto, nota per nota, e ricominciare se cambia la tonalità.
+
+**Jianpu Slides trasforma quella foto in un canto “vivo”**: parole grandi, pagine già pronte, tonalità che si cambia al volo, cinese e italiano insieme.
+
+| | Prima | Adesso |
+|---|---|---|
+| **Preparare un canto** | Si scrive una nota alla volta | Si manda la foto all’AI; le battute che non tornano sono in rosso e si correggono con un tocco |
+| **Cambiare tonalità** | Si rifà tutto | Un tocco: note e accordi cambiano insieme |
+| **Chi non legge il cinese** | Un foglio a parte con la traduzione | La traduzione è sotto il testo, e c’è anche il pinyin |
+| **Aggiungere un canto all’ultimo momento** | Tutti guardano mentre si cerca | Lo schermo resta fermo: si cerca e si prepara nella propria finestra |
+| **Passarlo agli altri** | File da mandare e programmi da installare | Un link: si apre e si canta |
+
+**Quello che vede la sala e quello che fai tu sono due cose diverse.** A sinistra si cerca il prossimo canto, a destra lo schermo resta su quello che si sta cantando:
+
+![A sinistra la propria finestra, già sul canto successivo; a destra lo schermo, ancora sul canto di prima](docs/img/screen-it.png)
+
+**1045** canti già pronti · **2** lingue · **0** installazioni, **0** registrazioni, **0** costi · funziona anche senza rete
+
+**Il modo migliore per capirlo è provarlo: [aprire il canto di esempio](https://yiz-wu.github.io/jianpu-slides-online/) o [fare il tour di un minuto](https://yiz-wu.github.io/jianpu-slides-online/#tour=basics).**
+
+<details>
+<summary>Tutte le funzioni</summary>
 
 - **Trascrizione con l’AI**: si manda all’AI la foto dello spartito, l’AI lo trasforma in testo e la pagina lo mostra.
 - **Correzione con l’originale accanto**: l’AI sbaglia ogni tanto. La pagina segna in rosso i punti sospetti e basta toccare una nota per correggerla.
@@ -45,6 +59,19 @@ Compare da solo la prima volta, e si può saltare. Si ritrova in **“Impostazio
 - **Link da condividere**: ogni canto o scaletta è un link da mandare con WhatsApp o WeChat; chi lo apre vede subito il canto, anche su iPhone.
 - **Immagini di sfondo**: una diversa per ogni canto, da scurire, sfocare o rendere a mosaico; vengono incluse nei backup e nei file condivisi.
 - **Uso offline**: scaricato sul computer, funziona anche senza rete, su Windows e su Mac.
+
+</details>
+
+## Tour guidato
+
+Compare da solo la prima volta, e si può saltare. Si ritrova in **“Impostazioni → Tour guidato”** o con il `?` della barra.
+
+![Il menu del tour guidato](docs/img/tour-it.png)
+
+- Prima si conosce il programma, poi si sceglie cosa si vuole fare: passare da una foto alla proiezione, correggere note e testo, usare un canto senza note, preparare la scaletta, condividere e fare il backup.
+- Ogni passo illumina il punto da toccare; in alcuni si prova davvero, e una spunta conferma che è riuscito.
+- Il tour usa canti di prova: i propri canti e le impostazioni non cambiano.
+- Si può mandare a qualcuno direttamente una parte: [conoscere il programma](https://yiz-wu.github.io/jianpu-slides-online/#tour=basics) · [dalla foto alla proiezione](https://yiz-wu.github.io/jianpu-slides-online/#tour=photo) · [correggere lo spartito](https://yiz-wu.github.io/jianpu-slides-online/#tour=edit) · [solo il testo](https://yiz-wu.github.io/jianpu-slides-online/#tour=lyrics) · [scaletta](https://yiz-wu.github.io/jianpu-slides-online/#tour=set) · [condividere e backup](https://yiz-wu.github.io/jianpu-slides-online/#tour=share)
 
 ## Un canto in tre passi
 
@@ -121,7 +148,7 @@ Con il proiettore collegato, lo schermo della sala e quello del computer possono
 
 1. Impostare il computer su **“Estendi”** (Windows: `Win+P`; Mac: Impostazioni di Sistema → Schermi, senza duplicazione).
 2. Aprire un canto e toccare **“Proiettore”** nella barra (o premere `V`). Si apre una seconda finestra: trascinarla sullo schermo del proiettore, poi doppio clic o `F` per lo schermo intero.
-3. Tornare alla propria finestra. In alto c’è una striscia che dice quale canto e quale pagina si vedono sullo schermo, e che cosa viene dopo.
+3. Tornare alla propria finestra. In alto c’è una striscia che dice quale canto e quale pagina si vedono sullo schermo, e che cosa viene dopo. La pagina al centro ha le stesse proporzioni della finestra del proiettore, con il grigio intorno; l’animazione del cambio pagina si vede solo sullo schermo.
 
 ![A sinistra la propria finestra, già sul canto successivo; a destra lo schermo, ancora sul canto di prima](docs/img/screen-it.png)
 

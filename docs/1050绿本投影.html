@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="player-version" content="2026-12-24.822da3c2">
+<meta name="player-version" content="2026-12-24.ceb4a811">
 <title>简谱投影</title>
 <style>
 /* 画布单位：--u = 画布短边的 1%，--uw = 画布宽度的 1%（由脚本按显示器比例算出） */
@@ -59,6 +59,9 @@ body:not(.nav) #ftr{display:none}
 #ftr .pp i{width:.42em;height:.42em;border-radius:50%;border:max(1px,.08em) solid currentColor}
 #ftr .pp i.on{background:currentColor}
 body.shadow #content,body.shadow #hdr,body.shadow #ftr{filter:drop-shadow(0 0 calc(var(--u)*.12) var(--bg)) drop-shadow(0 0 calc(var(--u)*.5) var(--bg))}
+
+body.shadow.flipping :is(#content,#hdr,#ftr){filter:none;--sh:0 0 calc(var(--u)*.24) var(--bg),0 0 calc(var(--u)*.9) var(--bg);text-shadow:var(--sh)}
+body.shadow.flipping :is(.ul i,.dot,.dash,.bl,.pp i){box-shadow:var(--sh)}
 
 .phrase{display:flex;flex-direction:column;align-items:center;gap:calc(var(--gap)*.7);max-width:100%}
 /* 两端对齐：每个音两边各加 --jx，把这一行撑到和本页最长的一行一样宽；行首、行尾不加（--jl / --jr = 0），边缘才真正对齐 */
@@ -405,6 +408,8 @@ body.live #live{display:flex}
 #live button.go{background:#ffd66b;border-color:#ffd66b;color:#1b1600;font-weight:600}#live button.go:hover{background:#ffe08e}#live button.hot{background:#c0322b;border-color:#e0645d}
 @media(max-width:1000px){#live .lvn,#live .ok{display:none!important}}@media(max-width:760px){#live{gap:5px;padding:0 6px}#live .lvd,#live .fs{display:none}#live button{padding:5px 8px}}
 body.live #sced{top:var(--live)}
+body.framed{background:#3b3d44}
+body.framed :is(#bgimg,#shade){inset:auto;left:var(--fx);top:var(--fy);width:var(--fw);height:var(--fh);overflow:hidden}
 body.live :is(#settings,#editor,#guide,#songs,#refwin,#lywin,#sharewin){max-height:calc(100vh - 62px)}
 body.live.dock #editor{top:var(--live)!important;max-height:none}
 body.noscr #bar [data-act=screen],body.narrow #bar [data-act=screen],body.live #bar [data-act=screen]{display:none}
@@ -3297,6 +3302,7 @@ const LYR=()=>LYO?S.lySize:S.lyr,PYS=()=>S.pySize*(LYO?DEF.lySize/DEF.lyr:1),GAP
 function syncLyo(){const m=!song||hasMel();LYO=!!song&&hasLy()&&(S.notes===false||!m);document.body.classList.toggle('lyonly',LYO);document.body.classList.toggle('nomel',!m)}
 function aspectRatio(){
   if(SCR&&SCR.st)return SCR.st.ar;                             // 开着投影窗口：和大屏一样的形状，看到的就是大屏上的样子
+  if(SCREEN&&S.aspect==='screen')return 0;                     // 大屏：不管窗口什么形状都用满
   switch(S.aspect){
     case '16:9':return 16/9;case '16:10':return 1.6;case '4:3':return 4/3;case 'window':return 0;
     default:{
@@ -3314,6 +3320,8 @@ function fitStage(){
   const top=SCR?46:0;let ax=0,ay=top,aw=innerWidth,ah=innerHeight-top;
   if(b.contains('dock')){const ew=$('#editor').classList.contains('collapsed')?0:$('#editor').offsetWidth;ax=ew;aw=innerWidth-ew}
   else if(ed&&nar)ah=Math.round(innerHeight*.42)-top;
+  // 开着投影窗口：先画出和那个窗口一样形状的框，背景只在框里，框外是灰的
+  if(scrOn()){const k=SCR.st.war,fw=Math.min(aw,ah*k),fh=fw/k;ax+=(aw-fw)/2;ay+=(ah-fh)/2;aw=fw;ah=fh;const q=document.body.style;b.add('framed');for(const [n,v] of [['x',ax],['y',ay],['w',aw],['h',ah]])q.setProperty('--f'+n,v+'px')}
   let ar=aspectRatio(),w=aw,h=ah;
   if(S.aspect==='screen'&&!scrOn()&&ar&&aw/ah>ar)ar=0;                     // 窗口比显示器扁（浏览器的标签栏占了高度）：左右不留空，用满整个窗口
   if(ar){if(w/h>ar)w=h*ar;else h=w/ar}
@@ -4905,7 +4913,7 @@ function ghostRow(si,it){
   const br=breaksFor(measList(si,it.pi,it.from,it.to));
   return {si,pi:it.pi,from:it.from,to:br.length?it.from+br[0]:it.to};
 }
-function paginate(){
+function pagIn(){
   const cs=getComputedStyle(content);
   W=content.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
   H=content.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
@@ -5022,7 +5030,7 @@ function setRows(n){
 }
 /* ---------- 翻页动画：预告里的每个音滑到新一页的开头并变亮，其余淡入；往前翻、跳段落只有淡入淡出 ---------- */
 let FLIP=null,flipAt=0;   // FLIP：正在播的动画
-function flipStop(){if(!FLIP)return;FLIP.old.remove();FLIP.an.forEach(a=>a.cancel());FLIP=null}
+function flipStop(){if(!FLIP)return;document.body.classList.remove('flipping');FLIP.old.remove();FLIP.an.forEach(a=>a.cancel());FLIP=null}
 // 一个小节里各自移动的零件；对齐时以数字（小节线、拍号）为准，换行撑开的间距就不会让它跳一下
 const flipParts=ms=>ms.flatMap(m=>[...m.querySelectorAll('.cell,.bar,.mt')]).map(e=>{
   const a=(e.querySelector('.d,.dash,.bl,.mtx')||e.querySelector('.ly')||e).getBoundingClientRect(),n=e.querySelector('.nb,.bl,.mtx')||e.querySelector('.ly')||e;
@@ -5032,7 +5040,7 @@ function flip(turn){
   const now=performance.now(),quick=!!FLIP||now-flipAt<330;flipAt=now;
   // 先后顺序：旧的先退场，预告同时起步，新的其余部分最后浮现，新旧两层字不叠在一起
   const from=pages[cur],at=cur,list=pages;
-  if(S.flip===false||quick||!song||!from||EDITING||document.hidden||document.body.classList.contains('blackout')||!content.animate)return turn();
+  if(S.flip===false||SCR||quick||!song||!from||EDITING||document.hidden||document.body.classList.contains('blackout')||!content.animate)return turn();
   const old=content.cloneNode(true),box=[content.offsetLeft,content.offsetTop,content.offsetWidth,content.offsetHeight];
   const gh=$$('#lines .meas.ghost'),start=flipParts(gh);
   turn();
@@ -5053,6 +5061,7 @@ function flip(turn){
   }else run(content,[{opacity:0,offset:0}],{duration:370,delay:170,easing:'ease-in-out'});
   content.after(old);   // 副本里也有 #lines，要等新一页的动画都安排好再放进来
   an.push(old.animate([{opacity:1},{opacity:0}],tm({duration:ok?430:260,easing:'ease-in-out',fill:'forwards'})));
+  document.body.classList.add('flipping');
   const me=FLIP={old,an};
   Promise.all(an.map(a=>a.finished)).then(()=>{if(FLIP===me)flipStop()},()=>{});
 }
@@ -6263,17 +6272,18 @@ let scrHintT;
 const scrTell=()=>{if(SCREEN&&scrGot&&song)scrPost(window.opener,{st:{id:CUR_ID,emb:isEmbedded,play:PLAY,pos:scrPos(),h:hash($('#src').value),sig:scrSig(),title:meta(song,'title'),no:meta(song,'no'),
   zh:pages[cur].title?'':secs[pages[cur].si].labels.zh,it:pages[cur].title?'':secs[pages[cur].si].labels.it||'',line:scrLine(pages[cur]),
   nx:pages[cur+1]?scrLine(pages[cur+1]):'',nxs:!pages[cur+1]&&PLAY&&playSet()&&libGet(playSet().items[PLAY.i+1])?.title||'',
-  black:document.body.classList.contains('blackout'),full:!!document.fullscreenElement,ar:AR}})};
-function scrHint(ms){clearTimeout(scrHintT);const on=!document.fullscreenElement&&ms>0;$('#scrHint').hidden=!on;if(on)scrHintT=setTimeout(()=>scrHint(0),ms)}
+  black:document.body.classList.contains('blackout'),full:!!document.fullscreenElement,ar:AR,war:innerWidth/innerHeight,sw:$('#stage').offsetWidth,sh:$('#stage').offsetHeight}})};
+const scrHintOff=()=>{scrHint(0);if(!UI.scrHint){UI.scrHint=1;scrPost(window.opener,{hintOff:1})}};
+function scrHint(ms){clearTimeout(scrHintT);const on=!document.fullscreenElement&&ms>0&&!UI.scrHint;$('#scrHint').hidden=!on;if(on)scrHintT=setTimeout(()=>scrHint(0),ms)}
 function scrBoot(){
   document.body.classList.add('screen');$('#black').style.zIndex=95;const op=window.opener;
   addEventListener('message',e=>{const x=e.data&&e.data.scr;if(x&&e.source===op)scrCmd(x)});
   addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||!/^(Arrow\w+|Page\w+|Home|End|Enter|Backspace| |[1-9.bBfF])$/.test(e.key))e.stopImmediatePropagation()},true);
   for(const ev of ['paste','drop','dragenter'])addEventListener(ev,e=>{e.preventDefault();e.stopImmediatePropagation()},true);
-  document.addEventListener('fullscreenchange',()=>{scrHint(0);scrTell()});
-  addEventListener('mousemove',()=>{if($('#scrHint').hidden)scrHint(4000)});$('#stage').addEventListener('dblclick',full);
-  $('#scrFs').onclick=full;$('#scrHx').onclick=()=>scrHint(0);
-  new MutationObserver(scrTell).observe(document.body,{attributes:true,attributeFilter:['class']});
+  document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement)scrHintOff();scrTell()});
+  $('#stage').addEventListener('dblclick',full);
+  $('#scrFs').onclick=full;$('#scrHx').onclick=scrHintOff;
+  let bk=false;new MutationObserver(()=>{const b=document.body.classList.contains('blackout');if(b!==bk){bk=b;scrTell()}}).observe(document.body,{attributes:true,attributeFilter:['class']});
   setInterval(()=>scrGot?scrTell():scrPost(op,{ready:1}),1000);scrPost(op,{ready:1})}
 function scrCmd(x){
   if(x.put)return scrTake(x.put);if(!scrGot)return;
@@ -6290,6 +6300,18 @@ function scrTake(d){
   if(same){const at=scrPos();clearTimeout(saveT);saveT=0;initS();lookLoad();loadT();fitStage();applyS();relayout();if(d.pos)show(scrFind(d.pos));else show(scrFind(at));refit();updateSongUI()}
   else{const e=d.id&&libGet(d.id);clearTimeout(saveT);saveT=0;const at=d.id===CUR_ID&&song?scrPos():null;SET_OPENING=true;try{openSong(e?e.orig??e.text:d.text,false,!e&&d.emb,e||undefined)}finally{SET_OPENING=false}show(scrFind(d.pos||at))}
   document.title=t('scr.win')+' · '+(meta(song,'title')||'');scrTell()}
+
+/* ---------- 这边：分页 ---------- */
+// 两边大小不同，线条取整到像素后，一样的形状也可能分出不同的页。所以按大屏的真实大小来分，再把量到的尺寸缩小到这边
+function paginate(){
+  const s=scrOn()&&SCR.st;if(!s||!s.sw||Math.abs(s.sw/s.sh-AR)>.01)return pagIn();
+  const st=$('#stage').style,w=st.width,h=st.height,u=U,uw=UW;
+  st.width=s.sw+'px';st.height=s.sh+'px';U=Math.min(s.sw,s.sh)/100;UW=s.sw/100;const k=u/U;applyVars();
+  try{pagIn()}finally{st.width=w;st.height=h;U=u;UW=uw;applyVars()}
+  const m=a=>a.map(v=>v*k),li=l=>l.forEach(x=>x.w*=k);
+  widths=widths.map(a=>a.map(m));trLH=trLH.map(m);rowH=m(rowH);labW=m(labW);labH=m(labH);cardG=cardG.map(g=>g&&{w:g.w*k,h:g.h*k});headH*=k;W*=k;H*=k;gapPx*=k;
+  for(const p of pages){if(p.title)continue;p.items.forEach(it=>li(it.list));if(p.just)p.just={L:p.just.L*k,x:p.just.x*k};if(p.ghost){li(p.ghost.list);p.ghost.gap*=k}}
+}
 
 /* ---------- 这边：打开、发送、跟随 ---------- */
 const scrOn=()=>!!(SCR&&SCR.st);
@@ -6317,8 +6339,9 @@ function scrBack(){if(!scrOn())return;const s=SCR.st;scrFollow=true;try{
 function scrHear(x){
   if(x.ready){const s=SCR.st;if(s&&SCR.pack)scrPost(SCR.w,{put:{...SCR.pack,...scrPack(s.id,s.play),id:s.id,emb:s.emb,play:s.play,pos:s.pos}});   // 大屏那个窗口刷新了：放回原来的歌和页
     else if(song)scrPut(scrPos());return}
+  if(x.hintOff){UI.scrHint=1;saveUI();return}
   if(!x.st)return;const link=scrLink(),was=SCR.st,s=SCR.st=x.st;
-  if(Math.abs(s.ar-AR)>.004||!was)scrFit();
+  if(Math.abs(s.ar-AR)>.004||!was||Math.abs(s.war-was.war)>.004||s.sw!==was.sw||s.sh!==was.sh)scrFit();
   if(link||!was&&scrLink()){
     if(!scrSame()||s.play&&!PLAY&&JSON.stringify(s.play)!==JSON.stringify(was&&was.play)&&setGet(s.play.id)?.items[s.play.i]===s.id)scrBack();
     else{const i=scrFind(s.pos);if(i!==cur)flip(()=>show(i))}}
@@ -6326,7 +6349,7 @@ function scrHear(x){
 function scrFit(){if(SE.on){fitStage();return}document.body.classList.toggle('live',!!SCR);fitStage();applyVars();$$('.win.open').forEach(keepInView);if(song){relayout();refit()}if(SCR)SCR.sig=scrSig()}
 function scrStart(w){SCR={w,st:null,sig:'',pack:null,data:''};document.body.classList.add('live');scrDraw();scrFit();
   SCR.iv=setInterval(()=>{if(SCR.w.closed)scrEnd();else scrDraw()},500)}
-function scrEnd(){if(!SCR)return;clearInterval(SCR.iv);SCR=null;document.body.classList.remove('live');$('#live').innerHTML='';scrKey='';scrFit();toast(t('scr.ended'))}
+function scrEnd(){if(!SCR)return;clearInterval(SCR.iv);SCR=null;document.body.classList.remove('live','framed');$('#live').innerHTML='';scrKey='';scrFit();toast(t('scr.ended'))}
 function scrOpen(){
   if(TOUR||SCREEN)return;if(SCR){SCR.w.focus();return}if(!song){toast(t('scr.none'));return}
   const w=window.open(location.href.split('#')[0],'jianpu-screen',`popup,width=${Math.min(1100,screen.availWidth-80)},height=${Math.min(660,screen.availHeight-80)}`);
@@ -6553,7 +6576,7 @@ applyI18n();fitStage();applyS();bgMigrate();
 // 启动：分享链接 > （网站首页上）上次打开的“歌曲” > 文件自带的歌 > 上次打开的“歌曲” > 空白页
 (async()=>{
   if(TOUR){tourBoot();return}
-  if(SCREEN){scrBoot();scrHint(30000);return}
+  if(SCREEN){scrBoot();scrHint(6e5);return}
   if(await openFromHash()){if(FRESH&&!UI.tour){UI.tour=1;saveUI()}return}   // 点别人的链接来的：先看歌，下次自己打开时再问
   boot();
   // 只在网站和空白播放器上自动出现；别人发来的链接、单独一首歌的文件，打开就是歌
