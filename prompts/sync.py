@@ -1,5 +1,5 @@
 # 把 prompts/ 里的两份提示词写回 docs/player.html（我要打谱窗口里复制的就是它们）
-import datetime, hashlib, re, pathlib
+import datetime, hashlib, json, re, pathlib
 import sys
 sys.stdout.reconfigure(encoding="utf-8")  # Windows 终端里也能显示中文
 root = pathlib.Path(__file__).resolve().parent.parent
@@ -33,6 +33,10 @@ if book.exists():
     assert songs.strip() and len(pat.findall(s)) == 1
     book.write_text(pat.sub(lambda m: m.group(1) + songs + m.group(3), s), encoding='utf-8')
     print('rebuilt', book.relative_to(root))
+    # 诗歌库里的绿本：同样的歌，只要编号和内容，播放器需要时才下载
+    j = root / 'docs' / '1050.json'
+    j.write_text(json.dumps([{'id': b['id'], 'text': b['text']} for b in json.loads(songs)], ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+    print('rebuilt', j.relative_to(root))
 
 # 网站首页 docs/index.html = 播放器 + 示范歌，播放器改了以后跟着重新生成
 sys.path.insert(0, str(root / 'tools'))

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="player-version" content="2026-12-24.ceb4a811">
+<meta name="player-version" content="2026-12-27.cd7e59b9">
 <title>简谱投影</title>
 <style>
 /* 画布单位：--u = 画布短边的 1%，--uw = 画布宽度的 1%（由脚本按显示器比例算出） */
@@ -312,15 +312,15 @@ details.sec[open]>summary::before{transform:rotate(90deg)}
 #libCur .btns{margin:6px 0 0}
 #libCur.plain{background:none;border:0;padding:0}
 #libList{margin:4px 0}
-#songs .li{display:flex;align-items:center;gap:6px;padding:7px 8px;border-radius:8px;cursor:pointer;border:1px solid transparent}
-#songs .li:hover{background:rgba(255,255,255,.06)}
+:is(#songs,#gRes) .li{display:flex;align-items:center;gap:6px;padding:7px 8px;border-radius:8px;cursor:pointer;border:1px solid transparent}
+:is(#songs,#gRes) .li:hover{background:rgba(255,255,255,.06)}
 #songs .li.cur{border-color:rgba(255,214,107,.6);background:rgba(255,214,107,.1)}
-#songs .lt{flex:1;min-width:0}
-#songs .lt b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#songs .lt .no{color:#ffd66b;margin-right:6px}
+:is(#songs,#gRes) .lt{flex:1;min-width:0}
+:is(#songs,#gRes) .lt b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#songs,#gRes) .lt .no{color:#ffd66b;margin-right:6px}
 #songs .lt .qm{margin-left:6px;font-size:.85em}
-#songs .lt small{color:#8f8f8f;font-size:11.5px}
-#songs .li button{padding:3px 8px;flex:none}
+:is(#songs,#gRes) .lt small{color:#8f8f8f;font-size:11.5px}
+:is(#songs,#gRes) .li button{padding:3px 8px;flex:none}
 #songs .none{color:#9a9a9a;padding:10px 4px}
 #sharewin{width:420px}
 #songs .tabs{display:flex;margin:8px 0 4px;border:1px solid rgba(255,255,255,.2);border-radius:8px;overflow:hidden}
@@ -331,6 +331,51 @@ details.sec[open]>summary::before{transform:rotate(90deg)}
 #songs .lt .idx{color:#9a9a9a;margin-right:6px}
 #songs .playing{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:6px 0;padding:7px 10px;border-radius:8px;background:rgba(120,200,140,.12);border:1px solid rgba(120,200,140,.35);font-size:12.5px}
 #songs .lbl{margin-top:12px;color:#bbb}
+#songs [hidden],#sharewin [hidden]{display:none!important}
+/* 意大利语界面：窗口里先用西文字体，不然撇号会占一个汉字的宽度 */
+:is(.win,#toast,#sizer):lang(it){--cjk:"Segoe UI","Helvetica Neue",Arial,"Microsoft JhengHei","PingFang TC","Noto Sans TC","Microsoft YaHei",sans-serif}
+#songs .tabs button{white-space:nowrap}
+.kuin{flex:1;min-width:0;width:100%;box-sizing:border-box;padding:7px 9px;background:rgba(0,0,0,.35);color:#eee;border:1px solid rgba(255,255,255,.2);border-radius:6px;font:13px var(--cjk)}
+.kuq{position:relative;margin:6px 0}
+.kuq .kuin{padding-right:40px}
+.kuq #kuClr{position:absolute;right:0;top:0;bottom:0;width:38px;padding:0;background:none;border:0;color:#aaa}
+.win .lbl.kulbl{margin:12px 0 2px;color:#9a9a9a;font-size:12px}
+.kur{flex:none;display:flex;flex-direction:column;align-items:flex-end;font-size:11.5px;color:#9a9a9a;line-height:1.5;max-width:40%}
+.li .lt small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kuok{color:#8fd6a0}.kubad{color:#ffb074}.kuerr{color:#ffb074;font-size:12.5px}.kuerr:empty{display:none}
+.kucard{display:flex;flex-direction:column;gap:8px;margin:8px 0;padding:10px 12px;border-radius:8px;background:rgba(255,214,107,.08);border:1px solid rgba(255,214,107,.25)}
+.kucard .hint,.win .kucard label{margin:0}
+.kucard>button{align-self:flex-start}
+.kurow{display:flex;gap:6px}
+.win .kufull{display:block;width:100%;margin:6px 0 0;text-align:left}
+.kucard .kufull{margin:0}
+.kuh{font-size:18px;font-weight:600;line-height:1.35;margin:4px 0 0}.kuh .no{color:#ffd66b;margin-right:8px}
+.win .kuver{display:flex;gap:9px;align-items:flex-start;width:100%;text-align:left;margin:5px 0 0;padding:8px 10px;border-radius:8px;background:none}
+.kuver::before{content:'';flex:none;width:14px;height:14px;box-sizing:border-box;border-radius:50%;border:2px solid #888;margin-top:3px}
+.win .kuver.on{border-color:#ffd66b;background:rgba(255,214,107,.1)}.kuver.on::before{border:4px solid #ffd66b}
+.kuver b{display:block;font-weight:600}.kuver small{color:#a2a2a8;font-size:12px}
+.win .kuact{margin:10px 0 4px}body.narrow .kuact button{flex:1}
+.kunotes{margin:10px 0 0;padding:8px 0 0;border-top:1px solid rgba(255,255,255,.1);font-size:12.5px}
+.kunotes button.on{background:rgba(143,214,160,.2);border-color:rgba(143,214,160,.55);color:#bdeac8}
+.kuly{margin:10px 0 0;padding:10px 0 0;border-top:1px solid rgba(255,255,255,.1);line-height:1.65}
+.kuly b{display:block;margin:9px 0 1px;font-size:12px;font-weight:400;color:#ffd66b}.kuly b:first-child{margin-top:0}
+.kuly span,.kuly i{display:block}.kuly i{color:#a8a8ae;font-family:var(--num);font-size:.94em}
+.kuq.g{margin-right:46px}.kuq #kuGear{position:absolute;right:-46px;top:0;bottom:0;width:40px;padding:0;font-size:16px}.kuq #kuGear.on{background:rgba(255,214,107,.22);color:#ffd66b}
+.kufoot{padding:0 0 4px;border-bottom:1px solid rgba(255,255,255,.1)}
+#songs .li.plain{cursor:default}
+.win .kubig{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:10px 12px;border-radius:9px;margin:12px 0 0}
+.kubig .ic{font-size:20px;width:24px;text-align:center;color:#ffd66b}.kubig b{display:block;font-size:14px}.kubig small{color:#a2a2a8;font-size:12px}
+.kubig:disabled{opacity:1;cursor:default}
+.kul span{display:block;margin:0 0 3px;color:#ccc;font-size:12.5px}
+.kuseg{display:flex;border:1px solid rgba(255,255,255,.2);border-radius:7px;overflow:hidden}
+.win .kuseg button{flex:1;border:0;border-radius:0;background:none}.win .kuseg button.on{background:rgba(255,214,107,.22);color:#ffe7a6}
+#shareUrl.short{height:3.6em}
+#shareMore{margin-top:10px}#shareMore>summary{cursor:pointer;color:#bbb;font-size:12.5px}#shareMore:has(#shareFile[hidden]){display:none}
+#gFind .kuin{width:100%}
+/* 手机上：按钮和行高到手指点得准的大小；输入框 16px，iPhone 点进去才不会把整页放大 */
+.coarse #songs .li{padding:9px 6px;min-height:50px}.coarse #songs .li button{min-width:42px;min-height:42px}
+.coarse :is(#songs,#sharewin) :is(.btns,.kucard,.tabs) button,.coarse .win .kuver,.coarse .win .kufull{min-height:42px}
+.coarse :is(.kuin,#libQ,#setQ,#setName){font-size:16px;padding-top:9px;padding-bottom:9px}
 #shareUrl{height:110px;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.4 ui-monospace,Consolas,monospace;word-break:break-all}
 .empty :is(.langbtn,.tourlink){display:block;margin:1.2em auto 0;background:none;color:inherit;opacity:.75}
 .about{font-size:12px;margin:10px 0 0;color:#9a9a9a}.about a{color:#8ab4f8;text-decoration:none}.about a:hover{text-decoration:underline}
@@ -392,7 +437,7 @@ details.sec[open]>summary::before{transform:rotate(90deg)}
 .tourb{font:15px var(--cjk);color:#fff;background:#7b4fe0;border:1px solid #a184f0;border-radius:8px;padding:8px 16px;margin:0 0 14px;cursor:pointer}.tourb:hover{background:#8d64ec}
 #help .touch td:first-child{color:#ffd66b;white-space:nowrap}
 
-#toast{position:fixed;left:50%;bottom:12vh;transform:translateX(-50%);background:rgba(30,30,30,.92);color:#fff;
+#toast{position:fixed;left:50%;bottom:12vh;transform:translateX(-50%);background:#36363c;color:#fff;box-shadow:0 4px 18px rgba(0,0,0,.5);width:max-content;
   font:16px var(--cjk);padding:10px 18px;border-radius:8px;z-index:80;opacity:0;transition:opacity .25s;pointer-events:none;max-width:86vw;text-align:center}
 #toast.show{opacity:1}
 /* ---------- 投影窗口：这边最上面的状态条 ---------- */
@@ -650,6 +695,7 @@ body.dragging #drop{display:flex}
     <button data-act="collapse" data-i18n-title="win.collapse">–</button><button data-act="close" data-i18n-title="win.close">✕</button>
   </div>
   <div class="wb">
+    <div id="gFind"><input type="text" id="gQ" class="kuin" spellcheck="false" autocomplete="off" maxlength="60"><div id="gRes"></div></div>
     <ol><li data-i18n="guide.s1"></li><li data-i18n="guide.s2"></li><li data-i18n="guide.s3"></li><li data-i18n="guide.s4"></li><li data-i18n="guide.s5"></li><li data-i18n="guide.s6"></li></ol>
     <div class="hint" data-i18n="guide.tip"></div>
     <div class="btns" style="margin:0"><button data-act="refguide" data-i18n="guide.ref"></button><span class="hint" id="guideRef"></span></div>
@@ -682,7 +728,7 @@ body.dragging #drop{display:flex}
     <button data-act="collapse" data-i18n-title="win.collapse">–</button><button data-act="close" data-i18n-title="win.close">✕</button>
   </div>
   <div class="wb">
-    <div class="tabs"><button data-act="tabsongs" data-i18n="lib.tabSongs"></button><button data-act="tabsets" data-i18n="lib.tabSets"></button></div>
+    <div class="tabs"><button data-act="tabsongs" data-i18n="lib.tabSongs"></button><button data-act="tabsets" data-i18n="lib.tabSets"></button><button data-act="tabku" data-i18n="ku.tab"></button></div>
     <div id="paneSongs">
       <div class="btns" style="margin:4px 0 0"><button class="primary" data-act="guide" data-i18n="btn.transcribe"></button><button data-act="lypaste" data-i18n="btn.lyPaste"></button><button data-act="newsong" data-i18n="btn.newSong"></button><button data-act="open" data-i18n="btn.openTxt"></button></div>
       <div id="libCur"></div>
@@ -691,8 +737,9 @@ body.dragging #drop{display:flex}
       <div id="libList"></div>
     </div>
     <div id="paneSets" hidden></div>
-    <div class="btns"><button data-act="libbackup" data-i18n="lib.backup"></button><button data-act="librestore" data-i18n="lib.restore"></button></div>
-    <div class="hint" data-i18n="lib.hint"></div>
+    <div id="paneKu" hidden></div>
+    <div class="btns" id="libBtns"><button data-act="libbackup" data-i18n="lib.backup"></button><button data-act="librestore" data-i18n="lib.restore"></button></div>
+    <div class="hint" id="libHint" data-i18n="lib.hint"></div>
   </div>
 </section>
 <input type="file" id="libfile" accept=".json,.txt,application/json,text/plain" hidden>
@@ -707,8 +754,9 @@ body.dragging #drop{display:flex}
     <textarea id="shareUrl" readonly spellcheck="false"></textarea>
     <div class="btns"><button class="primary" data-act="sharecopy" data-i18n="share.copy"></button><button data-act="sharenative" id="shareNative" data-i18n="share.native"></button></div>
     <div class="hint" id="shareInfo"></div>
-    <div id="shareFile"><div class="hint" id="shareFileInfo" style="font-size:13px;color:#ccc"></div>
-      <div class="btns"><button class="primary" data-act="sharefile" data-i18n="share.file"></button><button data-act="sharefilenative" id="shareFileNative" data-i18n="share.native"></button></div></div>
+    <div id="shareKu" hidden></div>
+    <details id="shareMore" open><summary data-i18n="ku.file"></summary><div id="shareFile"><div class="hint" id="shareFileInfo" style="font-size:13px;color:#ccc"></div>
+      <div class="btns"><button class="primary" data-act="sharefile" data-i18n="share.file"></button><button data-act="sharefilenative" id="shareFileNative" data-i18n="share.native"></button></div></div></details>
   </div>
 </section>
 
@@ -2887,7 +2935,8 @@ zh:{
   'up.dlDone':'已下载。替换原来的文件后重新打开就是新版。浏览器如果在名字后面加了 (1)，请改回原来的名字。',
   'up.wrong':'选的不是现在打开的这个文件，没有改动它。请再选一次。','up.off':'下载不了，请检查网络后再试。','up.bad':'下载的内容不完整，没有更新。请过一会儿再试。',
   'up.fail':'没能写入文件，原来的文件没有变。可以再试一次，或者下载新版自己替换。','up.done':'已更新到 {v}',
-  'bar.songs':'歌曲','lib.tabSongs':'歌曲',
+  'ku.tab':"诗歌库",'ku.search':"搜歌名、歌词或编号",'ku.code':"口令",'ku.enter':"进入",'ku.joinTx':"大家打好的歌放在一起，搜到就能用。请输入教会的口令，这台设备只问一次。",'ku.joined':"进来了，里面有大家放的 {n} 首歌",'ku.badCode':"口令不对，或者已经换了。请问一下管理诗歌库的人。",'ku.codeNew':"口令换了，请输入新的口令。",'ku.slow':"输错太多次了，请过一小时再试。",'ku.off':"连不上网络，请检查网络后再试。",'ku.offOld':"连不上网络，下面是上次看到的目录。",'ku.gone':"这个内容已经被拿掉，或者链接没有复制完整。",'ku.big':"内容太大，放不进去。",'ku.full':"诗歌库的空间满了，请告诉管理诗歌库的人。",'ku.notOwn':"只能改自己放进来的歌。",'ku.short':"口令至少要 6 个字，也不能和管理口令一样。",'ku.err':"出了点问题，请再试一次。",'ku.loading':"正在读取…",'ku.none':"诗歌库里没有找到。可以自己打谱，打好以后放进来。",'ku.noneMine':"“我的歌”里没有。",'ku.inLib':"诗歌库里有",'ku.checked':"检查过",'ku.hasBad':"有人说有错",'ku.nVers':"{n} 个版本",'ku.bookS':"1050 绿本",'ku.bookV':"绿本原版",'ku.more':"再多看一些（还有 {n} 首）",'ku.sets':"最近的歌单",'ku.allSets':"全部歌单（{n}）",'ku.people':"大家放进来的",'ku.empty':"还没有人放歌进来。打开自己的歌，点 ↗ 就能放。",'ku.book':"1050 绿本",'ku.retry':"再试一次",'ku.back':"返回",'ku.pick':"有 {n} 个版本，选一个",'ku.verBy':"{by} 的版本",'ku.fT':"有译文",'ku.fC':"有和弦",'ku.fB':"有背景图",'ku.fL':"只有歌词",'ku.open':"打开",'ku.opened':"已打开《{title}》，也存进了“我的歌”",'ku.toWhich':"加到哪个歌单？",'ku.addedTo':"已加进《{name}》",'ku.okBy':"{who} 检查过，没问题",'ku.noCheck':"还没有人检查过这个版本。",'ku.okBtn':"我检查过，没问题",'ku.okUndo':"✓ 我检查过",'ku.badBtn':"有错…",'ku.badUndo':"收回“有错”",'ku.badPh':"哪里错了？例如：副歌第二行少一拍",'ku.badTip':"会改的话，打开以后点“改谱”改好，再放进来，别人就能直接用对的。",'ku.send':"告诉大家",'ku.okDone':"谢谢，别人会看到你检查过",'ku.badDone':"已经写上，别人打开前会看到",'ku.undone':"已收回",'ku.gear':"昵称、邀请别人",'ku.nick':"你的昵称",'ku.nickPh':"例如：小雨",'ku.needNick':"请写上昵称，别人好知道是谁放的。",'ku.del':"拿掉",'ku.delAsk':"把《{title}》（{v}）从诗歌库里拿掉？别人已经存下来的不受影响。",'ku.delSet':"把歌单《{name}》从诗歌库里拿掉？已经发出去的链接还能打开。",'ku.delSetAdm':"把歌单《{name}》拿掉？已经发出去的链接也会失效。",'ku.deleted':"已经拿掉",'ku.bookTip':"发现有错，或者想加上译文？打开以后点“改谱”改好，再点 ↗ 放进诗歌库。",'ku.admin':"你是管理员。大家用的口令：",'ku.save':"保存",'ku.codeAsk':"换了口令以后，每个人都要重新输入新的口令。确定要换吗？",'ku.codeSaved':"口令已经保存",'ku.nickIs':"昵称：{n}",'ku.invite':"复制邀请链接",'ku.invited':"复制好了。对方点开链接就能进来，不用输口令",'ku.noCode':"请先在上面设好口令",'ku.leave':"退出",'ku.leaveAsk':"退出以后要重新输入口令才能进来。已经存进“我的歌”的不受影响。确定退出吗？",'ku.opening':"正在打开…",'ku.home':"回到首页",'ku.oldPlayer':"这个播放器打不开短链接，请先更新播放器。",'ku.shBusy':"正在换成短链接…",'ku.shOk':"知道这个链接的人都能打开，背景图也在里面。以后改了内容，要重新分享。",'ku.shLost':"知道这个链接的人都能打开。背景图没有放进去。以后改了内容，要重新分享。",'ku.file':"下载成文件（没有网络时用）",'ku.put':"放进诗歌库",'ku.putTx':"以后谁都能搜到，不用再打一遍",'ku.putSet':"歌单和里面的歌，以后谁都能搜到",'ku.putDone':"已经放进去了，大家现在就能搜到",'ku.same':"诗歌库里已经有一模一样的，不用再放。",'ku.see':"去看看",'ku.needTitle':"这首歌还没有歌名。请先在“改谱”里写上歌名。",'ku.exists':"诗歌库里已经有《{title}》，你的会放成另一个版本，不会盖掉别人的。",'ku.mine':"《{title}》你以前放过。改好了就更新；唱法不同，就另放一个版本。",'ku.upd':"更新我放的",'ku.newV':"另放一个版本",'ku.label':"这个版本有什么不同",'ku.labelPh':"例如：我们团契唱的顺序",'ku.okMe':"我对照原谱检查过了",'ku.okSet':"里面的歌我都检查过了",'ku.withBg':"带上背景图",'ku.go':"放进去",'ku.goTip':"知道口令的人都能看到，会写上你的昵称。",'ku.done':"放进去了，大家现在就能搜到",'ku.dK':"{k} 调",'ku.shHint':"把链接发给别人，对方点开就能看，也会自动存进他们的“我的歌”。",'ku.dT':"有译文",'ku.dC':"有和弦",'ku.guide':"先查一下：输入歌名，也许有人打过了",'ku.guideHit':"已经有了，点开就能用：",'ku.guideNone':"没有找到，照下面的步骤打谱吧。",
+  'bar.songs':'歌曲','lib.tabSongs':'我的歌',
   'lib.tabSets':'敬拜歌单',
   'set.new':'＋ 新建歌单',
   'set.defName':'{m}月{d}日 主日敬拜',
@@ -3132,7 +3181,8 @@ Le righe che iniziano con # sono commenti; quelle con #? compaiono con ❓ come 
   'up.dlDone':'Scaricato. Dopo aver sostituito il vecchio file, riaprirlo. Se il browser ha aggiunto (1) al nome, rimettere il nome originale.',
   'up.wrong':'Non è il file aperto adesso, quindi non è stato modificato. Sceglierlo di nuovo.','up.off':'Download non riuscito: controllare la connessione e riprovare.','up.bad':'Il file scaricato è incompleto: nessun aggiornamento. Riprovare più tardi.',
   'up.fail':'Impossibile scrivere il file: quello originale non è cambiato. Riprovare, oppure scaricare la nuova versione e sostituirlo a mano.','up.done':'Aggiornato alla versione {v}',
-  'bar.songs':'Canti','lib.tabSongs':'Canti',
+  'ku.tab':"Raccolta",'ku.search':"Cerca titolo, testo o numero",'ku.code':"Codice",'ku.enter':"Entra",'ku.joinTx':"I canti preparati da tutti, in un posto solo: li cerchi e li usi. Inserisci il codice della chiesa; su questo dispositivo serve una volta sola.",'ku.joined':"Sei dentro: ci sono {n} canti condivisi",'ku.badCode':"Il codice non è giusto oppure è cambiato. Chiedi a chi gestisce la raccolta.",'ku.codeNew':"Il codice è cambiato: inserisci quello nuovo.",'ku.slow':"Troppi tentativi sbagliati: riprova tra un’ora.",'ku.off':"Nessuna connessione: controlla la rete e riprova.",'ku.offOld':"Nessuna connessione: questo è l’ultimo elenco visto.",'ku.gone':"Questo contenuto è stato tolto, oppure il link non è completo.",'ku.big':"Il contenuto è troppo grande.",'ku.full':"La raccolta è piena: avvisa chi la gestisce.",'ku.notOwn':"Puoi modificare solo i canti che hai messo tu.",'ku.short':"Il codice deve avere almeno 6 caratteri e non può essere uguale a quello di gestione.",'ku.err':"Qualcosa non ha funzionato: riprova.",'ku.loading':"Caricamento…",'ku.none':"Nella raccolta non c’è. Puoi trascriverlo e poi aggiungerlo.",'ku.noneMine':"Non è tra i tuoi canti.",'ku.inLib':"Nella raccolta",'ku.checked':"controllato",'ku.hasBad':"segnalato un errore",'ku.nVers':"{n} versioni",'ku.bookS':"Innario 1050",'ku.bookV':"Versione dell’innario",'ku.more':"Mostra altri (ancora {n})",'ku.sets':"Ultime scalette",'ku.allSets':"Tutte le scalette ({n})",'ku.people':"Aggiunti da tutti",'ku.empty':"Nessuno ha ancora aggiunto canti. Apri un tuo canto e tocca ↗ per metterlo qui.",'ku.book':"Innario 1050",'ku.retry':"Riprova",'ku.back':"Indietro",'ku.pick':"{n} versioni: scegline una",'ku.verBy':"Versione di {by}",'ku.fT':"traduzione",'ku.fC':"accordi",'ku.fB':"sfondo",'ku.fL':"solo testo",'ku.open':"Apri",'ku.opened':"Aperto «{title}» e salvato tra i tuoi canti",'ku.toWhich':"In quale scaletta?",'ku.addedTo':"Aggiunto a «{name}»",'ku.okBy':"Controllato da {who}",'ku.noCheck':"Nessuno ha ancora controllato questa versione.",'ku.okBtn':"L’ho controllato, va bene",'ku.okUndo':"✓ L’ho controllato",'ku.badBtn':"C’è un errore…",'ku.badUndo':"Ritira la segnalazione",'ku.badPh':"Dov’è l’errore? Es.: manca un tempo nel ritornello",'ku.badTip':"Se sai correggerlo: aprilo, tocca «Spartito», correggi e rimettilo qui. Così gli altri trovano subito la versione giusta.",'ku.send':"Segnala a tutti",'ku.okDone':"Grazie: gli altri vedranno che l’hai controllato",'ku.badDone':"Segnalato: gli altri lo vedranno prima di aprirlo",'ku.undone':"Ritirato",'ku.gear':"Nome e inviti",'ku.nick':"Il tuo nome",'ku.nickPh':"Es.: Anna",'ku.needNick':"Scrivi un nome, così gli altri sanno chi l’ha messo.",'ku.del':"Togli",'ku.delAsk':"Togliere «{title}» ({v}) dalla raccolta? Le copie già salvate dagli altri restano.",'ku.delSet':"Togliere la scaletta «{name}» dalla raccolta? I link già mandati continuano a funzionare.",'ku.delSetAdm':"Togliere la scaletta «{name}»? Anche i link già mandati smettono di funzionare.",'ku.deleted':"Tolto dalla raccolta",'ku.bookTip':"C’è un errore, o vuoi aggiungere la traduzione? Aprilo, tocca «Spartito», correggi e poi mettilo nella raccolta con ↗.",'ku.admin':"Gestisci tu la raccolta. Codice per tutti:",'ku.save':"Salva",'ku.codeAsk':"Cambiando il codice, tutti dovranno inserire quello nuovo. Continuare?",'ku.codeSaved':"Codice salvato",'ku.nickIs':"Nome: {n}",'ku.invite':"Copia link d’invito",'ku.invited':"Copiato. Chi apre il link entra senza scrivere il codice",'ku.noCode':"Prima imposta il codice qui sopra",'ku.leave':"Esci",'ku.leaveAsk':"Per rientrare servirà di nuovo il codice. I canti già salvati restano. Uscire?",'ku.opening':"Apertura…",'ku.home':"Pagina iniziale",'ku.oldPlayer':"Questo programma non apre i link brevi: aggiornalo.",'ku.shBusy':"Creo il link breve…",'ku.shOk':"Chi ha il link può aprirlo, sfondo compreso. Se poi modifichi qualcosa, va condiviso di nuovo.",'ku.shLost':"Chi ha il link può aprirlo, ma senza sfondo. Se poi modifichi qualcosa, va condiviso di nuovo.",'ku.file':"Scarica come file (senza internet)",'ku.put':"Metti nella raccolta",'ku.putTx':"Così tutti lo trovano, senza trascriverlo di nuovo",'ku.putSet':"Così tutti trovano la scaletta e i suoi canti",'ku.putDone':"Fatto: ora tutti possono trovarlo",'ku.same':"Nella raccolta ce n’è già uno identico: non serve aggiungerlo.",'ku.see':"Vedi",'ku.needTitle':"Il canto non ha ancora un titolo: aggiungilo in «Spartito».",'ku.exists':"Nella raccolta c’è già «{title}». Il tuo si aggiunge come nuova versione, senza sostituire quelli degli altri.",'ku.mine':"Hai già messo «{title}». Aggiornalo se l’hai corretto; se si canta in modo diverso, aggiungi una nuova versione.",'ku.upd':"Aggiorna il mio",'ku.newV':"Nuova versione",'ku.label':"Che cosa cambia in questa versione",'ku.labelPh':"Es.: l’ordine che cantiamo noi",'ku.okMe':"L’ho confrontato con lo spartito originale",'ku.okSet':"Ho controllato tutti i canti",'ku.withBg':"Includi lo sfondo",'ku.go':"Aggiungi",'ku.goTip':"Lo vede chi ha il codice, insieme al tuo nome.",'ku.done':"Fatto: ora tutti possono trovarlo",'ku.dK':"in {k}",'ku.shHint':"Manda il link ad altri: lo aprono subito e resta salvato tra i loro canti.",'ku.dT':"traduzione",'ku.dC':"accordi",'ku.guide':"Prima cerca il titolo: forse qualcuno l’ha già trascritto",'ku.guideHit':"C’è già, basta aprirlo:",'ku.guideNone':"Non c’è: segui i passi qui sotto.",
+  'bar.songs':'Canti','lib.tabSongs':'I miei canti',
   'lib.tabSets':'Scalette',
   'set.new':'＋ Nuova scaletta',
   'set.defName':'Culto di domenica {d}/{m}',
@@ -5439,17 +5489,22 @@ const fmtTime=ms=>new Date(ms).toLocaleString(LANG==='it'?'it-IT':'zh-CN',{year:
 // 列表里的顺序：最近改过的在前，或者按编号。搜索的正好是编号时，那一首排在最前面
 const noKey=e=>{const m=String(e.no||'').match(/\d+/);return m?+m[0]:Infinity};
 const sortNo=()=>UI.libSort?UI.libSort==='no':BOOK.length>0;   // 自带歌本的文件，一开始就按编号排
+const SIMP=new WeakMap();   // 每首歌转成简体小写后的样子，歌多的时候不用每打一个字都重算
+function simp(s,e){const m=e&&SIMP.get(e);if(m&&m[0]===s)return m[1];if(!PY)pyLoad();const r=s.toLowerCase().replace(/\p{Script=Han}/gu,c=>PY.t2s.get(c)||c);if(e)SIMP.set(e,[s,r]);return r}
 function libItems(kw){
-  const a=LIB.filter(e=>!kw||(e.no+' '+e.title+' '+e.text).toLowerCase().includes(kw)),by=sortNo();
-  const hit=e=>!kw?0:e.no===kw?3:/^\d+$/.test(kw)&&String(noKey(e))===kw?3:(e.no+' '+e.title).toLowerCase().includes(kw)?2:1;
+  kw=kw&&simp(kw);
+  const a=LIB.filter(e=>!kw||simp(e.no+' '+e.title+' '+e.text,e).includes(kw)),by=sortNo();
+  const hit=e=>!kw?0:e.no===kw?3:/^\d+$/.test(kw)&&String(noKey(e))===kw?3:simp(e.no+' '+e.title).includes(kw)?2:1;
   return a.map(e=>[e,hit(e),noKey(e)]).sort((x,y)=>y[1]-x[1]||(by&&x[2]!==y[2]?x[2]-y[2]:0)||(by?String(x[0].no).localeCompare(String(y[0].no)):0)||y[0].t-x[0].t).map(x=>x[0]);
 }
 function renderLib(){
   if(scrFollow&&document.activeElement&&document.activeElement.closest('#songs')&&document.activeElement.matches('input'))return;   // 大屏翻到下一首时，不打断正在打字的人
   if(!$('#songs').classList.contains('open'))return;
-  $$('#songs .tabs button').forEach(b=>b.classList.toggle('on',b.dataset.act===(LIB_TAB==='sets'?'tabsets':'tabsongs')));
-  $('#paneSongs').hidden=LIB_TAB==='sets';$('#paneSets').hidden=LIB_TAB!=='sets';
+  $$('#songs .tabs button').forEach(b=>b.classList.toggle('on',b.dataset.act===({sets:'tabsets',ku:'tabku'}[LIB_TAB]||'tabsongs')));
+  $('#paneSongs').hidden=LIB_TAB!=='songs';$('#paneSets').hidden=LIB_TAB!=='sets';$('#paneKu').hidden=$('#libBtns').hidden=$('#libHint').hidden=false;
+  if(LIB_TAB==='ku')$('#libBtns').hidden=$('#libHint').hidden=true;else $('#paneKu').hidden=true;
   if(LIB_TAB==='sets'){renderSets();return}
+  if(LIB_TAB==='ku'){renderKu();return}
   const q=$('#libQ');q.placeholder=t('lib.search');
   // 当前这首不在列表里（文件自带的歌）时，可以存进来；示范歌随时能再打开
   const c=$('#libCur');c.innerHTML='';c.className='';
@@ -5459,8 +5514,7 @@ function renderLib(){
   const list=$('#libList');list.innerHTML='';
   const kw=q.value.trim().toLowerCase();
   const items=libItems(kw);$$('#libSort button').forEach(b=>b.classList.toggle('on',(b.dataset.act==='sortno')===sortNo()));
-  if(!LIB.length){list.append(el('div','none',t('lib.empty')));return}
-  if(!items.length){list.append(el('div','none',t('lib.none')));return}
+  if(!items.length){if(kw)kuTail(list,kw,null,true);else list.append(el('div','none',t('lib.empty')));return}
   for(const e of items){
     const li=el('div','li'+(e.id===CUR_ID?' cur':'')),tx=el('div','lt'),b=el('b');
     if(e.no)b.append(el('span','no',e.no));
@@ -5474,6 +5528,7 @@ function renderLib(){
     li.onclick=()=>{if(e.id!==CUR_ID)openSong(e.orig,false,false,e);if(narrow())winToggle('songs',false)};
     list.append(li);
   }
+  if(kw)kuTail(list,kw);
 }
 const bgMark=(b,e)=>{if(e&&e.bg){const m=el('span','bgm','🖼');m.title=t('bg.own');b.append(m)}if(e&&e.look){const m=el('span','bgm own','Aa');m.title=t('own.mark');b.append(m)}};
 function libDelete(e){
@@ -5564,16 +5619,16 @@ async function readShareCode(code){
 }
 // 在网站上就用当前网址；离线打开的文件，链接指向公开网站
 function shareBase(){return /^https?:$/.test(location.protocol)?location.origin+location.pathname.replace(/index\.html$/,''):SITE}
-let SHARE={kind:'song',url:'',title:''};
+let SHARE={kind:'song',url:'',title:''},KU_INV=false;
 async function openShare(e){
   const text=(e?e.text:$('#src').value).replace(/\s+$/,'');
   if(!text.trim()){toast(t('toast.exportEmpty'));return}
   if(saveT)flushS();
   const tr=e?+e.tr||0:T,look=((e||lookHome())||{}).look;
-  SHARE={kind:'song',url:shareBase()+'#s='+await shareCode(text)+(tr?'&k='+tr:'')+(look?'&y='+await shareCode(JSON.stringify(look)):''),title:(e?e.title:song&&meta(song,'title'))||t('untitled'),songs:[{text,tr,look,bg:e?bgPick(e.bg,e.bgUse):bgNow()}]};
+  SHARE={kind:'song',url:shareBase()+'#s='+await shareCode(text)+(tr?'&k='+tr:'')+(look?'&y='+await shareCode(JSON.stringify(look)):''),title:(e?e.title:song&&meta(song,'title'))||t('untitled'),songs:[{text,tr,look,bg:e?bgPick(e.bg,e.bgUse):bgNow(),own:e?e.bgUse?'':e.bg||'':bgUse()?'':bgOwn(),id:e?e.id:CUR_ID}]};
   showShareWin();
 }
-function showShareWin(){$('#shareUrl').value=SHARE.url;$('#shareNative').hidden=!navigator.share;shareInfo();shareFileInfo();winToggle('sharewin',true)}
+function showShareWin(){$('#shareUrl').value=SHARE.url;$('#shareNative').hidden=!navigator.share;shareInfo();shareFileInfo();$('#shareMore').open=!kuIn();winToggle('sharewin',true);kuUpDraw();kuShort()}
 // 带背景图的分享文件：一个文件里有歌、歌单顺序、调号和图片。对方看到的和这里一样，所以用默认图片的歌也把图片带上
 async function shareBuild(){
   const S0=SHARE,bg=await bgPack(S0.songs.map(x=>x.bg)),n=Object.keys(bg.bgs).length;
@@ -5607,11 +5662,14 @@ function openShared(d,arr,bgOf){
 function shareInfo(){
   const set=SHARE.kind==='set';
   $('#shareTitle').textContent=t(set?'share.titleSet':'share.title');$('#shareHint').textContent=t(set?'share.hintSet':'share.hint');
-  $('#shareInfo').textContent=set?t('share.infoSet',{n:SHARE.url.length,k:SHARE.n}):t('share.info',{n:SHARE.url.length});
+  $('#shareUrl').classList.toggle('short',kuIn()&&!TOUR);if(kuIn()&&!TOUR)$('#shareHint').textContent=t('ku.shHint');
+  $('#shareInfo').textContent=SHARE.busy?t('ku.shBusy'):SHARE.short?t(SHARE.lost?'ku.shLost':'ku.shOk'):set?t('share.infoSet',{n:SHARE.url.length,k:SHARE.n}):t('share.info',{n:SHARE.url.length});
 }
 async function shareNative(){try{await navigator.share({title:SHARE.title,text:SHARE.title,url:SHARE.url})}catch(e){if(e.name!=='AbortError')copyText(SHARE.url,$('#shareUrl'))}}
 // 打开别人分享的链接：存进“歌曲”，再把网址里的歌曲内容去掉（刷新时不会再导入一次）
 async function openFromHash(){
+  const mk=location.hash.match(/[#&]ku=([^&]+)/);if(mk){KU_INV=true;kuInvite(mk[1]);return false}   // 诗歌库的邀请链接
+  const mh=location.hash.match(/[#&]h=(\w+)/);if(mh)return kuFromHash(mh[1]);                       // 短链接
   const ml=location.hash.match(/[#&]l=([zp][A-Za-z0-9_-]+)/);if(ml)return openSetFromHash(ml[1]);
   const m=location.hash.match(/[#&]s=([zp][A-Za-z0-9_-]+)/);if(!m)return false;
   let text;
@@ -5744,14 +5802,14 @@ function renderSets(){
   const pk=el('div');P.append(pk);
   const drawPick=()=>{
     pk.innerHTML='';const kw=q.value.trim().toLowerCase();
-    if(!LIB.length){pk.append(el('div','none',t('set.noLib')));return}
+    if(!LIB.length&&!kw){pk.append(el('div','none',t('set.noLib')));return}
     const items=libItems(kw);
-    if(!items.length){pk.append(el('div','none',t('lib.none')));return}
     for(const e of items){
       const li=el('div','li'),tx=el('div','lt');tx.append(nameOf(e));
       if(st.items.includes(e.id))tx.append(el('small',null,t('set.inSet')));
       li.append(tx,btn('＋',()=>setAdd(st,e),'primary',t('set.add')));li.onclick=()=>setAdd(st,e);pk.append(li);
     }
+    if(kw)kuTail(pk,kw,e=>setAdd(st,e),!items.length);
   };
   q.oninput=drawPick;drawPick();
 }
@@ -5759,7 +5817,7 @@ async function openShareSet(st){
   if(saveT)flushS();
   const songs=st.items.map(libGet).filter(Boolean);if(!songs.length){toast(t('set.emptyPlay'));return}
   const json=JSON.stringify({n:st.name,s:songs.map(e=>({x:e.text,k:e.tr||undefined,y:e.look}))});
-  SHARE={kind:'set',url:shareBase()+'#l='+await shareCode(json),title:st.name||t('set.noName'),name:st.name,n:songs.length,songs:songs.map(e=>({text:e.text,tr:+e.tr||0,look:e.look,bg:bgPick(e.bg,e.bgUse)}))};
+  SHARE={kind:'set',url:shareBase()+'#l='+await shareCode(json),title:st.name||t('set.noName'),name:st.name,n:songs.length,songs:songs.map(e=>({text:e.text,tr:+e.tr||0,look:e.look,bg:bgPick(e.bg,e.bgUse),own:e.bgUse?'':e.bg||'',id:e.id}))};
   showShareWin();
 }
 // 打开别人分享的歌单：歌存进“歌曲”（同样的歌不重复），歌单也存下来，然后从第一首开始
@@ -5780,6 +5838,318 @@ function setShared(name,ids){
   playSong(st.id,0);LIB_TAB='sets';SET_EDIT=st.id;
   setTimeout(()=>toast(t('share.setAdded',{name:name||t('set.noName'),n:ids.length})),300);
 }
+
+/* ======================= 诗歌库：大家打好的歌放在一起，搜到就能用 =======================
+   两个来源：1050 绿本（网站上的 1050.json，不用口令），和大家放进来的歌（KU_URL 那台服务器，要教会的口令）。
+   目录存一份在浏览器里（IndexedDB），搜索在本机做，没有网络也能搜；打开过的歌都存进“我的歌”。
+   没有设服务器（KU_URL 是空的）时，只有绿本，分享也照旧用长链接。 */
+const KU_URL=(window.JIANPU_KU??'').replace(/\/$/,''),KU_KEY='jianpu-ku',kuBookUrl=()=>/^https?:$/.test(location.protocol)?new URL('1050.json',location.href).href:SITE+'1050.json';
+let KU={};try{KU=JSON.parse(localStorage.getItem(KU_KEY)||'{}')||{}}catch(e){}   // {code 口令, nick 昵称, key 这台设备的编号, role}
+const kuWrite=()=>{try{localStorage.setItem(KU_KEY,JSON.stringify(KU))}catch(e){}},kuIn=()=>!!(KU_URL&&KU.code);
+let KX={v:-1,songs:[],sets:[]},KB=[],KG=null,kuAt=0,kuOff=false,kuBookBad=false,KD=null,kuN=40;   // 目录、绿本、合并后的歌、上次更新、正在看的那一首
+const KU_ERR={off:'ku.off',code:'ku.badCode',slow:'ku.slow',gone:'ku.gone',big:'ku.big',full:'ku.full',own:'ku.notOwn',short:'ku.short'},kuErr=e=>t(KU_ERR[e]||'ku.err');
+async function kuApi(m,p,d,code=KU.code){
+  const c=new AbortController(),tm=setTimeout(()=>c.abort(),m==='GET'?15000:45000);let r,s;
+  try{r=await fetch(KU_URL+'/api'+p,{method:m,signal:c.signal,headers:{...(code?{Authorization:'Bearer '+encodeURIComponent(code)}:{}),...(KU.key?{'X-Key':KU.key}:{})},body:d===undefined?undefined:typeof d==='string'?d:JSON.stringify(d)});s=await r.text()}
+  catch(e){throw 'off'}finally{clearTimeout(tm)}
+  if(r.ok&&p.startsWith('/img/')&&m==='GET')return s;
+  let j;try{j=JSON.parse(s)}catch(e){throw 'server'}
+  if(r.ok)return j;
+  if(j.err==='code'&&code&&code===KU.code){kuWhy=t('ku.codeNew');delete KU.code;delete KU.role;kuWrite();KX={v:-1,songs:[],sets:[]};KG=null;kuKeep()}   // 口令换了：重新问
+  throw j.err||'server';
+}
+/* ---------- 歌词：一段一段分好，搜索和预览都用它。“¶”开头是段落名，Tab 开头是译文 ---------- */
+function kuLy(text){
+  const out=[];let sec=null,old='';
+  const end=()=>{if(!sec)return;const vs=[...new Set(sec.L.map(l=>l.v).filter(Boolean))].sort((a,b)=>a-b);
+    for(const v of vs.length?vs:['']){const L=sec.L.filter(l=>!l.v||l.v===v);if(L.length)out.push('¶'+sec.n+(v&&vs.length>1?v:''),...L.map(l=>(l.tr?'\t':'')+l.x))}sec=null};
+  for(const raw of text.split('\n')){
+    const line=raw.trim();if(!line||line[0]==='#')continue;
+    let m=line.match(/^\[(旋律|歌词|歌詞|翻译|翻譯|译文|譯文|意大利语|意大利文|Italiano)\s*[:：]\s*(.+?)\]$/i)||line.match(/^\[()([^\]:：]+)\]$/);
+    if(m){end();old=!m[1]?'':m[1]==='旋律'?'x':/^(歌词|歌詞)$/.test(m[1])?'l':'t';sec={n:m[2].trim(),L:[]};continue}
+    if(!sec||old==='x')continue;
+    let k=old,v='',x=line;
+    if(!old){const p=line.match(/^([^\s:：]{1,12})\s*[:：]\s?(.*)$/),q=p&&p[1].toLowerCase();
+      if(q&&/^(\d+([,，、]\d+)*)?(谱|譜|旋律|melodia|m)(\d+([,，、]\d+)*)?$/.test(q))continue;
+      if(q&&/^(词|詞|歌词|歌詞|testo)$/.test(q)){k='l';x=p[2]}
+      else if(q&&/^(译|譯|翻译|翻譯|译文|譯文|traduzione|it|tr)$/.test(q)){k='t';x=p[2]}
+      else if(q&&(m=q.match(/^(\d+)(译|譯|it|tr)?$/))){k=m[2]?'t':'l';v=m[1];x=p[2]}
+      else if(looksLikeMelody(line))continue}
+    x=x.replace(/\{[^}]*\}|_/g,'').trim();if(x)sec.L.push({v,x,tr:k==='t'});
+  }
+  end();return out.join('\n');
+}
+const kuFeat=(text,bg)=>{const p=text.split('\n').filter(l=>/^\s*[\d,，、]*(谱|譜|旋律|melodia|m)\d*\s*[:：]/i.test(l)||looksLikeMelody(l)),ly=kuLy(text);
+  return (ly.includes('\n\t')?'t':'')+(p.some(l=>/\[[A-G][^\]]*\]/.test(l))?'c':'')+(bg?'b':'')+(p.length?'':'l')};
+// 简体繁体、大小写、意大利语的重音、标点和空格都不影响搜索
+const kuFold=s=>{if(!PY)pyLoad();return String(s).toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]/gu,'').replace(/\p{Script=Han}/gu,c=>PY.t2s.get(c)||c)};
+const kuLine=(ly,q)=>{const L=ly.split('\n').filter(x=>x[0]!=='¶');return ((q&&L.find(x=>kuFold(x).includes(q)))||L.find(x=>x[0]!=='\t')||'').trim()};
+const kuTidy=s=>s.replace(/\r/g,'').trim();
+function kuBookRows(d){return d.map(b=>({src:'book',id:b.id,text:b.text,...songHead(b.text),key:(b.text.match(/^\s*调号\s*[:：]\s*(.*)$/m)||[])[1]||'',ly:kuLy(b.text),feat:kuFeat(b.text),notes:[]}))}
+// 同一首歌的不同版本放在一起：歌名一样，第一句也一样
+function kuGroups(){
+  if(KG)return KG;const by=new Map();
+  for(const s of [...KX.songs.map(s=>({src:'ku',notes:[],...s})),...KB]){
+    const k=kuFold(s.title)+'|'+kuFold(kuLine(s.ly)).slice(0,5);let g=by.get(k);
+    if(!g)by.set(k,g={k,title:s.title,no:s.no,vers:[]});
+    if(!g.no&&s.no)g.no=s.no;g.vers.push(s)}
+  KG=[...by.values()];
+  // 排在最前面的版本：检查过、没人说有错的
+  for(const g of KG){const r=s=>(s.src==='book'?-2:0)+(kuN2(s,'bad')?-1:0)+Math.min(3,kuN2(s,'ok'));g.vers=g.vers.map((s,i)=>[s,i]).sort((a,b)=>r(b[0])-r(a[0])||a[1]-b[1]).map(x=>x[0]);g.mine=g.vers.some(v=>v.src==='ku')}
+  return KG;
+}
+const kuN2=(s,k)=>(s.notes||[]).filter(n=>n.k===k).length;
+function kuFind(q){
+  if(!q)return [];const num=/^\d+$/.test(q),out=[];
+  for(const g of kuGroups()){let s=0;const T=g._t??(g._t=kuFold(g.title)),L=g._l??(g._l=g.vers.map(v=>kuFold(v.ly.replace(/^¶.*$/gm,''))).join('|'));
+    if(num){const N=g.vers.map(v=>String(v.no||''));s=N.includes(q)?9:N.some(n=>n.startsWith(q))?5:T.includes(q)?4:0}
+    else s=T===q?9:T.startsWith(q)?8:T.includes(q)?7:q.length>1&&L.includes(q)?3:0;
+    if(s)out.push([g,s+(g.mine?.5:0)])}
+  return out.sort((a,b)=>b[1]-a[1]||(parseInt(a[0].no)||1e6)-(parseInt(b[0].no)||1e6)).map(x=>x[0]);
+}
+/* ---------- 读目录 ---------- */
+let kuBP=null,kuIP=null,kuLP=null;
+const kuDb=(k,v)=>v===undefined?bgTx('readonly',o=>o.get(k)):bgTx('readwrite',o=>o.put(v,k)),kuKeep=()=>kuDb('ku:index',KX).catch(()=>{});
+function kuBook(){   // 绿本：先用上次存的，再看有没有新的
+  if(BOOK.length||TOUR||SCREEN)return Promise.resolve();
+  return kuBP||(kuBP=(async()=>{
+    let had='';const use=s=>{const d=JSON.parse(s);if(Array.isArray(d)){KB=kuBookRows(d);KG=null;kuDraw()}};
+    try{had=await kuDb('ku:book')||'';if(had)use(had)}catch(e){}
+    try{const r=await fetch(kuBookUrl());if(!r.ok)throw 0;const s=await r.text();if(s!==had){use(s);kuDb('ku:book',s).catch(()=>{})}kuBookBad=false}
+    catch(e){if(!KB.length){kuBookBad=true;kuBP=null;kuDraw()}}})());
+}
+async function kuSync(force){   // 大家放进来的歌
+  if(!kuIn()||TOUR||SCREEN)return;
+  if(!kuLP)kuLP=kuDb('ku:index').then(d=>{if(d&&KX.v<0&&Array.isArray(d.songs)){KX=d;KG=null;kuDraw()}}).catch(()=>{});
+  await kuLP;if(kuIP)await kuIP;if(!force&&Date.now()-kuAt<60000||!kuIn())return;
+  kuIP=(async()=>{try{const d=await kuApi('GET','/index?v='+KX.v);kuAt=Date.now();kuOff=false;if(d.role!==KU.role){KU.role=d.role;kuWrite()}
+    if(!d.same){KX={v:d.v,songs:d.songs,sets:d.sets};KG=null;kuKeep()}}catch(e){kuOff=e==='off'}})();
+  await kuIP;kuIP=null;kuDraw();
+}
+const kuLoad=()=>{kuBook();kuSync()};
+// 目录到了以后，把正在看的地方更新一下；不动输入框
+function kuDraw(){if(!$('#songs').classList.contains('open')){if($('#guide').classList.contains('open'))kuGuide();return}
+  if(LIB_TAB==='ku')renderKu(true);else if(LIB_TAB==='sets')$('#setQ')?.oninput();else if($('#libQ').value.trim())renderLib()}
+/* ---------- 口令：输一次，或者点别人发来的邀请链接 ---------- */
+async function kuJoin(code){
+  code=code.trim();if(!code)return false;
+  if(!KU.key){KU.key=[...crypto.getRandomValues(new Uint8Array(18))].map(b=>b.toString(36).padStart(2,'0')).join('');kuWrite()}
+  const d=await kuApi('GET','/index?v=-1',undefined,code);
+  Object.assign(KU,{code,role:d.role});kuWrite();KX={v:d.v,songs:d.songs,sets:d.sets};KG=null;kuAt=Date.now();kuOff=false;kuWhy='';kuKeep();return true;
+}
+const kuBtn=(txt,fn,cls,title)=>{const b=el('button',cls||null,txt);b.type='button';if(title)b.title=title;b.onclick=ev=>{ev.stopPropagation();fn(b)};return b};
+const kuIn1=(id,ph,v,max)=>{const i=el('input','kuin');i.type='text';if(id)i.id=id;i.placeholder=ph;i.value=v||'';i.maxLength=max||60;i.spellcheck=false;i.autocomplete='off';i.setAttribute('aria-label',ph);return i};
+// 按下以后先变灰，避免连点两次；出错时把原因写在旁边，不用弹窗
+async function kuBusy(b,msg,fn){b.disabled=true;if(msg)msg.textContent='';try{await fn()}catch(e){if(msg)msg.textContent=typeof e==='string'?kuErr(e):t('ku.err');if(typeof e!=='string')console.error(e)}finally{b.disabled=false}}
+function kuJoinBox(done){
+  const box=el('form','kucard'),i=kuIn1('kuCode',t('ku.code'),'',40),m=el('div','kuerr',kuWhy),b=el('button','primary',t('ku.enter')),r=el('div','kurow');m.setAttribute('role','alert');
+  r.append(i,b);box.append(el('div',null,t('ku.joinTx')),r,m);
+  box.onsubmit=e=>{e.preventDefault();if(!i.value.trim()){i.focus();return}kuBusy(b,m,async()=>{await kuJoin(i.value);toast(t('ku.joined',{n:KX.songs.length}));done()})};return box;
+}
+/* ---------- 列表 ---------- */
+function kuRow(g,q,mixed){
+  const li=el('div','li'),tx=el('div','lt'),b=el('b'),v=g.vers[0],hit=q&&g.vers.find(v=>kuFold(v.ly).includes(q))||v;
+  if(g.no)b.append(el('span','no',g.no));b.append(document.createTextNode(g.title||t('untitled')));
+  tx.append(b,el('small',null,kuLine(hit.ly,q)));li.append(tx);
+  const r=el('div','kur'),okn=kuN2(v,'ok');
+  if(kuN2(v,'bad'))r.append(el('span','kubad',t('ku.hasBad')));else if(okn)r.append(el('span','kuok','✓ '+t('ku.checked')));
+  if(g.vers.length>1)r.append(el('span',null,t('ku.nVers',{n:g.vers.length})));
+  else if(v.src==='book'&&mixed)r.append(el('span',null,t('ku.bookS')));
+  else if(v.src==='ku'&&!r.childNodes.length)r.append(el('span',null,v.by));
+  li.append(r);li.onclick=()=>kuOpen(g);return li;
+}
+// 在“我的歌”里搜，也顺便看看诗歌库里有没有；add：在歌单里用，点一下直接加进去
+function kuTail(box,kw,add,none){
+  const q=kuFold(kw);if(!q||BOOK.length&&!KU_URL){if(none)box.append(el('div','none',t('lib.none')));return}
+  kuLoad();const mine=new Set(LIB.map(e=>kuFold(e.title))),R=kuFind(q).filter(g=>!mine.has(kuFold(g.title)));
+  if(!R.length){if(none)box.append(el('div','none',t(kuBP&&!KB.length&&!kuBookBad?'ku.loading':'lib.none')));return}
+  if(none)box.append(el('div','none',t('ku.noneMine')));
+  box.append(el('div','lbl kulbl',t('ku.inLib')));
+  for(const g of R.slice(0,add?12:8)){const li=kuRow(g,q,true);
+    if(add){const p=kuBtn('＋',b=>kuBusy(b,null,()=>kuTake(g.vers[0]).then(add).catch(e=>{toast(kuErr(e));})),'primary',t('set.add'));li.append(p);li.onclick=()=>p.click()}
+    box.append(li)}
+}
+function kuOpen(g){KD={k:g.k,v:g.vers[0].id};LIB_TAB='ku';winToggle('guide',false);winToggle('songs',true);renderKu();$('#songs .wb').scrollTop=0}
+// 点标签：回到最前面；在“我的歌”里搜着的字带过来接着搜
+function kuTab(){const q=LIB_TAB==='songs'?$('#libQ').value:'';KD=null;kuN=40;LIB_TAB='ku';renderLib();if($('#kuQ').value!==q){$('#kuQ').value=q;kuList()}$('#songs .wb').scrollTop=0}
+function renderKu(soft){
+  const P=$('#paneKu');
+  if(!P.firstChild){const w=el('div','kuq'),i=kuIn1('kuQ','','',60),x=kuBtn('✕',()=>{i.value='';kuN=40;renderKu();i.focus()});x.id='kuClr';i.enterKeyHint='search';i.oninput=()=>{kuN=40;kuList()};const g=kuBtn('⚙',()=>{KU_SET=!KU_SET;kuList()});g.id='kuGear';w.append(i,x,g);P.append(w,el('div'));P.lastChild.id='kuBody'}
+  $('#kuQ').placeholder=t('ku.search');$('#kuQ').setAttribute('aria-label',t('ku.search'));kuLoad();
+  if(soft&&$('#kuBody').contains(document.activeElement)&&document.activeElement.matches('input,textarea'))return;   // 正在填东西，先不重画
+  if(KD){const g=kuGroups().find(g=>g.k===KD.k||g.vers.some(v=>v.id===KD.v))||KD.set&&{};if(g){$('#paneKu .kuq').hidden=true;KD.set?kuSetDetail():kuDetail(g);return}KD=null}
+  $('#paneKu .kuq').hidden=false;kuList();
+}
+function kuList(){
+  const B=$('#kuBody'),q=kuFold($('#kuQ').value);B.innerHTML='';$('#kuClr').hidden=!$('#kuQ').value;const G0=$('#kuGear');G0.hidden=!kuIn();G0.title=t('ku.gear');G0.setAttribute('aria-label',t('ku.gear'));G0.setAttribute('aria-expanded',KU_SET);G0.classList.toggle('on',KU_SET);$('#paneKu .kuq').classList.toggle('g',kuIn());
+  if(KU_SET&&kuIn())B.append(kuFoot());
+  const more=(n,L,f)=>{if(n<L)B.append(kuBtn(t('ku.more',{n:L-n}),()=>{kuN+=60;const y=$('#songs .wb').scrollTop;kuList();$('#songs .wb').scrollTop=y},'kufull'))};
+  if(kuOff&&kuIn())B.append(el('div','hint',t(KX.songs.length?'ku.offOld':'ku.off')));
+  if(q){
+    const R=kuFind(q);
+    if(R.length){B.append(el('div','lbl kulbl',t('set.count',{n:R.length})));R.slice(0,kuN).forEach(g=>B.append(kuRow(g,q,true)));more(kuN,R.length)}
+    else{B.append(el('div','none',t(kuBP&&!KB.length&&!kuBookBad?'ku.loading':'ku.none')));const b=el('button','primary',t('btn.transcribe'));b.dataset.act='guide';B.append(b)}
+    if(KU_URL&&!KU.code){B.append(kuJoinBox(()=>renderKu()))}
+    return;
+  }
+  if(KU_URL&&!KU.code)B.append(kuJoinBox(()=>renderKu()));
+  if(KX.sets.length){B.append(el('div','lbl kulbl',t('ku.sets')));
+    for(const s of KX.sets.slice(0,KD_ALL?200:3)){const li=el('div','li'),tx=el('div','lt');tx.append(el('b',null,'♫ '+(s.name||t('set.noName'))),el('small',null,s.titles.join('、')));
+      const r=el('div','kur');r.append(el('span',null,s.by),el('span',null,t('set.count',{n:s.titles.length})));li.append(tx,r);li.onclick=()=>{KD={set:s};renderKu();$('#songs .wb').scrollTop=0};B.append(li)}
+    if(KX.sets.length>3&&!KD_ALL)B.append(kuBtn(t('ku.allSets',{n:KX.sets.length}),()=>{KD_ALL=true;kuList()},'kufull'))}
+  const G=kuGroups(),A=G.filter(g=>g.mine),C=G.filter(g=>!g.mine);
+  if(kuIn()){B.append(el('div','lbl kulbl',t('ku.people')));if(A.length)A.slice(0,kuN-25).forEach(g=>B.append(kuRow(g)));else B.append(el('div','none',t(KX.v<0?'ku.loading':'ku.empty')));more(kuN-25,A.length)}
+  if(C.length||!BOOK.length){B.append(el('div','lbl kulbl',t('ku.book')));
+    if(C.length){C.slice(0,kuN).forEach(g=>B.append(kuRow(g)));more(kuN,C.length)}
+    else{B.append(el('div','none',t(kuBookBad?'ku.off':'ku.loading')));if(kuBookBad)B.append(kuBtn(t('ku.retry'),()=>{kuBookBad=false;renderKu()}))}}
+}
+let KD_ALL=false,KU_SET=false,kuWhy='',kuPub=null;
+/* ---------- 一首歌：先看歌词对不对、选版本，再打开 ---------- */
+const kuVer=v=>v.src==='book'?t('ku.bookV'):v.label||t('ku.verBy',{by:v.by}),kuDay=ms=>new Date(ms).toLocaleDateString(LANG==='it'?'it-IT':'zh-CN',{year:new Date(ms).getFullYear()===new Date().getFullYear()?undefined:'numeric',month:'long',day:'numeric'});
+const kuFeats=f=>[['t','ku.fT'],['c','ku.fC'],['b','ku.fB'],['l','ku.fL']].filter(x=>(f||'').includes(x[0])).map(x=>t(x[1]));
+function kuLyBox(ly){const P=el('div','kuly');for(const l of ly.split('\n')){if(!l)continue;if(l[0]==='¶'){const n=labelsOf(l.slice(1));P.append(el('b',null,LANG==='it'&&n.it||n.zh))}else P.append(l[0]==='\t'?el('i',null,l.slice(1)):el('span',null,l))}return P}
+const kuBack=B=>{const h=el('div','btns');h.append(kuBtn('← '+t('ku.back'),()=>{KD=null;renderKu()}));B.append(h)};
+function kuDetail(g){
+  const B=$('#kuBody');B.innerHTML='';kuBack(B);
+  const v=g.vers.find(x=>x.id===KD.v)||g.vers[0];KD.v=v.id;KD.k=g.k;
+  const h=el('div','kuh');if(v.no)h.append(el('span','no',v.no));h.append(document.createTextNode(v.title));B.append(h);
+  B.append(el('div','hint',[fmtKey(v.key||''),...kuFeats(v.feat),g.vers.length<2?(v.src==='book'?t('ku.bookS'):[v.by,kuDay(v.t)].join(' · ')):''].filter(Boolean).join(' · ')));
+  if(g.vers.length>1){B.append(el('div','lbl kulbl',t('ku.pick',{n:g.vers.length})));const R=el('div');R.setAttribute('role','radiogroup');
+    for(const x of g.vers){const b=kuBtn('',()=>{KD={k:g.k,v:x.id};kuDetail(g)},'kuver'+(x===v?' on':'')),s=el('span');b.setAttribute('role','radio');b.setAttribute('aria-checked',x===v);
+      const sm=el('small',null,x.src==='book'?[fmtKey(x.key||''),...kuFeats(x.feat)].filter(Boolean).join(' · '):[x.by,kuDay(x.t),kuVer(x).includes(fmtKey(x.key||'').replace(/^1\s*=\s*/,'')+' ')?'':fmtKey(x.key||'')].filter(Boolean).join(' · '));
+      if(kuN2(x,'bad'))sm.append(' · ',el('span','kubad',t('ku.hasBad')));else if(kuN2(x,'ok'))sm.append(' · ',el('span','kuok','✓ '+t('ku.checked')));
+      s.append(el('b',null,kuVer(x)),sm);b.append(s);R.append(b)}B.append(R)}
+  const m=el('div','kuerr'),A=el('div','btns kuact');m.setAttribute('role','alert');
+  A.append(kuBtn('▶ '+t('ku.open'),b=>kuBusy(b,m,async()=>{const e=await kuTake(v);openSong(e.orig,false,false,e);if(narrow())winToggle('songs',false);toast(t('ku.opened',{title:e.title||t('untitled')}))}),'primary'),
+    kuBtn('＋ '+t('set.add'),()=>{KD.add=!KD.add;kuDetail(g)}));
+  B.append(A);
+  if(KD.add){const c=el('div','kucard');c.append(el('div','hint',t('ku.toWhich')));
+    const put=(st,b)=>kuBusy(b,m,async()=>{const e=await kuTake(v);if(!st){setNew();LIB_TAB='ku';st=setGet(SET_EDIT)}KD.add=false;setAdd(st,e);toast(t('ku.addedTo',{name:st.name||t('set.noName')}))});
+    for(const st of SETS.slice().sort((a,b)=>b.t-a.t).slice(0,5))c.append(kuBtn('♫ '+(st.name||t('set.noName')),b=>put(st,b),'kufull'));
+    c.append(kuBtn(t('set.new'),b=>put(null,b),'kufull'));B.append(c)}
+  B.append(m);
+  // 大家的检查结果：有错的写在最前面
+  if(v.src==='ku'){
+    const N=v.notes||[],bad=N.filter(n=>n.k==='bad'),oks=N.filter(n=>n.k==='ok'),me=N.find(n=>n.me),c=el('div','kunotes');
+    for(const n of bad)c.append(el('div','kubad','⚠ '+n.by+'：'+n.x));
+    if(oks.length)c.append(el('div','kuok','✓ '+t('ku.okBy',{who:oks.map(n=>n.by).join('、')})));
+    if(!N.length)c.append(el('div','hint',t('ku.noCheck')));
+    const r=el('div','btns');r.append(kuBtn(t(me&&me.k==='ok'?'ku.okUndo':'ku.okBtn'),b=>kuNote(b,g,v,me&&me.k==='ok'?'':'ok',m),me&&me.k==='ok'?'on':''),kuBtn(t(me&&me.k==='bad'?'ku.badUndo':'ku.badBtn'),b=>{if(me&&me.k==='bad')kuNote(b,g,v,'',m);else{KD.bad=!KD.bad;kuDetail(g);$('#kuBadT')?.focus()}}));
+    if(v.me||KU.role==='admin')r.append(kuBtn(t('ku.del'),b=>{if(confirm(t('ku.delAsk',{title:v.title,v:kuVer(v)})))kuBusy(b,m,async()=>{await kuApi('DELETE','/song/'+v.id);toast(t('ku.deleted'));if(g.vers.length<2)KD=null;await kuSync(true)})}));
+    c.append(r);
+    if(KD.bad||KD.nick){const f=el('form','kucard'),x=kuIn1('kuBadT',t('ku.badPh'),'',200),n=kuIn1('kuNick',t('ku.nick'),KU.nick,30),s=el('button','primary',t('ku.send'));
+      if(KD.bad)f.append(x);if(!KU.nick)f.append(n);f.append(s);if(KD.bad)f.append(el('div','hint',t('ku.badTip')));
+      f.onsubmit=e=>{e.preventDefault();if(!KU.nick){if(!n.value.trim()){n.focus();return}KU.nick=n.value.trim();kuWrite()}if(KD.bad&&!x.value.trim()){x.focus();return}kuNote(s,g,v,KD.bad?'bad':'ok',m,x.value.trim())};c.append(f)}
+    B.append(c);
+  }else if(KU_URL)B.append(el('div','hint',t('ku.bookTip')));
+  B.append(kuLyBox(v.ly));
+}
+function kuNote(b,g,v,kind,m,txt=''){
+  if(kind&&!KU.nick){KD.nick=true;kuDetail(g);$('#kuNick')?.focus();return}
+  kuBusy(b,m,async()=>{await kuApi('POST',`/song/${v.id}/note`,{kind,by:KU.nick||'',txt});KD.bad=KD.nick=false;v.notes=(v.notes||[]).filter(n=>!n.me);if(kind)v.notes.push({k:kind,by:KU.nick,x:txt||undefined,me:true});
+    kuDetail(g);toast(t(kind==='bad'?'ku.badDone':kind?'ku.okDone':'ku.undone'));kuSync(true)});
+}
+function kuSetDetail(){
+  const s=KD.set,B=$('#kuBody'),m=el('div','kuerr'),A=el('div','btns kuact');B.innerHTML='';kuBack(B);
+  B.append(el('div','kuh',s.name||t('set.noName')),el('div','hint',s.by+' · '+kuDay(s.t)+' · '+t('set.count',{n:s.titles.length})));
+  A.append(kuBtn('▶ '+t('ku.open'),b=>kuBusy(b,m,async()=>{await kuShareIn(s.id);if(narrow())winToggle('songs',false)}),'primary'));
+  if(s.me||KU.role==='admin')A.append(kuBtn(t('ku.del'),b=>{if(confirm(t(KU.role==='admin'?'ku.delSetAdm':'ku.delSet',{name:s.name})))kuBusy(b,m,async()=>{await kuApi('DELETE','/share/'+s.id);KD=null;toast(t('ku.deleted'));await kuSync(true)})}));
+  B.append(A,m);s.titles.forEach((x,i)=>{const li=el('div','li plain'),tx=el('div','lt'),b=el('b');b.append(el('span','idx',i+1+'.'),document.createTextNode(x));tx.append(b);li.append(tx);B.append(li)});
+}
+// ⚙ 里：昵称、邀请别人、退出；管理员还能换口令
+function kuFoot(){
+  const F=el('div','kufoot'),m=el('div','kuerr'),r=el('div','btns');
+  if(KU.role==='admin'){const c=el('form','kucard'),i=kuIn1('kuNew',t('ku.code'),'',40),b=el('button','primary',t('ku.save')),w=el('div','kurow');w.append(i,b);c.append(el('div',null,t('ku.admin')),w,m);
+    i.value=kuPub||'';if(kuPub==null)kuApi('GET','/admin').then(d=>{kuPub=d.code;if(!i.value)i.value=d.code}).catch(()=>{});
+    c.onsubmit=e=>{e.preventDefault();if(kuPub&&i.value.trim()!==kuPub&&!confirm(t('ku.codeAsk')))return;kuBusy(b,m,async()=>{kuPub=(await kuApi('POST','/admin',{code:i.value})).code;toast(t('ku.codeSaved'))})};F.append(c)}
+  r.append(kuBtn(t('ku.nickIs',{n:KU.nick||'—'}),()=>{const n=prompt(t('ku.nick'),KU.nick||'');if(n!=null&&n.trim()){KU.nick=n.trim().slice(0,30);kuWrite();renderKu()}}),
+    kuBtn(t('ku.invite'),()=>{const c=KU.role==='admin'?kuPub:KU.code;if(!c){toast(t('ku.noCode'));return}copyText(shareBase()+'#ku='+encodeURIComponent(c)).then(x=>x&&toast(t('ku.invited')))}),
+    kuBtn(t('ku.leave'),()=>{if(!confirm(t('ku.leaveAsk')))return;delete KU.code;delete KU.role;kuPub=null;kuWrite();KX={v:-1,songs:[],sets:[]};KG=null;kuKeep();renderKu()}));
+  F.append(r);return F;
+}
+/* ---------- 取一首歌，存进“我的歌” ---------- */
+async function kuImgs(ids,look){const bgs={};for(const id of new Set(ids.filter(Boolean)))try{bgs[id]=await kuApi('GET','/img/'+id)}catch(e){if(e==='off')throw e}return bgUnpack({bgs,look})}
+async function kuTake(v){
+  if(saveT)flushS();
+  if(v.src==='book'){const e=LIB.find(x=>x.text===v.text);if(e)return e;const n=libAdd(v.text);if(!libGet(v.id)){n.id=v.id;libWrite()}return n}
+  const old=LIB.find(e=>e.ku&&e.ku.id===v.id&&e.ku.t===v.t&&e.text===e.orig);if(old)return old;   // 已经有，又没改过：不用再下载
+  const d=await kuApi('GET','/song/'+v.id);if(typeof d.text!=='string'||!d.text.trim())throw 'server';
+  const map=d.bg?await kuImgs([d.bg],d.bl?{[d.bg]:d.bl}:{}):{},bg=map[d.bg]||'';
+  let e=LIB.find(x=>x.text===d.text);
+  const prev=!e&&LIB.find(x=>x.ku&&x.ku.id===v.id&&x.text===x.orig);   // 上次拿过、自己没改过：换成新的，歌单里的也跟着新
+  if(prev){e=prev;const was=e.bg;Object.assign(e,{text:d.text,orig:d.text,tr:clamp(+d.tr||0,-11,11),t:Date.now(),bg:bg||was},songHead(d.text));if(was!==e.bg)bgDrop(was)}
+  else if(!e){e=libAdd(d.text,d.text,clamp(+d.tr||0,-11,11));if(bg)Object.assign(e,{bg,bgUse:''})}
+  e.ku={id:v.id,t:d.t};libWrite();if(d.look)lookTake([[e,d.look]]);return e;
+}
+/* ---------- 短链接 ---------- */
+async function kuShareIn(id){
+  const d=await kuApi('GET','/share/'+id),arr=(Array.isArray(d.songs)?d.songs:[]).filter(s=>s&&typeof s.text==='string'&&s.text.trim());if(!arr.length)throw 'gone';
+  const map=await kuImgs(arr.map(s=>s.bg),d.look||{});openShared({share:d.kind,name:d.name},arr,s=>({bg:map[s.bg]||'',bgUse:''}));
+}
+async function kuFromHash(id){   // 打不开时留在这一页，写清楚原因，可以再试；不放别的歌出来，免得误会
+  const msg=(tx,again)=>{showEmpty();const e=$('#lines .empty');e.textContent='';e.append(el('p',null,tx));if(again)e.append(kuBtn(t('ku.retry'),()=>openFromHash()));e.append(kuBtn(t('ku.home'),()=>{history.replaceState(null,'',location.pathname+location.search);boot()}))};
+  if(!KU_URL){msg(t('ku.oldPlayer'));return true}
+  msg(t('ku.opening'));$$('#lines .empty button').forEach(b=>b.remove());
+  try{await kuShareIn(id);try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}}catch(e){msg(typeof e==='string'?kuErr(e==='code'?'server':e):t('ku.err'),e!=='gone');if(typeof e!=='string')console.error(e)}
+  return true;
+}
+async function kuInvite(code){
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}
+  if(!KU_URL)return;
+  try{code=decodeURIComponent(code);await kuJoin(code);KD=null;LIB_TAB='ku';winToggle('songs',true);renderKu();setTimeout(()=>toast(t('ku.joined',{n:KX.songs.length})),700)}catch(e){setTimeout(()=>toast(typeof e==='string'?kuErr(e):t('ku.err')),700)}
+}
+async function kuImgUp(bgs){const map={};for(const [k,d] of Object.entries(bgs))try{map[k]=(await kuApi('POST','/img',d)).id}catch(e){if(e!=='full'&&e!=='big'&&e!=='bad')throw e;map.lost=true}return map}
+// 分享窗口打开后，在后面换成短链接（带背景图）；换不成就照旧用长链接
+async function kuShort(){
+  const S0=SHARE;S0.short='';if(!kuIn()||TOUR)return;kuLoad();S0.busy=true;shareInfo();
+  try{const {bgs,look}=await bgPack(S0.songs.map(x=>x.bg)),map=await kuImgUp(bgs);
+    const r=await kuApi('POST','/share',{kind:S0.kind,name:S0.kind==='set'?S0.name||'':'',by:KU.nick||'',songs:S0.songs.map(x=>({text:x.text,title:songHead(x.text).title,tr:x.tr||0,look:x.look,bg:map[x.bg]||''})),look:Object.fromEntries(Object.entries(look).filter(([k])=>map[k]).map(([k,l])=>[map[k],l]))});
+    if(S0!==SHARE)return;S0.long=S0.url;S0.url=S0.short=r.url;S0.lost=map.lost;$('#shareUrl').value=r.url}catch(e){}
+  S0.busy=false;if(S0===SHARE)shareInfo();
+}
+/* ---------- 放进诗歌库（在分享窗口里） ---------- */
+const kuKeyOf=(text,tr)=>{const k=(text.match(/^[ \t]*(?:调号|調號|key|tonalità)[ \t]*[:：][ \t]*(.*)$/mi)||[])[1]||'',p=keyPcOf(k);return tr&&p!=null?'1='+KEYNAME[mod12(p+tr)]:k.trim()};
+const kuSame=text=>{const x=kuTidy(text),h=hash(x);return KX.songs.find(s=>s.h===h)||[...KB,...BOOK].find(b=>kuTidy(b.text)===x)};
+const kuGroupOf=text=>{const h=songHead(text),k=kuFold(h.title)+'|'+kuFold(kuLine(kuLy(text))).slice(0,5);return kuGroups().find(g=>g.k===k)};
+// 和库里的比一比，先替用户写好“有什么不同”
+function kuDiff(text,tr,g){const f=kuFeat(text),k=kuKeyOf(text,tr),o=[];if(k&&!g.vers.some(v=>v.key===k))o.push(t('ku.dK',{k:fmtKey(k).replace(/^1\s*=\s*/,'')}));if(f.includes('t')&&!g.vers.some(v=>(v.feat||'').includes('t')))o.push(t('ku.dT'));if(f.includes('c')&&!g.vers.some(v=>(v.feat||'').includes('c')))o.push(t('ku.dC'));return o.join(' · ')}
+function kuUpDraw(open){
+  const X=$('#shareKu'),S0=SHARE;X.innerHTML='';X.hidden=!KU_URL||TOUR;if(X.hidden)return;
+  const set=S0.kind==='set',head=el('button','kubig'),s=el('span');s.append(el('b',null,t('ku.put')),el('small',null,t(S0.put?'ku.putDone':set?'ku.putSet':'ku.putTx')));head.append(el('span','ic',S0.put?'✓':'♫'),s);X.append(head);
+  if(S0.put){head.disabled=true;return}
+  head.setAttribute('aria-expanded',!!open);head.onclick=()=>kuUpDraw(!open);if(!open)return;
+  if(!kuIn()){X.append(kuJoinBox(()=>kuUpDraw(true)));$('#shareKu input').focus();return}
+  if(!S0.ready){const h=el('div','hint',t('ku.loading'));X.append(h);   // 先把目录读好，才知道库里有没有
+    Promise.race([Promise.all([kuBook(),kuSync()]),new Promise(r=>setTimeout(r,8000))]).then(()=>{S0.ready=true;if(S0===SHARE&&h.isConnected)kuUpDraw(true)});return}
+  const x=S0.songs[0],same=!set&&kuSame(x.text),g=!set&&kuGroupOf(x.text),own=g&&g.vers.find(v=>v.me),f=el('form','kucard'),m=el('div','kuerr');m.setAttribute('role','alert');
+  if(same){f.append(el('div','kuok','✓ '+t('ku.same')));const G=kuGroups().find(g=>g.vers.some(v=>v.id===same.id));if(G)f.append(kuBtn(t('ku.see'),()=>{winToggle('sharewin',false);kuOpen(G);KD.v=same.id;renderKu()}));f.onsubmit=e=>e.preventDefault();X.append(f);return}
+  if(!set&&!songHead(x.text).title){f.append(el('div',null,t('ku.needTitle')));X.append(f);return}
+  let upd=null;const lb=kuIn1('kuLabel',t('ku.labelPh'),g?kuDiff(x.text,x.tr,g):'',60),lbw=el('label','kul');lbw.append(el('span',null,t('ku.label')),lb);
+  if(g){f.append(el('div',null,t(own?'ku.mine':'ku.exists',{title:g.title})));
+    if(own){upd=own;const w=el('div','kuseg');for(const [v,k] of [[own,'ku.upd'],[null,'ku.newV']]){const b=kuBtn(t(k),()=>{upd=v;w.childNodes.forEach(y=>y.classList.toggle('on',y===b));lb.value=v?v.label||'':kuDiff(x.text,x.tr,g)},v?'on':'');w.append(b)}f.append(w);lb.value=own.label||''}
+    f.append(lbw)}
+  const nk=kuIn1('kuNick2',t('ku.nickPh'),KU.nick,30),nw=el('label','kul');nw.append(el('span',null,t('ku.nick')),nk);f.append(nw);
+  const ck=(tx,on)=>{const l=el('label','chk'),i=el('input');i.type='checkbox';i.checked=on;l.append(i,el('span',null,tx));f.append(l);return i};
+  const ok=ck(t(set?'ku.okSet':'ku.okMe'),false),bgi=!set&&x.own?ck(t('ku.withBg'),true):null,b=el('button','primary',t('ku.go'));f.append(b,m,el('div','hint',t('ku.goTip')));X.append(f);
+  f.onsubmit=e=>{e.preventDefault();const by=nk.value.trim();if(!by){nk.focus();m.textContent=t('ku.needNick');return}KU.nick=by;kuWrite();
+    kuBusy(b,m,async()=>{
+      if(set){let i=0;for(const y of S0.songs){b.textContent=(++i)+' / '+S0.songs.length;if(songHead(y.text).title&&!kuSame(y.text))await kuPut(y,{by,label:S0.name||'',ok:ok.checked,bg:y.own})}
+        const {bgs,look}=await bgPack(S0.songs.map(y=>y.bg)),map=await kuImgUp(bgs);
+        await kuApi('POST','/share',{kind:'set',name:S0.name||'',by,listed:true,songs:S0.songs.map(y=>({text:y.text,title:songHead(y.text).title,tr:y.tr||0,look:y.look,bg:map[y.bg]||''})),look:Object.fromEntries(Object.entries(look).filter(([k])=>map[k]).map(([k,l])=>[map[k],l]))})}
+      else await kuPut(x,{by,label:lb.isConnected?lb.value.trim():'',ok:ok.checked,bg:bgi&&bgi.checked?x.own:'',id:upd&&upd.id});
+      S0.put=true;await kuSync(true);if(S0===SHARE)kuUpDraw();toast(t('ku.done'))}).finally(()=>{b.textContent=t('ku.go')})};
+  if(!KU.nick&&!COARSE)nk.focus();
+}
+async function kuPut(x,o){
+  const text=x.text.replace(/\r/g,''),h=songHead(text);let bg='',bl;
+  if(o.bg){const p=await bgPack([o.bg]),m=await kuImgUp(p.bgs);bg=m[o.bg]||'';bl=p.look[o.bg]}
+  const r=await kuApi('POST','/song',{text,title:h.title,no:h.no,key:kuKeyOf(text,x.tr),by:o.by,label:o.label,ly:kuLy(text),feat:kuFeat(text,bg),h:hash(kuTidy(text)),tr:x.tr||0,look:x.look,bg,bl,ok:o.ok||undefined,id:o.id||undefined});
+  const e=x.id&&libGet(x.id);if(e&&e.text===x.text){e.ku={id:r.id,t:r.t};libWrite()}return r;
+}
+/* ---------- 打谱之前先查一下 ---------- */
+function kuGuide(){const q=$('#gQ'),R=$('#gRes'),k=kuFold(q.value);q.placeholder=t('ku.guide');q.setAttribute('aria-label',t('ku.guide'));R.innerHTML='';if(k.length<2)return;kuLoad();
+  const L=kuFind(k);if(L.length){R.append(el('div','kuok',t('ku.guideHit')));L.slice(0,4).forEach(g=>R.append(kuRow(g,k,true)))}else R.append(el('div','hint',t(kuBP&&!KB.length&&!kuBookBad?'ku.loading':'ku.guideNone')))}
+$('#gQ').addEventListener('input',kuGuide);
 
 /* ======================= 背景图片 =======================
    图片放在 IndexedDB（localStorage 只有几 MB，放不下几张），按内容编号，同一张图只存一份。
@@ -6087,7 +6457,7 @@ function act(a,src){
     close:()=>winToggle(src.closest('.win').id,false),
     collapse:()=>{const w=src.closest('.win');w.classList.toggle('collapsed');if(!w.classList.contains('collapsed')&&!narrow()&&!(w.id==='editor'&&!UI.edFloat)){const r=w.getBoundingClientRect();moveWin(w,Math.max(8,Math.min(r.left,innerWidth-r.width-8)),Math.max(0,Math.min(r.top,innerHeight-r.height-8)))}keepInView(w);if(w.id==='editor'){closePop();fitStage();applyVars();scheduleRelayout()}},
     reset:()=>{const b=baseS();setS(Object.fromEntries([...SIZE_KEYS,'maxRows','rowZ'].filter(k=>!COM||k in COM).map(k=>[k,b[k]])),t(COM?'toast.resetOne':'toast.resetSize'))},
-    tour:()=>hubShow(),screen:scrOpen,songs:()=>winToggle('songs'),tabsongs:()=>{LIB_TAB='songs';renderLib()},tabsets:()=>{LIB_TAB='sets';renderLib()},sorttime:()=>{UI.libSort='time';saveUI();renderLib()},sortno:()=>{UI.libSort='no';saveUI();renderLib()},share:()=>openShare(),sharecopy:()=>copyText($('#shareUrl').value,$('#shareUrl')),sharenative:shareNative,sharefile:shareFileSave,sharefilenative:shareFileNative,
+    tour:()=>hubShow(),screen:scrOpen,songs:()=>winToggle('songs'),tabsongs:()=>{LIB_TAB='songs';renderLib()},tabsets:()=>{LIB_TAB='sets';renderLib()},tabku:kuTab,sorttime:()=>{UI.libSort='time';saveUI();renderLib()},sortno:()=>{UI.libSort='no';saveUI();renderLib()},share:()=>openShare(),sharecopy:()=>copyText($('#shareUrl').value,$('#shareUrl')),sharenative:shareNative,sharefile:shareFileSave,sharefilenative:shareFileNative,
     libbackup:libBackup,librestore:()=>$('#libfile').click(),libsave:libSaveCur,libemb:()=>{try{localStorage.removeItem(LIB_LAST)}catch(e){}openSong(EMB_TEXT,true,true)},
     upcheck:upCheck,upgo:upWrite,updl:()=>{download(new Blob([UP.html],{type:'text/html;charset=utf-8'}),upName());upSet({...UP,dl:true,err:''})},
     pickbg:()=>{BG_PICK='own';$('#bgfile').click()},pickdef:()=>{BG_PICK='def';$('#bgfile').click()},clearbg:()=>clearBackground('own'),cleardef:()=>clearBackground('def'),webdef:bgWeb,exporthtml:exportHTML,resetlocal:resetLocal,
@@ -6639,7 +7009,7 @@ function tourBoot(){
   addEventListener('resize',()=>tgPlace());setInterval(tgPlace,150);tgGo(0)}
 
 /* ======================= 启动 ======================= */
-document.body.classList.toggle('nofs',!document.fullscreenEnabled);document.body.classList.toggle('noscr',COARSE);
+document.body.classList.toggle('nofs',!document.fullscreenEnabled);document.body.classList.toggle('noscr',COARSE);document.documentElement.classList.toggle('coarse',COARSE);
 applyI18n();fitStage();applyS();bgMigrate();
 // 启动：分享链接 > （网站首页上）上次打开的“歌曲” > 文件自带的歌 > 上次打开的“歌曲” > 空白页
 (async()=>{
@@ -6648,7 +7018,7 @@ applyI18n();fitStage();applyS();bgMigrate();
   if(await openFromHash()){if(FRESH&&!UI.tour){UI.tour=1;saveUI()}return}   // 点别人的链接来的：先看歌，下次自己打开时再问
   boot();
   // 只在网站和空白播放器上自动出现；别人发来的链接、单独一首歌的文件，打开就是歌
-  if(!tourHash()&&(FRESH||UI.tour===1)&&(!EMB_TEXT.trim()||CFG.demo)){UI.tour=1;saveUI();hubShow('first')}
+  if(!tourHash()&&!KU_INV&&(FRESH||UI.tour===1)&&(!EMB_TEXT.trim()||CFG.demo)){UI.tour=1;saveUI();hubShow('first')}
 })();
 function boot(){
   const ps=playSet();

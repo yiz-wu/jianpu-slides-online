@@ -45,6 +45,7 @@ L’AI può sbagliare: prima di proiettare, ricontrollare il canto con l’origi
 - **Canti**: i canti preparati restano salvati nella pagina; la volta dopo si scelgono dall’elenco.
 - **Finestra per il proiettore**: lo schermo ha una finestra tutta sua; intanto si cercano, si aggiungono e si correggono canti senza che nessuno lo veda.
 - **Scalette per il culto**: si mettono in ordine i canti del culto; durante la proiezione, finito un canto, la pagina successiva è già il canto dopo.
+- **Raccolta**: i 1045 canti dell’innario verde 1050 si cercano e si usano subito; se la chiesa attiva un piccolo server, anche i canti preparati da tutti stanno in un posto solo.
 - **Link da condividere**: ogni canto o scaletta è un link da mandare con WhatsApp o WeChat; chi lo apre vede subito il canto, anche su iPhone.
 - **Immagini di sfondo**: una diversa per ogni canto, da scurire, sfocare o rendere a mosaico; vengono incluse nei backup e nei file condivisi.
 - **Uso offline**: scaricato sul computer, funziona anche senza rete, su Windows e su Mac.
@@ -180,6 +181,22 @@ Nella finestra “Canti”, in alto, passare a **“Scalette”** e toccare **�
 
 Con **“↗ Condividi scaletta”** si manda tutta la scaletta a chi suona o a chi proietta. Aprendo il link, la scaletta e i suoi canti vengono salvati tra i suoi canti e la proiezione parte dal primo.
 
+### Raccolta
+
+In alto nella finestra «Canti» scegli **«Raccolta»** e cerca per titolo, testo o numero. Tocca un canto per leggerne il testo; se è quello giusto, **«Apri»**: resta salvato anche tra «I miei canti».
+
+![Raccolta: cercare, scegliere la versione, aggiungere un canto](docs/img/library-it.png)
+
+L’innario 1050 è aperto a tutti. Per i **canti aggiunti da tutti** la chiesa deve prima attivare un piccolo server (gratuito, istruzioni in cinese in [`server/部署.md`](server/部署.md)). Poi:
+
+- **Entrare**: si scrive una volta il codice della chiesa, oppure si apre un link d’invito.
+- **Aggiungere un canto**: tocca ↗ accanto al titolo → **«Metti nella raccolta»** e scrivi il tuo nome. Se c’è già, il tuo diventa un’altra versione e non sostituisce quella degli altri.
+- **Controllare insieme**: se va bene, **«L’ho controllato, va bene»**; se c’è un errore, scrivilo: gli altri lo vedono prima di aprire il canto.
+- **Prima di trascrivere**: in cima a «Trascrivi uno spartito» puoi cercare il titolo; anche le ricerche in «I miei canti» e nelle scalette guardano nella raccolta.
+- **Link brevi**: i link condivisi diventano brevi e includono lo sfondo. Chi ha il link può aprirlo, senza codice.
+
+Prima di aggiungere un canto, verifica che la chiesa abbia l’autorizzazione a usarlo.
+
 ### Link da condividere
 
 In “Canti” toccare **↗** accanto a un canto, oppure **“Link da condividere”** in Spartito o nelle Impostazioni. Si ottiene un link come questo:
@@ -267,6 +284,8 @@ Una riga “谱:” contiene la melodia di una frase, la riga “词:” sotto n
 | `docs/player.html` | Il proiettore vuoto: tutte le funzioni stanno in questo file |
 | `docs/index.html` | Pagina iniziale del sito: il proiettore con il canto di esempio, generata da `docs/demo-song.txt` (non modificarla a mano) |
 | `docs/1050绿本投影.html` | Il proiettore con i 1045 canti dell’innario verde 1050 (mancano 726, 918, 919, 920, 922); per i diritti vedi sotto |
+| `docs/1050.json` | Gli stessi 1045 canti, usati dalla ricerca nella «Raccolta»; generato da `prompts/sync.py` |
+| `server/` | Il server della raccolta (Cloudflare Worker + D1); installazione e gestione in `部署.md`, prove in `test.js` |
 | `docs/img/` | Le immagini di questo README; `background.jpg` è lo sfondo della versione web |
 | `离线打开-…` | Doppio clic per aprire `docs/player.html` offline: `.cmd` per Windows, `.command` per Mac |
 | `prompts/` | Prompt di trascrizione per l’AI (cinese, italiano), ciascuno con quattro esempi |
@@ -282,7 +301,7 @@ Il codice è distribuito con [licenza MIT](LICENSE): si può usare, modificare e
 ## Diritti d’autore
 
 - Il canto di esempio della pagina iniziale, «主恢復的獨特» (n. 540), e le parti di «走向新时代» citate nei prompt, nella guida e nelle immagini servono solo a mostrare e spiegare l’uso dello strumento; i diritti su note e testi appartengono ai rispettivi autori ed editori.
-- I canti in `docs/1050绿本投影.html` sono messi a disposizione solo per il culto in chiesa, senza scopo commerciale; i diritti su note e testi appartengono ai rispettivi autori ed editori. **Se un titolare dei diritti non è d’accordo, basta [aprire una Issue](https://github.com/yiz-wu/jianpu-slides-online/issues): li rimuoveremo in qualsiasi momento.**
+- I canti in `docs/1050绿本投影.html` e `docs/1050.json` sono messi a disposizione solo per il culto in chiesa, senza scopo commerciale; i diritti su note e testi appartengono ai rispettivi autori ed editori. **Se un titolare dei diritti non è d’accordo, basta [aprire una Issue](https://github.com/yiz-wu/jianpu-slides-online/issues): li rimuoveremo in qualsiasi momento.**
 - La traduzione italiana del canto di esempio e delle immagini, gli accordi nelle immagini, la terza strofa dell’esempio 540 nei prompt e l’esempio «哈利路亞» sono stati scritti da noi per mostrare il formato e non sono versioni ufficiali.
 - I canti di prova del tour («耶稣爱我», «平安夜», «奇异恩典») sono inni antichi e diffusi; la traduzione italiana è stata scritta da noi come esempio e non è una versione ufficiale.
 - Chi usa lo strumento per preparare e proiettare canti è responsabile di averne i diritti di uso e proiezione (per esempio una licenza CCLI della chiesa o il permesso dell’editore).

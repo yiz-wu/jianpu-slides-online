@@ -21,3 +21,9 @@ Thumbs.db
 
 # 1050 首诗歌本：PPT、图片和识别过程的文件（太大），只放在本机；做好的投影文件在 docs/1050绿本投影.html
 1050绿本/
+
+# 诗歌库服务器在本机测试时留下的文件
+server/.wrangler/
+server/node_modules/
+server/*.sql.bak
+server/备份*
