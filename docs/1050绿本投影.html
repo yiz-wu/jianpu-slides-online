@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="player-version" content="2026-12-28.4f65468b">
+<meta name="player-version" content="2026-12-28.7fb5ae68">
 <title>简谱投影</title>
 <style>
 /* 画布单位：--u = 画布短边的 1%，--uw = 画布宽度的 1%（由脚本按显示器比例算出） */
@@ -417,8 +417,8 @@ body.live #live{display:flex}
 #live .pg{color:#c6c8ce;font-variant-numeric:tabular-nums}#live .ln .lvn{flex:0 100 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;color:#9da0a8;font-size:13px}
 #live em{font-style:normal;color:#ffb074}#live .ok{flex:none;color:#8fd6a0;font-size:13px}
 #live button{flex:none;font:inherit;color:#eee;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.2);border-radius:7px;padding:5px 11px;cursor:pointer}#live button:hover{background:rgba(255,255,255,.2)}
-#live button.go{background:#ffd66b;border-color:#ffd66b;color:#1b1600;font-weight:600}#live button.go:hover{background:#ffe08e}#live button.hot{background:#c0322b;border-color:#e0645d}
-@media(max-width:1000px){#live .lvn,#live .ok{display:none!important}}@media(max-width:760px){#live{gap:5px;padding:0 6px}#live .lvd,#live .fs{display:none}#live button{padding:5px 8px}}
+#live button.go{background:#ffd66b;border-color:#ffd66b;color:#1b1600;font-weight:600}#live button.go:hover{background:#ffe08e}#live kbd{font:inherit;font-size:12px;margin-left:7px;padding:0 5px;border:1px solid rgba(0,0,0,.35);border-radius:4px}#live button.hot{background:#c0322b;border-color:#e0645d}
+@media(max-width:1000px){#live .lvn,#live .ok{display:none!important}}@media(max-width:760px){#live{gap:5px;padding:0 6px}#live .lvd,#live .fs{display:none}#live button{padding:5px 8px}#live kbd{display:none}}
 body.live #sced{top:var(--live)}
 body.framed{background:#3b3d44}
 body.framed :is(#bgimg,#shade){inset:auto;left:var(--fx);top:var(--fy);width:var(--fw);height:var(--fh);overflow:hidden}
@@ -612,7 +612,7 @@ body.dragging #drop{display:flex}
       <div class="sr"><span class="l" data-i18n="lbl.key"></span><button data-act="keydown" data-i18n-title="btn.keyDown">♭ −</button><b id="keyNow"></b><button data-act="keyup" data-i18n-title="btn.keyUp">♯ +</button><button data-act="keyreset" id="keyRe" data-i18n="btn.keyReset"></button></div>
       <div class="hint" id="keyOrig"></div></div>
     <div data-p="gsize">
-      <label class="sr"><span class="l" data-i18n="lbl.ghostAlpha"></span><input type="range" id="rGhost" min="0.1" max="0.7" step="0.05"><b class="v" id="vGhost"></b></label>
+      <label class="sr"><span class="l" data-i18n="lbl.ghostAlpha"></span><input type="range" id="rGhost" min="0.1" max="1" step="0.05"><b class="v" id="vGhost"></b></label>
       <label class="sr"><span class="l" data-i18n="lbl.ggap"></span><input type="range" id="rGGap" min="0" max="15" step="0.25"><b class="v" id="vGGap"></b></label></div>
   </div>
 </div>
@@ -2692,7 +2692,7 @@ const TOUR=(()=>{const m=/^jianpu-tour:(\w+):(zh|it):[01]$/.exec(window.name);if
 const SCREEN=!TOUR&&window.name==='jianpu-screen'&&!!window.opener&&!window.opener.closed;
 if(SCREEN){const M=new Map();try{M.set('jianpu-ui',localStorage.getItem('jianpu-ui')||'{}')}catch(e){}
   Object.defineProperty(window,'localStorage',{configurable:true,value:{getItem:k=>M.get(k)??null,setItem(k,v){M.set(k,String(v))},removeItem(k){M.delete(k)},key:i=>[...M.keys()][i]??null,get length(){return M.size}}})}
-let SCR=null,scrT=0,scrFollow=false,scrGot=false,scrKey='';   // SCR：{w 窗口, st 大屏报来的现状, sig 上次同步时的设置, pack 上次发过去的歌, data}
+let SCR=null,scrT=0,scrFollow=false,scrGot=false,scrKey='';   // SCR：{w 窗口, st 大屏报来的现状, pack 大屏现在有的歌和设置, data 上次发过去的歌单, at 上次投过去的时间}
 const content=$('#content'),measurer=$('#measurer');
 const COARSE=matchMedia('(pointer: coarse)').matches;          // 手机、平板
 
@@ -2827,9 +2827,9 @@ zh:{
   'guide.empty':'还没有粘贴内容','guide.bad':'没找到歌曲内容：请确认粘贴的是 AI 回复里以“标题:”开头的那一段','guide.loaded':'已放进改谱：{title}',
   'ai.trAddon':'另外（这一条优先于上面“不要自己翻译”的规定）：我没有现成的意大利语译文。请你把每一行歌词翻译成意大利语（意思准确、语句自然、适合投影阅读），按上面的规则写成 1译: / 译: 行，加上“标题译文:”，并在文件最前面加一行注释：# 意大利语译文由 AI 翻译，需要校对。',
   'ai.fix':'下面是投影软件对这份歌曲文本的检查结果。请对照原图逐条修正，不要为了凑拍数或字数而改；如果原图就是这样印的，保持原样，并在那一行上方加一行 #? 说明。然后输出完整的修正版（同样只输出一个代码块）：',
-  'scr.bar':'投影窗口','scr.barT':'另开一个窗口给大屏，这边可以继续找歌、改谱（V）','scr.win':'投影窗口','scr.on':'大屏','scr.wait':'正在打开投影窗口…','scr.link':'一起翻页','scr.push':'投到大屏','scr.pushT':'把这边现在的这一页放到大屏上','scr.update':'更新大屏','scr.updateT':'这首歌改过了，大屏上还是改之前的','scr.lookT':'这边的大小、颜色或调和大屏不一样，点一下让大屏也用这边的','scr.back':'回到大屏这首','scr.backT':'这边也打开大屏正在投的那一页',
+  'scr.bar':'投影窗口','scr.barT':'另开一个窗口给大屏，这边可以继续找歌、改谱（T）','scr.win':'投影窗口','scr.on':'大屏','scr.wait':'正在打开投影窗口…','scr.link':'一起翻页','scr.push':'投到大屏','scr.pushT':'把这边现在的这一页放到大屏上','scr.update':'更新大屏','scr.updateT':'这首歌改过了，大屏上还是改之前的','scr.same':'大屏和这边已经一样了','scr.lookT':'这边的大小、颜色、背景或调和大屏不一样，点一下让大屏也用这边的','scr.back':'回到大屏这首','scr.backT':'这边也打开大屏正在投的那一页',
   'scr.prev':'大屏上一页（PageUp）','scr.next':'大屏下一页（PageDown，翻页笔）','scr.black':'黑屏','scr.isBlack':'大屏现在是黑的','scr.unfull':'退出全屏','scr.stop':'结束投影','scr.ask':'关掉投影窗口吗？大屏上的诗歌会消失。','scr.ended':'投影窗口已关闭','scr.none':'先打开一首歌，再打开投影窗口','scr.blocked':'浏览器拦住了新窗口：请在地址栏旁边允许弹出窗口，再试一次','scr.pressF':'投影窗口已经选中，按 F 全屏','scr.one':'只找到一块屏幕：接上投影仪，按 Win+P 选“扩展”',
-  'scr.hintT':'这是给大家看的窗口','scr.hint':'把它拖到投影仪那块屏幕上，再点“全屏”，或者双击画面、按 F。\n电脑的显示方式要选“扩展”（Windows 按 Win+P）。','help.screen':'打开投影窗口：大屏和这边分开',
+  'scr.hintT':'这是给大家看的窗口','scr.hint':'把它拖到投影仪那块屏幕上，再点“全屏”，或者双击画面、按 F。\n电脑的显示方式要选“扩展”（Windows 按 Win+P）。','help.screen':'打开投影窗口；开着的时候，把这边的内容投到大屏',
   'tour.open':'▶ 使用导览','tour.title':'使用导览','tour.welcome':'欢迎！先跟着走一遍？','tour.done':'看完了！','tour.next':'接下来想看哪个？也可以直接开始用。','tour.sub':'导览里用的是练习歌，可以随便点，不会动到你自己的歌和设置。','tour.cases':'你想做什么？','tour.skip':'跳过，直接使用','tour.close':'关闭','tour.later':'以后想看，点“设置”里的“使用导览”。','tour.quit':'退出导览','tour.back':'上一步','tour.fwd':'下一步','tour.end':'完成','tour.ok':'✓ 就是这样',
   'about.link':'GitHub：使用说明、源代码和问题反馈 ↗',
   'up.ver':'播放器版本：{v}','up.check':'检查更新','up.busy':'正在下载最新版…','up.latest':'已经是最新版（{v}）。',
@@ -3075,9 +3075,9 @@ Le righe che iniziano con # sono commenti; quelle con #? compaiono con ❓ come 
   'guide.empty':'Non hai ancora incollato nulla','guide.bad':'Non trovo il canto: incolla la parte della risposta che inizia con «标题:»','guide.loaded':'Messo nello spartito: {title}',
   'ai.trAddon':'Inoltre (questo vale più della regola «non tradurre tu» scritta sopra): non ho una traduzione italiana. Traduci tu ogni riga del testo in italiano (fedele, naturale e adatta alla proiezione), scrivendola nelle righe 1译: / 译: secondo le regole sopra; aggiungi «标题译文:» con il titolo tradotto e metti all’inizio del file il commento: # Traduzione italiana generata dall’AI: da rivedere.',
   'ai.fix':'Ecco i controlli del programma di proiezione su questo file del canto. Correggi ogni punto guardando l’immagine originale, senza cambiare note o caratteri solo per far tornare i conti; se è stampato davvero così, lascialo com’è e aggiungi sopra quella riga un commento #? . Poi rispondi con il file completo corretto (sempre un solo blocco di codice):',
-  'scr.bar':'Proiettore','scr.barT':'Apre una finestra per il proiettore: qui puoi continuare a lavorare (V)','scr.win':'Proiettore','scr.on':'Schermo','scr.wait':'Apro la finestra per il proiettore…','scr.link':'Pagine insieme','scr.push':'Manda sullo schermo','scr.pushT':'Mostra sul proiettore la pagina che vedi qui','scr.update':'Aggiorna lo schermo','scr.updateT':'Hai modificato il canto: sullo schermo c’è ancora la versione di prima','scr.lookT':'Dimensioni, colori o tonalità sono diversi da quelli sullo schermo: tocca per usarli anche lì','scr.back':'Torna al canto proiettato','scr.backT':'Apre anche qui la pagina che si vede sul proiettore',
+  'scr.bar':'Proiettore','scr.barT':'Apre una finestra per il proiettore: qui puoi continuare a lavorare (T)','scr.win':'Proiettore','scr.on':'Schermo','scr.wait':'Apro la finestra per il proiettore…','scr.link':'Pagine insieme','scr.push':'Manda sullo schermo','scr.pushT':'Mostra sul proiettore la pagina che vedi qui','scr.update':'Aggiorna lo schermo','scr.updateT':'Hai modificato il canto: sullo schermo c’è ancora la versione di prima','scr.same':'Lo schermo è già uguale a qui','scr.lookT':'Dimensioni, colori, sfondo o tonalità sono diversi da quelli sullo schermo: tocca per usarli anche lì','scr.back':'Torna al canto proiettato','scr.backT':'Apre anche qui la pagina che si vede sul proiettore',
   'scr.prev':'Schermo: pagina prima (PagSu)','scr.next':'Schermo: pagina dopo (PagGiù, telecomando)','scr.black':'Nero','scr.isBlack':'Lo schermo ora è nero','scr.unfull':'Esci da schermo intero','scr.stop':'Termina la proiezione','scr.ask':'Chiudere la finestra del proiettore? Il canto sparirà dallo schermo.','scr.ended':'Finestra del proiettore chiusa','scr.none':'Apri prima un canto, poi la finestra del proiettore','scr.blocked':'Il browser ha bloccato la finestra: consenti i popup accanto all’indirizzo e riprova','scr.pressF':'La finestra del proiettore è selezionata: premi F per lo schermo intero','scr.one':'C’è un solo schermo: collega il proiettore e con Win+P scegli «Estendi»',
-  'scr.hintT':'Questa finestra è per il proiettore','scr.hint':'Trascinala sullo schermo del proiettore, poi «Schermo intero», doppio clic o tasto F.\nIl computer deve essere impostato su «Estendi» (Windows: Win+P).','help.screen':'Finestra per il proiettore, separata da questa',
+  'scr.hintT':'Questa finestra è per il proiettore','scr.hint':'Trascinala sullo schermo del proiettore, poi «Schermo intero», doppio clic o tasto F.\nIl computer deve essere impostato su «Estendi» (Windows: Win+P).','help.screen':'Apre la finestra per il proiettore; se è già aperta, manda sullo schermo quello che vedi qui',
   'tour.open':'▶ Tour guidato','tour.title':'Tour guidato','tour.welcome':'Benvenuto! Facciamo un giro?','tour.done':'Finito!','tour.next':'Cosa vuoi vedere adesso? Oppure inizia subito a usarlo.','tour.sub':'Il tour usa canti di prova: puoi toccare tutto, i tuoi canti e le tue impostazioni non cambiano.','tour.cases':'Cosa vuoi fare?','tour.skip':'Salta e inizia','tour.close':'Chiudi','tour.later':'Lo ritrovi in «Impostazioni», «Tour guidato».','tour.quit':'Esci dal tour','tour.back':'Indietro','tour.fwd':'Avanti','tour.end':'Fine','tour.ok':'✓ Proprio così',
   'about.link':'GitHub: guida, codice sorgente e segnalazioni ↗',
   'up.ver':'Versione: {v}','up.check':'Cerca aggiornamenti','up.busy':'Scarico l’ultima versione…','up.latest':'È già l’ultima versione ({v}).',
@@ -3202,7 +3202,7 @@ let uiT;function saveUI(){clearTimeout(uiT);uiT=setTimeout(()=>{try{localStorage
 function t(k,p){let s=(I18N[LANG]&&I18N[LANG][k])??I18N.zh[k]??k;if(p)s=s.replace(/\{(\w+)\}/g,(m,x)=>p[x]??'');return s}
 const HELP=[['→ Space PgDn','help.next'],['← PgUp','help.prev'],['1 … 9','help.verse'],['Home / End','help.homeEnd'],
   ['= / -','help.zoom'],['M','help.fit'],['+ / _','help.note'],['] / [','help.lyr'],['> / <','help.tr'],["' / ;",'help.chord'],
-  ['U / D / O','help.key'],['W','help.notes'],['C','help.chords'],['I','help.showTr'],['P','help.py'],['N','help.ghost'],['T','help.theme'],['F','help.full'],['V','help.screen'],
+  ['U / D / O','help.key'],['W','help.notes'],['C','help.chords'],['I','help.showTr'],['P','help.py'],['N','help.ghost'],['Y','help.theme'],['F','help.full'],['T','help.screen'],
   ['B / .','help.black'],['G','help.songs'],['A','help.adjust'],['S / E','help.windows'],['L','help.lang'],['R','help.reset'],['Ctrl+S','help.export']];
 function renderHelp(){
   const tt=$('#helpTouch');tt.innerHTML='';
@@ -3326,7 +3326,7 @@ let LYO=false;
 const LYR=()=>LYO?S.lySize:S.lyr,PYS=()=>S.pySize*(LYO?DEF.lySize/DEF.lyr:1),GAPU=()=>S.gap+(LYO?S.lySize*.28:0);
 function syncLyo(){const m=!song||hasMel();LYO=!!song&&hasLy()&&(S.notes===false||!m);document.body.classList.toggle('lyonly',LYO);document.body.classList.toggle('nomel',!m)}
 function aspectRatio(){
-  if(SCR&&SCR.st)return SCR.st.ar;                             // 开着投影窗口：和大屏一样的形状，看到的就是大屏上的样子
+  if(SCR&&SCR.st)return {'16:9':16/9,'16:10':1.6,'4:3':4/3}[S.aspect]||SCR.st.war;   // 开着投影窗口：和那个窗口一样的形状，看到的就是投上去的样子
   if(SCREEN&&S.aspect==='screen')return 0;                     // 大屏：不管窗口什么形状都用满
   switch(S.aspect){
     case '16:9':return 16/9;case '16:10':return 1.6;case '4:3':return 4/3;case 'window':return 0;
@@ -5730,7 +5730,7 @@ function playSong(id,i,atEnd){
   return true;
 }
 function setStep(d){const st=playSet();if(!st)return false;const i=PLAY.i+d;if(i<0||i>=st.items.length)return false;return playSong(st.id,i,d<0)}
-function setStop(){const live=scrLink();PLAY=null;playWrite();if(song)show(cur);renderLib();if(live)scrPut(null)}
+function setStop(){const live=scrLink();PLAY=null;playWrite();if(song)show(cur);renderLib();if(live)scrDo('unlist')}
 function startSet(st){if(playSong(st.id,0)&&narrow())winToggle('songs',false)}
 function setAdd(st,e){st.items.push(e.id);setTouch(st);if(PLAY&&PLAY.id===st.id&&song)show(cur);renderLib();toast(t('set.added',{title:e.title||t('untitled')}))}
 function setMove(st,i,d){
@@ -6359,8 +6359,9 @@ addEventListener('keydown',e=>{
   else if(/^[oO]$/.test(k)) setT(0);
   else if(/^[fF]$/.test(k)) full();
   else if(/^[bB.]$/.test(k)) scrOn()?scrDo('black'):document.body.classList.toggle('blackout');
-  else if(/^[vV]$/.test(k)) scrOpen();
-  else if(/^[tT]$/.test(k)) themeNext();
+  else if(/^[tT]$/.test(k)) scrKeyT();
+  else if(/^[vV]$/.test(k)) scrOpen();                    // 以前的快捷键，还能用
+  else if(/^[yY]$/.test(k)) themeNext();
   else if(/^[aA]$/.test(k)) sizerToggle();
   else if(/^[sS]$/.test(k)) winToggle('settings');
   else if(/^[eE]$/.test(k)) act('editor');
@@ -6421,15 +6422,16 @@ addEventListener('resize',()=>{if(sizerOpen())sizerPlaceSoon();fitStage();applyV
 
 /* ======================= 投影窗口 =======================
    大屏是另外一个窗口（SCREEN），自己有完整的歌、歌单和设置（都在内存里，不写进浏览器），自己会翻页；这边关掉或刷新，它照样能用。
-   这边（SCR）只在三种时候改大屏：翻页（两边是同一首时）、在“调整”里改正在投的这首、按“投到大屏”。
-   歌单里加歌、挪位置会悄悄告诉大屏，画面不变，翻到那里才看得到。 */
+   只有翻页是自动同步的：两边是同一首歌就一起翻，歌词、大小改得不一样了也一起翻（按唱到哪里对，不按页码）。
+   换歌、改谱、大小、排版、颜色、背景、换调都只动这边，按 T（“投到大屏”“更新大屏”）才过去。
+   歌单里加歌、挪位置、改后面的歌会悄悄告诉大屏，画面不变，翻到那里才看得到；正在投的这首不动。 */
 const scrPost=(w,x,o)=>{try{w.postMessage({scr:x},o||(/^https?:$/.test(location.protocol)?location.origin:'*'))}catch(e){}};
 const scrSig=()=>hash(JSON.stringify([{...S,zoom:FIT&&FIT.z===S.zoom?'fit':S.zoom},T,bgNow(),bgNow()&&lookOf(bgNow())]));
 function scrPos(i=cur){const p=pages[i];return !p?null:{i,n:pages.length,...(p.title?{title:1}:{si:p.si,pi:p.items[0].pi,from:p.items[0].from})}}
 // 按页码或者按歌词的位置，找到同一页（两边窗口形状一样时，页码就一样）
 function scrFind(q){if(!q||!pages.length)return 0;if(q.n===pages.length)return q.i;if(q.title)return 0;
   const has=p=>!p.title&&p.si===q.si&&p.items.some(it=>it.pi===q.pi&&it.from<=q.from&&q.from<it.to),i=pages.findIndex(has);
-  return i>=0?i:Math.max(0,pages.findIndex(p=>!p.title&&p.si===q.si))}
+  if(i>=0)return i;const j=pages.findIndex(p=>!p.title&&p.si===q.si);return j>=0?j:clamp(q.i,0,pages.length-1)}
 function scrLine(p){if(!p||p.title||!secs[p.si])return '';const a=p.items.flatMap(it=>it.list.flatMap(({ms})=>(ms.cells||[]).map(c=>c.lyr?c.lyr.t+(c.lyr.p||''):''))).filter(Boolean),s=a.join('');
   return (HAN.test(s)?s:a.join(' ')).slice(0,60)||'♪ '+secs[p.si].labels.zh}
 
@@ -6453,11 +6455,11 @@ function scrBoot(){
   setInterval(()=>scrGot?scrTell():scrPost(op,{ready:1}),1000);scrPost(op,{ready:1})}
 function scrCmd(x){
   if(x.put)return scrTake(x.put);if(!scrGot)return;
-  if(x.data){const d=x.data,old=PLAY&&playSet(),id=CUR_ID;LIB=[...d.lib,...LIB.filter(e=>!d.lib.some(y=>y.id===e.id))];LS=d.ls;BGM=d.bgm;
+  if(x.data){const d=x.data,old=PLAY&&playSet(),id=CUR_ID;LIB=[...d.lib.map(e=>e.id===id&&libGet(id)||e),...LIB.filter(e=>!d.lib.some(y=>y.id===e.id))];BGM.look={...d.bgm.look,...BGM.look};   // 正在投的这首、共用的设置和默认背景都不动
     if(PLAY){const st=d.sets.find(s=>s.id===PLAY.id);SETS=d.sets;
       if(st&&st.items[PLAY.i]!==id){let b=-1;st.items.forEach((y,i)=>{if(y===id&&(b<0||Math.abs(i-PLAY.i)<Math.abs(b-PLAY.i)))b=i});PLAY.i=b>=0?b:Math.min(PLAY.i,st.items.length)-1}}   // 顺序变了：找回自己的位置；这首被拿掉了：下一首接着唱
     return scrTell()}
-  const c=x.cmd;if(c==='next')next();else if(c==='prev')prev();else if(c==='go')go(scrFind(x.pos));
+  const c=x.cmd;if(c==='next')next();else if(c==='unlist'){PLAY=null;scrTell()}else if(c==='prev')prev();else if(c==='go')go(scrFind(x.pos));
   else if(c==='black')document.body.classList.toggle('blackout');else if(c==='bye')window.close();
   else if(c==='full')document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{})}
 function scrTake(d){
@@ -6483,15 +6485,15 @@ function paginate(){
 const scrOn=()=>!!(SCR&&SCR.st);
 const scrSame=()=>{const s=SCR.st;return !!song&&s.id===CUR_ID&&s.emb===isEmbedded&&(!PLAY||!!s.play&&s.play.id===PLAY.id&&s.play.i===PLAY.i)};
 const scrText=()=>hash($('#src').value)===SCR.st.h;
-const scrLink=()=>scrOn()&&!SCREEN&&!SE.on&&scrSame()&&scrText();   // 两边是同一首、文字也一样：一起翻页
+const scrLink=()=>scrOn()&&!SCREEN&&!SE.on&&scrSame()&&(!EDITING||scrText());   // 两边是同一首：一起翻页。正在改歌曲文件时，画面留在改的地方
 const scrDo=(cmd,pos)=>{if(SCR)scrPost(SCR.w,{cmd,pos})};
 function scrPack(id,play){if(saveT)flushS();const st=play&&setGet(play.id),ids=new Set([id,...st?st.items:[]]);
   return {lib:LIB.filter(e=>ids.has(e.id)).map(({emb,...e})=>e),sets:st?[st]:[],ls:LS,bgm:BGM,lang:LANG}}
-function scrPut(pos){SCR.pack={...scrPack(CUR_ID,PLAY),id:CUR_ID,emb:isEmbedded,text:isEmbedded||!CUR_ID?$('#src').value:'',play:PLAY};SCR.data=JSON.stringify(scrPack(CUR_ID,PLAY));SCR.sig=scrSig();SCR.at=Date.now();scrPost(SCR.w,{put:{...SCR.pack,pos}})}
-// 设置、歌单、歌曲有改动以后都会来这里：该让大屏知道的才发
+function scrPut(pos){SCR.pack=structuredClone({...scrPack(CUR_ID,PLAY),id:CUR_ID,emb:isEmbedded,text:isEmbedded||!CUR_ID?$('#src').value:'',play:PLAY});SCR.data=CUR_ID+JSON.stringify(scrPack(CUR_ID,PLAY));SCR.at=Date.now();scrPost(SCR.w,{put:{...SCR.pack,pos}})}
+// 设置、歌单、歌曲有改动以后都会来这里：只把歌单和里面的歌告诉大屏（正在投的这首除外），画面都不变
 function scrTouch(){if(!SCR||scrT)return;scrT=setTimeout(()=>{scrT=0;if(!scrOn())return;
-  if(scrLink()&&scrSig()!==SCR.sig)scrPut(null);
-  else{const p=scrPack(SCR.st.id,SCR.st.play),j=JSON.stringify(p);if(j!==SCR.data){SCR.data=j;scrPost(SCR.w,{data:p})}}scrDraw()},120)}
+  const id=SCR.st.id,p=scrPack(id,SCR.st.play),j=id+JSON.stringify(p),k=SCR.pack;
+  if(j!==SCR.data){SCR.data=j;scrPost(SCR.w,{data:p});if(k){const old=k.lib.find(e=>e.id===id);k.lib=p.lib.map(e=>old&&e.id===id?old:e);k.sets=p.sets}}scrDraw()},120)}
 function scrPush(){if(!scrOn()||!song)return;
   if(PLAY&&!playSet())PLAY=null;const upd=scrSame();   // 只是改了正在投的这首：大屏留在原来那一页
   scrPut(upd?null:SE.on?{i:0,n:-1,title:1}:scrPos())}
@@ -6501,19 +6503,20 @@ function scrBack(){if(!scrOn())return;const s=SCR.st;scrFollow=true;try{
       if(SE.on)SE.close();const e=s.id&&libGet(s.id);if(s.id&&!e){toast(t('set.missing'));return}
       if(s.play&&setGet(s.play.id)&&setGet(s.play.id).items[s.play.i]===s.id)playSong(s.play.id,s.play.i);
       else if(e)openSong(e.orig,false,false,e);else openSong(EMB_TEXT,true,true)}
-    show(scrFind(s.pos))}finally{scrFollow=false}SCR.sig=scrSig();scrDraw()}
+    show(scrFind(s.pos))}finally{scrFollow=false}scrDraw()}
 function scrHear(x){
-  if(x.ready){const s=SCR.st;if(s&&SCR.pack)scrPost(SCR.w,{put:{...SCR.pack,...scrPack(s.id,s.play),id:s.id,emb:s.emb,play:s.play,pos:s.pos}});   // 大屏那个窗口刷新了：放回原来的歌和页
+  if(x.ready){const s=SCR.st;if(s&&SCR.pack)scrPost(SCR.w,{put:{...SCR.pack,id:s.id,emb:s.emb,play:s.play,pos:s.pos}});   // 大屏那个窗口刷新了：放回原来的歌和页
     else if(song)scrPut(scrPos());return}
   if(x.hintOff){UI.scrHint=1;saveUI();return}
   if(!x.st)return;const link=scrLink(),was=SCR.st,s=SCR.st=x.st;
-  if(Math.abs(s.ar-AR)>.004||!was||Math.abs(s.war-was.war)>.004||s.sw!==was.sw||s.sh!==was.sh)scrFit();
+  if(!was||Math.abs(s.war-was.war)>.004||s.sw!==was.sw||s.sh!==was.sh)scrFit();
+  if(was&&was.id!==s.id)scrTouch();
   if(link||!was&&scrLink()){
     if(!scrSame()||s.play&&!PLAY&&JSON.stringify(s.play)!==JSON.stringify(was&&was.play)&&setGet(s.play.id)?.items[s.play.i]===s.id)scrBack();
-    else{const i=scrFind(s.pos);if(i!==cur)flip(()=>show(i))}}
+    else if(!was||JSON.stringify(was.pos)!==JSON.stringify(s.pos)){const i=scrFind(s.pos);if(i!==cur)flip(()=>show(i))}}
   scrDraw()}
-function scrFit(){if(SE.on){fitStage();return}document.body.classList.toggle('live',!!SCR);fitStage();applyVars();$$('.win.open').forEach(keepInView);if(song){relayout();refit()}if(SCR)SCR.sig=scrSig()}
-function scrStart(w){SCR={w,st:null,sig:'',pack:null,data:''};document.body.classList.add('live');scrDraw();scrFit();
+function scrFit(){if(SE.on){fitStage();return}document.body.classList.toggle('live',!!SCR);fitStage();applyVars();$$('.win.open').forEach(keepInView);if(song){relayout();refit()}}
+function scrStart(w){SCR={w,st:null,pack:null,data:'',at:0};document.body.classList.add('live');scrDraw();scrFit();
   SCR.iv=setInterval(()=>{if(SCR.w.closed)scrEnd();else scrDraw()},500)}
 function scrEnd(){if(!SCR)return;clearInterval(SCR.iv);SCR=null;document.body.classList.remove('live','framed');$('#live').innerHTML='';scrKey='';scrFit();toast(t('scr.ended'))}
 function scrOpen(){
@@ -6528,19 +6531,22 @@ function scrFull(){if(!scrOn())return;const w=SCR.w,was=SCR.st.full;
   if(/^https?:$/.test(location.protocol))scrPost(w,{cmd:'full'},{targetOrigin:location.origin,delegate:'fullscreen'});else scrDo('full');
   if(!was)setTimeout(()=>{if(scrOn()&&!SCR.st.full){toast(t('scr.pressF'));w.focus()}},900)}
 const cutL=x=>{const n=HAN.test(x)?12:24;return x.length>n?x.slice(0,n)+'…':x};   // 这一页和下一页开头的几个字
+// 两边现在差在哪里：wait 还没连上，none 这边没有歌，other 不是同一首，upd 这首改过，look 大小、颜色、背景或调不一样，link 一样
+const scrState=()=>!SCR.st?'wait':!song?'none':!scrSame()?'other':!scrText()?'upd':!SE.on&&SCR.st.sig!==scrSig()&&Date.now()-SCR.at>900?'look':'link';
+// T：没开就打开投影窗口；开着，就把这边的内容投过去
+function scrKeyT(){if(!SCR)return scrOpen();const st=scrState();if(st==='link'&&SCR.st.sig===scrSig())toast(t('scr.same'));else if(st!=='wait'&&st!=='none')scrPush()}
 function scrDraw(){
-  if(!SCR)return;const s=SCR.st,B=$('#live'),L=LANG==='it';
-  const st=!s?'wait':!song?'none':scrSame()?!scrText()?'upd':!SE.on&&s.sig!==scrSig()&&Date.now()-(SCR.at||0)>900?'look':'link':'other',one=window.isSecureContext&&screen.isExtended===false;
-  const key=JSON.stringify([s,st,LANG,one]);if(key===scrKey)return;scrKey=key;B.innerHTML='';B.dataset.st=st;
+  if(!SCR)return;const s=SCR.st,B=$('#live'),L=LANG==='it',st=scrState(),lk=scrLink(),one=window.isSecureContext&&screen.isExtended===false;
+  const key=JSON.stringify([s,st,lk,!!SE.on,LANG,one]);if(key===scrKey)return;scrKey=key;B.innerHTML='';B.dataset.st=st;
   const btn=(txt,fn,cls,title)=>{const b=el('button',cls||null,txt);if(title)b.title=title;b.onclick=()=>{fn();b.blur()};return b};
   B.append(el('b','lvd',t('scr.on')));
   if(!s){B.append(el('span','ln',t('scr.wait')),btn('✕',scrStop,null,t('scr.stop')));return}
   const tx=el('span','ln');tx.append(el('b',null,[s.no,s.title||t('untitled')].filter(Boolean).join(' ')),el('span','pg',[L&&s.it||s.zh,`${s.pos.i+1} / ${s.pos.n}`].filter(Boolean).join(' · ')));
   if(s.black)tx.append(el('em',null,t('scr.isBlack')));else if(one&&!s.full)tx.append(el('em',null,t('scr.one')));
   else tx.append(el('span','lvn',(s.line?cutL(s.line)+'　':'')+(s.nx?'→ '+cutL(s.nx):s.nxs?'→ ♫ '+s.nxs:'')));tx.title=tx.textContent;B.append(tx);
-  if(st==='link'||st==='look')B.append(el('span','ok',t('scr.link')));
-  if(st==='look')B.append(btn(t('scr.update'),scrPush,'go',t('scr.lookT')));
-  if(st!=='link'&&st!=='look'){if(st!=='none')B.append(btn(t(st==='upd'?'scr.update':'scr.push'),scrPush,'go',t(st==='upd'?'scr.updateT':'scr.pushT')));if(st!=='upd')B.append(btn(t('scr.back'),scrBack,null,t('scr.backT')))}
+  if(lk)B.append(el('span','ok',t('scr.link')));
+  if(st==='look'||st==='upd'||st==='other'){const b=btn(t(st==='other'?'scr.push':'scr.update'),scrPush,'go',t(st==='other'?'scr.pushT':st==='upd'?'scr.updateT':'scr.lookT'));if(!SE.on)b.append(el('kbd',null,'T'));B.append(b)}   // 改谱时 T 是三连音
+  if(st==='other'||st==='none')B.append(btn(t('scr.back'),scrBack,null,t('scr.backT')));
   B.append(btn('◀',()=>scrDo('prev'),'pn',t('scr.prev')),btn('▶',()=>scrDo('next'),'pn',t('scr.next')),btn(t('scr.black'),()=>scrDo('black'),s.black?'hot':null,'B'),
     btn(t(s.full?'scr.unfull':'bar.full'),scrFull,'fs','F'),btn('✕',scrStop,null,t('scr.stop')))}
 function scrStop(){if(SCR&&SCR.st&&!confirm(t('scr.ask')))return;if(!SCR)return;scrDo('bye');try{SCR.w.close()}catch(e){}scrEnd()}
@@ -6567,7 +6573,7 @@ const TOURS={
   {t:['歌曲','Canti'],x:['做过的、打开过的歌都自动存在“歌曲”里，点一下就打开，也可以搜索。','I canti preparati o aperti restano in «Canti»: si aprono con un tocco e si possono cercare.'],go:()=>{tgStage();tgUse();tgWin('songs','songs')},at:()=>[$('#songs')]},
   {t:['歌词或音符有错？','Una nota o una parola sbagliata?'],x:['点“改谱”，直接在谱上改。','Tocca «Spartito» e correggi direttamente sulle note.'],go:()=>{tgStage();tgUse();tgBar()},at:()=>[$('#bar [data-act=editor]')]},
   m?{t:['正式投影','Durante il culto'],x:['把手机横过来，画面更大。连上电视或投影仪，大家就能一起看。','Gira il telefono in orizzontale: si vede più grande. Collegalo alla TV o al proiettore e tutti possono seguire.'],go:()=>{tgStage();tgUse();show(1)},at:()=>[$('#stage')]}
-   :{t:['一边投影，一边找下一首','Proiettare e intanto preparare'],x:['接着投影仪时，点“投影窗口”：大屏单独一个窗口，你在这边找歌、加歌、改谱，大家都看不到。准备好了再点“投到大屏”。','Con il proiettore collegato, «Proiettore» apre una finestra a parte: qui cerchi canti, li aggiungi e correggi senza che si veda. Quando è pronto, «Manda sullo schermo».'],go:()=>{tgStage();tgUse();show(1);tgBar()},at:()=>[$('#bar [data-act=screen]')]},
+   :{t:['一边投影，一边找下一首','Proiettare e intanto preparare'],x:['接着投影仪时，点“投影窗口”：大屏单独一个窗口，你在这边找歌、加歌、改谱，大家都看不到。准备好了再点“投到大屏”，或者按 T。','Con il proiettore collegato, «Proiettore» apre una finestra a parte: qui cerchi canti, li aggiungi e correggi senza che si veda. Quando è pronto, «Manda sullo schermo» o il tasto T.'],go:()=>{tgStage();tgUse();show(1);tgBar()},at:()=>[$('#bar [data-act=screen]')]},
    m?null:{t:['正式投影','Durante il culto'],x:['点“全屏”或按 F。\n讲道时按 B 临时黑屏，再按一次恢复。','«Schermo intero» o il tasto F.\nCon B lo schermo diventa nero, con B torna.'],go:()=>{tgStage();tgUse();show(1);tgBar()},at:()=>[$('#bar [data-act=full]')]}]},
  photo:{i:'📷',t:['把一张简谱照片变成投影','Da una foto dello spartito alla proiezione'],d:['请 AI 认谱，改错，投影','L’AI lo trascrive, tu correggi e proietti'],s:()=>[
   {t:['从“我要打谱”开始','Si parte da «Trascrivi uno spartito»'],x:['打开“歌曲”，点“我要打谱”。“改谱”最上面的紫色按钮也一样。\n点一下它。','Apri «Canti» e tocca «Trascrivi uno spartito». È anche il pulsante viola in «Spartito».\nToccalo.'],go:()=>{tgStage();tgWin('songs','songs')},at:()=>[$('#paneSongs [data-act=guide]')],tap:1},

@@ -143,19 +143,18 @@ In “Regola → Testo” si sceglie il carattere; accanto, **B** / *I* / U sono
 Con il proiettore collegato, lo schermo della sala e quello del computer possono mostrare cose diverse.
 
 1. Impostare il computer su **“Estendi”** (Windows: `Win+P`; Mac: Impostazioni di Sistema → Schermi, senza duplicazione).
-2. Aprire un canto e toccare **“Proiettore”** nella barra (o premere `V`). Si apre una seconda finestra: trascinarla sullo schermo del proiettore, poi doppio clic o `F` per lo schermo intero.
+2. Aprire un canto e toccare **“Proiettore”** nella barra (o premere `T`). Si apre una seconda finestra: trascinarla sullo schermo del proiettore, poi doppio clic o `F` per lo schermo intero.
 3. Tornare alla propria finestra. In alto c’è una striscia che dice quale canto e quale pagina si vedono sullo schermo, e che cosa viene dopo. La pagina al centro ha le stesse proporzioni della finestra del proiettore, con il grigio intorno; l’animazione del cambio pagina si vede solo sullo schermo.
 
 ![A sinistra la propria finestra, già sul canto successivo; a destra lo schermo, ancora sul canto di prima](docs/img/screen-it.png)
 
 | Che cosa fai | Che cosa succede sullo schermo |
 |---|---|
-| Giri pagina, con lo stesso canto da entrambe le parti | Gira insieme |
-| Apri un altro canto, cerchi, correggi | Niente. **“Manda sullo schermo”** lo mostra; **“Torna al canto proiettato”** riporta indietro |
+| Giri pagina, con lo stesso canto da entrambe le parti | Gira insieme, da solo |
+| Apri un altro canto, cerchi | Niente. `T` o **“Manda sullo schermo”** lo mostra; **“Torna al canto proiettato”** riporta indietro |
 | Aggiungi o sposti canti nella scaletta in corso | Niente subito: il nuovo ordine vale andando avanti |
-| Modifichi il canto proiettato | Niente finché non tocchi **“Aggiorna lo schermo”**; resta sulla stessa pagina |
-| Cambi dimensioni, colori (“Regola”) o tonalità del canto proiettato | Cambia subito |
-| Usi il telecomando (Pag↑ / Pag↓) o ◀ ▶ nella striscia | Gira solo lo schermo, qualunque cosa tu stia facendo |
+| Correggi il canto proiettato, o ne cambi tonalità, dimensioni, disposizione, colori, sfondo | Niente finché non premi `T` o **“Aggiorna lo schermo”**; resta sulla stessa pagina |
+| Usi il telecomando (Pag↑ / Pag↓) o ◀ ▶ nella striscia | Lo schermo gira sempre, qualunque cosa tu stia facendo; se qui c’è lo stesso canto, gira anche qui |
 | Tocchi **“Nero”** o premi `B` | Solo lo schermo diventa nero |
 
 Se si ricarica o si chiude per sbaglio la propria finestra, lo schermo continua a funzionare e gira le pagine da solo; se è stata chiusa, riaprire il programma, toccare di nuovo “Proiettore” e chiudere la vecchia finestra. Non è disponibile su telefoni e tablet.
