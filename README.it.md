@@ -116,37 +116,46 @@ Collegare il computer al proiettore e premere **F** o toccare **“Schermo inter
 | Da 1 a 4 righe per pagina | “Regola → Tutto → Righe per pagina”: il testo si ingrandisce al massimo; con “Auto” torna come prima |
 | Dimensioni, righe e spazi solo per un canto | In “Regola” mettere **“Vale per”** su **“Solo questo”** e poi regolare: il canto conserva le sue dimensioni. Con **“Tutti i canti”** torna a quelle comuni |
 | Spostare il canto in alto, in basso, a sinistra o a destra | “Regola → Tutto”: toccare una casella della griglia |
-| Cambiare i colori; rallentare, accelerare o togliere l’animazione al cambio pagina | “Regola → Tutto” |
+| Cambiare i colori (di base nero su bianco; ci sono anche scuro, blu notte e altri, o colori a scelta); rallentare, accelerare o togliere l’animazione al cambio pagina | “Regola → Tutto”. Tasto per i colori: `Y` |
+| Cambiare carattere; grassetto, corsivo, sottolineato | In “Regola” scegliere testo, pinyin, traduzione o accordi: ognuno ha i suoi. Vedi [Caratteri](#caratteri) |
 | Tutto di seguito, oppure una frase per riga | “Regola → Pagina → A capo”. Di seguito: testo e note vanno a capo secondo lo spazio, di preferenza a fine frase o dopo un segno di punteggiatura |
 | Spazio tra righe e note, formato, righe giustificate | “Regola → Pagina” |
 | Cambiare tonalità | “Regola → Accordi”, oppure `U` (su di un semitono) / `D` (giù) / `O` (tonalità originale) |
-| Mostrare o nascondere note, accordi, pinyin, traduzione, anteprima, riga in alto e in basso | In “Regola” scegliere la voce e toccare **“Nascondi / Mostra”**. Tasti: note `W`, accordi `C`, pinyin `P`, traduzione `I`, anteprima `G` |
+| Mostrare o nascondere note, accordi, pinyin, traduzione, prossima riga, riga in alto e in basso | In “Regola” scegliere la voce e toccare **“Nascondi / Mostra”**. Tasti: note `W`, accordi `C`, pinyin `P`, traduzione `I`, prossima riga `N` |
 | Mostrare solo il testo, senza note | “Regola → Note → Nascondi”, oppure `W`; di nuovo per tornare alle note. La grandezza del testo si regola a parte |
-| Grandezza, luminosità e distanza dell’anteprima | “Regola → Anteprima” |
+| Grandezza, luminosità e distanza della prossima riga (l’inizio della pagina dopo, in trasparenza) | “Regola → Prossima riga” |
 | Correggere un pinyin sbagliato | Con il pinyin acceso, in “Spartito” toccare il carattere e cambiare “Pinyin” in basso |
 | Schermo nero per un momento | `B` |
 | Vedere tutti i tasti | Il `?` in basso a destra |
 
 La barra dei comandi compare muovendo il mouse verso il basso, o toccando il centro dello schermo sul telefono.
 
+### Caratteri
+
+In “Regola → Testo” si sceglie il carattere; accanto, **B** / *I* / U sono grassetto, corsivo e sottolineato.
+
+![La stessa frase: normale, grassetto, arrotondato, Kai](docs/img/fonts-zh.png)
+
+- **Normale** usa il carattere del dispositivo. **Arrotondato** e **Calligrafico (Kai)** hanno tratti più spessi, con caratteri cinesi semplificati e tradizionali; la prima volta si scaricano da internet (2–3 MB ciascuno), poi funzionano anche offline.
+- Al computer, con Chrome ed Edge, c’è anche **“Altri di questo computer…”**. Su un dispositivo che non ha quel carattere si vede quello normale.
+
 ### Finestra per il proiettore: proiettare e intanto lavorare
 
 Con il proiettore collegato, lo schermo della sala e quello del computer possono mostrare cose diverse.
 
 1. Impostare il computer su **“Estendi”** (Windows: `Win+P`; Mac: Impostazioni di Sistema → Schermi, senza duplicazione).
-2. Aprire un canto e toccare **“Proiettore”** nella barra (o premere `V`). Si apre una seconda finestra: trascinarla sullo schermo del proiettore, poi doppio clic o `F` per lo schermo intero.
+2. Aprire un canto e toccare **“Proiettore”** nella barra (o premere `T`). Si apre una seconda finestra: trascinarla sullo schermo del proiettore, poi doppio clic o `F` per lo schermo intero.
 3. Tornare alla propria finestra. In alto c’è una striscia che dice quale canto e quale pagina si vedono sullo schermo, e che cosa viene dopo. La pagina al centro ha le stesse proporzioni della finestra del proiettore, con il grigio intorno; l’animazione del cambio pagina si vede solo sullo schermo.
 
 ![A sinistra la propria finestra, già sul canto successivo; a destra lo schermo, ancora sul canto di prima](docs/img/screen-it.png)
 
 | Che cosa fai | Che cosa succede sullo schermo |
 |---|---|
-| Giri pagina, con lo stesso canto da entrambe le parti | Gira insieme |
-| Apri un altro canto, cerchi, correggi | Niente. **“Manda sullo schermo”** lo mostra; **“Torna al canto proiettato”** riporta indietro |
+| Giri pagina, con lo stesso canto da entrambe le parti | Gira insieme, da solo |
+| Apri un altro canto, cerchi | Niente. `T` o **“Manda sullo schermo”** lo mostra; **“Torna al canto proiettato”** riporta indietro |
 | Aggiungi o sposti canti nella scaletta in corso | Niente subito: il nuovo ordine vale andando avanti |
-| Modifichi il canto proiettato | Niente finché non tocchi **“Aggiorna lo schermo”**; resta sulla stessa pagina |
-| Cambi dimensioni, colori (“Regola”) o tonalità del canto proiettato | Cambia subito |
-| Usi il telecomando (Pag↑ / Pag↓) o ◀ ▶ nella striscia | Gira solo lo schermo, qualunque cosa tu stia facendo |
+| Correggi il canto proiettato, o ne cambi tonalità, dimensioni, disposizione, colori, sfondo | Niente finché non premi `T` o **“Aggiorna lo schermo”**; resta sulla stessa pagina |
+| Usi il telecomando (Pag↑ / Pag↓) o ◀ ▶ nella striscia | Lo schermo gira sempre, qualunque cosa tu stia facendo; se qui c’è lo stesso canto, gira anche qui |
 | Tocchi **“Nero”** o premi `B` | Solo lo schermo diventa nero |
 
 Se si ricarica o si chiude per sbaglio la propria finestra, lo schermo continua a funzionare e gira le pagine da solo; se è stata chiusa, riaprire il programma, toccare di nuovo “Proiettore” e chiudere la vecchia finestra. Non è disponibile su telefoni e tablet.
@@ -157,7 +166,9 @@ Se si ricarica o si chiude per sbaglio la propria finestra, lo schermo continua 
 
 Toccare **“Canti”** nella barra dei comandi (♫ sul telefono). Qui finiscono da soli i canti trascritti con l’AI, i file .txt aperti e i canti ricevuti da altri, insieme alla tonalità scelta.
 
-- Toccando un canto lo si apre; si può cercare per titolo, numero o testo.
+- Toccando un canto lo si apre; si può cercare per titolo, numero, testo, traduzione o raccolta. Se la parola è nel testo, si vede la frase in cui compare.
+- Al computer, con `G` si comincia subito a scrivere: `↑` `↓` per scegliere, `Invio` per aprire, `Esc` per chiudere.
+- **Raccolta**: l’etichetta accanto al titolo dice da quale innario viene il canto. È facoltativa; si scrive in “Spartito”, toccando il titolo in alto a sinistra. I canti dell’innario 1050 hanno “1050赞美诗歌”.
 - Alla riapertura, la pagina mostra l’ultimo canto aperto. Per rivedere il canto di esempio, toccare **“Apri il canto di esempio”**.
 - Se si incolla di nuovo lo stesso canto corretto dall’AI (stesso titolo), viene aggiornato quello e non se ne crea un altro; si può sempre annullare.
 
@@ -284,6 +295,7 @@ Una riga “谱:” contiene la melodia di una frase, la riga “词:” sotto n
 | `docs/player.html` | Il proiettore vuoto: tutte le funzioni stanno in questo file |
 | `docs/index.html` | Pagina iniziale del sito: il proiettore con il canto di esempio, generata da `docs/demo-song.txt` (non modificarla a mano) |
 | `docs/1050绿本投影.html` | Il proiettore con i 1045 canti dell’innario verde 1050 (mancano 726, 918, 919, 920, 922); per i diritti vedi sotto |
+| `docs/fonts/` | I caratteri arrotondato (Chiron GoRound) e Kai (LXGW WenKai), ridotti ai segni comuni, con le loro licenze |
 | `docs/1050.json` | Gli stessi 1045 canti, usati dalla ricerca nella «Raccolta»; generato da `prompts/sync.py` |
 | `server/` | Il server della raccolta (Cloudflare Worker + D1); installazione e gestione in `部署.md`, prove in `test.js` |
 | `docs/img/` | Le immagini di questo README; `background.jpg` è lo sfondo della versione web |
@@ -298,11 +310,13 @@ Una riga “谱:” contiene la melodia di una frase, la riga “词:” sotto n
 
 Il codice è distribuito con [licenza MIT](LICENSE): si può usare, modificare e ridistribuire liberamente. La licenza MIT vale solo per il codice, non per i testi e gli spartiti citati negli esempi né per i canti contenuti in `docs/1050绿本投影.html` (vedi sotto).
 
+I due caratteri in `docs/fonts/` sono versioni ridotte di [Chiron GoRound TC](https://github.com/chiron-fonts/chiron-go-round-tc) e [LXGW WenKai TC](https://github.com/lxgw/LxgwWenkaiTC), con licenza SIL Open Font License 1.1.
+
 ## Diritti d’autore
 
-- Il canto di esempio della pagina iniziale, «主恢復的獨特» (n. 540), e le parti di «走向新时代» citate nei prompt, nella guida e nelle immagini servono solo a mostrare e spiegare l’uso dello strumento; i diritti su note e testi appartengono ai rispettivi autori ed editori.
+- Il canto di esempio della pagina iniziale, «主恢复的独特» (n. 540), e le parti di «走向新时代» citate nei prompt, nella guida e nelle immagini servono solo a mostrare e spiegare l’uso dello strumento; i diritti su note e testi appartengono ai rispettivi autori ed editori.
 - I canti in `docs/1050绿本投影.html` e `docs/1050.json` sono messi a disposizione solo per il culto in chiesa, senza scopo commerciale; i diritti su note e testi appartengono ai rispettivi autori ed editori. **Se un titolare dei diritti non è d’accordo, basta [aprire una Issue](https://github.com/yiz-wu/jianpu-slides-online/issues): li rimuoveremo in qualsiasi momento.**
-- La traduzione italiana del canto di esempio e delle immagini, gli accordi nelle immagini, la terza strofa dell’esempio 540 nei prompt e l’esempio «哈利路亞» sono stati scritti da noi per mostrare il formato e non sono versioni ufficiali.
+- La traduzione italiana del canto di esempio e delle immagini, gli accordi nelle immagini, la terza strofa dell’esempio 540 nei prompt e l’esempio «哈利路亚» sono stati scritti da noi per mostrare il formato e non sono versioni ufficiali.
 - I canti di prova del tour («耶稣爱我», «平安夜», «奇异恩典») sono inni antichi e diffusi; la traduzione italiana è stata scritta da noi come esempio e non è una versione ufficiale.
 - Chi usa lo strumento per preparare e proiettare canti è responsabile di averne i diritti di uso e proiezione (per esempio una licenza CCLI della chiesa o il permesso dell’editore).
 - Se sei titolare dei diritti e ritieni che qualcosa qui non vada bene, [apri una Issue](https://github.com/yiz-wu/jianpu-slides-online/issues): possiamo modificare o rimuovere i contenuti in qualsiasi momento.
