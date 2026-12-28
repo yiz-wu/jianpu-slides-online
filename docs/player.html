@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="player-version" content="2026-12-28.7fb5ae68">
+<meta name="player-version" content="2026-12-28.c041842f">
 <title>简谱投影</title>
 <style>
 /* 画布单位：--u = 画布短边的 1%，--uw = 画布宽度的 1%（由脚本按显示器比例算出） */
 :root{
   --u:9px; --uw:16px;
   --note:63px; --lyr:54px; --gap:9px; --chord:27px; --trs:30px; --pys:24px; --pad:16px; --cellpad:.06; --ghost:.3;
-  --bg:#000000; --fg:#f2f2f2; --ly:#ffd66b; --ch:#8fb8ff; --tr:#e8e8e8;
+  --bg:#ffffff; --fg:#000000; --ly:#000000; --ch:#555555; --tr:#000000;
   --cjk:"Microsoft JhengHei","PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft YaHei",sans-serif;
   --num:"Segoe UI","Helvetica Neue",Arial,sans-serif;
   --f-ly:var(--cjk); --f-py:var(--num); --f-ch:var(--num); --f-tr:"Segoe UI","Helvetica Neue",Arial,var(--cjk);
@@ -170,7 +170,7 @@ body.chords .arc{top:calc(var(--chord)*1.15 + var(--oy,0px) + var(--tp,0px))}
 .titlepage .sub{font-size:calc(var(--t)*4);opacity:.8}
 .empty{font-family:var(--cjk);font-size:max(15px,calc(var(--u)*3.2));text-align:center;line-height:1.7;white-space:pre-line}
 .empty p{opacity:.6;margin:0 0 1em}
-.empty button{font:inherit;font-size:.8em;padding:.5em 1.2em;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:rgba(255,214,107,.18);color:var(--ly);cursor:pointer}
+.empty button{font:inherit;font-size:.8em;padding:.5em 1.2em;border-radius:8px;border:1px solid rgba(140,140,140,.7);background:rgba(255,214,107,.18);color:var(--ly);cursor:pointer}
 
 #black{position:fixed;inset:0;background:#000;display:none;z-index:50}
 body.blackout #black{display:block}
@@ -234,8 +234,8 @@ body:not(.hastr) #szTabs [data-sz=trSize],body:not(.haspy) #szTabs [data-sz=pySi
 #szX .szg{display:flex;gap:14px;align-items:center}
 .szg>div:last-child{flex:1;min-width:0;display:flex;flex-direction:column;gap:9px}
 #szX .szg .l{width:auto;margin-right:auto}
-#szTheme{display:flex;gap:6px}
-#sizer #szTheme button{width:38px;height:30px;padding:0;font-weight:600;border:2px solid rgba(255,255,255,.25)}
+#szTheme{display:flex;gap:6px;flex:1;min-width:0}
+#sizer #szTheme button{flex:0 1 38px;min-width:0;height:30px;padding:0;font-weight:600;border:2px solid rgba(255,255,255,.25)}
 #sizer #szTheme button.on{border-color:#ffd66b;box-shadow:0 0 0 1px #ffd66b}
 #sizer input[type=color]{flex:none;width:36px;height:32px;border:1px solid rgba(255,255,255,.25);border-radius:7px;background:none;padding:3px;cursor:pointer}
 #keyNow{flex:1;text-align:center;font-size:17px;color:#ffd66b}
@@ -345,7 +345,7 @@ details.sec[open]>summary::before{transform:rotate(90deg)}
 #songs .lbl{margin-top:12px;color:#bbb}
 #shareUrl{height:110px;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.4 ui-monospace,Consolas,monospace;word-break:break-all}
 .empty :is(.langbtn,.tourlink){display:block;margin:1.2em auto 0;background:none;color:inherit;opacity:.75}
-.about{font-size:12px;margin:10px 0 0;color:#9a9a9a}.about a{color:#8ab4f8;text-decoration:none}.about a:hover{text-decoration:underline}
+.about{font-size:12px;margin:10px 0 0;color:#9a9a9a}.about a{color:#8ab4f8;text-decoration:none}.about a:hover{text-decoration:underline}body.lite #content .about a{color:#1a56c4}
 .win input[type=range]{width:100%;margin-top:4px}
 .win select{width:100%;margin-top:4px;padding:5px;background:rgba(0,0,0,.35);color:#eee;border:1px solid rgba(255,255,255,.2);border-radius:6px;font:13px var(--cjk)}
 .win .chk{display:flex;gap:8px;align-items:center}
@@ -486,6 +486,9 @@ body.dock #editor{top:0!important;left:0!important;bottom:0;height:auto!importan
 body.dock #editor.collapsed{bottom:auto;width:auto!important;min-width:0;border-radius:0 0 12px 0}
 body.narrow.editing #editor{top:42vh!important;height:58vh!important;bottom:0}
 body.narrow.editing #refwin{top:0!important;bottom:auto;height:42vh!important;max-height:none;border-radius:0}
+/* 浅色底：标记用深一点的颜色才看得见 */
+body.lite.editing .meas.sel{background:rgba(255,190,40,.3);box-shadow:0 0 0 max(2px,calc(var(--u)*.25)) #d98200}body.lite .cell.selc .nb{background:rgba(255,190,40,.55);box-shadow:0 0 0 max(2px,calc(var(--u)*.25)) #c96f00}body.lite .cell.selc .ly{box-shadow:inset 0 -3px #c96f00}
+body.lite.editing #lines .meas:not(.ghost) .cell:hover .nb{background:rgba(255,190,40,.4)}body.lite.editing .meas.bad{outline-color:#d02020}body.lite.editing .meas.bad::before{color:#c01818}
 #warn .wl{cursor:pointer;border-radius:4px;padding:1px 3px}
 #warn .wl:hover{background:rgba(255,255,255,.1)}
 #warn .wtip{margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,214,107,.25);color:#f3e2b0;display:flex;gap:8px;align-items:center}
@@ -2725,11 +2728,11 @@ zh:{
   'btn.keyDown':'♭ 降半音','btn.keyUp':'♯ 升半音','btn.keyReset':'还原',
   'key.desc':'原调 {orig}，{dir} {n} 个半音','dir.up':'升','dir.down':'降',
   
-  'lbl.theme':'配色','theme.dark':'深色（白谱黄字）','theme.navy':'深蓝','theme.mono':'黑底白字','theme.light':'浅色',
+  'lbl.theme':'配色','theme.white':'白底黑字','theme.dark':'深色（白谱黄字）','theme.navy':'深蓝','theme.mono':'黑底白字','theme.light':'浅色',
   'col.bg':'背景颜色',
   'bg.own':'这首歌的图片','bg.def':'默认图片','bg.defHint':'没有自己图片的歌都用它','bg.use':'这首歌用哪张','bg.useOwn':'自己的','bg.useDef':'默认的','bg.useNone':'不用','bg.fx':'效果','bg.fxNone':'原图','bg.fxBlur':'模糊','bg.fxMosaic':'马赛克','bg.amt':'强度','toast.bgDef':'已设为默认背景图片','lib.backedBg':'、{k} 张背景图（{mb} MB）','lib.restoredBg':'、{k} 张背景图','share.file':'下载分享文件','share.fileInfo':'要连背景图一起发，请用文件：一个文件里有全部歌曲和 {k} 张背景图（{mb} MB）。对方打开网页，在“歌曲”里点“导入文件…”选它，电脑上也可以直接拖进窗口。','share.fileSaved':'已下载 {name}','share.bgAsk':'有 {n} 首歌已经有别的背景图片。换成这个文件里的图片吗？\n（取消：保留现在的图片，其余照常导入）',
   'btn.pickBg':'选图片…','btn.clearBg':'移除',
-  'lbl.shade':'压暗图片','lbl.shadow':'文字加阴影（更清楚）',
+  'lbl.shade':'淡化图片','lbl.shadow':'文字加阴影（更清楚）',
   'lbl.just':'每行两端对齐','lbl.flip':'翻页动画','lbl.flipT':'动画时长','unit.sec':'{n} 秒','lbl.ghostAlpha':'亮度',
   
   'lbl.punct':'显示标点','sec.jump':'跳到','jump.title':'标题',
@@ -2972,7 +2975,7 @@ it:{
   'btn.keyDown':'♭ Giù di un semitono','btn.keyUp':'♯ Su di un semitono','btn.keyReset':'Originale',
   'key.desc':'originale {orig}, {dir} di {n} semitoni','dir.up':'su','dir.down':'giù',
   
-  'lbl.theme':'Tema','theme.dark':'Scuro (note bianche, testo giallo)','theme.navy':'Blu notte','theme.mono':'Bianco su nero','theme.light':'Chiaro',
+  'lbl.theme':'Tema','theme.white':'Nero su bianco','theme.dark':'Scuro (note bianche, testo giallo)','theme.navy':'Blu notte','theme.mono':'Bianco su nero','theme.light':'Chiaro',
   'col.bg':'Colore di sfondo',
   'bg.own':'Di questo canto','bg.def':'Immagine predefinita','bg.defHint':'per tutti i canti senza una propria','bg.use':'Per questo canto','bg.useOwn':'La sua','bg.useDef':'Predefinita','bg.useNone':'Nessuna','bg.fx':'Effetto','bg.fxNone':'Nessuno','bg.fxBlur':'Sfocatura','bg.fxMosaic':'Mosaico','bg.amt':'Intensità','toast.bgDef':'Immagine predefinita impostata','lib.backedBg':' e {k} sfondi ({mb} MB)','lib.restoredBg':' e {k} sfondi','share.file':'Scarica il file da condividere','share.fileInfo':'Per mandare anche gli sfondi usa il file: contiene tutti i canti e {k} immagini ({mb} MB). Chi lo riceve apre la pagina e in «Canti» tocca «Importa file…»; sul computer basta trascinarlo nella finestra.','share.fileSaved':'Scaricato {name}','share.bgAsk':'{n} canti hanno già un’altra immagine di sfondo. Sostituirla con quella di questo file?\n(Annulla: restano le immagini attuali, il resto viene importato)',
   'btn.pickBg':'Scegli…','btn.clearBg':'Rimuovi',
@@ -3235,6 +3238,7 @@ function setLang(l){
 
 /* ======================= 设置 ======================= */
 const THEMES={
+  white:{bg:'#ffffff',fg:'#000000',ly:'#000000',ch:'#555555',tr:'#000000'},   // 默认
   dark:{bg:'#000000',fg:'#f2f2f2',ly:'#ffd66b',ch:'#8fb8ff',tr:'#e8e8e8'},
   navy:{bg:'#0b1a33',fg:'#ffffff',ly:'#ffe08a',ch:'#9cc3ff',tr:'#dfe8ff'},
   mono:{bg:'#000000',fg:'#ffffff',ly:'#ffffff',ch:'#bbbbbb',tr:'#ffffff'},
@@ -3242,7 +3246,7 @@ const THEMES={
 };
 // 大小都以“画布短边的百分比”为单位；间距默认压到最小，一页能放更多看得清的内容
 const DEF={zoom:1,note:7,lyr:6,notes:true,lySize:8,rowZ:0,pinyin:false,pySize:2.7,gsize:.75,ggap:2.5,gap:1,cellPad:.06,pad:1,chord:3,trSize:3.4,
-  chords:false,punct:true,maxRows:0,aspect:'screen',theme:'dark',...THEMES.dark,
+  chords:false,punct:true,maxRows:0,aspect:'screen',theme:'white',...THEMES.white,
   showTr:true,trPos:'bottom',shade:.55,shadow:false,bgFx:'',bgAmt:.5,ghostOn:true,ghost:.3,flip:true,flipT:1,ax:'center',ay:'center',head:true,nav:true,hdr:1,ftr:1,joinLines:true,justify:true};
 // 四种文字各自的字体（F）、粗体（B）、斜体（I）、下划线（U）。简谱数字没有：数字下面的横线是时值
 const FMT=['ly','py','tr','ch'];for(const k of FMT)Object.assign(DEF,{[k+'F']:'',[k+'B']:false,[k+'I']:k==='tr',[k+'U']:false});
@@ -3258,19 +3262,21 @@ function saveL(){scrTouch();try{localStorage.setItem(LOCAL_KEY,JSON.stringify(LS
 /* 每首歌可以有自己的排版（调整 → 只这首歌）。S 永远是现在生效的设置；用自己的排版时，COM 记着所有歌共用的那一份。
    自己的排版存在歌里（look，只存和默认值不同的），文件自带的歌存在 LS.look。颜色、显示或隐藏等不在里面，仍然所有歌一样。 */
 const LOOK=['zoom','note','lyr','lySize','pySize','trSize','chord','gsize','ggap','gap','cellPad','pad','joinLines','maxRows','rowZ',...FMT.flatMap(k=>['F','B','I','U'].map(f=>k+f))];
+// 自己调的颜色五个都存；以前只存和深色不同的，缺的按深色补上（深色是那时的默认配色）
+const colFill=(c,base)=>c&&c.custom?{...THEMES.dark,...base&&(base.custom?base:THEMES[base.theme]),...c}:c||{};
 let S,COM=null,FIT=null,LKT=false;   // FIT：现在这首歌“放到最大”时的条件；LKT：排版是用户自己改的（不是换屏幕自动重算的）
 function initS(){
   COM=null;
-  S=Object.assign({},DEF,CFG.settings||{},LS.settings||{});
+  S=Object.assign({},DEF,colFill(CFG.settings),LS.settings);if(S.custom&&LS.settings&&LS.settings.custom)Object.assign(S,colFill(LS.settings,CFG.settings));
   if(THEMES[S.theme]&&!S.custom) Object.assign(S,THEMES[S.theme]);
   if(!(S.ghost>0)) S.ghost=DEF.ghost;                     // 旧版本用 0 表示关闭
 }
 initS();
-function baseS(){const b=Object.assign({},DEF,CFG.settings||{});if(THEMES[b.theme]&&!b.custom)Object.assign(b,THEMES[b.theme]);return b}
+function baseS(){const b=Object.assign({},DEF,colFill(CFG.settings));if(THEMES[b.theme]&&!b.custom)Object.assign(b,THEMES[b.theme]);return b}
 // 只存和文件自带设置不同的部分；拖动滑块时延后写入，避免卡顿
 let saveT=0;function saveS(quiet){if(!quiet)LKT=true;scrTouch();clearTimeout(saveT);saveT=setTimeout(flushS,300)}
 function flushS(){clearTimeout(saveT);saveT=0;LS.settings=diffS();if(COM)lookPut();LKT=false;saveL()}
-function diffS(){const b=baseS(),d={};for(const k in S){const v=COM&&k in COM?COM[k]:S[k];if(v!==b[k])d[k]=v}return d}
+function diffS(){const b=baseS(),d={};for(const k in S){const v=COM&&k in COM?COM[k]:S[k];if(v!==b[k]||S.custom&&k in THEMES.dark)d[k]=v}return d}
 const lookOfS=()=>Object.fromEntries(LOOK.map(k=>[k,S[k]]));
 const lookFull=l=>Object.fromEntries(LOOK.map(k=>[k,typeof l[k]===typeof DEF[k]?l[k]:DEF[k]]));
 const lookHome=()=>CUR_ID?libGet(CUR_ID)||null:isEmbedded?LS:null;   // 这首歌的排版存在哪里
@@ -3360,7 +3366,7 @@ function applyVars(){
   r.setProperty('--u',px(U));r.setProperty('--uw',px(UW));
   r.setProperty('--note',px(S.note*z*U));r.setProperty('--lyr',px(LYR()*z*U));r.setProperty('--gap',px(GAPU()*z*U));
   r.setProperty('--chord',px(S.chord*z*U));r.setProperty('--trs',px(S.trSize*z*U));r.setProperty('--pys',px(PYS()*z*U));r.setProperty('--pad',px(S.pad*UW));
-  r.setProperty('--cellpad',S.cellPad);r.setProperty('--ghost',S.ghost);r.setProperty('--z',S.zoom);r.setProperty('--hk',S.hdr);r.setProperty('--fk',S.ftr);
+  document.body.classList.toggle('lite',lum(S.bg)>.5);r.setProperty('--cellpad',S.cellPad);r.setProperty('--ghost',S.ghost);r.setProperty('--z',S.zoom);r.setProperty('--hk',S.hdr);r.setProperty('--fk',S.ftr);
   for(const k of ['bg','fg','ly','ch','tr']) r.setProperty('--'+k,S[k]);
   applyFmt();
 }
@@ -6152,6 +6158,7 @@ function toggleNav(){setS({nav:!S.nav},t(S.nav?'toast.navOff':'toast.navOn'))}
 // 显示/隐藏只有这一套：“调整”面板和快捷键都走这里
 const SHOWTOG={notes:()=>toggleNotes(),chords:()=>toggleChords(),pinyin:()=>togglePy(),showTr:()=>toggleTr(),ghostOn:()=>toggleGhost(),head:()=>toggleHead(),nav:()=>toggleNav()};
 function toggleGhost(){setS({ghostOn:!S.ghostOn},t(S.ghostOn?'toast.ghostOff':'toast.ghostOn'))}
+function lum(c){const n=parseInt(String(c).slice(1),16);return ((n>>16&255)*.3+(n>>8&255)*.59+(n&255)*.11)/255}   // 颜色有多亮：0 黑，1 白
 function setTheme(name,msg){setS({theme:name,custom:false,...THEMES[name]},msg,false)}
 function themeNext(){const o=Object.keys(THEMES),n=o[(o.indexOf(S.theme)+1)%o.length];setTheme(n,t('toast.theme',{name:t('theme.'+n)}))}
 function full(){if(SCR){scrFull();return}if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(()=>{})}
@@ -6466,7 +6473,7 @@ function scrTake(d){
   const src=d.id?(d.lib.find(e=>e.id===d.id)||{}).text:d.text,same=scrGot&&song&&d.id===CUR_ID&&src===$('#src').value;
   LIB=d.lib;SETS=d.sets;LS=d.ls;BGM=d.bgm;PLAY=d.play;scrGot=true;LANG=d.lang;document.documentElement.lang=LANG;
   if(same){const at=scrPos();clearTimeout(saveT);saveT=0;initS();lookLoad();loadT();fitStage();applyS();relayout();if(d.pos)show(scrFind(d.pos));else show(scrFind(at));refit();updateSongUI()}
-  else{const e=d.id&&libGet(d.id);clearTimeout(saveT);saveT=0;const at=d.id===CUR_ID&&song?scrPos():null;SET_OPENING=true;try{openSong(e?e.orig??e.text:d.text,false,!e&&d.emb,e||undefined)}finally{SET_OPENING=false}show(scrFind(d.pos||at))}
+  else{const e=d.id&&libGet(d.id);clearTimeout(saveT);saveT=0;const at=d.id===CUR_ID&&song?scrPos():null;SET_OPENING=true;try{openSong(e?e.orig??e.text:d.text,false,!e&&d.emb,e||undefined)}finally{SET_OPENING=false}fitStage();applyS();relayout();refit();show(scrFind(d.pos||at))}   // 显示、隐藏这些开关也要真的用上，不只是换数值
   document.title=t('scr.win')+' · '+(meta(song,'title')||'');scrTell()}
 
 /* ---------- 这边：分页 ---------- */

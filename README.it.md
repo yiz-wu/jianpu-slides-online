@@ -115,7 +115,7 @@ Collegare il computer al proiettore e premere **F** o toccare **“Schermo inter
 | Da 1 a 4 righe per pagina | “Regola → Tutto → Righe per pagina”: il testo si ingrandisce al massimo; con “Auto” torna come prima |
 | Dimensioni, righe e spazi solo per un canto | In “Regola” mettere **“Vale per”** su **“Solo questo”** e poi regolare: il canto conserva le sue dimensioni. Con **“Tutti i canti”** torna a quelle comuni |
 | Spostare il canto in alto, in basso, a sinistra o a destra | “Regola → Tutto”: toccare una casella della griglia |
-| Cambiare i colori; rallentare, accelerare o togliere l’animazione al cambio pagina | “Regola → Tutto” |
+| Cambiare i colori (di base nero su bianco; ci sono anche scuro, blu notte e altri, o colori a scelta); rallentare, accelerare o togliere l’animazione al cambio pagina | “Regola → Tutto”. Tasto per i colori: `Y` |
 | Cambiare carattere; grassetto, corsivo, sottolineato | In “Regola” scegliere testo, pinyin, traduzione o accordi: ognuno ha i suoi. Vedi [Caratteri](#caratteri) |
 | Tutto di seguito, oppure una frase per riga | “Regola → Pagina → A capo”. Di seguito: testo e note vanno a capo secondo lo spazio, di preferenza a fine frase o dopo un segno di punteggiatura |
 | Spazio tra righe e note, formato, righe giustificate | “Regola → Pagina” |
