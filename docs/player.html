@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="player-version" content="2026-12-28.dc6ec141">
+<meta name="player-version" content="2026-12-28.63b20f18">
 <title>简谱投影</title>
 <style>
 /* 画布单位：--u = 画布短边的 1%，--uw = 画布宽度的 1%（由脚本按显示器比例算出） */
@@ -311,6 +311,14 @@ details.sec[open]>summary::before{transform:rotate(90deg)}
 #libSort button{font-size:12px;padding:3px 9px}
 #libSort button.on{background:rgba(255,214,107,.22);color:#ffd66b;border-color:rgba(255,214,107,.5)}
 #libQ{display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:6px 9px;background:rgba(0,0,0,.35);color:#eee;border:1px solid rgba(255,255,255,.2);border-radius:6px;font:13px var(--cjk)}
+#libQ:focus,#setQ:focus{outline:none;border-color:#ffd66b}
+#libQ,#setQ{position:sticky;top:0;z-index:2;background:#141417}
+#songs .li{scroll-margin:46px 0 8px}
+#songs .li.sel{background:rgba(255,214,107,.2);box-shadow:inset 3px 0 #ffd66b}
+#songs .tl{display:flex;align-items:center;gap:8px}#songs .tl b{flex:0 1 auto;min-width:0}
+#songs .src{flex:none;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;line-height:1.5;color:#b9c4d2;border:1px solid rgba(255,255,255,.2);border-radius:9px;padding:0 7px}
+#songs .lt small.hit{display:block;font-size:12.5px;line-height:1.5;color:#c9c9c9}#songs mark{background:rgba(255,214,107,.3);color:#ffe7a6;border-radius:3px}
+#libKeys{font-size:12px;color:#8f8f8f;margin:0 0 5px}
 #libCur:empty{display:none}
 #libCur{margin:6px 0;padding:8px 10px;border-radius:8px;background:rgba(255,214,107,.1);border:1px solid rgba(255,214,107,.25);font-size:12.5px}
 #libCur .btns{margin:6px 0 0}
@@ -696,6 +704,7 @@ body.dragging #drop{display:flex}
       <div id="libCur"></div>
       <input type="text" id="libQ" spellcheck="false" autocomplete="off">
       <div id="libSort"><span data-i18n="lib.sort"></span><button data-act="sorttime" data-i18n="lib.sortTime"></button><button data-act="sortno" data-i18n="lib.sortNo"></button></div>
+      <div id="libKeys" data-i18n="lib.keys"></div>
       <div id="libList"></div>
     </div>
     <div id="paneSets" hidden></div>
@@ -2693,7 +2702,7 @@ zh:{
   'drop':'松开即可打开（歌曲 .txt 或背景图片）',
   'bar.prev':'上一页 (←)','bar.next':'下一页 (→)','bar.zoom':'整体','bar.fit':'放到最大 (M)','bar.note':'简谱','bar.lyr':'歌词',
   'toast.headOn':'显示顶栏','toast.headOff':'隐藏顶栏','toast.navOn':'显示底栏','toast.navOff':'隐藏底栏','help.notes':'显示 / 隐藏简谱（隐藏后只有大字歌词）','toast.notesOn':'显示简谱','toast.notesOff':'隐藏简谱，只显示歌词','toast.noLy':'这首歌没有歌词，不能隐藏简谱','toast.noMel':'这首歌没有简谱','toast.notesCh':'简谱隐藏时不显示和弦',
-  'bar.tr':'译文','bar.py':'拼音','bar.ghost':'预告','bar.chord':'和弦','bar.hdr':'顶栏','bar.ftr':'底栏','bar.page':'排版','bar.bg':'背景','sz.col':'颜色','lbl.key':'调号','bg.web':'用自带的','help.adjust':'打开 / 收起“调整”','bar.size':'调整','sz.max':'⤢ 最大','sz.hide':'隐藏','sz.show':'显示','sz.reset':'恢复 100%','bar.settings':'设置','bar.editor':'改谱','bar.full':'全屏',
+  'bar.tr':'译文','bar.py':'拼音','bar.ghost':'下一句','bar.chord':'和弦','bar.hdr':'顶栏','bar.ftr':'底栏','bar.page':'排版','bar.bg':'背景','sz.col':'颜色','lbl.key':'调号','bg.web':'用自带的','help.adjust':'打开 / 收起“调整”','bar.size':'调整','sz.max':'⤢ 最大','sz.hide':'隐藏','sz.show':'显示','sz.reset':'恢复 100%','bar.settings':'设置','bar.editor':'改谱','bar.full':'全屏',
   'bar.lang':'Passa all’italiano (L)','bar.langTo':'Italiano','bar.langShort':'IT',   // 按钮写的是要切换到的语言
   'set.title':'设置','win.collapse':'收起 / 展开','win.close':'关闭',
   'sec.share':'保存与分享','btn.export':'下载 HTML（可直接分享）','btn.resetLocal':'回到文件自带的设置',
@@ -2744,6 +2753,7 @@ zh:{
 
 标题: 走向新时代
 编号: 982                      ← 诗歌本里的编号，可以不写
+出处: 1050赞美诗歌              ← 出自哪本诗歌本，可以不写；歌曲列表里会显示，也能搜
 调号: 1=A      拍号: 4/4
 顺序: 主歌 副歌1 副歌2          ← 实际唱的顺序，段落可以随意重复、调换
 
@@ -2864,7 +2874,7 @@ zh:{
   'lib.restored2':'已导入 {n} 首歌、{m} 个歌单',
   
   'lib.title':'歌曲',
-  'lib.search':'搜索歌名、编号或歌词','lib.sort':'排序','lib.sortTime':'最近','lib.sortNo':'编号',
+  'lib.search':'搜索歌名、编号或歌词','lib.keys':'↑ ↓ 选歌　Enter 打开　Esc 关闭','lib.src':'出处','lib.sort':'排序','lib.sortTime':'最近','lib.sortNo':'编号',
   'lib.empty':'还没有歌。用“我要打谱”或“打开歌曲文件…”加一首，做过的歌都会自动存在这里。',
   'lib.none':'没有找到',
   'lib.curNot':'当前这首《{title}》还没存进来。',
@@ -2897,8 +2907,8 @@ zh:{
   'help.next':'下一页（翻页笔可直接用）','help.prev':'上一页','help.verse':'跳到第几段','help.homeEnd':'第一页 / 最后一页',
   'help.zoom':'整体放大 / 缩小','help.fit':'放到最大（页数不变）','help.note':'简谱放大 / 缩小','help.lyr':'歌词放大 / 缩小',
   'help.chord':'和弦放大 / 缩小','help.tr':'译文放大 / 缩小','help.key':'升半音 / 降半音 / 还原原调（和弦跟着变）',
-  'help.chords':'显示 / 隐藏和弦','help.showTr':'显示 / 隐藏译文','help.ghost':'显示 / 隐藏下一页预告','help.theme':'切换配色方案',
-  'help.full':'全屏','help.black':'黑屏 / 恢复','help.windows':'设置 / 改谱窗口','help.lang':'切换界面语言（中文 / Italiano）',
+  'help.chords':'显示 / 隐藏和弦','help.showTr':'显示 / 隐藏译文','help.ghost':'显示 / 隐藏下一句（下一页的开头，淡淡的那一行）','help.theme':'切换配色方案',
+  'help.full':'全屏','help.black':'黑屏 / 恢复','help.songs':'找歌：打开歌曲窗口，直接打字搜索','help.windows':'设置 / 改谱窗口','help.lang':'切换界面语言（中文 / Italiano）',
   'help.reset':'恢复默认大小','help.export':'下载 HTML（可直接分享）',
   'verse.n':'第{n}段','verse.default':'',
   'empty.book':'歌本里有 {n} 首歌，可以按编号、歌名或歌词找。','lib.changed':'改过',
@@ -2924,7 +2934,7 @@ zh:{
   'toast.fit':'已放到最大：{v}%',
   'toast.chordsOn':'显示和弦','toast.chordsOff':'隐藏和弦','toast.noChords':'这首歌没有标和弦',
   'toast.trOn':'显示译文','toast.trOff':'隐藏译文','toast.noTr':'这首歌还没有译文',
-  'toast.ghostOn':'显示预告','toast.ghostOff':'隐藏预告','toast.theme':'配色：{name}',
+  'toast.ghostOn':'显示下一句','toast.ghostOff':'隐藏下一句','toast.theme':'配色：{name}',
   'toast.key':'调号 {key}（{desc}）','toast.keyOrig':'已还原原调 {key}','toast.resetSize':'已恢复默认大小和间距',
   'toast.bgSet':'已设为这首歌的背景图片','toast.bgBig':'浏览器空间不够，图片没能存下来，刷新后会消失',
   'toast.bgBad':'这个文件打不开，换一张图片试试','toast.bgClear':'已移除背景图片',
@@ -2939,7 +2949,7 @@ it:{
   'drop':'Rilascia per aprire (file .txt del canto o immagine di sfondo)',
   'bar.prev':'Pagina precedente (←)','bar.next':'Pagina successiva (→)','bar.zoom':'Tutto','bar.fit':'Ingrandisci al massimo (M)','bar.note':'Note','bar.lyr':'Testo',
   'toast.headOn':'Barra in alto visibile','toast.headOff':'Barra in alto nascosta','toast.navOn':'Barra in basso visibile','toast.navOff':'Barra in basso nascosta','help.notes':'Mostra / nascondi le note (resta solo il testo, in grande)','toast.notesOn':'Note visibili','toast.notesOff':'Note nascoste, solo testo','toast.noLy':'Questo canto non ha testo: le note restano visibili','toast.noMel':'Questo canto non ha le note','toast.notesCh':'Con le note nascoste gli accordi non si vedono',
-  'bar.tr':'Trad.','bar.py':'Pinyin','bar.ghost':'Anteprima','bar.chord':'Accordi','bar.hdr':'Alto','bar.ftr':'Basso','bar.page':'Pagina','bar.bg':'Sfondo','sz.col':'Colore','lbl.key':'Tonalità','bg.web':'Originale','help.adjust':'Apri / chiudi «Regola»','bar.size':'Regola','sz.max':'⤢ Max','sz.hide':'Nascondi','sz.show':'Mostra','sz.reset':'Torna al 100%','bar.settings':'Impostazioni','bar.editor':'Spartito','bar.full':'Schermo intero',
+  'bar.tr':'Trad.','bar.py':'Pinyin','bar.ghost':'Prossima riga','bar.chord':'Accordi','bar.hdr':'Alto','bar.ftr':'Basso','bar.page':'Pagina','bar.bg':'Sfondo','sz.col':'Colore','lbl.key':'Tonalità','bg.web':'Originale','help.adjust':'Apri / chiudi «Regola»','bar.size':'Regola','sz.max':'⤢ Max','sz.hide':'Nascondi','sz.show':'Mostra','sz.reset':'Torna al 100%','bar.settings':'Impostazioni','bar.editor':'Spartito','bar.full':'Schermo intero',
   'bar.lang':'切换到中文 (L)','bar.langTo':'中文','bar.langShort':'中',
   'set.title':'Impostazioni','win.collapse':'Comprimi / espandi','win.close':'Chiudi',
   'sec.share':'Salva e condividi','btn.export':'Scarica HTML (da condividere)','btn.resetLocal':'Torna alle impostazioni del file',
@@ -2990,6 +3000,7 @@ Senza note: nella sezione si scrive solo il testo, una frase per riga; sotto, se
 
 标题: 走向新时代                 (titolo)
 编号: 982                       (numero nell'innario, facoltativo)
+出处: 1050赞美诗歌               (da quale raccolta, facoltativo: si vede nell'elenco e si può cercare)
 调号: 1=A      拍号: 4/4        (tonalità, tempo)
 顺序: 主歌 副歌1 副歌2           (ordine in cui si canta: le sezioni si possono ripetere e riordinare)
 
@@ -3111,7 +3122,7 @@ Le righe che iniziano con # sono commenti; quelle con #? compaiono con ❓ come 
   'lib.restored2':'Importati {n} canti e {m} scalette',
   
   'lib.title':'Canti',
-  'lib.search':'Cerca titolo, numero o testo','lib.sort':'Ordine','lib.sortTime':'recenti','lib.sortNo':'numero',
+  'lib.search':'Cerca titolo, numero o testo','lib.keys':'↑ ↓ scegli · Invio apre · Esc chiude','lib.src':'Raccolta','lib.sort':'Ordine','lib.sortTime':'recenti','lib.sortNo':'numero',
   'lib.empty':'Ancora nessun canto. Aggiungine uno con «Trascrivi uno spartito» o «Apri file del canto…»: i canti che prepari restano salvati qui.',
   'lib.none':'Nessun risultato',
   'lib.curNot':'«{title}» non è ancora tra i tuoi canti.',
@@ -3144,8 +3155,8 @@ Le righe che iniziano con # sono commenti; quelle con #? compaiono con ❓ come 
   'help.next':'Pagina successiva (va bene anche il telecomando)','help.prev':'Pagina precedente','help.verse':'Vai alla strofa','help.homeEnd':'Prima / ultima pagina',
   'help.zoom':'Ingrandisci / riduci tutto','help.fit':'Ingrandisci al massimo (stesse pagine)','help.note':'Note più grandi / più piccole','help.lyr':'Testo più grande / più piccolo',
   'help.chord':'Accordi più grandi / più piccoli','help.tr':'Traduzione più grande / più piccola','help.key':'Su / giù di un semitono / tonalità originale',
-  'help.chords':'Mostra / nascondi accordi','help.showTr':'Mostra / nascondi traduzione','help.ghost':'Mostra / nascondi l’anteprima','help.theme':'Cambia tema',
-  'help.full':'Schermo intero','help.black':'Schermo nero / ripristina','help.windows':'Impostazioni / spartito','help.lang':'Lingua dell’interfaccia (中文 / Italiano)',
+  'help.chords':'Mostra / nascondi accordi','help.showTr':'Mostra / nascondi traduzione','help.ghost':'Mostra / nascondi la prossima riga (l’inizio della pagina dopo, in trasparenza)','help.theme':'Cambia tema',
+  'help.full':'Schermo intero','help.black':'Schermo nero / ripristina','help.songs':'Cerca un canto: apre la finestra, si scrive subito','help.windows':'Impostazioni / spartito','help.lang':'Lingua dell’interfaccia (中文 / Italiano)',
   'help.reset':'Ripristina dimensioni','help.export':'Scarica HTML (da condividere)',
   'verse.n':' giro {n}','verse.default':'',
   'empty.book':'Il libro contiene {n} canti: cerca per numero, titolo o testo.','lib.changed':'modificato',
@@ -3171,7 +3182,7 @@ Le righe che iniziano con # sono commenti; quelle con #? compaiono con ❓ come 
   'toast.fit':'Ingrandito al massimo: {v}%',
   'toast.chordsOn':'Accordi visibili','toast.chordsOff':'Accordi nascosti','toast.noChords':'Questo canto non ha accordi',
   'toast.trOn':'Traduzione visibile','toast.trOff':'Traduzione nascosta','toast.noTr':'Questo canto non ha ancora una traduzione',
-  'toast.ghostOn':'Anteprima visibile','toast.ghostOff':'Anteprima nascosta','toast.theme':'Tema: {name}',
+  'toast.ghostOn':'Prossima riga visibile','toast.ghostOff':'Prossima riga nascosta','toast.theme':'Tema: {name}',
   'toast.key':'Tonalità {key} ({desc})','toast.keyOrig':'Tonalità originale {key}','toast.resetSize':'Dimensioni ripristinate',
   'toast.bgSet':'Immagine impostata per questo canto','toast.bgBig':'Spazio del browser esaurito: l’immagine non è stata salvata e sparirà ricaricando la pagina',
   'toast.bgBad':'Impossibile aprire questo file, prova un’altra immagine','toast.bgClear':'Sfondo rimosso',
@@ -3191,8 +3202,8 @@ let uiT;function saveUI(){clearTimeout(uiT);uiT=setTimeout(()=>{try{localStorage
 function t(k,p){let s=(I18N[LANG]&&I18N[LANG][k])??I18N.zh[k]??k;if(p)s=s.replace(/\{(\w+)\}/g,(m,x)=>p[x]??'');return s}
 const HELP=[['→ Space PgDn','help.next'],['← PgUp','help.prev'],['1 … 9','help.verse'],['Home / End','help.homeEnd'],
   ['= / -','help.zoom'],['M','help.fit'],['+ / _','help.note'],['] / [','help.lyr'],['> / <','help.tr'],["' / ;",'help.chord'],
-  ['U / D / O','help.key'],['W','help.notes'],['C','help.chords'],['I','help.showTr'],['P','help.py'],['G','help.ghost'],['T','help.theme'],['F','help.full'],['V','help.screen'],
-  ['B / .','help.black'],['A','help.adjust'],['S / E','help.windows'],['L','help.lang'],['R','help.reset'],['Ctrl+S','help.export']];
+  ['U / D / O','help.key'],['W','help.notes'],['C','help.chords'],['I','help.showTr'],['P','help.py'],['N','help.ghost'],['T','help.theme'],['F','help.full'],['V','help.screen'],
+  ['B / .','help.black'],['G','help.songs'],['A','help.adjust'],['S / E','help.windows'],['L','help.lang'],['R','help.reset'],['Ctrl+S','help.export']];
 function renderHelp(){
   const tt=$('#helpTouch');tt.innerHTML='';
   for(const k of ['tapR','tapL','tapM']){const tr=el('tr');tr.append(el('td',null,t('help.'+k+'.k')),el('td',null,t('help.'+k)));tt.append(tr)}
@@ -3414,7 +3425,7 @@ let relRAF=0;function scheduleRelayout(){if(relRAF)return;relRAF=requestAnimatio
 function setS(patch,msg,layout=true){Object.assign(S,patch);saveS();applyS();if(layout)scheduleRelayout();if(msg)toast(msg)}
 
 /* ======================= 解析歌曲文本 ======================= */
-const META={title:['标题','標題','title','titolo'],titleTr:['标题译文','標題譯文','译名','譯名','title_tr','titolo_it'],no:['编号','編號','no','numero'],
+const META={title:['标题','標題','title','titolo'],titleTr:['标题译文','標題譯文','译名','譯名','title_tr','titolo_it'],no:['编号','編號','no','numero'],src:['出处','出處','来源','來源','source','raccolta','fonte'],
   key:['调号','調號','key','tonalità'],time:['拍号','拍號','time','tempo'],bpm:['速度','BPM','bpm','Bpm','velocità','Velocità','metronomo'],order:['顺序','順序','order','ordine']};
 function meta(sg,k){for(const n of META[k]) if(sg.meta[n]!=null) return sg.meta[n];return ''}
 // 没有歌词的器乐段落
@@ -4288,7 +4299,7 @@ root.innerHTML=`<style>${CSS}</style><div id="r" class="${IT?'it':''}">
   <div id="tools">${TOOLS.map(([g,k,h],i)=>`<div class="cat" data-i="${i}" style="--k:${k}"><b>${g}</b><div>${h}</div></div>`).join('')}</div></div>
 <dialog id="dHelp">${DH('',w('怎么改','Come si usa'))}<p><button id="hTour" class="go">${w('▶ 跟着走一遍','▶ Tour guidato')}</button></p><table>${HELP2.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table></dialog>
 <dialog id="dSec">${DH('',w('段落和唱的顺序','Sezioni e ordine'))}<div id="secB"></div><p><button data-close>${w('完成','Fine')}</button></p></dialog>
-<dialog id="dNew">${DH('nwT','')}<form method="dialog">${[['nwN',w('歌名','Titolo'),'size="26"'],['nwI',w('意文歌名','Titolo it.'),'size="26"'],['nwB',w('编号','Numero'),'size="8"']].map(([i,l,a])=>`<label><span>${l}</span><input id="${i}" ${a}></label>`).join('')}<label><span>${w('调号','Tonalità')}</span><select id="nwK"></select></label><label><span>${w('拍号','Tempo')}</span><select id="nwM"></select></label><label><span>${w('速度','Velocità')}</span><input id="nwV" size="6" inputmode="numeric" placeholder="72"> <i class="d">bpm</i></label><p><button value="ok" class="on" id="nwOk"></button></p></form></dialog>
+<dialog id="dNew">${DH('nwT','')}<form method="dialog">${[['nwN',w('歌名','Titolo'),'size="26"'],['nwI',w('意文歌名','Titolo it.'),'size="26"'],['nwB',w('编号','Numero'),'size="8"'],['nwS',w('出处','Raccolta'),`size="26" list="nwSL" placeholder="${w('诗歌本的名字，可以不写','innario, facoltativo')}"`]].map(([i,l,a])=>`<label><span>${l}</span><input id="${i}" ${a}></label>`).join('')}<datalist id="nwSL"></datalist><label><span>${w('调号','Tonalità')}</span><select id="nwK"></select></label><label><span>${w('拍号','Tempo')}</span><select id="nwM"></select></label><label><span>${w('速度','Velocità')}</span><input id="nwV" size="6" inputmode="numeric" placeholder="72"> <i class="d">bpm</i></label><p><button value="ok" class="on" id="nwOk"></button></p></form></dialog>
 <dialog id="dTm">${DH('',w('从这一小节起换拍号','Cambia tempo da questa battuta'))}<p class="chips" id="tmB"></p><p class="d">${w('一直有效到这一段结束，或到下一次换拍号。','Vale fino alla fine della sezione o al cambio successivo.')}</p></dialog>
 <input type="file" id="file" accept="image/*" multiple hidden><div id="tst" role="status"></div></div>`;
 document.body.append(host);
@@ -4304,7 +4315,7 @@ const splitPh=(ph,k)=>({ly:ph.ly.map(l=>l.splice(k)),tr:[],sh:ph.sh,tsh:ph.sh,..
 /* ---------- 歌曲信息：认得各种写法的名字 ---------- */
 const mfind=k=>{let r=null;for(const n of META[k]){for(const h of D.head)if(h.k===n)r=h;if(r)return r}return null},mget=k=>mfind(k)?.v||'';
 function mset(k,v){const h=mfind(k);if(h){if(h.v===v)return;if(v){h.v=v;delete h.raw}else D.head.splice(D.head.indexOf(h),1);return}
-  if(!v)return;const O=['title','titleTr','no','key','time','bpm','order'],at=O.indexOf(k);let i=-1;D.head.forEach((x,j)=>{if(x.k){const o=O.findIndex(q=>META[q].includes(x.k));if(o<at||i<0&&o<0)i=j}});D.head.splice(i+1,0,{k:META[k][0],v})}
+  if(!v)return;const O=['title','titleTr','no','src','key','time','bpm','order'],at=O.indexOf(k);let i=-1;D.head.forEach((x,j)=>{if(x.k){const o=O.findIndex(q=>META[q].includes(x.k));if(o<at||i<0&&o<0)i=j}});D.head.splice(i+1,0,{k:META[k][0],v})}
 /* ---------- 拍数、字数：用播放器的检查 ---------- */
 function check(){
   const m=mget('time').match(/(\d+)\s*\/\s*(\d+)/);BPM=m?m[1]*4/m[2]:4;
@@ -4559,8 +4570,8 @@ all('dialog').forEach(d=>{d.setAttribute('autofocus','');d.style.outline='none';
 /* ---------- 新歌、歌曲信息 ---------- */
 let NW=false;
 function infoOpen(nw){shut();NW=nw;const g=k=>nw?{key:'1=C',time:'4/4'}[k]||'':mget(k),op=(L,v)=>[...new Set([v,...L])].map(x=>[x,L.indexOf(x)]).sort((a,b)=>a[1]-b[1]).map(([x])=>`<option value="${esc(x)}" ${x===v?'selected':''}>${esc(x)||'—'}</option>`).join('');
-  $('#nwT').textContent=nw?w('写新歌','Nuovo canto'):w('歌曲信息','Dati del canto');$('#nwOk').textContent=nw?w('开始写','Inizia'):w('保存','Salva');$('#nwN').value=g('title');$('#nwI').value=g('titleTr');$('#nwB').value=g('no');$('#nwV').value=g('bpm');$('#nwK').innerHTML=op(KEYS,g('key').replace(/=\s*b/,'=♭').replace(/=\s*#/,'=♯'));$('#nwM').innerHTML=op(METERS,g('time'));$('#dNew').returnValue='';$('#dNew').showModal();$('#nwN').focus()}
-$('#dNew').addEventListener('close',()=>{if($('#dNew').returnValue!=='ok'){if(opt.nw)close();return}const v={title:$('#nwN').value.trim(),titleTr:$('#nwI').value.trim(),no:$('#nwB').value.trim(),key:$('#nwK').value,time:$('#nwM').value,bpm:$('#nwV').value.trim()};
+  $('#nwT').textContent=nw?w('写新歌','Nuovo canto'):w('歌曲信息','Dati del canto');$('#nwOk').textContent=nw?w('开始写','Inizia'):w('保存','Salva');$('#nwN').value=g('title');$('#nwI').value=g('titleTr');$('#nwB').value=g('no');$('#nwS').value=g('src');$('#nwSL').replaceChildren(...[...new Set(LIB.map(srcOf))].filter(Boolean).map(x=>{const o=document.createElement('option');o.value=x;return o}));$('#nwV').value=g('bpm');$('#nwK').innerHTML=op(KEYS,g('key').replace(/=\s*b/,'=♭').replace(/=\s*#/,'=♯'));$('#nwM').innerHTML=op(METERS,g('time'));$('#dNew').returnValue='';$('#dNew').showModal();$('#nwN').focus()}
+$('#dNew').addEventListener('close',()=>{if($('#dNew').returnValue!=='ok'){if(opt.nw)close();return}const v={title:$('#nwN').value.trim(),titleTr:$('#nwI').value.trim(),no:$('#nwB').value.trim(),src:$('#nwS').value.trim(),key:$('#nwK').value,time:$('#nwM').value,bpm:$('#nwV').value.trim()};
   if(NW){newSong(v);return}
   edit(()=>{for(const k in v)if(k!=='key'||v.key!==mget('key').replace(/=\s*b/,'=♭').replace(/=\s*#/,'=♯'))mset(k,v[k])})});
 $('#bNew').onclick=()=>infoOpen(true);$('#ti').onclick=$('#mi').onclick=()=>infoOpen(false);
@@ -4666,7 +4677,7 @@ return {stop(){shut();clearTimeout(fileT);ac.abort();host.remove()},ln:lnNow,syn
   get D(){return D},get cur(){return cur},set cur(x){cur=x;anc=null},get ISS(){return ISS},get INS(){return INS},root,draw,act,inf,refs(){zoom=100;refShow(true)},check:()=>text(D)}}
 /* ---------- 写一首新的歌 ---------- */
 function newSong(v){drop();
-  const tx=[['title',v.title],['titleTr',v.titleTr],['no',v.no],['key',v.key],['time',v.time],['bpm',v.bpm],['order','主歌']].filter(x=>x[1]).map(([k,x])=>META[k][0]+': '+x).join('\n')+'\n\n[主歌]\n',e=libAdd(tx);
+  const tx=[['title',v.title],['titleTr',v.titleTr],['no',v.no],['src',v.src],['key',v.key],['time',v.time],['bpm',v.bpm],['order','主歌']].filter(x=>x[1]).map(([k,x])=>META[k][0]+': '+x).join('\n')+'\n\n[主歌]\n',e=libAdd(tx);
   openSong(tx,false,false,e);open({ins:true})}
 return {open,close,drop,newSong,parse,text,info,phrases,get on(){return on}}})();
 
@@ -5379,11 +5390,16 @@ function libSave(){scrTouch();clearTimeout(libT);libT=setTimeout(libWrite,400)}
 addEventListener('pagehide',()=>{if(saveT)flushS();if(libT)libWrite()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(saveT)flushS();if(libT)libWrite()}});   // iPhone 切到别的 App 时也先存好
 function songHead(tx){
+  const cut=tx.search(/^[ \t]*\[/m);if(cut>0)tx=tx.slice(0,cut);   // 歌曲信息都在第一个段落前面
   const g=ks=>{for(const k of ks){const m=tx.match(new RegExp('^[ \\t]*'+k+'[ \\t]*[:：][ \\t]*(.*)$','mi'));if(m&&m[1].trim())return m[1].trim()}return ''};
-  return {title:g(META.title),no:g(META.no)};
+  return {title:g(META.title),no:g(META.no),src:g(META.src)};
 }
+// 出处：歌本里的歌改过以后（文字是以前的），照歌本里的写
+const srcOf=e=>e.src||(e.book&&e.orig!==e.text?songHead(e.orig).src:'')||'';
+const noSrc=tx=>tx.replace(/^[ \t]*(?:出处|出處)[ \t]*[:：].*\n/m,'');
 const libGet=id=>LIB.find(x=>x.id===id);
-const libFind=tx=>LIB.find(x=>x.text===tx||x.orig===tx);
+// 只差“出处”那一行也算同一首：以前分享出去的链接里没有这一行
+const libFind=tx=>{const a=LIB.find(x=>x.text===tx||x.orig===tx);if(a)return a;const b=noSrc(tx);return LIB.find(x=>noSrc(x.text)===b||x.orig!==x.text&&noSrc(x.orig)===b)};
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function libAdd(text,orig,tr){
   const now=Date.now(),e={id:newId(),text,orig:orig??text,c:now,t:now,tr:tr||0,...songHead(text)};
@@ -5417,10 +5433,90 @@ const fmtTime=ms=>new Date(ms).toLocaleString(LANG==='it'?'it-IT':'zh-CN',{year:
 // 列表里的顺序：最近改过的在前，或者按编号。搜索的正好是编号时，那一首排在最前面
 const noKey=e=>{const m=String(e.no||'').match(/\d+/);return m?+m[0]:Infinity};
 const sortNo=()=>UI.libSort?UI.libSort==='no':BOOK.length>0;   // 自带歌本的文件，一开始就按编号排
-function libItems(kw){
-  const a=LIB.filter(e=>!kw||(e.no+' '+e.title+' '+e.text).toLowerCase().includes(kw)),by=sortNo();
-  const hit=e=>!kw?0:e.no===kw?3:/^\d+$/.test(kw)&&String(noKey(e))===kw?3:(e.no+' '+e.title).toLowerCase().includes(kw)?2:1;
-  return a.map(e=>[e,hit(e),noKey(e)]).sort((x,y)=>y[1]-x[1]||(by&&x[2]!==y[2]?x[2]-y[2]:0)||(by?String(x[0].no).localeCompare(String(y[0].no)):0)||y[0].t-x[0].t).map(x=>x[0]);
+/* 搜索：编号、歌名、歌词、译文、出处。标点、空格、大小写、重音符号都不计较，一句歌词跨两行也找得到。
+   歌词整理好以后记在 SX 里，歌改了才重新整理；LHIT 记着这次是在哪一句歌词里找到的。 */
+const SX=new WeakMap(),LHIT=new Map();
+function sNorm(s){
+  let n='';const at=[];
+  for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);
+    if(c>=0x4e00&&c<=0x9fff){n+=s[i];at.push(i)}
+    else if(c>32)for(const x of s[i].normalize('NFD').toLowerCase())if(/[\p{L}\p{N}]/u.test(x)){n+=x;at.push(i)}}
+  return {n,at};
+}
+function songIdx(e){
+  let x=SX.get(e);if(x&&x.text===e.text)return x;
+  const by=new Map();let sec='',type='';
+  for(const raw of e.text.split(/\r?\n/)){
+    const l=raw.trim();if(!l||l[0]==='#')continue;
+    let m=l.match(/^\[([^\]]+)\]$/);
+    if(m){sec=m[1];type=/^旋律/.test(sec)?'mel':/^(翻译|翻譯|译文|譯文|意大利|Italiano)/i.test(sec)?'tr':'';continue}
+    if(!sec||type==='mel')continue;
+    let k=type,v='',tx=l;
+    if((m=l.match(/^([^\s:：]{1,12})\s*[:：]\s?(.*)$/))){
+      const p=m[1].toLowerCase();let q;
+      if(/^[\d,，、]*(谱|譜|旋律|melodia|m)[\d,，、]*$/.test(p)||/^(小节|小節|小节数|小節數|battute|bars|说明|說明|备注|備註|nota|note)$/.test(p))continue;
+      if(/^(词|詞|歌词|歌詞|testo)$/.test(p))tx=m[2];
+      else if(/^(译|譯|翻译|翻譯|译文|譯文|traduzione|it|tr)$/.test(p)){tx=m[2];k='tr'}
+      else if((q=p.match(/^(\d+)(译|譯|it|tr)?$/))){tx=m[2];v=q[1];if(q[2])k='tr'}
+    }
+    if(tx===l&&!/[\u3400-\u9fff]|\p{L}{2,}/u.test(l.replace(/\[[^\]]*\]/g,'')))continue;   // 没写“谱:”的旋律
+    tx=tx.replace(/\{([^|}]*)(?:\|[^}]*)?\}/g,'$1').replace(/[_|~]/g,'').replace(/\s+/g,' ').trim();if(!tx)continue;
+    const id=(k==='tr'?'t':'l')+sec+'/'+v;by.has(id)?by.get(id).push(tx):by.set(id,[tx]);
+  }
+  const h=e.text.search(/^[ \t]*\[/m),head=h>0?e.text.slice(0,h):e.text,tr=head.match(/^[ \t]*(?:标题译文|標題譯文|译名|譯名|title_tr|titolo_it)[ \t]*[:：][ \t]*(.*)$/mi);
+  x={text:e.text,tr:tr?tr[1].trim():'',ly:[...by].sort((a,b)=>(a[0][0]==='t')-(b[0][0]==='t')).map(([,L])=>{const s=L.join('\n');return {s,...sNorm(s)}})};
+  SX.set(e,x);return x;
+}
+// 在一段文字里找到的位置，前后只留那一句
+function hitIn(s,n,at,kw){
+  const i=n.indexOf(kw);if(i<0)return null;
+  const a=at[i],b=at[i+kw.length-1]+1,l=s.lastIndexOf('\n',a)+1,r=s.indexOf('\n',b);
+  return {s:s.slice(l,r<0?s.length:r).replace(/\n/g,' '),a:a-l,b:b-l};
+}
+// 先后：编号正好是它 → 编号开头是它 → 歌名 → 歌名译文 → 歌词和译文 → 出处
+function libItems(q){
+  LHIT.clear();const kw=sNorm(q||'').n,num=/^\d+$/.test(kw),by=sortNo(),out=[];
+  for(const e of LIB){let h=0;
+    if(kw){
+      const no=sNorm(String(e.no||'')).n,ti=sNorm(e.title||'').n,x=songIdx(e);let g=null;
+      if(no&&no===kw||num&&String(noKey(e))===kw)h=7;else if(num&&no.startsWith(kw))h=6;else if(ti.startsWith(kw))h=5;else if((no+ti).includes(kw))h=4;
+      else if(x.tr&&(g=hitIn(x.tr,...Object.values(sNorm(x.tr)),kw)))h=3;
+      else{for(const y of x.ly)if((g=hitIn(y.s,y.n,y.at,kw)))break;if(g)h=2;else if(!num&&sNorm(srcOf(e)).n.includes(kw))h=1}
+      if(!h)continue;if(g)LHIT.set(e.id,g)}
+    out.push([e,h,noKey(e)])}
+  return out.sort((x,y)=>y[1]-x[1]||(by&&x[2]!==y[2]?x[2]-y[2]:0)||(by?String(x[0].no).localeCompare(String(y[0].no)):0)||y[0].t-x[0].t).map(x=>x[0]);
+}
+// 列表里的一首：编号、歌名、出处；按歌词找到的，下面写出那一句
+function songLine(e,b,small){
+  const tx=el('div','lt'),tl=el('div','tl'),src=srcOf(e),g=LHIT.get(e.id);tl.append(b);
+  if(src){const x=el('span','src',src);x.title=t('lib.src')+': '+src;tl.append(x)}
+  tx.append(tl);
+  if(g){const han=HAN.test(g.s),c=han?8:18;let k=g.a>c?g.a-c:0;if(k&&!han){const sp=g.s.indexOf(' ',k);if(sp>=0&&sp<g.a)k=sp+1}   // 外文从整个词开始
+    const h=el('small','hit',(k?'…':'')+g.s.slice(k,g.a));h.append(el('mark',null,g.s.slice(g.a,g.b)),g.s.slice(g.b));h.title=g.s;tx.append(h)}
+  else if(small)tx.append(el('small',null,small));
+  return tx;
+}
+/* 键盘找歌：打字搜索，↑ ↓ 选，Enter 确定；← → 照常移动光标。中文输入法选字时的按键不管 */
+const PICK={libQ:'',setQ:''};
+function pickMark(q,box,go){
+  const L=[...box.querySelectorAll('.li')];let i=L.findIndex(x=>x.dataset.id===PICK[q.id]);
+  if(i<0&&q.value.trim())i=0;
+  if(go)i=clamp(i+go,0,L.length-1);
+  L.forEach((x,j)=>x.classList.toggle('sel',j===i));PICK[q.id]=L[i]?L[i].dataset.id:'';
+  if(go&&L[i])L[i].scrollIntoView({block:'nearest'});return L[i];
+}
+function pickKey(e,box,pick){
+  const q=e.target;if(e.isComposing||e.keyCode===229||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();pickMark(q,box,e.key==='ArrowDown'?1:-1)}
+  else if(e.key==='Enter'){e.preventDefault();const li=box.querySelector('.li.sel');if(li)pick(li)}
+  else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();winToggle('songs',false);q.blur()}
+}
+// 打开歌曲窗口就能打字。触屏上不自动弹键盘，免得挡住列表
+function songsFocus(){if(COARSE||TOUR||SCREEN||hubOpen()||LIB_TAB==='sets')return;const q=$('#libQ');q.focus({preventScroll:true});q.select()}
+function songsKey(){
+  const w=$('#songs'),q=$('#setQ');w.classList.remove('collapsed');
+  if(w.classList.contains('open')&&LIB_TAB==='sets'&&q){q.focus();q.select();return}   // 正在排歌单：搜要加进去的歌
+  LIB_TAB='songs';winToggle('songs',true);
 }
 function renderLib(){
   if(scrFollow&&document.activeElement&&document.activeElement.closest('#songs')&&document.activeElement.matches('input'))return;   // 大屏翻到下一首时，不打断正在打字的人
@@ -5428,30 +5524,31 @@ function renderLib(){
   $$('#songs .tabs button').forEach(b=>b.classList.toggle('on',b.dataset.act===(LIB_TAB==='sets'?'tabsets':'tabsongs')));
   $('#paneSongs').hidden=LIB_TAB==='sets';$('#paneSets').hidden=LIB_TAB!=='sets';
   if(LIB_TAB==='sets'){renderSets();return}
-  const q=$('#libQ');q.placeholder=t('lib.search');
+  const q=$('#libQ');q.placeholder=t('lib.search');$('#libKeys').hidden=COARSE;
   // 当前这首不在列表里（文件自带的歌）时，可以存进来；示范歌随时能再打开
   const c=$('#libCur');c.innerHTML='';c.className='';
   if(song&&!CUR_ID){c.append(el('div',null,t('lib.curNot',{title:meta(song,'title')||t('untitled')})));
     const b=el('div','btns');const x=el('button','primary',t('lib.save'));x.dataset.act='libsave';b.append(x);c.append(b)}
   else if(EMB_TEXT.trim()&&CUR_ID){c.className='plain';const b=el('div','btns');b.style.margin='0';const x=el('button',null,t(CFG.demo?'lib.demo':'lib.embedded'));x.dataset.act='libemb';b.append(x);c.append(b)}
   const list=$('#libList');list.innerHTML='';
-  const kw=q.value.trim().toLowerCase();
+  const kw=q.value.trim();
   const items=libItems(kw);$$('#libSort button').forEach(b=>b.classList.toggle('on',(b.dataset.act==='sortno')===sortNo()));
   if(!LIB.length){list.append(el('div','none',t('lib.empty')));return}
   if(!items.length){list.append(el('div','none',t('lib.none')));return}
   for(const e of items){
-    const li=el('div','li'+(e.id===CUR_ID?' cur':'')),tx=el('div','lt'),b=el('b');
+    const li=el('div','li'+(e.id===CUR_ID?' cur':'')),b=el('b');li.dataset.id=e.id;
     if(e.no)b.append(el('span','no',e.no));
     b.append(document.createTextNode(e.title||t('untitled')));
     if(/^\s*#\s*[?？]/m.test(e.text)){const q=el('span','qm','❓');q.title=t('lib.ask');b.append(q)}
     bgMark(b,e);
-    tx.append(b);if(!e.book||e.text!==e.orig)tx.append(el('small',null,(e.book?t('lib.changed')+' ':'')+fmtTime(e.t)));
+    const tx=songLine(e,b,!e.book||e.text!==e.orig?(e.book?t('lib.changed')+' ':'')+fmtTime(e.t):'');
     const sh=el('button',null,'↗');sh.title=t('btn.share');sh.onclick=ev=>{ev.stopPropagation();openShare(e)};
     const del=el('button',null,'✕');del.title=t('lib.del');del.onclick=ev=>{ev.stopPropagation();libDelete(e)};
     li.append(tx,sh);if(!e.book)li.append(del);
     li.onclick=()=>{if(e.id!==CUR_ID)openSong(e.orig,false,false,e);if(narrow())winToggle('songs',false)};
     list.append(li);
   }
+  pickMark(q,list);
 }
 const bgMark=(b,e)=>{if(e&&e.bg){const m=el('span','bgm','🖼');m.title=t('bg.own');b.append(m)}if(e&&e.look){const m=el('span','bgm own','Aa');m.title=t('own.mark');b.append(m)}};
 function libDelete(e){
@@ -5521,7 +5618,8 @@ async function libRestore(f){
   const k=Object.keys(bgMap).length;toast((m?t('lib.restored2',{n,m}):t('lib.restored',{n}))+(k?t('lib.restoredBg',{k}):''));
 }
 $('#libfile').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)importFiles(fs)};
-$('#libQ').addEventListener('input',renderLib);
+$('#libQ').addEventListener('input',()=>{PICK.libQ='';renderLib();$('#songs .wb').scrollTop=Math.min($('#songs .wb').scrollTop,$('#libQ').offsetTop)});
+$('#libQ').addEventListener('keydown',e=>pickKey(e,$('#libList'),li=>{li.click();winToggle('songs',false);$('#libQ').blur()}));   // 打开以后收起窗口，方向键马上能翻页
 
 /* ======================= 分享链接：整首歌压缩后放在网址 # 后面 ======================= */
 // # 后面的内容浏览器不会发给服务器，歌曲只在发送和接收的人之间传
@@ -5721,17 +5819,18 @@ function renderSets(){
   const q=el('input');q.type='text';q.id='setQ';q.placeholder=t('lib.search');q.value=keepQ;q.spellcheck=false;q.autocomplete='off';P.append(q);
   const pk=el('div');P.append(pk);
   const drawPick=()=>{
-    pk.innerHTML='';const kw=q.value.trim().toLowerCase();
+    pk.innerHTML='';const kw=q.value.trim();
     if(!LIB.length){pk.append(el('div','none',t('set.noLib')));return}
     const items=libItems(kw);
     if(!items.length){pk.append(el('div','none',t('lib.none')));return}
     for(const e of items){
-      const li=el('div','li'),tx=el('div','lt');tx.append(nameOf(e));
+      const li=el('div','li'),tx=songLine(e,nameOf(e));li.dataset.id=e.id;
       if(st.items.includes(e.id))tx.append(el('small',null,t('set.inSet')));
       li.append(tx,btn('＋',()=>setAdd(st,e),'primary',t('set.add')));li.onclick=()=>setAdd(st,e);pk.append(li);
     }
+    pickMark(q,pk);
   };
-  q.oninput=drawPick;drawPick();
+  q.oninput=()=>{PICK.setQ='';drawPick()};q.onkeydown=e=>pickKey(e,pk,li=>{li.click();const n=$('#setQ');if(n){n.focus();n.select()}});drawPick();
 }
 async function openShareSet(st){
   if(saveT)flushS();
@@ -6066,7 +6165,7 @@ function act(a,src){
     close:()=>winToggle(src.closest('.win').id,false),
     collapse:()=>{const w=src.closest('.win');w.classList.toggle('collapsed');if(!w.classList.contains('collapsed')&&!narrow()&&!(w.id==='editor'&&!UI.edFloat)){const r=w.getBoundingClientRect();moveWin(w,Math.max(8,Math.min(r.left,innerWidth-r.width-8)),Math.max(0,Math.min(r.top,innerHeight-r.height-8)))}keepInView(w);if(w.id==='editor'){closePop();fitStage();applyVars();scheduleRelayout()}},
     reset:()=>{const b=baseS();setS(Object.fromEntries([...SIZE_KEYS,'maxRows','rowZ'].filter(k=>!COM||k in COM).map(k=>[k,b[k]])),t(COM?'toast.resetOne':'toast.resetSize'))},
-    tour:()=>hubShow(),screen:scrOpen,songs:()=>winToggle('songs'),tabsongs:()=>{LIB_TAB='songs';renderLib()},tabsets:()=>{LIB_TAB='sets';renderLib()},sorttime:()=>{UI.libSort='time';saveUI();renderLib()},sortno:()=>{UI.libSort='no';saveUI();renderLib()},share:()=>openShare(),sharecopy:()=>copyText($('#shareUrl').value,$('#shareUrl')),sharenative:shareNative,sharefile:shareFileSave,sharefilenative:shareFileNative,
+    tour:()=>hubShow(),screen:scrOpen,songs:()=>winToggle('songs'),tabsongs:()=>{LIB_TAB='songs';renderLib();songsFocus()},tabsets:()=>{LIB_TAB='sets';renderLib()},sorttime:()=>{UI.libSort='time';saveUI();renderLib()},sortno:()=>{UI.libSort='no';saveUI();renderLib()},share:()=>openShare(),sharecopy:()=>copyText($('#shareUrl').value,$('#shareUrl')),sharenative:shareNative,sharefile:shareFileSave,sharefilenative:shareFileNative,
     libbackup:libBackup,librestore:()=>$('#libfile').click(),libsave:libSaveCur,libemb:()=>{try{localStorage.removeItem(LIB_LAST)}catch(e){}openSong(EMB_TEXT,true,true)},
     upcheck:upCheck,upgo:upWrite,updl:()=>{download(new Blob([UP.html],{type:'text/html;charset=utf-8'}),upName());upSet({...UP,dl:true,err:''})},
     pickbg:()=>{BG_PICK='own';$('#bgfile').click()},pickdef:()=>{BG_PICK='def';$('#bgfile').click()},clearbg:()=>clearBackground('own'),cleardef:()=>clearBackground('def'),webdef:bgWeb,exporthtml:exportHTML,resetlocal:resetLocal,
@@ -6090,7 +6189,7 @@ function winToggle(id,force){
   if(open&&narrow())$$('.win.open').forEach(x=>{if(x!==w&&!(pair(x.id)&&pair(id)))x.classList.remove('open')});   // 手机上一次只开一个窗口（改谱+原谱可以同时开）
   w.classList.toggle('open',open);
   if(open)placeWin(w);
-  if(open&&id==='songs')renderLib();
+  if(open&&id==='songs'){renderLib();songsFocus()}
   if(open&&id==='settings')renderUp();
   document.body.classList.toggle('win-open',$$('.win.open').length>0);
   if(id==='editor'){if(!open)closePop();fitStage();applyVars();scheduleRelayout()}
@@ -6253,7 +6352,8 @@ addEventListener('keydown',e=>{
   else if(/^[wW]$/.test(k)) toggleNotes();
   else if(/^[iI]$/.test(k)) toggleTr();
   else if(/^[pP]$/.test(k)) togglePy();
-  else if(/^[gG]$/.test(k)) toggleGhost();
+  else if(/^[gG]$/.test(k)) songsKey();
+  else if(/^[nN]$/.test(k)) toggleGhost();
   else if(/^[uU]$/.test(k)) setT(T+1);
   else if(/^[dD]$/.test(k)) setT(T-1);
   else if(/^[oO]$/.test(k)) setT(0);

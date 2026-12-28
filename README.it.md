@@ -120,9 +120,9 @@ Collegare il computer al proiettore e premere **F** o toccare **“Schermo inter
 | Tutto di seguito, oppure una frase per riga | “Regola → Pagina → A capo”. Di seguito: testo e note vanno a capo secondo lo spazio, di preferenza a fine frase o dopo un segno di punteggiatura |
 | Spazio tra righe e note, formato, righe giustificate | “Regola → Pagina” |
 | Cambiare tonalità | “Regola → Accordi”, oppure `U` (su di un semitono) / `D` (giù) / `O` (tonalità originale) |
-| Mostrare o nascondere note, accordi, pinyin, traduzione, anteprima, riga in alto e in basso | In “Regola” scegliere la voce e toccare **“Nascondi / Mostra”**. Tasti: note `W`, accordi `C`, pinyin `P`, traduzione `I`, anteprima `G` |
+| Mostrare o nascondere note, accordi, pinyin, traduzione, prossima riga, riga in alto e in basso | In “Regola” scegliere la voce e toccare **“Nascondi / Mostra”**. Tasti: note `W`, accordi `C`, pinyin `P`, traduzione `I`, prossima riga `N` |
 | Mostrare solo il testo, senza note | “Regola → Note → Nascondi”, oppure `W`; di nuovo per tornare alle note. La grandezza del testo si regola a parte |
-| Grandezza, luminosità e distanza dell’anteprima | “Regola → Anteprima” |
+| Grandezza, luminosità e distanza della prossima riga (l’inizio della pagina dopo, in trasparenza) | “Regola → Prossima riga” |
 | Correggere un pinyin sbagliato | Con il pinyin acceso, in “Spartito” toccare il carattere e cambiare “Pinyin” in basso |
 | Schermo nero per un momento | `B` |
 | Vedere tutti i tasti | Il `?` in basso a destra |
@@ -166,7 +166,9 @@ Se si ricarica o si chiude per sbaglio la propria finestra, lo schermo continua 
 
 Toccare **“Canti”** nella barra dei comandi (♫ sul telefono). Qui finiscono da soli i canti trascritti con l’AI, i file .txt aperti e i canti ricevuti da altri, insieme alla tonalità scelta.
 
-- Toccando un canto lo si apre; si può cercare per titolo, numero o testo.
+- Toccando un canto lo si apre; si può cercare per titolo, numero, testo, traduzione o raccolta. Se la parola è nel testo, si vede la frase in cui compare.
+- Al computer, con `G` si comincia subito a scrivere: `↑` `↓` per scegliere, `Invio` per aprire, `Esc` per chiudere.
+- **Raccolta**: l’etichetta accanto al titolo dice da quale innario viene il canto. È facoltativa; si scrive in “Spartito”, toccando il titolo in alto a sinistra. I canti dell’innario 1050 hanno “1050赞美诗歌”.
 - Alla riapertura, la pagina mostra l’ultimo canto aperto. Per rivedere il canto di esempio, toccare **“Apri il canto di esempio”**.
 - Se si incolla di nuovo lo stesso canto corretto dall’AI (stesso titolo), viene aggiornato quello e non se ne crea un altro; si può sempre annullare.
 

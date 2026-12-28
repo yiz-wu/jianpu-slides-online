@@ -1,5 +1,5 @@
 # 把 prompts/ 里的两份提示词写回 docs/player.html（我要打谱窗口里复制的就是它们）
-import datetime, hashlib, re, pathlib
+import datetime, hashlib, json, re, pathlib
 import sys
 sys.stdout.reconfigure(encoding="utf-8")  # Windows 终端里也能显示中文
 root = pathlib.Path(__file__).resolve().parent.parent
@@ -31,6 +31,13 @@ if book.exists():
     pat = re.compile(r'(<script type="application/json" id="song-book">)(.*?)(</script>)', re.S)
     songs = pat.search(book.read_text(encoding='utf-8'))[2]
     assert songs.strip() and len(pat.findall(s)) == 1
+    # 每首都写上出处（已经有的不动）
+    arr = json.loads(songs)
+    for x in arr:
+        if not re.search(r'^出处[:：]', x['text'], re.M):
+            x['text'], n = re.subn(r'^(编号[:：].*)$', r'\1\n出处: 1050赞美诗歌', x['text'], count=1, flags=re.M)
+            assert n == 1, x['id']
+    songs = json.dumps(arr, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
     book.write_text(pat.sub(lambda m: m.group(1) + songs + m.group(3), s), encoding='utf-8')
     print('rebuilt', book.relative_to(root))
 
