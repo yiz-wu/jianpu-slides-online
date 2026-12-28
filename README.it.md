@@ -116,6 +116,7 @@ Collegare il computer al proiettore e premere **F** o toccare **“Schermo inter
 | Dimensioni, righe e spazi solo per un canto | In “Regola” mettere **“Vale per”** su **“Solo questo”** e poi regolare: il canto conserva le sue dimensioni. Con **“Tutti i canti”** torna a quelle comuni |
 | Spostare il canto in alto, in basso, a sinistra o a destra | “Regola → Tutto”: toccare una casella della griglia |
 | Cambiare i colori; rallentare, accelerare o togliere l’animazione al cambio pagina | “Regola → Tutto” |
+| Cambiare carattere; grassetto, corsivo, sottolineato | In “Regola” scegliere testo, pinyin, traduzione o accordi: ognuno ha i suoi. Vedi [Caratteri](#caratteri) |
 | Tutto di seguito, oppure una frase per riga | “Regola → Pagina → A capo”. Di seguito: testo e note vanno a capo secondo lo spazio, di preferenza a fine frase o dopo un segno di punteggiatura |
 | Spazio tra righe e note, formato, righe giustificate | “Regola → Pagina” |
 | Cambiare tonalità | “Regola → Accordi”, oppure `U` (su di un semitono) / `D` (giù) / `O` (tonalità originale) |
@@ -127,6 +128,15 @@ Collegare il computer al proiettore e premere **F** o toccare **“Schermo inter
 | Vedere tutti i tasti | Il `?` in basso a destra |
 
 La barra dei comandi compare muovendo il mouse verso il basso, o toccando il centro dello schermo sul telefono.
+
+### Caratteri
+
+In “Regola → Testo” si sceglie il carattere; accanto, **B** / *I* / U sono grassetto, corsivo e sottolineato.
+
+![La stessa frase: normale, grassetto, arrotondato, Kai](docs/img/fonts-zh.png)
+
+- **Normale** usa il carattere del dispositivo. **Arrotondato** e **Calligrafico (Kai)** hanno tratti più spessi, con caratteri cinesi semplificati e tradizionali; la prima volta si scaricano da internet (2–3 MB ciascuno), poi funzionano anche offline.
+- Al computer, con Chrome ed Edge, c’è anche **“Altri di questo computer…”**. Su un dispositivo che non ha quel carattere si vede quello normale.
 
 ### Finestra per il proiettore: proiettare e intanto lavorare
 
@@ -267,6 +277,7 @@ Una riga “谱:” contiene la melodia di una frase, la riga “词:” sotto n
 | `docs/player.html` | Il proiettore vuoto: tutte le funzioni stanno in questo file |
 | `docs/index.html` | Pagina iniziale del sito: il proiettore con il canto di esempio, generata da `docs/demo-song.txt` (non modificarla a mano) |
 | `docs/1050绿本投影.html` | Il proiettore con i 1045 canti dell’innario verde 1050 (mancano 726, 918, 919, 920, 922); per i diritti vedi sotto |
+| `docs/fonts/` | I caratteri arrotondato (Chiron GoRound) e Kai (LXGW WenKai), ridotti ai segni comuni, con le loro licenze |
 | `docs/img/` | Le immagini di questo README; `background.jpg` è lo sfondo della versione web |
 | `离线打开-…` | Doppio clic per aprire `docs/player.html` offline: `.cmd` per Windows, `.command` per Mac |
 | `prompts/` | Prompt di trascrizione per l’AI (cinese, italiano), ciascuno con quattro esempi |
@@ -278,6 +289,8 @@ Una riga “谱:” contiene la melodia di una frase, la riga “词:” sotto n
 ## Licenza
 
 Il codice è distribuito con [licenza MIT](LICENSE): si può usare, modificare e ridistribuire liberamente. La licenza MIT vale solo per il codice, non per i testi e gli spartiti citati negli esempi né per i canti contenuti in `docs/1050绿本投影.html` (vedi sotto).
+
+I due caratteri in `docs/fonts/` sono versioni ridotte di [Chiron GoRound TC](https://github.com/chiron-fonts/chiron-go-round-tc) e [LXGW WenKai TC](https://github.com/lxgw/LxgwWenkaiTC), con licenza SIL Open Font License 1.1.
 
 ## Diritti d’autore
 

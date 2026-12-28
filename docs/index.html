@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="player-version" content="2026-12-24.ceb4a811">
+<meta name="player-version" content="2026-12-28.dc6ec141">
 <title>简谱投影</title>
 <style>
 /* 画布单位：--u = 画布短边的 1%，--uw = 画布宽度的 1%（由脚本按显示器比例算出） */
@@ -13,6 +13,7 @@
   --bg:#000000; --fg:#f2f2f2; --ly:#ffd66b; --ch:#8fb8ff; --tr:#e8e8e8;
   --cjk:"Microsoft JhengHei","PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft YaHei",sans-serif;
   --num:"Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --f-ly:var(--cjk); --f-py:var(--num); --f-ch:var(--num); --f-tr:"Segoe UI","Helvetica Neue",Arial,var(--cjk);
 }
 *{box-sizing:border-box}
 html{touch-action:manipulation;-webkit-text-size-adjust:100%}
@@ -30,14 +31,14 @@ body.idle:not(.win-open):not(.scoring){cursor:none}
 #hdr{--h:calc(max(26px,var(--u)*4.5)*var(--hk));height:var(--h);flex:none;display:grid;grid-template-columns:minmax(22%,1fr) auto minmax(22%,1fr);align-items:center;gap:calc(var(--uw)*2);
   padding:0 max(var(--pad),calc(var(--uw)*1.2),10px);font-size:calc(max(11px,var(--u)*2.1)*var(--hk));font-family:var(--cjk)}
 #hdr>span{opacity:.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#hdr #hTitle{font-size:calc(max(13px,var(--u)*2.8)*var(--hk));opacity:.9;font-weight:600;color:var(--ly)}
+#hdr #hTitle{font-family:var(--f-ly);font-size:calc(max(13px,var(--u)*2.8)*var(--hk));opacity:.9;font-weight:600;color:var(--ly)}
 #hdr #hInfo span+span{margin-left:2.2em}
 #hdr #hTitle .hn{font-family:var(--num);color:var(--fg);opacity:.75;margin-right:.7em}
 #hdr #hPage{text-align:right}
 /* 投影歌单时的 ♫ 1/3：鼠标移上去（触屏点一下）弹出小歌单 */
 #setChip{display:inline-block;line-height:var(--h);padding:0 .7em;cursor:pointer}
 #hdr #hPage.live{opacity:.95}
-#hdr .htr{font:italic 400 .8em var(--num);color:var(--tr);margin-left:.8em}
+#hdr .htr{font:var(--s-tr,italic) 400 .8em var(--f-tr);color:var(--tr);margin-left:.8em}
 body.narrow #hdr{grid-template-columns:minmax(40%,1fr) auto}
 body:not(.head) #hdr{display:none}
 body.narrow #hInfo,body.narrow #hdr .htr{display:none}
@@ -77,16 +78,16 @@ body #lines.just,body #lines.just .phrase{align-items:flex-start!important}
 /* 下一页预告：另起一行，和正文一样居左、居中或居右；段落名接在它左边，字的样子和预告的歌词一样 */
 .gphrase{--jx:0px}
 #lines .gphrase{align-self:flex-start}
-.glab{align-self:center;flex:none;display:flex;flex-direction:column;align-items:center;font-size:var(--lyr);line-height:1.2;font-family:var(--cjk);color:var(--ly);opacity:var(--ghost);white-space:nowrap;
+.glab{align-self:center;flex:none;display:flex;flex-direction:column;align-items:center;font-size:var(--lyr);line-height:1.2;font-family:var(--f-ly);font-weight:var(--w-ly,400);font-style:var(--s-ly,normal);color:var(--ly);opacity:var(--ghost);white-space:nowrap;
   padding-right:.55em;margin-right:.55em;border-right:max(1px,.06em) solid currentColor}
-.glab .it{font:italic 400 .72em/1.2 var(--num);color:var(--tr)}
+.glab .it{font:var(--s-tr,italic) var(--w-tr,400) .72em/1.2 var(--f-tr);color:var(--tr)}
 /* 间奏：没有歌词的段落。有旋律时上面写段落名，没有旋律时整页只有段落名和小节数 */
 .inst .ly,.inst .py{display:none}
-.ihead{font:600 calc(var(--lyr)*.75)/1.3 var(--cjk);color:var(--ly);white-space:nowrap;align-self:center}
+.ihead{font:600 calc(var(--lyr)*.75)/1.3 var(--f-ly);color:var(--ly);white-space:nowrap;align-self:center}
 #lines.just .ihead,#lines .trb{align-self:stretch;margin-left:calc(var(--bx,0px)*-1);text-align:center}
 .ihead small,.card small{font-size:.72em;font-weight:400;color:var(--fg);opacity:.8;margin-left:.9em}
-.ihead i,.card i{font:italic 400 .7em var(--num);color:var(--tr);margin-left:.6em}
-.meas.card{flex-direction:column;align-items:center;font:600 calc(var(--lyr)*1.35)/1.35 var(--cjk);color:var(--ly);white-space:nowrap}
+.ihead i,.card i{font:var(--s-tr,italic) 400 .7em var(--f-tr);color:var(--tr);margin-left:.6em}
+.meas.card{flex-direction:column;align-items:center;font:600 calc(var(--lyr)*1.35)/1.35 var(--f-ly);color:var(--ly);white-space:nowrap}
 .meas.card small{font-size:.58em;margin:.3em 0 0;white-space:normal;max-width:calc(var(--uw)*90);text-align:center}
 .meas.card.ghost{font-size:var(--lyr);line-height:1.4}
 .meas.card.ghost small{font-size:.8em;margin:0}
@@ -96,7 +97,7 @@ body #lines.just,body #lines.just .phrase{align-items:flex-start!important}
 .meas.ghost{opacity:var(--ghost)}
 .cell{display:flex;flex-direction:column;align-items:center;position:relative;
   padding:0 calc(var(--note)*var(--cellpad) + var(--jr,var(--jx,0px))) 0 calc(var(--note)*var(--cellpad) + var(--jl,var(--jx,0px)))}
-.ch{font-size:var(--chord);height:1.15em;line-height:1.15em;align-self:flex-start;white-space:nowrap;color:var(--ch);font-family:var(--num)}
+.ch{font-size:var(--chord);height:1.15em;line-height:1.15em;align-self:flex-start;white-space:nowrap;color:var(--ch);font-family:var(--f-ch);font-weight:var(--w-ch,400);font-style:var(--s-ch,normal);text-decoration:var(--d-ch,none)}
 body:not(.chords) .ch{display:none}
 .nb{font-size:var(--note);display:flex;flex-direction:column;align-items:center;width:100%;color:var(--fg)}
 .hi{height:.26em;display:flex;flex-direction:column-reverse;align-items:center;gap:.05em}
@@ -126,13 +127,13 @@ body.chords .t3{top:calc(var(--chord)*1.15 + var(--oy,0px))}
 .mtx{font:600 calc(var(--note)*.5)/1.05 var(--num);display:flex;flex-direction:column;align-items:center;padding-top:.42em}
 .mtx span:first-child{border-bottom:max(1px,.08em) solid var(--fg);padding:0 .12em}
 .dash{width:.5em;height:max(2px,.07em);background:var(--fg)}
-.ly{font-size:var(--lyr);font-family:var(--cjk);color:var(--ly);height:1.2em;line-height:1.2em;white-space:nowrap;position:relative}
+.ly{font-size:var(--lyr);font-family:var(--f-ly);font-weight:var(--w-ly,400);font-style:var(--s-ly,normal);text-decoration:var(--d-ly,none);color:var(--ly);height:1.2em;line-height:1.2em;white-space:nowrap;position:relative}
 /* 拼音：在音符和汉字之间 */
-.py{font:calc(var(--pys))/1.3 var(--num);height:1.3em;padding:0 .14em;color:var(--ly);opacity:.88;white-space:nowrap}
+.py{font:var(--s-py,normal) var(--w-py,400) calc(var(--pys))/1.3 var(--f-py);text-decoration:var(--d-py,none);height:1.3em;padding:0 .14em;color:var(--ly);opacity:.88;white-space:nowrap}
 .ly .pu{position:absolute;left:92%;top:0;font-size:.8em}
 /* 只显示歌词时：一格就是一个字（或一个外文词），标点照常占位置，拼音对着字 */
 .cell.lc{flex-direction:row;align-items:flex-end;padding:0}.lc>div{display:flex;flex-direction:column;align-items:center}
-.lc .pu{font:var(--lyr)/1.2 var(--cjk);color:var(--ly);white-space:pre}
+.lc .pu{font:var(--s-ly,normal) var(--w-ly,400) var(--lyr)/1.2 var(--f-ly);text-decoration:var(--d-ly,none);color:var(--ly);white-space:pre}
 .lc.sp{padding-right:calc(var(--lyr)*.28)}.lc.sp.han,body.nopunct .lc.brk{padding-right:calc(var(--lyr)*.5)}.meas:last-child>.lc:last-child{padding-right:0!important}
 body.nomel #szTabs [data-sz=note],body.lyonly #szTabs [data-sz=chord],body.nomel #editor :is([data-act=editor],[data-act=guide],[data-act=ref],[data-act=copywarn],.tip,#warn.ok){display:none!important}
 .empty button+button:not(.langbtn,.tourlink){margin-left:.6em}
@@ -156,16 +157,16 @@ body.chords .arc{top:calc(var(--chord)*1.15 + var(--oy,0px) + var(--tp,0px))}
 #stage>.flipold{position:absolute;z-index:-1;flex:none;box-sizing:border-box;pointer-events:none}
 /* 译文 */
 .trb{display:flex;flex-direction:column;align-items:center;gap:.2em;max-width:100%;text-align:center;padding-top:var(--gap);
-  font:italic var(--trs)/1.3 "Segoe UI","Helvetica Neue",Arial,var(--cjk);color:var(--tr)}
+  font:var(--s-tr,italic) var(--w-tr,400) var(--trs)/1.3 var(--f-tr);text-decoration:var(--d-tr,none);color:var(--tr)}
 .trb>div{max-width:100%}
 #lines .trb{max-width:none;margin-top:calc(var(--gap)*-1)}
 
-.titlepage{text-align:center;font-family:var(--cjk)}
+.titlepage{text-align:center;font-family:var(--f-ly)}
 .titlepage{--t:calc(var(--u)*var(--z))}
 .titlepage .no{font-family:var(--num);font-size:.8em;font-weight:600;color:var(--fg);opacity:.75;margin-right:.5em}
 .titlepage .kd{font-size:calc(var(--t)*3.5);opacity:.55;margin-top:calc(var(--t)*1.5)}
 .titlepage h1{font-size:calc(var(--t)*11);margin:calc(var(--t)*1) 0 calc(var(--t)*3);font-weight:700;color:var(--ly)}
-.titlepage .ttr{font:italic calc(var(--t)*5) var(--num);color:var(--tr);margin:calc(var(--t)*-1) 0 calc(var(--t)*3)}
+.titlepage .ttr{font:var(--s-tr,italic) calc(var(--t)*5) var(--f-tr);color:var(--tr);margin:calc(var(--t)*-1) 0 calc(var(--t)*3)}
 .titlepage .sub{font-size:calc(var(--t)*4);opacity:.8}
 .empty{font-family:var(--cjk);font-size:max(15px,calc(var(--u)*3.2));text-align:center;line-height:1.7;white-space:pre-line}
 .empty p{opacity:.6;margin:0 0 1em}
@@ -221,6 +222,9 @@ body:not(.hastr) #szTabs [data-sz=trSize],body:not(.haspy) #szTabs [data-sz=pySi
 #szX input[type=range]{flex:1;min-width:60px;height:24px;margin:0;accent-color:#ffd66b;cursor:pointer}
 #szX .v{min-width:3.2em;text-align:right;color:#ffd66b;font-weight:400;font-variant-numeric:tabular-nums}
 #szX select{flex:1;min-width:0;padding:6px;background:#141417;color:#eee;border:1px solid rgba(255,255,255,.2);border-radius:6px;font:13px var(--cjk)}
+/* 字体、粗体、斜体、下划线 */
+#szX .fmt .l{width:auto}#sizer .fmt button{width:36px;padding:7px 0;font:16px/1.2 "Times New Roman",serif}.coarse #sizer .fmt button{width:42px}
+#sizer .fmt button.on{background:#ffd66b;border-color:#ffd66b;color:#111}.fmt [data-f=B]{font-weight:700!important}.fmt [data-f=I]{font-style:italic!important}.fmt [data-f=U]{text-decoration:underline}
 #szX .chk{display:flex;gap:7px;align-items:center;cursor:pointer;color:#ddd}
 #szX .chk input{flex:none;margin:0;width:16px;height:16px;accent-color:#ffd66b}
 #szX .wrap{flex-wrap:wrap;gap:8px 18px}
@@ -588,11 +592,15 @@ body.dragging #drop{display:flex}
       <label class="sr"><span class="l" data-i18n="col.bg"></span><input type="color" id="kBg"></label>
       <input type="file" id="bgfile" accept="image/*" hidden>
     </div>
-    <div data-p="lyr"><div class="sr"><label class="chk"><input type="checkbox" id="cPunct"> <span data-i18n="lbl.punct"></span></label></div></div>
-    <div data-p="pySize"><div class="hint" data-i18n="hint.py"></div></div>
-    <div data-p="trSize"><div class="sr"><span class="l" data-i18n="lbl.trPos"></span>
+    <div data-p="lyr"><div class="sr fmt" data-fm="ly"><span class="l" data-i18n="fmt.font"></span><select></select><button data-f="B" data-i18n-title="fmt.B">B</button><button data-f="I" data-i18n-title="fmt.I">I</button><button data-f="U" data-i18n-title="fmt.U">U</button></div>
+      <div class="sr"><label class="chk"><input type="checkbox" id="cPunct"> <span data-i18n="lbl.punct"></span></label></div></div>
+    <div data-p="pySize"><div class="sr fmt" data-fm="py"><span class="l" data-i18n="fmt.font"></span><select></select><button data-f="B" data-i18n-title="fmt.B">B</button><button data-f="I" data-i18n-title="fmt.I">I</button><button data-f="U" data-i18n-title="fmt.U">U</button></div>
+      <div class="hint" data-i18n="hint.py"></div></div>
+    <div data-p="trSize"><div class="sr fmt" data-fm="tr"><span class="l" data-i18n="fmt.font"></span><select></select><button data-f="B" data-i18n-title="fmt.B">B</button><button data-f="I" data-i18n-title="fmt.I">I</button><button data-f="U" data-i18n-title="fmt.U">U</button></div>
+      <div class="sr"><span class="l" data-i18n="lbl.trPos"></span>
       <div class="seg" id="szTrPos"><button data-tp="bottom" data-i18n="opt.trPos.bottom"></button><button data-tp="under" data-i18n="opt.trPos.under"></button></div></div></div>
     <div data-p="chord"><div class="hint" id="noChords" data-i18n="hint.noChords"></div>
+      <div class="sr fmt" data-fm="ch"><span class="l" data-i18n="fmt.font"></span><select></select><button data-f="B" data-i18n-title="fmt.B">B</button><button data-f="I" data-i18n-title="fmt.I">I</button><button data-f="U" data-i18n-title="fmt.U">U</button></div>
       <div class="sr"><span class="l" data-i18n="lbl.key"></span><button data-act="keydown" data-i18n-title="btn.keyDown">♭ −</button><b id="keyNow"></b><button data-act="keyup" data-i18n-title="btn.keyUp">♯ +</button><button data-act="keyreset" id="keyRe" data-i18n="btn.keyReset"></button></div>
       <div class="hint" id="keyOrig"></div></div>
     <div data-p="gsize">
@@ -2761,13 +2769,15 @@ zh:{
   'lbl.pos':'位置','pos.top':'靠上','pos.middle':'上下居中','pos.bottom':'靠下','pos.left':'靠左','pos.center':'左右居中','pos.right':'靠右',
   'hint.fit':'选几行就排成几行，字自动放到最大',
   'lbl.gap':'行间距','lbl.cellPad':'字间距','lbl.pad':'左右留白',
-  'own.lbl':'改动用在','own.all':'所有歌','own.one':'只这首歌','own.hint':'大小、行数、间距可以只改这首歌；颜色、显示或隐藏始终所有歌一样','own.onT':'接下来调的大小、行数、间距，只用在这首歌','own.backT':'已找回这首歌自己的排版','own.offT':'这首歌改回所有歌共用的排版','own.mark':'有自己的排版','own.tag':'（只这首歌）','toast.resetOne':'这首歌已恢复默认大小和间距','share.lookAsk':'分享来的歌里，有 {n} 首在这里已经有自己的排版。要换成分享来的吗？','lbl.break':'分行','opt.flow':'整段连排','opt.lines':'一句一行','hint.flow':'整段连起来，按画面大小分行，尽量在句子结尾换行','lbl.rows':'每页几行','opt.rows0':'自动',
+  'own.lbl':'改动用在','own.all':'所有歌','own.one':'只这首歌','own.hint':'字体、大小、行数、间距可以只改这首歌；颜色、显示或隐藏始终所有歌一样','own.onT':'接下来调的字体、大小、行数、间距，只用在这首歌','own.backT':'已找回这首歌自己的排版','own.offT':'这首歌改回所有歌共用的排版','own.mark':'有自己的排版','own.tag':'（只这首歌）','toast.resetOne':'这首歌已恢复默认大小和间距','share.lookAsk':'分享来的歌里，有 {n} 首在这里已经有自己的排版。要换成分享来的吗？','lbl.break':'分行','opt.flow':'整段连排','opt.lines':'一句一行','hint.flow':'整段连起来，按画面大小分行，尽量在句子结尾换行','lbl.rows':'每页几行','opt.rows0':'自动',
   'lbl.aspect':'画面比例','opt.aspect.screen':'自动','opt.aspect.window':'填满窗口',
   'btn.resetSize':'恢复默认大小和间距',
   'lbl.ggap':'离正文的距离','pop.py':'拼音不对时在这里改','help.py':'显示 / 隐藏拼音','toast.pyOn':'显示拼音','toast.pyOff':'隐藏拼音','toast.noPy':'这首歌没有中文歌词',
   'hint.py':'标错了的字，在“改谱”里点它就能改。',
   'inst.bars':'{n} 小节','warn.join':'[{a}] 接 [{b}]：前一段最后一小节 {x} 拍，后一段开头 {y} 拍，合起来应为 {beats} 拍。谱上弱起前面印了休止的话，休止也要写出来',
   'lbl.trPos':'译文位置',
+  'fmt.font':'字体','fmt.B':'粗体','fmt.I':'斜体','fmt.U':'下划线','font.def':'黑体（默认）','font.yuan':'圆体','font.kai':'楷体','font.more':'电脑里的其他字体…','font.pc':'这台电脑里的',
+  'font.get':'正在下载字体（约 {mb} MB，只要一次）…','font.ok':'字体下载好了，以后没有网络也能用','font.fail':'字体没有下载成功，先用默认字体。联网后再选一次','font.no':'浏览器没有允许读取电脑里的字体',
   'opt.trPos.bottom':'画面下方','opt.trPos.under':'紧跟每行下面',
   
   'hint.noChords':'这首歌没有标和弦，换调只改调号。',
@@ -3005,13 +3015,15 @@ it:{
   'lbl.pos':'Posizione','pos.top':'in alto','pos.middle':'a metà altezza','pos.bottom':'in basso','pos.left':'a sinistra','pos.center':'al centro','pos.right':'a destra',
   'hint.fit':'Sceglie quante righe mostrare e ingrandisce il testo al massimo',
   'lbl.gap':'Spazio tra righe','lbl.cellPad':'Spazio tra note','lbl.pad':'Margini laterali',
-  'own.lbl':'Vale per','own.all':'Tutti i canti','own.one':'Solo questo','own.hint':'Dimensioni, righe e spazi possono valere solo per questo canto; colori e voci mostrate valgono sempre per tutti','own.onT':'Da ora dimensioni, righe e spazi cambiano solo in questo canto','own.backT':'Ripristinate le dimensioni di questo canto','own.offT':'Questo canto usa di nuovo le dimensioni comuni','own.mark':'Ha le sue dimensioni','own.tag':' (solo questo canto)','toast.resetOne':'Dimensioni ripristinate per questo canto','share.lookAsk':'{n} canti condivisi hanno già qui dimensioni proprie. Sostituirle con quelle condivise?','lbl.break':'A capo','opt.flow':'Tutto di seguito','opt.lines':'Una frase per riga','hint.flow':'Le frasi della sezione si susseguono e vanno a capo secondo lo spazio, di preferenza a fine frase','lbl.rows':'Righe per pagina','opt.rows0':'Auto',
+  'own.lbl':'Vale per','own.all':'Tutti i canti','own.one':'Solo questo','own.hint':'Caratteri, dimensioni, righe e spazi possono valere solo per questo canto; colori e voci mostrate valgono sempre per tutti','own.onT':'Da ora caratteri, dimensioni, righe e spazi cambiano solo in questo canto','own.backT':'Ripristinate le dimensioni di questo canto','own.offT':'Questo canto usa di nuovo le dimensioni comuni','own.mark':'Ha le sue dimensioni','own.tag':' (solo questo canto)','toast.resetOne':'Dimensioni ripristinate per questo canto','share.lookAsk':'{n} canti condivisi hanno già qui dimensioni proprie. Sostituirle con quelle condivise?','lbl.break':'A capo','opt.flow':'Tutto di seguito','opt.lines':'Una frase per riga','hint.flow':'Le frasi della sezione si susseguono e vanno a capo secondo lo spazio, di preferenza a fine frase','lbl.rows':'Righe per pagina','opt.rows0':'Auto',
   'lbl.aspect':'Formato','opt.aspect.screen':'Automatico','opt.aspect.window':'Riempi la finestra',
   'btn.resetSize':'Ripristina dimensioni e spaziature',
   'lbl.ggap':'Distanza','pop.py':'Correggi qui il pinyin','help.py':'Mostra / nascondi il pinyin','toast.pyOn':'Pinyin visibile','toast.pyOff':'Pinyin nascosto','toast.noPy':'Questo canto non ha testo cinese',
   'hint.py':'Se un pinyin è sbagliato, toccare il carattere in «Spartito» e correggerlo.',
   'inst.bars':'{n} battute','warn.join':'[{a}] → [{b}]: l’ultima battuta dura {x}, l’inizio della sezione seguente {y}; insieme devono fare {beats}. Se prima della levata lo spartito ha delle pause, vanno scritte',
   'lbl.trPos':'Posizione',
+  'fmt.font':'Carattere','fmt.B':'Grassetto','fmt.I':'Corsivo','fmt.U':'Sottolineato','font.def':'Normale','font.yuan':'Arrotondato','font.kai':'Calligrafico (Kai)','font.more':'Altri di questo computer…','font.pc':'Su questo computer',
+  'font.get':'Scarico il carattere (circa {mb} MB, una volta sola)…','font.ok':'Carattere scaricato: d’ora in poi funziona anche senza internet','font.fail':'Carattere non scaricato: resta quello normale. Riprovare con internet','font.no':'Il browser non ha dato accesso ai caratteri del computer',
   'opt.trPos.bottom':'In fondo','opt.trPos.under':'Sotto ogni riga',
   
   'hint.noChords':'Questo canto non ha accordi: cambia solo la tonalità indicata.',
@@ -3289,6 +3301,8 @@ const THEMES={
 const DEF={zoom:1,note:7,lyr:6,notes:true,lySize:8,rowZ:0,pinyin:false,pySize:2.7,gsize:.75,ggap:2.5,gap:1,cellPad:.06,pad:1,chord:3,trSize:3.4,
   chords:false,punct:true,maxRows:0,aspect:'screen',theme:'dark',...THEMES.dark,
   showTr:true,trPos:'bottom',shade:.55,shadow:false,bgFx:'',bgAmt:.5,ghostOn:true,ghost:.3,flip:true,flipT:1,ax:'center',ay:'center',head:true,nav:true,hdr:1,ftr:1,joinLines:true,justify:true};
+// 四种文字各自的字体（F）、粗体（B）、斜体（I）、下划线（U）。简谱数字没有：数字下面的横线是时值
+const FMT=['ly','py','tr','ch'];for(const k of FMT)Object.assign(DEF,{[k+'F']:'',[k+'B']:false,[k+'I']:k==='tr',[k+'U']:false});
 const SIZE_KEYS=['zoom','note','lyr','gap','cellPad','pad','chord','trSize','hdr','ftr','pySize','gsize','ggap','lySize'];
 // 设置来源（后者覆盖前者）：默认值 → 文件自带的设置 → 本机在这个文件上做过的调整
 const EMB_TEXT=$('#song-data').textContent.replace(/^\s*\n/,'').replace(/\n$/,'');
@@ -3300,7 +3314,7 @@ let LS={};try{LS=JSON.parse(localStorage.getItem(LOCAL_KEY)||localStorage.getIte
 function saveL(){scrTouch();try{localStorage.setItem(LOCAL_KEY,JSON.stringify(LS));return true}catch(e){return false}}
 /* 每首歌可以有自己的排版（调整 → 只这首歌）。S 永远是现在生效的设置；用自己的排版时，COM 记着所有歌共用的那一份。
    自己的排版存在歌里（look，只存和默认值不同的），文件自带的歌存在 LS.look。颜色、显示或隐藏等不在里面，仍然所有歌一样。 */
-const LOOK=['zoom','note','lyr','lySize','pySize','trSize','chord','gsize','ggap','gap','cellPad','pad','joinLines','maxRows','rowZ'];
+const LOOK=['zoom','note','lyr','lySize','pySize','trSize','chord','gsize','ggap','gap','cellPad','pad','joinLines','maxRows','rowZ',...FMT.flatMap(k=>['F','B','I','U'].map(f=>k+f))];
 let S,COM=null,FIT=null,LKT=false;   // FIT：现在这首歌“放到最大”时的条件；LKT：排版是用户自己改的（不是换屏幕自动重算的）
 function initS(){
   COM=null;
@@ -3347,7 +3361,7 @@ function lookClean(l){
   if(!l||typeof l!=='object'||Array.isArray(l))return null;
   const o={},num=v=>typeof v==='number'&&isFinite(v);
   for(const k of LOOK){const v=l[k],d=DEF[k];if(typeof v!==typeof d||v===d)continue;
-    if(k==='joinLines')o[k]=v;else if(num(v))o[k]=k==='maxRows'?clamp(Math.round(v),0,4):clamp(v,k==='zoom'?.33:LOOK_MAX[k]?0:d*.3,LOOK_MAX[k]||d*3.1)}
+    if(typeof d==='boolean')o[k]=v;else if(typeof d==='string'){if(fontOk(v))o[k]=v}else if(num(v))o[k]=k==='maxRows'?clamp(Math.round(v),0,4):clamp(v,k==='zoom'?.33:LOOK_MAX[k]?0:d*.3,LOOK_MAX[k]||d*3.1)}
   const f=l.fit,b=f&&f.b;
   if(b&&[f.z,f.n,f.ar,b.p,b.r,b.s,b.m].every(num)&&f.ar>0)o.fit={k:String(f.k),z:f.z,n:f.n,b:{p:b.p,r:b.r,s:b.s,m:b.m},ar:f.ar,z0:num(f.z0)?clamp(f.z0,.33,4):1};
   return o;
@@ -3405,6 +3419,7 @@ function applyVars(){
   r.setProperty('--chord',px(S.chord*z*U));r.setProperty('--trs',px(S.trSize*z*U));r.setProperty('--pys',px(PYS()*z*U));r.setProperty('--pad',px(S.pad*UW));
   r.setProperty('--cellpad',S.cellPad);r.setProperty('--ghost',S.ghost);r.setProperty('--z',S.zoom);r.setProperty('--hk',S.hdr);r.setProperty('--fk',S.ftr);
   for(const k of ['bg','fg','ly','ch','tr']) r.setProperty('--'+k,S[k]);
+  applyFmt();
 }
 function applyS(){
   syncLyo();
@@ -3429,8 +3444,39 @@ function syncControls(){
   $('#cPunct').checked=!!S.punct;$('#cJust').checked=S.justify!==false;$('#cFlip').checked=S.flip!==false;
   const pos=(y,x)=>t('pos.'+y)+' · '+t('pos.'+x);
   $$('#posGrid button').forEach(b=>{const {x,y}=b.dataset,on=x===S.ax&&y===S.ay;b.classList.toggle('on',on);b.title=pos(y==='center'?'middle':y,x);b.setAttribute('aria-label',b.title);if(on)$('#vPos').textContent=b.title});
-  syncBg();sizerSync();
+  syncBg();fmtSync();sizerSync();
 }
+/* ---------- 字体 ----------
+   圆体、楷体放在网站的 fonts/ 里，选用时才下载，存进浏览器，以后离线也能用；其他名字是这台电脑里的字体，别的设备没有就显示默认字体。 */
+const FONTS={yuan:{f:'JP Yuanti',u:'yuanti.woff2',mb:2},kai:{f:'JP WenKai',u:'wenkai.woff2',mb:2.6}},FONT_WEB='https://yiz-wu.github.io/jianpu-slides-online/fonts/';
+const FONT_ON={},FONT_BUF={};let PCF=null;   // FONT_ON：下载中或已经能用；PCF：电脑里的字体名单
+const fontOk=v=>typeof v==='string'&&/^[^"'\\;{}<>()\n]{1,60}$/.test(v);
+let fmtWas='';
+function applyFmt(){
+  const key=FMT.map(k=>[S[k+'F'],S[k+'B'],S[k+'I'],S[k+'U']]).join();if(key===fmtWas)return;fmtWas=key;   // 放到最大时会连续调用很多次
+  const r=document.documentElement.style,set=(k,v)=>v?r.setProperty(k,v):r.removeProperty(k);
+  for(const k of FMT){const f=fontOk(S[k+'F'])?S[k+'F']:'',w=Object.hasOwn(FONTS,f)&&FONTS[f];
+    set('--f-'+k,f&&`"${w?w.f:f}",${k==='ly'?'var(--cjk)':'"Segoe UI","Helvetica Neue",Arial,var(--cjk)'}`);
+    set('--w-'+k,S[k+'B']&&'700');set('--s-'+k,S[k+'I']?'italic':'normal');set('--d-'+k,S[k+'U']&&'underline');
+    if(w)fontNeed(f)}
+}
+async function fontGet(id){
+  const u=FONTS[id].u,key='font:'+u;
+  if(CFG.fonts&&CFG.fonts[id])return await (await fetch(CFG.fonts[id])).arrayBuffer();   // 导出的文件里自己带着
+  try{const b=await bgTx('readonly',o=>o.get(key));if(b&&b.byteLength)return b}catch(e){}
+  if(!SCREEN&&!TOUR)toast(t('font.get',{mb:FONTS[id].mb}));
+  for(const at of /^http/.test(location.protocol)?['fonts/',FONT_WEB]:[FONT_WEB])try{
+    const q=await fetch(at+u);if(!q.ok)continue;const b=await q.arrayBuffer();
+    bgTx('readwrite',o=>o.put(b,key)).catch(()=>{});if(!SCREEN&&!TOUR)toast(t('font.ok'));return b}catch(e){}
+  throw new Error('font')
+}
+function fontNeed(id){
+  return FONT_ON[id]||(FONT_ON[id]=(async()=>{
+    try{const b=await fontGet(id),f=new FontFace(FONTS[id].f,b);await f.load();FONT_BUF[id]=b;document.fonts.add(f);if(song)relayout();refit(true)}
+    catch(e){FONT_ON[id]='x';if(!SCREEN&&!TOUR)toast(t('font.fail'))}})())
+}
+const fontRetry=()=>{for(const k in FONT_ON)if(FONT_ON[k]==='x'){delete FONT_ON[k];fmtWas=''}};   // 没下载成功的，等联网或者再选一次时重试
+addEventListener('online',()=>{fontRetry();applyFmt()});
 // 拖滑块时：颜色/大小马上生效，重新分页合并到下一帧做一次
 let relRAF=0;function scheduleRelayout(){if(relRAF)return;relRAF=requestAnimationFrame(()=>{relRAF=0;relayout()})}
 function setS(patch,msg,layout=true){Object.assign(S,patch);saveS();applyS();if(layout)scheduleRelayout();if(msg)toast(msg)}
@@ -5080,8 +5126,8 @@ function fitMax(){
 }
 // 放到最大以后，窗口比例变了（进入全屏、换了投影机）：按新的比例重新放到最大，不会突然多出几页。
 // 横屏竖屏互换、比例差很多时，保持原来的页数会让字太小，就从放大以前的大小重新算
-let refitT;function refit(){
-  const f=FIT;if(!f||!song||EDITING||SE.on||f.z!==S.zoom||f.n!==S.maxRows||Math.abs(f.ar-AR)<.01||f.k!==fitK())return;
+let refitT;function refit(force){   // force：换了字体、粗细，字的宽度变了，也重新算
+  const f=FIT;if(!f||!song||EDITING||SE.on||f.z!==S.zoom||f.n!==S.maxRows||force!==true&&Math.abs(f.ar-AR)<.01||f.k!==fitK())return;
   if(COARSE&&document.activeElement?.matches('textarea,input:not([type=range]):not([type=checkbox])'))return;   // 手机上弹出键盘不算换屏幕
   const key=posKey(),far=(f.ar>1.05)!==(AR>1.05)||Math.abs(Math.log(f.ar/AR))>.4;let b=f.b;
   if(far){S.zoom=f.z0||1;CAP=!!f.n;applyVars();paginate();b=metrics();CAP=false}
@@ -5916,6 +5962,7 @@ function exportString(){
   if(!text.trim()) throw new Error(t('toast.exportEmpty'));
   if(/<\/script/i.test(text)) throw new Error(t('toast.exportScript'));
   const cfg={settings:Object.assign({},S),fit:FIT&&FIT.z===S.zoom&&FIT.n===S.maxRows?FIT:undefined,transpose:T,bg:(bgShown&&(bgShown==='file'?CFG.bg:bgShown==='web'?WEBBG:BGC.get(bgShown)))||''};if(cfg.bg)Object.assign(cfg.settings,lookOf(bgShown));
+  for(const id of new Set(FMT.map(k=>S[k+'F'])))if(Object.hasOwn(FONT_BUF,id)){const u=new Uint8Array(FONT_BUF[id]);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));(cfg.fonts||={})[id]='data:font/woff2;base64,'+btoa(s)}
   const json=JSON.stringify(cfg).replace(/</g,'\\u003c');
   const html=TEMPLATE
     .replace(/(<script type="text\/plain" id="song-data">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+'\n'+text+'\n'+b)
@@ -6172,6 +6219,25 @@ const setCol=(k,v)=>setS({[k]:v,theme:'custom',custom:true},null,false);
 $('#kBg').addEventListener('input',e=>setCol('bg',e.target.value));
 $('#szCol').addEventListener('input',e=>setCol(SZ_COL[SZ],e.target.value));
 $('#szFlow').addEventListener('click',e=>{const b=e.target.closest('[data-fl]');if(b){setS({joinLines:b.dataset.fl==='1'});b.blur()}});
+// 字体和粗体、斜体、下划线
+function setFmt(k,f,v){if(f==='F')fontRetry();setS({[k+f]:v},null,false);const x=posKey();if(song)relayout(x);refit(true);sizerPlaceSoon()}
+function fmtSync(){
+  $$('.fmt').forEach(d=>{const k=d.dataset.fm,q=d.querySelector('select'),v=S[k+'F'],pc=PCF||(v&&!Object.hasOwn(FONTS,v)?[v]:[]),key=LANG+'|'+(PCF?PCF.length:pc);
+    if(d.dataset.key!==key){d.dataset.key=key;q.innerHTML='';const op=(v,s,to=q)=>{const o=el('option',null,s);o.value=v;to.append(o)};
+      op('',t('font.def'));op('yuan',t('font.yuan'));op('kai',t('font.kai'));
+      if(pc.length){const g=el('optgroup');g.label=t('font.pc');pc.forEach(n=>op(n,n,g));q.append(g)}
+      if(!PCF&&'queryLocalFonts' in window)op('*',t('font.more'))}
+    q.value=v;if(q.selectedIndex<0)q.value='';q.setAttribute('aria-label',t('fmt.font'));
+    d.querySelectorAll('button').forEach(b=>{const on=!!S[k+b.dataset.f];b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})});
+}
+$$('.fmt').forEach(d=>{const k=d.dataset.fm,q=d.querySelector('select');
+  d.addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){setFmt(k,b.dataset.f,!S[k+b.dataset.f]);b.blur()}});
+  q.onchange=async()=>{const v=q.value;if(v!=='*'){setFmt(k,'F',v);return}
+    q.value=S[k+'F'];let l=[];try{l=await window.queryLocalFonts()}catch(e){}
+    const han=n=>/[\u3400-\u9fff]|hei|kai|song|ming|sun|yahei|noto s.*(sc|tc|hk|cjk)|fang/i.test(n)?0:1;
+    l=[...new Set(l.map(x=>x.family))].filter(fontOk).sort((a,b)=>han(a)-han(b)||a.localeCompare(b));   // 中文字体排在前面
+    if(!l.length){toast(t('font.no'));return}
+    PCF=l;fmtSync();try{q.focus();q.showPicker()}catch(e){}}});
 $('#cJust').onchange=e=>setS({justify:e.target.checked});
 $('#cFlip').onchange=e=>setS({flip:e.target.checked},null,false);
 $('#cPunct').onchange=e=>setS({punct:e.target.checked});
