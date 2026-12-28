@@ -164,13 +164,13 @@ Sei un editor musicale esperto di notazione numerica cinese (jianpu, 简谱). Tr
 ```text
 [主歌]
 谱: [Eb]1. 5,_ 5, 1 | [Bb]2. 5,_ 5, 2 |
-1: 榮耀異象，我已看見：
-2: 天上人間有一生活：
-3: 神聖託付，我已領受：
+1: 荣耀异象，我已看见：
+2: 天上人间有一生活：
+3: 神圣托付，我已领受：
 谱: [Ab]4 3_ 2_ 1 7, | [Fm]1_ 7,_ 1_ 3_ [Bb]2 - |
-1: 神的經綸是我人生意義！
-2: 生機聯結裏，神人同生活；
-3: 長大成熟，與主一同作工；
+1: 神的经纶是我人生意义！
+2: 生机联结里，神人同生活；
+3: 长大成熟，与主一同作工；
 ```
 
 【Esempio 3: levare, battuta divisa tra due frasi, cambio di tonalità】 (poche battute inventate, solo per mostrare il formato)
@@ -179,20 +179,20 @@ Sei un editor musicale esperto di notazione numerica cinese (jianpu, 简谱). Tr
 
 [主歌]
 谱: [C]3 3 2 1 | [F]2 - - - |
-词: 主啊我們來，
+词: 主啊我们来，
 谱: [G]5, 6, 7, 2 | [C]1 - -
-词: 敬拜讚美你。
+词: 敬拜赞美你。
 
 [副歌]
 谱: 5,_ 5,_ | [C]5 - 3 2 | [F]1 -
-1: 哈利路亞，讚美，
-2: 哈利路亞，敬拜，
+1: 哈利路亚，赞美，
+2: 哈利路亚，敬拜，
 1谱: 6,_ 1_ 2 | [G]2 - 1
-词: 我的主耶穌。
+词: 我的主耶稣。
 2谱: 6,_ 1_ 2 | [G]2 - [C]1 ||
-词: 我的主耶穌。
+词: 我的主耶稣。
 ```
-Da notare nell'esempio 3: la strofa arriva solo fino a 你; il tempo che resta in quella battuta è il levare del ritornello, 哈利, scritto all'inizio di [副歌]. La prima frase del ritornello finisce a 讚美; i due tempi che restano sono della frase dopo, quindi niente | in fondo. La frase 我的主耶穌 finisce in modo diverso nei due finali, quindi la prima metà si scrive in tutti e due; il primo finale lascia un tempo per il levare del giro successivo.
+Da notare nell'esempio 3: la strofa arriva solo fino a 你; il tempo che resta in quella battuta è il levare del ritornello, 哈利, scritto all'inizio di [副歌]. La prima frase del ritornello finisce a 赞美; i due tempi che restano sono della frase dopo, quindi niente | in fondo. La frase 我的主耶稣 finisce in modo diverso nei due finali, quindi la prima metà si scrive in tutti e due; il primo finale lascia un tempo per il levare del giro successivo.
 
 【Esempio 4: commenti, segnaposto, bequadro, terzina, un finale per più giri】 (inventato, solo per mostrare il formato)
 ```text
