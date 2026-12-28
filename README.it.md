@@ -294,7 +294,7 @@ I due caratteri in `docs/fonts/` sono versioni ridotte di [Chiron GoRound TC](ht
 
 ## Diritti d’autore
 
-- Il canto di esempio della pagina iniziale, «主恢復的獨特» (n. 540), e le parti di «走向新时代» citate nei prompt, nella guida e nelle immagini servono solo a mostrare e spiegare l’uso dello strumento; i diritti su note e testi appartengono ai rispettivi autori ed editori.
+- Il canto di esempio della pagina iniziale, «主恢复的独特» (n. 540), e le parti di «走向新时代» citate nei prompt, nella guida e nelle immagini servono solo a mostrare e spiegare l’uso dello strumento; i diritti su note e testi appartengono ai rispettivi autori ed editori.
 - I canti in `docs/1050绿本投影.html` sono messi a disposizione solo per il culto in chiesa, senza scopo commerciale; i diritti su note e testi appartengono ai rispettivi autori ed editori. **Se un titolare dei diritti non è d’accordo, basta [aprire una Issue](https://github.com/yiz-wu/jianpu-slides-online/issues): li rimuoveremo in qualsiasi momento.**
 - La traduzione italiana del canto di esempio e delle immagini, gli accordi nelle immagini, la terza strofa dell’esempio 540 nei prompt e l’esempio «哈利路亞» sono stati scritti da noi per mostrare il formato e non sono versioni ufficiali.
 - I canti di prova del tour («耶稣爱我», «平安夜», «奇异恩典») sono inni antichi e diffusi; la traduzione italiana è stata scritta da noi come esempio e non è una versione ufficiale.
