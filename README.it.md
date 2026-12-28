@@ -45,7 +45,7 @@ L’AI può sbagliare: prima di proiettare, ricontrollare il canto con l’origi
 - **Canti**: i canti preparati restano salvati nella pagina; la volta dopo si scelgono dall’elenco.
 - **Finestra per il proiettore**: lo schermo ha una finestra tutta sua; intanto si cercano, si aggiungono e si correggono canti senza che nessuno lo veda.
 - **Scalette per il culto**: si mettono in ordine i canti del culto; durante la proiezione, finito un canto, la pagina successiva è già il canto dopo.
-- **Raccolta**: i 1045 canti dell’innario verde 1050 si cercano e si usano subito; se la chiesa attiva un piccolo server, anche i canti preparati da tutti stanno in un posto solo.
+- **Raccolta**: i 1045 canti dell’innario verde 1050 si cercano e si usano subito; con un codice si usano anche i canti messi in comune (raccolta online).
 - **Link da condividere**: ogni canto o scaletta è un link da mandare con WhatsApp o WeChat; chi lo apre vede subito il canto, anche su iPhone.
 - **Immagini di sfondo**: una diversa per ogni canto, da scurire, sfocare o rendere a mosaico; vengono incluse nei backup e nei file condivisi.
 - **Uso offline**: scaricato sul computer, funziona anche senza rete, su Windows e su Mac.
@@ -198,13 +198,18 @@ In alto nella finestra «Canti» scegli **«Raccolta»** e cerca per titolo, tes
 
 ![Raccolta: cercare, scegliere la versione, aggiungere un canto](docs/img/library-it.png)
 
-L’innario 1050 è aperto a tutti. Per i **canti aggiunti da tutti** la chiesa deve prima attivare un piccolo server (gratuito, istruzioni in cinese in [`server/部署.md`](server/部署.md)). Poi:
+L’innario 1050 è aperto a tutti, senza codice.
 
-- **Entrare**: si scrive una volta il codice della chiesa, oppure si apre un link d’invito.
+La **raccolta online** contiene i canti trascritti da tutti e sta in un repository GitHub privato: ci si collega solo con un codice. Senza codice non si vede, e tutto il resto funziona come sempre.
+
+- **Entrare**: si apre un link d’invito, oppure si scrive il codice in Impostazioni → «Raccolta online». Su ogni dispositivo serve una volta sola.
+- Il **codice per consultare** permette di cercare e usare i canti; quello **per aggiungere** anche di metterne e di segnalare errori.
 - **Aggiungere un canto**: tocca ↗ accanto al titolo → **«Metti nella raccolta»** e scrivi il tuo nome. Se c’è già, il tuo diventa un’altra versione e non sostituisce quella degli altri.
 - **Controllare insieme**: se va bene, **«L’ho controllato, va bene»**; se c’è un errore, scrivilo: gli altri lo vedono prima di aprire il canto.
 - **Prima di trascrivere**: in cima a «Trascrivi uno spartito» puoi cercare il titolo; anche le ricerche in «I miei canti» e nelle scalette guardano nella raccolta.
-- **Link brevi**: i link condivisi diventano brevi e includono lo sfondo. Chi ha il link può aprirlo, senza codice.
+- **Link brevi**: i canti e le scalette della raccolta si possono condividere con un link breve, sfondo compreso; lo apre solo chi ha il codice.
+
+Per averne una anche nella tua chiesa, vedi [Una raccolta online per la tua chiesa](#una-raccolta-online-per-la-tua-chiesa).
 
 Prima di aggiungere un canto, verifica che la chiesa abbia l’autorizzazione a usarlo.
 
@@ -287,6 +292,27 @@ Una riga “谱:” contiene la melodia di una frase, la riga “词:” sotto n
 
 `[A]` è un accordo, `_` una croma, `,` abbassa di un’ottava, `( )` raggruppa le note cantate su una sola sillaba. Di solito non serve scriverlo a mano: lo fa l’AI.
 
+## Una raccolta online per la tua chiesa
+
+Le chiavi di questo repository aprono solo la nostra raccolta. Per avere la stessa funzione fai un fork e usa un tuo repository: niente server e nessun costo. Dal computer:
+
+1. **Fai un fork**; in Settings → Pages scegli il ramo `main` e la cartella `/docs`. Dopo un paio di minuti il tuo sito è attivo.
+2. Apri `il-tuo-sito/library-setup.html` e segui i passi: un repository **privato** per i canti, due chiavi limitate a quel repository, tre codici.
+3. Premi «Controlla e crea» e metti il file `library.json` nella cartella `docs`, al posto di quello esistente.
+4. Manda a tutti il link per consultare; quello per aggiungere solo a chi trascrive.
+
+In `docs/player.html` cambia anche `const SITE='…'` con il tuo indirizzo e lancia `python prompts/sync.py`: serve al programma scaricato sul computer per trovare aggiornamenti e raccolta.
+
+**Gestione** (entra con il codice di gestione, poi ⚙):
+
+- **Chi ha cambiato cosa**: ⚙ → Cronologia, cioè i commit del repository privato.
+- **Recuperare un canto tolto**: il file resta in `songs/` nel repository privato; basta aggiungerlo di nuovo.
+- **Chiavi in scadenza**: ⚙ → Cambia codici o chiavi, incolla le due chiavi nuove e sostituisci `library.json`. Se i codici restano uguali, gli altri non devono fare nulla.
+- **Escludere qualcuno**: cambia sia i codici sia le chiavi, poi elimina quelle vecchie su GitHub.
+- **Copia di sicurezza**: ogni tanto, nel repository privato, Code → Download ZIP.
+
+**Sulla sicurezza**: `library.json` è pubblico e cifrato con i codici, che quindi non devono essere facili. Chi ha solo il codice per consultare riceve una chiave di sola lettura, e questo lo garantisce GitHub. «Modificare solo i propri canti» invece lo controlla la pagina: chi ha il codice per aggiungere e sa programmare può aggirarlo e perfino svuotare la raccolta. Dallo solo a persone fidate, e seleziona sempre un unico repository quando crei le chiavi.
+
 ## Per chi vuole contribuire
 
 | Dove | A cosa serve |
@@ -297,7 +323,9 @@ Una riga “谱:” contiene la melodia di una frase, la riga “词:” sotto n
 | `docs/1050绿本投影.html` | Il proiettore con i 1045 canti dell’innario verde 1050 (mancano 726, 918, 919, 920, 922); per i diritti vedi sotto |
 | `docs/fonts/` | I caratteri arrotondato (Chiron GoRound) e Kai (LXGW WenKai), ridotti ai segni comuni, con le loro licenze |
 | `docs/1050.json` | Gli stessi 1045 canti, usati dalla ricerca nella «Raccolta»; generato da `prompts/sync.py` |
-| `server/` | Il server della raccolta (Cloudflare Worker + D1); installazione e gestione in `部署.md`, prove in `test.js` |
+| `docs/library-setup.html` | Pagina per attivare la raccolta online: controlla le chiavi e crea `library.json` cifrato |
+| `docs/library.json` | Le chiavi cifrate del repository privato dei canti; si aprono solo con un codice. In un fork va sostituito con il proprio, o tolto |
+| `tools/library-local.js` | Per provare la raccolta online sul proprio computer, con un finto GitHub: `node tools/library-local.js` |
 | `docs/img/` | Le immagini di questo README; `background.jpg` è lo sfondo della versione web |
 | `离线打开-…` | Doppio clic per aprire `docs/player.html` offline: `.cmd` per Windows, `.command` per Mac |
 | `prompts/` | Prompt di trascrizione per l’AI (cinese, italiano), ciascuno con quattro esempi |
