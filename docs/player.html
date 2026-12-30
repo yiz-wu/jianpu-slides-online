@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="player-version" content="2026-12-30.00522b61">
+<meta name="player-version" content="2026-12-30.4bd7a64c">
 <title>简谱投影</title>
 <style>
 /* 画布单位：--u = 画布短边的 1%，--uw = 画布宽度的 1%（由脚本按显示器比例算出） */
@@ -634,8 +634,14 @@ body.nomel #bAud{display:none}
 body.narrow #bAud{align-self:stretch}
 body.narrow #bar #bAud .ico,body.baricons:not(.narrow) #bar #bAud .ico{display:inline-flex;align-items:center;justify-content:center;line-height:1}
 #bAud.on{background:#c0322b;border-color:#e0645d;color:#fff}
+#bAud.paused{background:#7a5a10;border-color:#ffd66b;color:#fff}
 .cell.playing .nb,.cell.playing .ly{background:rgba(255,214,107,.28);border-radius:6px}
 body.lite .cell.playing .nb,body.lite .cell.playing .ly{background:rgba(232,162,0,.22)}
+body.aud-paused .cell.playing .nb,body.aud-paused .cell.playing .ly{background:rgba(255,214,107,.16);outline:1.5px dashed rgba(255,214,107,.75);outline-offset:-1px}
+body.lite.aud-paused .cell.playing .nb,body.lite.aud-paused .cell.playing .ly{background:rgba(232,162,0,.14);outline-color:rgba(180,120,0,.75)}
+body.playing:not(.editing):not(.screen) #lines .meas:not(.ghost) .cell{cursor:pointer}
+body.playing:not(.editing):not(.screen) #lines .meas:not(.ghost) .cell:hover .nb,body.playing:not(.editing):not(.screen) #lines .meas:not(.ghost) .cell:hover .ly{background:rgba(255,214,107,.16);border-radius:6px}
+body.lite.playing:not(.editing):not(.screen) #lines .meas:not(.ghost) .cell:hover .nb,body.lite.playing:not(.editing):not(.screen) #lines .meas:not(.ghost) .cell:hover .ly{background:rgba(232,162,0,.13)}
 #audbar{position:fixed;left:14px;bottom:10px;z-index:42;display:none;align-items:center;gap:6px;flex-wrap:wrap;
   padding:4px 8px;border-radius:10px;font:12.5px/1 var(--cjk);color:#eee;
   background:rgba(28,29,34,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
@@ -643,7 +649,10 @@ body.lite .cell.playing .nb,body.lite .cell.playing .ly{background:rgba(232,162,
 body.playing #audbar{display:flex}
 #audbar button{font:inherit;color:#eee;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);border-radius:6px;padding:5px 9px;cursor:pointer;white-space:nowrap}
 #audbar button:hover{background:rgba(255,255,255,.18)}
-#audbar #audStop{background:#c0322b;border-color:#e0645d;color:#fff;font-weight:600}
+#audbar #audPause{background:#b87414;border-color:#e8ab4c;color:#fff;font-weight:600}
+body.aud-paused #audbar #audPause{background:#2f7d46;border-color:#49a864}
+#audbar #audClose{padding:5px 8px;color:#ccc}
+#audbar #audClose:hover{background:#c0322b;border-color:#e0645d;color:#fff}
 #audbar select{font:inherit;background:#141417;color:#eee;border:1px solid rgba(255,255,255,.2);border-radius:6px;padding:4px 6px}
 #audbar .bpmctl{display:inline-flex;align-items:center;gap:2px;background:#141417;border:1px solid rgba(255,255,255,.2);border-radius:6px;padding:1px 2px}
 #audbar .bpmctl button{border:0;background:transparent;padding:3px 6px;border-radius:4px;font-weight:700}
@@ -687,7 +696,7 @@ body.narrow #audbar .info{display:none}
 </nav>
 
 <div id="audbar" role="region" aria-label="Audio">
-  <button id="audStop" data-act="play" data-i18n="aud.stop"></button>
+  <button id="audPause" data-act="play" data-i18n="aud.pause"></button>
   <select id="audMode" data-i18n-title="aud.modeT">
     <option value="both" data-i18n="aud.both"></option>
     <option value="mel" data-i18n="aud.mel"></option>
@@ -700,6 +709,7 @@ body.narrow #audbar .info{display:none}
   </span>
   <label><input type="checkbox" id="audFlip" checked><span data-i18n="aud.flip"></span></label>
   <span class="info" id="audInfo"></span>
+  <button id="audClose" data-act="audclose" data-i18n-title="aud.closeT">✕</button>
 </div>
 
 <div id="setpop"></div>
@@ -3012,7 +3022,7 @@ zh:{
   'scr.hintT':'这是给大家看的窗口','scr.hint':'把它拖到投影仪那块屏幕上，再点“全屏”，或者双击画面、按 F。\n电脑的显示方式要选“扩展”（Windows 按 Win+P）。','help.screen':'打开投影窗口；开着的时候，把这边的内容投到大屏',
   'btn.print':'打印 A4 乐谱…','btn.printSet':'打印歌单谱本…','btn.printT':'排版成 A4 乐谱（含当前移调），可打印或存为 PDF','btn.printSetT':'把整个歌单排成多页 A4 谱本，每首保留各自的移调',
   'pr.title':'打印预览 · {title}','pr.go':'🖨 打印 / 存为 PDF','pr.chords':'和弦','pr.tr':'译文','pr.py':'拼音','pr.bars':'每行','pr.barsN':'{n} 小节','pr.bars0':'按歌词分句','pr.pageBreak':'每首另起一页','pr.order':'唱的顺序','pr.toc':'歌单目录','pr.empty':'还没有可以打印的歌曲','help.clear':'只显示背景（隐藏文字）/ 恢复','help.print':'打印 / 导出 A4 乐谱（PDF）',
-  'aud.play':'播放','aud.stop':'■ 停止','aud.barT':'同步播放旋律 / 伴奏（K）','aud.modeT':'播放内容','aud.both':'旋律+和弦','aud.mel':'仅旋律','aud.chd':'仅伴奏','aud.bpmT':'播放速度（BPM，每分钟拍数）','aud.flip':'自动翻页','aud.noAudio':'这个浏览器不支持播放声音','aud.noMel':'这首歌没有简谱，不能播放','aud.noChd':'这首歌没有标和弦，改用旋律播放','help.play':'播放 / 停止旋律与伴奏（可自动翻页）',
+  'aud.play':'播放','aud.pause':'⏸ 暂停','aud.resume':'▶ 继续','aud.closeT':'停止并关闭播放栏（Esc）','aud.barT':'同步播放 / 暂停（K）','aud.modeT':'播放内容','aud.both':'旋律+和弦','aud.mel':'仅旋律','aud.chd':'仅伴奏','aud.bpmT':'播放速度（BPM，每分钟拍数）','aud.flip':'自动翻页','aud.noAudio':'这个浏览器不支持播放声音','aud.noMel':'这首歌没有简谱，不能播放','aud.noChd':'这首歌没有标和弦，改用旋律播放','help.play':'播放 / 暂停旋律与伴奏（播放时点任意音符可跳转）',
   'tour.open':'▶ 使用导览','tour.title':'使用导览','tour.welcome':'欢迎！先跟着走一遍？','tour.done':'看完了！','tour.next':'接下来想看哪个？也可以直接开始用。','tour.sub':'导览里用的是练习歌，可以随便点，不会动到你自己的歌和设置。','tour.cases':'你想做什么？','tour.skip':'跳过，直接使用','tour.close':'关闭','tour.later':'以后想看，点“设置”里的“使用导览”。','tour.quit':'退出导览','tour.back':'上一步','tour.fwd':'下一步','tour.end':'完成','tour.ok':'✓ 就是这样',
   'about.link':'GitHub：使用说明、源代码和问题反馈 ↗',
   'up.ver':'播放器版本：{v}','up.check':'检查更新','up.busy':'正在下载最新版…','up.latest':'已经是最新版（{v}）。',
@@ -3363,7 +3373,7 @@ Le righe che iniziano con # sono commenti; quelle con #? compaiono con ❓ come 
   'scr.hintT':'Questa finestra è per il proiettore','scr.hint':'Trascinala sullo schermo del proiettore, poi «Schermo intero», doppio clic o tasto F.\nIl computer deve essere impostato su «Estendi» (Windows: Win+P).','help.screen':'Apre la finestra per il proiettore; se è già aperta, manda sullo schermo quello che vedi qui',
   'btn.print':'Stampa spartito A4…','btn.printSet':'Stampa libretto A4…','btn.printT':'Impaginato per A4 nella tonalità attuale, pronto per stampare o salvare in PDF','btn.printSetT':'Tutta la scaletta in un libretto A4, ciascun canto nella sua tonalità',
   'pr.title':'Anteprima di stampa · {title}','pr.go':'🖨 Stampa / Salva PDF','pr.chords':'Accordi','pr.tr':'Traduzione','pr.py':'Pinyin','pr.bars':'Per riga','pr.barsN':'{n} batt.','pr.bars0':'Per frase','pr.pageBreak':'Un canto per pagina','pr.order':'Ordine','pr.toc':'Indice','pr.empty':'Nessun canto da stampare','help.clear':'Mostra solo lo sfondo (nasconde il testo) / ripristina','help.print':'Stampa / esporta spartito A4 (PDF)',
-  'aud.play':'Suona','aud.stop':'■ Ferma','aud.barT':'Suona melodia / accompagnamento (K)','aud.modeT':'Cosa suonare','aud.both':'Melodia + accordi','aud.mel':'Solo melodia','aud.chd':'Solo accordi','aud.bpmT':'Velocità (BPM, battiti al minuto)','aud.flip':'Gira pagina','aud.noAudio':'Questo browser non supporta l’audio','aud.noMel':'Questo canto non ha melodia','aud.noChd':'Nessun accordo: riproduco la melodia','help.play':'Suona / ferma melodia e accordi (gira pagina da solo)',
+  'aud.play':'Suona','aud.pause':'⏸ Pausa','aud.resume':'▶ Riprendi','aud.closeT':'Ferma e chiudi la barra audio (Esc)','aud.barT':'Suona / pausa (K)','aud.modeT':'Cosa suonare','aud.both':'Melodia + accordi','aud.mel':'Solo melodia','aud.chd':'Solo accordi','aud.bpmT':'Velocità (BPM, battiti al minuto)','aud.flip':'Gira pagina','aud.noAudio':'Questo browser non supporta l’audio','aud.noMel':'Questo canto non ha melodia','aud.noChd':'Nessun accordo: riproduco la melodia','help.play':'Suona / pausa melodia e accordi (tocca una nota per saltare lì)',
   'tour.open':'▶ Tour guidato','tour.title':'Tour guidato','tour.welcome':'Benvenuto! Facciamo un giro?','tour.done':'Finito!','tour.next':'Cosa vuoi vedere adesso? Oppure inizia subito a usarlo.','tour.sub':'Il tour usa canti di prova: puoi toccare tutto, i tuoi canti e le tue impostazioni non cambiano.','tour.cases':'Cosa vuoi fare?','tour.skip':'Salta e inizia','tour.close':'Chiudi','tour.later':'Lo ritrovi in «Impostazioni», «Tour guidato».','tour.quit':'Esci dal tour','tour.back':'Indietro','tour.fwd':'Avanti','tour.end':'Fine','tour.ok':'✓ Proprio così',
   'about.link':'GitHub: guida, codice sorgente e segnalazioni ↗',
   'up.ver':'Versione: {v}','up.check':'Cerca aggiornamenti','up.busy':'Scarico l’ultima versione…','up.latest':'È già l’ultima versione ({v}).',
@@ -7463,7 +7473,7 @@ for(const id of ['#prChd','#prTr','#prPy','#prBars','#prBrk'])$(id).addEventList
 $('#prGo').onclick=()=>{const w=$('#prFrame').contentWindow;if(w){w.focus();w.print()}};
 
 /* ======================= 投影同步播放 / 伴奏（Web Audio API） ======================= */
-let AUD=null,AUD_CTX=null;
+let AUD=null,AUD_CTX=null,AUD_OPEN=false,AUD_AT=null;
 const AUD_DEG=[0,0,2,4,5,7,9,11],audHz=m=>440*Math.pow(2,(m-69)/12);
 function audChordMidis(sym){
   const m=String(sym||'').trim().match(/^([A-G])([b#♭♯]?)([^/]*)(?:\/([A-G])([b#♭♯]?))?$/);if(!m)return [];
@@ -7481,21 +7491,34 @@ function audSongBpm(){const bm=song&&meta(song,'bpm').match(/\d+(?:\.\d+)?/);ret
 function audGetBpm(){return AUD_BPM||(AUD_BPM=audSongBpm())}
 function audSetBpm(v){AUD_BPM=clamp(Math.round(+v||audSongBpm()),30,240);$('#audBpm').value=String(AUD_BPM);if(AUD)audStart(cur,AUD.curCell)}
 function audSyncUI(){
-  const on=!!AUD,hc=song&&hasChords();
-  document.body.classList.toggle('playing',on);
-  $('#bAud').classList.toggle('on',on);
-  $('#bAud .ico').innerHTML=on?'■':AUD_ICO;
+  const playing=!!AUD,paused=AUD_OPEN&&!playing,hc=song&&hasChords();
+  document.body.classList.toggle('playing',AUD_OPEN);
+  document.body.classList.toggle('aud-paused',paused);
+  $('#bAud').classList.toggle('on',playing);
+  $('#bAud').classList.toggle('paused',paused);
+  $('#bAud .ico').innerHTML=playing?'⏸':paused?'▶':AUD_ICO;
+  const pb=$('#audPause');if(pb)pb.textContent=t(playing?'aud.pause':'aud.resume');
   const bi=$('#audBpm');if(bi&&document.activeElement!==bi)bi.value=String(audGetBpm());
   const m=$('#audMode');
   m.querySelector('[value=both]').disabled=!hc;m.querySelector('[value=chd]').disabled=!hc;
   if(!hc&&m.value!=='mel')m.value='mel';
 }
 function audClearHL(){$$('#lines .cell.playing').forEach(e=>e.classList.remove('playing'))}
-function audStop(){
+function audKill(){
   if(!AUD)return;const p=AUD;AUD=null;clearInterval(p.iv);cancelAnimationFrame(p.raf);
   const now=p.ctx.currentTime;
   for(const [g,os] of p.nodes){try{g.gain.cancelScheduledValues(now);g.gain.setValueAtTime(Math.max(g.gain.value,.0001),now);g.gain.exponentialRampToValueAtTime(.0001,now+.025);for(const o of os)o.stop(now+.03)}catch(e){}}
-  audClearHL();audSyncUI();
+}
+function audPause(atEnd=false){
+  const curCell=AUD&&AUD.curCell;
+  audKill();
+  AUD_OPEN=true;
+  AUD_AT=atEnd?null:{pg:cur,cell:curCell||AUD_AT&&AUD_AT.cell||null};
+  if(atEnd)audClearHL();
+  audSyncUI();
+}
+function audStop(){
+  audKill();AUD_OPEN=false;AUD_AT=null;audClearHL();audSyncUI();
 }
 function audBuild(startPg,startCell){
   const cellPg=new Map(),secPg=[];
@@ -7506,7 +7529,7 @@ function audBuild(startPg,startCell){
   SECS0.forEach((sec,si)=>{
     const kpc=mod12(orig+T+(sec.ko||0)),base=60+(kpc>=7?kpc-12:kpc),spg=secPg[si]??1;
     if(sec.card){
-      if(!started&&spg>=startPg)started=true;
+      if(!started&&!startCell&&spg>=startPg)started=true;
       const bars=+(sec.info&&sec.info.bars)||0;
       if(started&&bars>0){const d=bars*bpmBar;vis.push({cell:null,pg:spg,si,a:bt,b:bt+d});bt+=d;prevTie=false}
       return;
@@ -7517,7 +7540,7 @@ function audBuild(startPg,startCell){
     const secPages=pages.map((p,i)=>!p.title&&p.si===si?i:-1).filter(i=>i>=0);
     secCells.forEach((c,ci)=>{
       const pg=cellPg.get(c)??(secPages.length?secPages[Math.min(secPages.length-1,Math.floor(ci/Math.max(1,secCells.length)*secPages.length))]:spg);
-      if(!started){if(startCell?c===startCell:pg>=startPg)started=true;else return}
+      if(!started){if(startCell?(c===startCell&&(startPg==null||pg===startPg)):pg>=startPg)started=true;else return}
       const d=cellDur(c);if(d<=0)return;
       vis.push({cell:c,pg,si,a:bt,b:bt+d});
       if(c.k==='-'){if(tones.length&&tones.at(-1).b>=bt-1e-4)tones.at(-1).b+=d;prevTie=false}
@@ -7535,19 +7558,21 @@ function audBuild(startPg,startCell){
   return {vis,tones,chords,end:bt};
 }
 function audStart(fromPg,fromCell){
-  audStop();
+  audKill();
   if(!song||!hasMel()){toast(t('aud.noMel'));return}
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC){toast(t('aud.noAudio'));return}
   const hc=hasChords(),mSel=$('#audMode');
   if(!hc&&mSel.value==='chd'){mSel.value='mel';toast(t('aud.noChd'))}
   else if(!hc&&mSel.value==='both')mSel.value='mel';
   const mode=mSel.value,pg0=fromPg??(cur===0&&pages.length>1?1:cur);
-  const tr=audBuild(pg0,fromCell);if(!tr.vis.length){toast(t('aud.noMel'));return}
+  let tr=audBuild(pg0,fromCell);
+  if(!tr.vis.length&&fromCell)tr=audBuild(pg0,null);
+  if(!tr.vis.length){toast(t('aud.noMel'));return}
   const ctx=AUD_CTX||(AUD_CTX=new AC());if(ctx.state==='suspended')ctx.resume();
   const bpm=audGetBpm(),spb=60/bpm;
   const t0=ctx.currentTime+.08,nodes=[],master=ctx.createGain();master.gain.value=.8;master.connect(ctx.destination);
   const p={ctx,t0,spb,tr,ti:0,ci:0,nodes,lastCell:null,lastPg:-1,lastSi:-1,iv:0,raf:0,curCell:tr.vis[0].cell};
-  AUD=p;audSyncUI();
+  AUD=p;AUD_OPEN=true;AUD_AT={pg:pg0,cell:p.curCell};audSyncUI();
   if($('#audFlip').checked&&pg0!==cur&&pg0<pages.length)go(pg0);
   const playMel=mode!=='chd',playChd=mode!=='mel'&&hc,chVol=mode==='chd'?.1:.055;
   const tone=(midi,a,d)=>{
@@ -7568,11 +7593,11 @@ function audStart(fromPg,fromCell){
     if(playMel)while(p.ti<tr.tones.length&&tr.tones[p.ti].a<=lim){const x=tr.tones[p.ti++];tone(x.midi,x.a,x.b-x.a)}
     if(playChd)while(p.ci<tr.chords.length&&tr.chords[p.ci].a<=lim){const x=tr.chords[p.ci++];chord(x.sym,x.a,x.b-x.a)}};
   const tick=()=>{if(AUD!==p)return;const nb=(ctx.currentTime-t0)/spb;
-    if(nb>=tr.end+.08){audStop();return}
+    if(nb>=tr.end+.08){audPause(true);return}
     let lo=0,hi=tr.vis.length-1,hit=null;
     while(lo<=hi){const mid=(lo+hi)>>1,v=tr.vis[mid];if(nb<v.a)hi=mid-1;else if(nb>=v.b)lo=mid+1;else{hit=v;break}}
     if(hit){
-      p.curCell=hit.cell;
+      p.curCell=hit.cell;AUD_AT={pg:hit.pg,cell:hit.cell};
       if(hit.si!==p.lastSi){p.lastSi=hit.si;const lb=SECS0[hit.si]?.labels;
         $('#audInfo').textContent=lb?(LANG==='it'&&lb.it||lb.zh):''}
       if($('#audFlip').checked&&hit.pg!==p.lastPg&&hit.pg<pages.length){p.lastPg=hit.pg;if(hit.pg!==cur)go(hit.pg)}
@@ -7582,7 +7607,11 @@ function audStart(fromPg,fromCell){
     p.raf=requestAnimationFrame(tick)};
   sched();p.iv=setInterval(sched,60);p.raf=requestAnimationFrame(tick);
 }
-const audToggle=()=>{if(AUD)audStop();else audStart()};
+const audToggle=()=>{
+  if(AUD){audPause();return}
+  if(AUD_OPEN&&AUD_AT&&AUD_AT.pg===cur&&AUD_AT.cell){audStart(cur,AUD_AT.cell);return}
+  audStart();
+};
 $('#audMode').value=UI.audMode||'both';$('#audFlip').checked=UI.audFlip!==false;
 $('#audMode').onchange=e=>{UI.audMode=e.target.value;saveUI();e.target.blur();if(AUD)audStart(cur,AUD.curCell)};
 $('#audBpmDn').onclick=()=>audSetBpm(audGetBpm()-2);
@@ -7739,7 +7768,7 @@ function themeNext(){const o=Object.keys(THEMES),n=o[(o.indexOf(S.theme)+1)%o.le
 function full(){if(SCR){scrFull();return}if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(()=>{})}
 const pageLn=()=>pages[cur]&&!pages[cur].title?secs[pages[cur].si].phrases[pages[cur].items[0].pi].measures[0]?.ln||0:0;   // 现在投影的这一句在第几行
 function act(a,src){
-  ({prev,next,full,play:audToggle,
+  ({prev,next,full,play:audToggle,audclose:audStop,
     size:()=>sizerToggle(),
     keyup:()=>setT(T+1),keydown:()=>setT(T-1),keyreset:()=>setT(0),
     settings:()=>winToggle('settings'),editor:()=>{audStop();SE.open({ln:pageLn()})},edtext:()=>winToggle('editor'),newsong:()=>{audStop();SE.open({nw:true})},lypaste:()=>lyOpenWin(''),lyuse:lyUse,help:()=>$('#help').classList.add('open'),lang:()=>setLang(LANG==='zh'?'it':'zh'),
@@ -7874,6 +7903,10 @@ $('#file').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(
 
 // 改谱：点画面上的音、小面板、原谱对照
 $('#lines').addEventListener('click',e=>{
+  if(!EDITING&&AUD_OPEN&&!SCREEN){
+    const ce=e.target.closest('.meas:not(.ghost) .cell');
+    if(ce&&ce._c){e.stopPropagation();audStart(cur,ce._c);return}
+  }
   if(!EDITING)return;
   const c=e.target.closest('.cell');
   if(!c||!c._c||!c._c.at){closePop();return}
@@ -7915,7 +7948,7 @@ addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&/^[pP]$/.test(e.key)){e.preventDefault();openPrint();return}
   if((e.ctrlKey||e.metaKey)&&/^[zZ]$/.test(e.key)&&!e.target.matches('textarea,input')){e.preventDefault();undo();return}
   if(POP&&!e.target.matches('textarea,input,select')&&popKey(e)){e.preventDefault();return}
-  if(e.target.matches('textarea,input[type=text],select')){if(e.key==='Escape')e.target.blur();return}
+  if(e.target.matches('textarea,input[type=text],input[type=number],input[type=search],input[type=password],select')){if(e.key==='Escape')e.target.blur();return}
   if(e.ctrlKey||e.metaKey||e.altKey) return;
   const k=e.key;
   if(e.target.matches('#sizer input')&&/^(Arrow|Home|End|Page)/.test(k))return;   // 用 Tab 选中滑杆后，方向键调大小
@@ -7957,7 +7990,7 @@ addEventListener('keydown',e=>{
   else if(/^[lL]$/.test(k)) act('lang');
   else if(/^[hH?]$/.test(k)) $('#help').classList.add('open');
   else if(/^[rR]$/.test(k)) act('reset');
-  else if(k==='Escape'){if(AUD){audStop();return}if(setPopOpen()){setPopHide();return}if(sizerOpen()){sizerToggle(false);return}if(POP){closePop();return}$$('.win.open').forEach(w=>winToggle(w.id,false));document.body.classList.remove('blackout','cleartext')}
+  else if(k==='Escape'){if(AUD_OPEN){audStop();return}if(setPopOpen()){setPopHide();return}if(sizerOpen()){sizerToggle(false);return}if(POP){closePop();return}$$('.win.open').forEach(w=>winToggle(w.id,false));document.body.classList.remove('blackout','cleartext')}
   else return;
   e.preventDefault();
 });
@@ -7990,6 +8023,7 @@ addEventListener('pointerup',e=>{
   if(setPopOpen()){setPopHide();return}
   if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5&&dt<800){dx<0?next():prev();return}   // 滑动
   if(Math.abs(dx)>12||Math.abs(dy)>12||dt>600||sizerOpen())return;                                   // 不是点击
+  if(AUD_OPEN&&!EDITING&&e.target.closest('#lines .meas:not(.ghost) .cell'))return;                   // 播放时点音符跳转，不翻页
   if($$('.win.open').length&&narrow()){$$('.win.open').forEach(w=>winToggle(w.id,false));return}
   const x=e.clientX/innerWidth;
   if(x<.3)prev();else if(x>.7)next();
