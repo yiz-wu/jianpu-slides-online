@@ -15,6 +15,8 @@ h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:0 0 8px}
 section{background:#fff;border:1px solid #ddd9d0;border-radius:10px;padding:16px 18px;margin:16px 0}
 label{display:block;margin:12px 0 0}label small,.s{display:block;color:#666;font-size:14px}label .weak{color:#8a4b00;min-height:1.6em}
 input{width:100%;margin-top:4px;padding:9px 11px;border:1px solid #bbb;border-radius:7px;font:16px ui-monospace,Consolas,monospace;background:#fff;color:#222}
+label.chk{display:flex;align-items:flex-start;gap:9px;margin-top:14px;cursor:pointer}
+label.chk input{width:18px;height:18px;margin:3px 0 0;flex:none;accent-color:#8a5a00}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
 button,.b{display:inline-block;padding:10px 16px;border:1px solid #999;border-radius:8px;background:#fff;color:#222;font:inherit;cursor:pointer;text-decoration:none}
 button.p{background:#8a5a00;border-color:#8a5a00;color:#fff}button:disabled{opacity:.55}
@@ -49,6 +51,7 @@ code{background:#f1eee6;padding:1px 5px;border-radius:4px;word-break:break-all}
 
 <section><h2 data-t="h3"></h2><p class="s" data-t="codeTx"></p>
 <label><span data-t="cView"></span><small data-t="cViewTx"></small><input id="cView" autocomplete="off" spellcheck="false" autocapitalize="off"><small class="weak" id="cViewW" role="status"></small></label>
+<label class="chk"><input id="allowQ" type="checkbox" checked><span><strong data-t="allowQ"></strong><small data-t="allowQTx"></small></span></label>
 <label><span data-t="cEdit"></span><small data-t="cEditTx"></small><input id="cEdit" autocomplete="off" spellcheck="false" autocapitalize="off"><small class="weak" id="cEditW" role="status"></small></label>
 <label><span data-t="cAdmin"></span><small data-t="cAdminTx"></small><input id="cAdmin" autocomplete="off" spellcheck="false" autocapitalize="off"><small class="weak" id="cAdminW" role="status"></small></label></section>
 
@@ -69,47 +72,53 @@ h1:'1. 放歌的私有仓库',owner:'GitHub 用户名',repo:'仓库名',mkRepo:'
 h2:'2. 两把密钥',tokTx:'每个链接打开后，Repository access 选 “Only select repositories”，只勾上面那个仓库，再点 Generate token，复制到下面。千万不要选 All repositories。',
 mkR:'新建只读密钥 ↗',mkW:'新建读写密钥 ↗',tokR:'只读密钥',tokW:'读写密钥',exp:'密钥到期的日子（到期前会提醒管理员；选了不到期就留空）',
 h3:'3. 三个口令',codeTx:'已经替你想好了三个猜不到的，也可以自己改，长短不限。library.json 是公开的，别人能拿回去一直试，所以越短、越常见的口令越容易被试出来。请先把它们抄在安全的地方。',
-cView:'看歌口令',cViewTx:'给大家：能搜、能用。留空就是不设，只有能放歌的人才进得来。',cEdit:'放歌口令',cEditTx:'只给打谱的几位信得过的人。有它又懂技术的人，能改动或清空整个诗歌库。',cAdmin:'管理口令',cAdminTx:'只有你自己知道。',admin:'现在的管理口令',
+cView:'看歌口令',cViewTx:'给大家：能搜、能用。留空就是不设，只有能放歌的人才进得来。',
+allowQ:'允许能看诗歌库的人提交「云端代打谱」申请',allowQTx:'队列存在同一个诗歌库仓库的 queue/ 文件夹里，不需要建第二个仓库或新密钥。看歌的人在网页上仍只能看歌和提交打谱，不能改诗歌库；如有误操作可用 GitHub 历史恢复。',
+cEdit:'放歌口令',cEditTx:'只给打谱的几位信得过的人。有它又懂技术的人，能改动或清空整个诗歌库。',cAdmin:'管理口令',cAdminTx:'只有你自己知道。',admin:'现在的管理口令',
 go:'检查并生成',wait:'正在检查…',doneH:'✓ 都通了',d1:'下载这个文件：',dl:'下载 library.json',d2:'把它放进网站仓库的 docs 文件夹（同名的就覆盖）：',up:'打开上传页面 ↗',d3:'等一两分钟，打开下面的链接试试。',d4:'换过密钥的话，新文件放上去、试过没问题以后，到 GitHub 删掉旧的密钥。',
 lView:'看歌的链接（发给大家）',lEdit:'放歌的链接（只发给打谱的人）',lAdmin:'管理的链接（自己留着）',copy:'复制',copied:'复制好了',
-eEmpty:'请把用户名、仓库名和两把密钥都填好。',eCodes:'放歌口令和管理口令都要填。',weakV:'比较短：外人可能试出来，看到里面的歌。',weakE:'比较短：外人可能试出来，改掉或清空诗歌库。记得常备份。',eSame:'三个口令不能一样。',eTok:'两把密钥不能是同一把。',eNet:'连不上 GitHub，请检查网络。',
+eEmpty:'请把用户名、仓库名和两把密钥都填好。',eCodes:'放歌口令和管理口令都要填。',weakV:'比较短：外人可能试出来，看到里面的歌。',weakE:'比较短：外人可能试出来，改掉或清空诗歌库。记得常备份。',eSame:'口令不能重复。',eTok:'密钥不能相同。',eNet:'连不上 GitHub，请检查网络。',
 eR401:'只读密钥不对，或者已经到期。',eW401:'读写密钥不对，或者已经到期。',eR404:'只读密钥看不到这个仓库。请检查用户名、仓库名，以及建密钥时有没有勾上它。',ePub:'这个仓库是公开的，谁都看得到里面的歌。请到仓库的 Settings 最下面改成 Private。',
-eRW:'“只读密钥”其实能写。请重新建一把，Contents 选 Read-only。',eWR:'“读写密钥”写不进这个仓库。请检查 Contents 是不是 Read and write，以及有没有勾上这个仓库。',eBad:'仓库里的 index.json 不是诗歌库的目录，请换一个仓库。',eOther:'GitHub 回答：',eCode:'管理口令不对。',eOld:'请用 https 开头的网址打开这一页。',loaded:'填好了，再贴上新的两把密钥就行。'},
+eRW:'“只读密钥”其实能写。请重新建一把，Contents 选 Read-only。',eWR:'“读写密钥”写不进这个仓库。请检查 Contents 是不是 Read and write，以及有没有勾上这个仓库。',eBad:'仓库里的 index.json 不是诗歌库的目录，请换一个仓库。',
+eOther:'GitHub 回答：',eCode:'管理口令不对。',eOld:'请用 https 开头的网址打开这一页。',loaded:'填好了，再贴上新的密钥就行。'},
 it:{title:'Attivare la raccolta online',other:'中文',intro:'Questa pagina lavora nel tuo browser. Chiavi e codici servono solo per parlare con GitHub e non vanno altrove; alla fine ottieni un file cifrato, library.json, da mettere nel sito.',
 againH:'L’avevi già attivata?',againTx:'Per cambiare chiavi o codici inserisci il codice di gestione attuale: i dati si compilano da soli. Se i codici restano uguali, i link già mandati continuano a funzionare.',load:'Compila',
 h1:'1. L’archivio privato dei canti',owner:'Nome utente GitHub',repo:'Nome del repository',mkRepo:'Crea il repository ↗',repoTx:'Deve essere Private. Può restare vuoto.',
 h2:'2. Due chiavi',tokTx:'In ogni pagina, in Repository access scegli “Only select repositories” e seleziona solo quel repository; poi Generate token e copia qui sotto. Non scegliere mai All repositories.',
 mkR:'Crea la chiave di sola lettura ↗',mkW:'Crea la chiave di scrittura ↗',tokR:'Chiave di sola lettura',tokW:'Chiave di scrittura',exp:'Scadenza delle chiavi (chi gestisce verrà avvisato prima; lascia vuoto se non scadono)',
 h3:'3. Tre codici',codeTx:'Ne abbiamo preparati tre difficili da indovinare; puoi cambiarli, della lunghezza che vuoi. library.json è pubblico e chiunque può provare i codici all’infinito: più sono corti o comuni, più è facile scoprirli. Prima di continuare, conservali in un posto sicuro.',
-cView:'Codice per consultare',cViewTx:'Per tutti: cercare e usare i canti. Se lo lasci vuoto entra solo chi può aggiungere.',cEdit:'Codice per aggiungere',cEditTx:'Solo per le poche persone fidate che trascrivono. Chi lo ha e sa programmare può modificare o svuotare tutta la raccolta.',cAdmin:'Codice di gestione',cAdminTx:'Solo per te.',admin:'Codice di gestione attuale',
+cView:'Codice per consultare',cViewTx:'Per tutti: cercare e usare i canti. Se lo lasci vuoto entra solo chi può aggiungere.',
+allowQ:'Permetti a chi accede alla raccolta di inviare richieste di trascrizione cloud',allowQTx:'La coda usa la cartella queue/ dello stesso repository, senza secondi repository o altre chiavi. Chi consulta può solo cercare canti e inviare richieste, non modificare la raccolta.',
+cEdit:'Codice per aggiungere',cEditTx:'Solo per le poche persone fidate che trascrivono. Chi lo ha e sa programmare può modificare o svuotare tutta la raccolta.',cAdmin:'Codice di gestione',cAdminTx:'Solo per te.',admin:'Codice di gestione attuale',
 go:'Controlla e crea',wait:'Controllo in corso…',doneH:'✓ Funziona tutto',d1:'Scarica il file:',dl:'Scarica library.json',d2:'Mettilo nella cartella docs del repository del sito (sostituendo quello vecchio):',up:'Apri la pagina di caricamento ↗',d3:'Aspetta un paio di minuti e prova i link qui sotto.',d4:'Se hai cambiato le chiavi, elimina quelle vecchie su GitHub dopo aver provato il nuovo file.',
 lView:'Link per consultare (per tutti)',lEdit:'Link per aggiungere (solo a chi trascrive)',lAdmin:'Link di gestione (per te)',copy:'Copia',copied:'Copiato',
-eEmpty:'Compila nome utente, repository e le due chiavi.',eCodes:'Compila il codice per aggiungere e quello di gestione.',weakV:'Piuttosto corto: un estraneo potrebbe scoprirlo e vedere i canti.',weakE:'Piuttosto corto: un estraneo potrebbe scoprirlo e modificare o svuotare la raccolta. Fai spesso una copia.',eSame:'I tre codici devono essere diversi.',eTok:'Le due chiavi devono essere diverse.',eNet:'GitHub non è raggiungibile: controlla la rete.',
+eEmpty:'Compila nome utente, repository e le due chiavi.',eCodes:'Compila il codice per aggiungere e quello di gestione.',weakV:'Piuttosto corto: un estraneo potrebbe scoprirlo e vedere i canti.',weakE:'Piuttosto corto: un estraneo potrebbe scoprirlo e modificare o svuotare la raccolta. Fai spesso una copia.',eSame:'I codici devono essere diversi.',eTok:'Le chiavi devono essere diverse.',eNet:'GitHub non è raggiungibile: controlla la rete.',
 eR401:'La chiave di sola lettura non è valida o è scaduta.',eW401:'La chiave di scrittura non è valida o è scaduta.',eR404:'La chiave di sola lettura non vede il repository. Controlla i nomi e di averlo selezionato creando la chiave.',ePub:'Il repository è pubblico: chiunque vedrebbe i canti. Rendilo Private dalle sue Settings.',
-eRW:'La chiave “di sola lettura” può scrivere. Creane un’altra con Contents: Read-only.',eWR:'La chiave di scrittura non riesce a scrivere. Controlla Contents: Read and write e che il repository sia selezionato.',eBad:'Il file index.json nel repository non è di una raccolta: usa un altro repository.',eOther:'Risposta di GitHub: ',eCode:'Il codice di gestione non è giusto.',eOld:'Apri questa pagina con un indirizzo https.',loaded:'Fatto: ora incolla le due chiavi nuove.'}};
+eRW:'La chiave “di sola lettura” può scrivere. Creane un’altra con Contents: Read-only.',eWR:'La chiave di scrittura non riesce a scrivere. Controlla Contents: Read and write e che il repository sia selezionato.',eBad:'Il file index.json nel repository non è di una raccolta: usa un altro repository.',
+eOther:'Risposta di GitHub: ',eCode:'Il codice di gestione non è giusto.',eOld:'Apri questa pagina con un indirizzo https.',loaded:'Fatto: ora incolla le chiavi nuove.'}};
 // 只有在本机试用时才连模拟的 GitHub
-const API=location.hostname==='127.0.0.1'&&new URLSearchParams(location.search).get('api')||'https://api.github.com';
+const _a=new URLSearchParams(location.search).get('api'),API=/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&_a?(_a==='self'?location.origin:_a):'https://api.github.com';
 let L=/^it/i.test(navigator.language)?'it':'zh';const t=k=>T[L][k];
 function draw(){document.documentElement.lang=L==='it'?'it':'zh-CN';document.title=t('title');document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));$('#lang').textContent=t('other');if(OUT)links();weak()}
 // 口令长短不限，太短只提醒
-function weak(){for(const q of ['#cView','#cEdit','#cAdmin']){const n=norm(val(q)).length;$(q+'W').textContent=n&&n<12?t(q==='#cView'?'weakV':'weakE'):''}}
+function weak(){for(const q of ['#cView','#cEdit','#cAdmin']){const n=norm(val(q)).length;$(q+'W').textContent=n&&n<12?t(q==='#cView'&&!$('#allowQ').checked?'weakV':'weakE'):''}}
 $('#lang').onclick=()=>{L=L==='it'?'zh':'it';draw()};
 const enc=new TextEncoder(),dec=new TextDecoder();
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)},b64u=u=>b64(u).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const un=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/').replace(/\s/g,'')),c=>c.charCodeAt(0));
 const norm=s=>s.normalize('NFKC').toLowerCase().replace(/\s+/g,''),rnd=n=>crypto.getRandomValues(new Uint8Array(n));
 const key=async(code,salt,iter)=>crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:iter},await crypto.subtle.importKey('raw',enc.encode(norm(code)),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
-async function seal(list,iter=600000){   // [[口令, 内容], …] → library.json
+async function seal(list,extra={},iter=600000){   // [[口令, 内容], …] → library.json
   const salt=rnd(16),boxes=[];
   for(const [code,d] of list){const iv=rnd(12);boxes.push({iv:b64u(iv),data:b64u(new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await key(code,salt,iter),enc.encode(JSON.stringify(d)))))})}
-  return JSON.stringify({app:'jianpu-library',v:1,iter,salt:b64u(salt),boxes},null,1)+'\n';
+  return JSON.stringify({app:'jianpu-library',v:1,...extra,iter,salt:b64u(salt),boxes},null,1)+'\n';
 }
 async function open(c,code){const k=await key(code,un(c.salt),c.iter);for(const b of c.boxes)try{return JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un(b.iv)},k,un(b.data))))}catch(e){}return null}
 const newCode=()=>{const A='23456789abcdefghjkmnpqrstuvwxyz';let s='';while(s.length<16)for(const b of rnd(16))if(b<A.length*8&&s.length<16)s+=A[b%A.length];return s.match(/.{4}/g).join('-')};
 const val=q=>$(q).value.trim();
 function hrefs(){const n=encodeURIComponent(val('#repo')||'jianpu-library'),k=(name,p)=>`https://github.com/settings/personal-access-tokens/new?name=${name}&contents=${p}&expires_in=366`;
   $('#mkRepo').href=`https://github.com/new?name=${n}&visibility=private`;$('#mkR').href=k('jianpu-read','read');$('#mkW').href=k('jianpu-write','write')}
-$('#owner').oninput=$('#repo').oninput=hrefs;$('#cView').oninput=$('#cEdit').oninput=$('#cAdmin').oninput=weak;
+$('#owner').oninput=$('#repo').oninput=hrefs;$('#cView').oninput=$('#cEdit').oninput=$('#cAdmin').oninput=$('#allowQ').onchange=weak;
 async function gh(token,p,m='GET',d){
   const r=await fetch(`${API}/repos/${encodeURIComponent(val('#owner'))}/${encodeURIComponent(val('#repo'))}${p}`,{method:m,cache:'no-store',headers:{Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',Authorization:'Bearer '+token},body:d&&JSON.stringify(d)}).catch(()=>{throw t('eNet')});
   return {s:r.status,b:await r.json().catch(()=>({}))};
@@ -117,7 +126,8 @@ async function gh(token,p,m='GET',d){
 const other=r=>t('eOther')+r.s+' '+(r.b.message||'');
 let OUT=null;
 async function make(){
-  const R=val('#tokR'),W=val('#tokW'),codes=['#cView','#cEdit','#cAdmin'].map(val),used=codes.filter((c,i)=>c||i);
+  const R=val('#tokR'),W=val('#tokW'),allowQ=$('#allowQ').checked;
+  const codes=['#cView','#cEdit','#cAdmin'].map(val),used=codes.filter((c,i)=>c||i);
   if(!val('#owner')||!val('#repo')||!R||!W)throw t('eEmpty');if(R===W)throw t('eTok');
   if(used.some(c=>!norm(c)))throw t('eCodes');if(new Set(used.map(norm)).size<used.length)throw t('eSame');
   let r=await gh(R,'');if(r.s===401)throw t('eR401');if(r.s===404||r.s===403)throw t('eR404');if(r.s!==200)throw other(r);if(r.b.private!==true)throw t('ePub');
@@ -127,10 +137,12 @@ async function make(){
     // 不改内容，只看写不写得进：编号故意写错，能写的密钥会得到 409 / 422，不能写的得到 403 / 404
     const w=await gh(W,F,'PUT',{message:'x',content:'eA==',sha:'0'.repeat(40)});if(w.s===403||w.s===404)throw t('eWR');if(w.s!==409&&w.s!==422)throw other(w)}
   const p=await gh(R,F,'PUT',{message:'x',content:'eA==',sha:'0'.repeat(40)});if(p.s===409||p.s===422||p.s<300)throw t('eRW');
+  const QF='/contents/queue/queue.json';let qx=await gh(W,QF);
+  if(qx.s===404){const qw=await gh(W,QF,'PUT',{message:'建立打谱队列',content:b64(enc.encode('{"v":1,"n":0,\n"jobs":[\n\n]}\n'))});if(qw.s!==201&&qw.s!==200)throw other(qw)}
   const base={owner:val('#owner'),repo:val('#repo'),exp:val('#exp')},[v,e,a]=codes,list=[];
-  if(v)list.push([v,{...base,token:R,role:'view'}]);
-  list.push([e,{...base,token:W,role:'edit',view:v}],[a,{...base,token:W,role:'admin',view:v,edit:e}]);
-  OUT={file:await seal(list),codes};
+  if(v)list.push([v,{...base,token:R,role:'view',...(allowQ?{qToken:W}:{})}]);
+  list.push([e,{...base,token:W,role:'edit',view:v}],[a,{...base,token:W,role:'admin',view:v,edit:e,allowQ}]);
+  OUT={file:await seal(list,{hasQueue:true}),codes};
 }
 function links(){
   const B=location.origin+location.pathname.replace(/library-setup\.html$/,''),X=$('#links');X.textContent='';
@@ -142,7 +154,7 @@ $('#go').onclick=async()=>{const g=$('#go');g.disabled=true;$('#msg').textConten
 $('#dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([OUT.file],{type:'application/json'}));a.download='library.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)};
 let OLD=null;
 $('#load').onclick=async()=>{const m=$('#loadMsg');m.className='err';m.textContent='';const x=await open(OLD,val('#oldCode'));if(!x||x.role!=='admin'){m.textContent=t('eCode');return}
-  $('#owner').value=x.owner;$('#repo').value=x.repo;$('#cView').value=x.view;$('#cEdit').value=x.edit;$('#cAdmin').value=val('#oldCode');hrefs();weak();m.className='ok';m.textContent=t('loaded')};
+  $('#owner').value=x.owner;$('#repo').value=x.repo;$('#cView').value=x.view;$('#cEdit').value=x.edit;$('#cAdmin').value=val('#oldCode');$('#allowQ').checked=x.allowQ!==false;hrefs();weak();m.className='ok';m.textContent=t('loaded')};
 (async()=>{
   const m=/^([\w-]+)\.github\.io$/.exec(location.hostname),dir=location.pathname.split('/')[1];if(m)$('#owner').value=m[1];
   if(m&&dir)$('#up').href=`https://github.com/${m[1]}/${dir}/upload/main/docs`;else $('#up').hidden=true;
