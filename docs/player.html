@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="player-version" content="2026-12-30.4bd7a64c">
+<meta name="player-version" content="2026-12-30.2fc9b73e">
 <title>简谱投影</title>
 <style>
 /* 画布单位：--u = 画布短边的 1%，--uw = 画布宽度的 1%（由脚本按显示器比例算出） */
@@ -407,6 +407,11 @@ button.busy{opacity:1!important;cursor:progress}button.busy::before{content:'';d
 .win select{width:100%;margin-top:4px;padding:5px;background:rgba(0,0,0,.35);color:#eee;border:1px solid rgba(255,255,255,.2);border-radius:6px;font:13px var(--cjk)}
 .win .chk{display:flex;gap:8px;align-items:center}
 #upBox{font-size:12.5px;line-height:1.55;margin:12px 0 0;padding:9px 0 0;border-top:1px solid #333}#upBox p{margin:0;color:#bbb}#upBox p.bad{color:#ffb074}#upBox b{color:#ffd66b;overflow-wrap:anywhere}
+#upLogSec{margin-top:6px;border-top:1px solid rgba(255,255,255,.08)}#upLog{display:flex;flex-direction:column;gap:8px;font-size:12.5px;line-height:1.5}
+#upLog .cl-item{padding:7px 9px;border-radius:7px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
+#upLog .cl-h{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin:0 0 4px}#upLog .cl-d{font:11px/1.3 ui-monospace,Consolas,monospace;color:#ffd66b;background:rgba(255,214,107,.14);padding:1px 5px;border-radius:4px;flex:none}#upLog .cl-t{font-weight:600;color:#eee}
+#upLog ul{margin:0;padding:0 0 0 16px;color:#bbb}#upLog li{margin:2px 0}
+#upLog .cl-more{font-size:12px;margin-top:2px}#upLog .cl-more a{color:#8ab4f8;text-decoration:none}#upLog .cl-more a:hover{text-decoration:underline}
 .win .btns{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}
 #posGrid{flex:none;display:grid;grid-template-columns:repeat(3,34px);gap:3px;padding:4px;border:1px solid rgba(255,255,255,.2);border-radius:7px}
 #sizer #posGrid button{height:26px;padding:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);border-color:transparent;border-radius:4px}
@@ -793,6 +798,7 @@ body.narrow #audbar .info{display:none}
     </div></details>
     <div class="btns"><button data-act="tour" data-i18n="tour.open"></button></div>
     <div id="upBox" aria-live="polite"></div>
+    <details class="sec" data-sec="changelog" id="upLogSec"><summary data-i18n="up.log"></summary><div class="body"><div id="upLog"></div></div></details>
     <div class="about"><a href="https://github.com/yiz-wu/jianpu-slides-online" target="_blank" rel="noopener" data-i18n="about.link"></a></div>
   </div>
 </section>
@@ -2865,6 +2871,7 @@ Ora trascrivi lo spartito che ti ho inviato.</script>
 <script type="application/json" id="song-config"></script>
 <script type="application/json" id="song-book"></script>
 <script type="text/plain" id="web-bg"></script>
+<script type="application/json" id="changelog-data">[{"d":"2026-12-30","t":"更新日志与播放器内查看最近 5 次更新","items":["仓库新增 `CHANGELOG.md` 更新日志，按时间记录每次部署的功能更新与修复","播放器「设置」窗口新增「最近 5 次更新」折叠栏，自动同步展示最近 5 次部署内容，并支持直达完整日志"]},{"d":"2026-12-30","t":"投影播放支持暂停与点音跳转","items":["投影同步播放升级为「⏸ 暂停 / ▶ 继续」，暂停时保留播放栏与当前进度，点 `✕` 或按 `Esc` 关闭播放栏","播放或暂停时，点击画面上任意音符即可从该处开始播放","修复在 BPM 输入框按数字键时误触段落快捷跳转（`1–9`）的问题","修复移动端工具栏播放喇叭图标偏左的问题"]},{"d":"2026-12-30","t":"听音校谱、投影伴奏、A4 打印与云端代打谱","items":["改谱与投影均新增 Web Audio 播放（旋律+和弦 / 仅旋律 / 仅伴奏 / 自动翻页），支持直接按 BPM 调整速度","敬拜现场新增「只留背景（隐藏文字）」待机模式（快捷键 `X`，双屏同步可用）","新增一键打印 / 导出 A4 乐谱与多首歌单谱本（保留当前移调，支持按歌词分句满宽排版）","云端诗歌库新增单仓库「☁ 申请打谱」代打谱队列（与诗歌库共用权限，附 `tools/queue.js` 队列管理脚本）"]},{"d":"2026-12-30","t":"歌单直开、口令简化与排版跟随歌曲","items":["敬拜歌单页支持直接打开别人发来的歌单（选文件或粘贴链接）","云端诗歌库口令改为长短不限（较短时仅作温和提醒）","排版设置改为跟随单首歌曲保存，重新整理歌曲窗口与分享入口"]},{"d":"2026-12-28","t":"云端诗歌库与双屏投影优化","items":["云端诗歌库改用私有 GitHub 仓库存歌，凭口令连接；合并搜索并支持键盘选歌","默认配色改为白底黑字，配色切换快捷键改为 `Y`","双屏投影按 `T` 快速打开并投到大屏，翻页自动同步，下一句提示亮度最高可调至 100%","快速搜歌（`G`）打开即可输入，按歌词搜到时直接显示命中句，并支持标注诗歌出处"]}]</script>
 <script>
 "use strict";
 // 在页面被改动之前，先留一份原始 HTML，用来导出新的独立文件
@@ -3032,6 +3039,7 @@ zh:{
   'up.dlDone':'已下载。替换原来的文件后重新打开就是新版。浏览器如果在名字后面加了 (1)，请改回原来的名字。',
   'up.wrong':'选的不是现在打开的这个文件，没有改动它。请再选一次。','up.off':'下载不了，请检查网络后再试。','up.bad':'下载的内容不完整，没有更新。请过一会儿再试。',
   'up.fail':'没能写入文件，原来的文件没有变。可以再试一次，或者下载新版自己替换。','up.done':'已更新到 {v}',
+  'up.log':'最近 5 次更新','up.logAll':'查看完整更新日志 ↗',
   'btn.shareCur':"分享这首歌…",
   'btn.exportT':"电脑上双击就能投影，字体也在里面。手机打不开这种文件",
   'btn.transcribeT':"有简谱照片：请 AI 抄成可以改的谱",
@@ -3383,6 +3391,7 @@ Le righe che iniziano con # sono commenti; quelle con #? compaiono con ❓ come 
   'up.dlDone':'Scaricato. Dopo aver sostituito il vecchio file, riaprirlo. Se il browser ha aggiunto (1) al nome, rimettere il nome originale.',
   'up.wrong':'Non è il file aperto adesso, quindi non è stato modificato. Sceglierlo di nuovo.','up.off':'Download non riuscito: controllare la connessione e riprovare.','up.bad':'Il file scaricato è incompleto: nessun aggiornamento. Riprovare più tardi.',
   'up.fail':'Impossibile scrivere il file: quello originale non è cambiato. Riprovare, oppure scaricare la nuova versione e sostituirlo a mano.','up.done':'Aggiornato alla versione {v}',
+  'up.log':'Ultime 5 novità','up.logAll':'Cronologia completa ↗',
   'btn.shareCur':"Condividi questo canto…",
   'btn.exportT':"Sul computer basta un doppio clic, caratteri compresi. Sul telefono non si apre",
   'btn.transcribeT':"Hai la foto dello spartito: la trascrive l’AI",
@@ -7668,6 +7677,28 @@ function renderUp(){
   }else{p(t(UP.st==='busy'?'up.busy':UP.st==='latest'?'up.latest':'up.ver',{v:verText(VER)}));if(UP.st!=='busy')btn('up.check','upcheck')}
   if(UP.err)p(t(UP.err),'bad');
   b.append(btns);
+  renderChangelog();
+}
+function renderChangelog(){
+  const sec=$('#upLogSec'),box=$('#upLog');if(!sec||!box)return;
+  let list=[];try{list=JSON.parse($('#changelog-data')?.textContent||'[]')}catch(e){}
+  list=Array.isArray(list)?list.slice(0,5):[];
+  sec.hidden=!list.length;if(!list.length)return;
+  box.innerHTML='';
+  for(const x of list){
+    const item=el('div','cl-item'),h=el('div','cl-h');
+    if(x.d)h.append(el('span','cl-d',x.d));
+    h.append(el('span','cl-t',x.t||''));item.append(h);
+    if(x.items&&x.items.length){
+      const ul=el('ul');
+      for(const s of x.items)ul.append(el('li',null,s));
+      item.append(ul);
+    }
+    box.append(item);
+  }
+  const more=el('div','cl-more'),a=el('a',null,t('up.logAll'));
+  a.href='https://github.com/yiz-wu/jianpu-slides-online/blob/main/CHANGELOG.md';a.target='_blank';a.rel='noopener';
+  more.append(a);box.append(more);
 }
 try{const v=sessionStorage.getItem('jianpu-up');if(v){sessionStorage.removeItem('jianpu-up');if(v===VER)setTimeout(()=>toast(t('up.done',{v:verText(v)})),900)}}catch(e){}
 function resetLocal(){

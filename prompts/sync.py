@@ -16,6 +16,29 @@ pat = re.compile(r'(<script type="text/plain" id="py-data">)(.*?)(</script>)', r
 assert len(pat.findall(s)) == 1
 py = (root / 'tools' / 'pinyin.txt').read_text(encoding='utf-8').strip()
 s = pat.sub(lambda m: m.group(1) + '\n' + py + '\n' + m.group(3), s)
+# 更新日志（CHANGELOG.md）：取最近 5 次部署写进播放器「设置 → 最近 5 次更新」
+cl_path = root / 'CHANGELOG.md'
+cl_items = []
+if cl_path.exists():
+    cur = None
+    for line in cl_path.read_text(encoding='utf-8').splitlines():
+        m = re.match(r'^##\s+(.+)$', line.strip())
+        if m:
+            if cur:
+                cl_items.append(cur)
+            head = m.group(1).strip()
+            dm = re.match(r'^(\d{4}-\d{2}-\d{2})\s*[·\-—–:]\s*(.+)$', head)
+            cur = {'d': dm.group(1), 't': dm.group(2).strip(), 'items': []} if dm else {'d': '', 't': head, 'items': []}
+        elif cur is not None:
+            bm = re.match(r'^[-*]\s+(.+)$', line.strip())
+            if bm:
+                cur['items'].append(bm.group(1).strip())
+    if cur:
+        cl_items.append(cur)
+pat = re.compile(r'(<script type="application/json" id="changelog-data">)(.*?)(</script>)', re.S)
+assert len(pat.findall(s)) == 1, 'changelog-data'
+cl_json = json.dumps(cl_items[:5], ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
+s = pat.sub(lambda m: m.group(1) + cl_json + m.group(3), s)
 # 版本号 = 日期.内容指纹：内容没变就不动。“更新播放器”靠它判断有没有新版
 ver = re.compile(r'(<meta name="player-version" content=")([^"]*)(">)')
 assert len(ver.findall(s)) == 1
