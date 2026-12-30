@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="player-version" content="2026-12-30.92611905">
+<meta name="player-version" content="2026-12-30.b5178160">
 <title>简谱投影</title>
 <style>
 /* 画布单位：--u = 画布短边的 1%，--uw = 画布宽度的 1%（由脚本按显示器比例算出） */
@@ -358,7 +358,7 @@ details.sec[open]>summary::before{transform:rotate(90deg)}
 .kuok{color:#8fd6a0}.kubad{color:#ffb074}.kuerr{color:#ffb074;font-size:12.5px}.kuerr:empty{display:none}
 .kucard{display:flex;flex-direction:column;gap:8px;margin:8px 0;padding:10px 12px;border-radius:8px;background:rgba(255,214,107,.08);border:1px solid rgba(255,214,107,.25)}
 .kucard .hint,.win .kucard label{margin:0}
-.kucard>button{align-self:flex-start}
+.kucard>button{align-self:flex-start}.kuq2{display:flex;gap:6px}.kuq2>button{flex:none}
 .kurow{display:flex;gap:6px}
 .win .kufull{display:block;width:100%;margin:6px 0 0;text-align:left}
 .kucard .kufull,.win .kucard .kubig{margin:0}
@@ -2991,7 +2991,7 @@ zh:{
   'sh.whoOff':"不用网络",
   'sh.fileTx':"排版和背景图都在里面。可以用 U 盘带走，也可以当作备份。",
   'share.long':" 这个链接很长，有的 App 会截断；打不开的话，请改用短链接或文件。",
-  'share.fileT':"对方在“歌曲 → ＋ 加歌 → 打开文件”里打开，电脑上也可以直接拖进来",
+  'share.fileT':"对方在“歌曲 → ＋ 加歌 → 打开文件”里打开，歌单也可以在“敬拜歌单”里打开；电脑上直接拖进来也行",
   'share.fileBg':"。里面有 {k} 张背景图（{mb} MB）",
   'ku.whereBook':"1050 绿本，谁都能用",
   'ku.joinMore':"要放歌进来？请输入放歌口令：",
@@ -3030,6 +3030,7 @@ zh:{
   'bar.songs':'歌曲','lib.tabSongs':'我的歌',
   'lib.tabSets':'敬拜歌单',
   'set.new':'＋ 新建歌单',
+  'set.recv':"打开收到的歌单",'set.recvFile':"选文件",'set.recvFileT':"别人发来的歌单文件或歌曲文件",'set.recvLink':"或者粘贴收到的链接",'set.recvGo':"打开",'set.recvBad':"这里没有歌单或歌曲的链接。请把收到的链接完整复制过来。",
   'set.defName':'{m}月{d}日 主日敬拜',
   'set.noName':'（未命名歌单）',
   'set.empty':'还没有歌单。新建一个，把这次敬拜要唱的歌按顺序加进去；投影时一首唱完，往后翻页就直接到下一首。',
@@ -3300,7 +3301,7 @@ Le righe che iniziano con # sono commenti; quelle con #? compaiono con ❓ come 
   'sh.whoOff':"senza internet",
   'sh.fileTx':"Con impaginazione e sfondi. Va bene su una chiavetta e anche come copia di sicurezza.",
   'share.long':" Questo link è molto lungo e alcune app lo tagliano: se non si apre, usa il link breve o il file.",
-  'share.fileT':"Si apre da «Canti → ＋ Aggiungi → Apri un file»; sul computer basta trascinarlo",
+  'share.fileT':"Si apre da «Canti → ＋ Aggiungi → Apri un file», o da «Scalette» se è una scaletta; sul computer basta trascinarlo",
   'share.fileBg':". Contiene {k} sfondi ({mb} MB)",
   'ku.whereBook':"Innario 1050, aperto a tutti",
   'ku.joinMore':"Vuoi aggiungere canti? Inserisci l’altro codice:",
@@ -3339,6 +3340,7 @@ Le righe che iniziano con # sono commenti; quelle con #? compaiono con ❓ come 
   'bar.songs':'Canti','lib.tabSongs':'I miei canti',
   'lib.tabSets':'Scalette',
   'set.new':'＋ Nuova scaletta',
+  'set.recv':"Apri una ricevuta",'set.recvFile':"Scegli un file",'set.recvFileT':"La scaletta o il canto che ti hanno mandato",'set.recvLink':"Oppure incolla il link ricevuto",'set.recvGo':"Apri",'set.recvBad':"Qui non c’è il link di una scaletta o di un canto. Copia tutto il link ricevuto.",
   'set.defName':'Culto di domenica {d}/{m}',
   'set.noName':'(scaletta senza nome)',
   'set.empty':'Ancora nessuna scaletta. Creane una e aggiungi in ordine i canti del culto: durante la proiezione, finito un canto, la pagina successiva è già il canto dopo.',
@@ -5667,9 +5669,9 @@ function songHead(tx){
 }
 // 出处：歌本里的歌改过以后（文字是以前的），照歌本里的写
 const srcOf=e=>e.src||(e.book&&e.orig!==e.text?songHead(e.orig).src:'')||'';
-const noSrc=tx=>tx.replace(/^[ \t]*(?:出处|出處)[ \t]*[:：].*\n/m,'');
+const noSrc=tx=>tx.replace(/^[ \t]*(?:出处|出處)[ \t]*[:：].*\n/m,'').trimEnd();
 const libGet=id=>LIB.find(x=>x.id===id);
-// 只差“出处”那一行也算同一首：以前分享出去的链接里没有这一行
+// 只差“出处”那一行，或者结尾的空行，也算同一首：以前分享出去的链接里没有这些
 const libFind=tx=>{const a=LIB.find(x=>x.text===tx||x.orig===tx);if(a)return a;const b=noSrc(tx);return LIB.find(x=>noSrc(x.text)===b||x.orig!==x.text&&noSrc(x.orig)===b)};
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function libAdd(text,orig,tr){
@@ -6098,13 +6100,28 @@ function playBanner(){
   d.append(el('span',null,t('set.playing',{name:st.name||t('set.noName'),i:PLAY.i+1,n:st.items.length})));
   const b=el('button',null,t('set.stop'));b.onclick=ev=>{ev.stopPropagation();setStop()};d.append(b);return d;
 }
+// “打开收到的歌单”：选文件，或者粘贴链接（iPhone 从主屏幕图标打开时，点链接会跑到 Safari 去，只能贴进来）
+function recvBox(){
+  const c=el('div','kucard'),r=el('div','kuq2'),i=el('input','kuin'),m=el('div','kuerr');
+  i.id='recvUrl';i.type='text';i.placeholder='https://…';i.autocomplete='off';i.spellcheck=false;i.setAttribute('aria-label',t('set.recvLink'));m.setAttribute('role','status');
+  const go=kuBtn(t('set.recvGo'),b=>kuBusy(b,m,async()=>{
+    const h=(i.value.match(/#((?:s=[zp]|l=[zp]|h=|ku=)[\w&=%.~!*'()-]+)/)||[])[1];if(!h){m.textContent=t('set.recvBad');return}
+    try{history.replaceState(null,'',location.pathname+location.search+'#'+h)}catch(e){location.hash=h;return}
+    if(/^h=/.test(h)){PANEL='';winToggle('songs',false)}   // 短链接要口令时，口令框在画面中间
+    const ok=await openFromHash();if(ok){PANEL='';renderLib();if(narrow())winToggle('songs',false)}
+    else if(!/^ku=/.test(h)){m.textContent=t('set.recvBad');try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}}
+  },t('ku.opening')),'primary');
+  i.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();go.click()}});
+  r.append(i,go);c.append(bigBtn('📄','set.recvFile',{act:'librestore'}),el('div','hint',t('set.recvLink')),r,m);return c;
+}
 function renderSets(){
   const P=$('#paneSets'),keepQ=$('#setQ')?$('#setQ').value:'';P.innerHTML='';
   const btn=(txt,fn,cls,title)=>{const b=el('button',cls||null,txt);if(title)b.title=title;b.onclick=ev=>{ev.stopPropagation();fn()};return b};
   const nameOf=e=>{const b=el('b');if(e&&e.no)b.append(el('span','no',e.no));b.append(document.createTextNode(e?(e.title||t('untitled')):t('set.missingItem')));bgMark(b,e);return b};
   const st=SET_EDIT&&setGet(SET_EDIT);
   if(!st){   // 所有歌单
-    const top=el('div','qrow');top.append(btn(t('set.new'),setNew,'primary'));P.append(top);
+    const top=el('div','qrow');const rv=btn(t('set.recv'),()=>{PANEL=PANEL==='recv'?'':'recv';renderSets()},PANEL==='recv'?'on':'');rv.id='setRecv';rv.setAttribute('aria-expanded',PANEL==='recv');
+    top.append(btn(t('set.new'),setNew,'primary'),rv);P.append(top);if(PANEL==='recv')P.append(recvBox());
     if(playSet())P.append(playBanner());
     if(!SETS.length){P.append(el('div','none',t('set.empty')));return}
     for(const x of SETS.slice().sort((a,b)=>b.t-a.t)){
@@ -6168,7 +6185,7 @@ async function openSetFromHash(code){
 function setShared(name,ids){
   let st=SETS.find(y=>y.name===name&&y.items.join()===ids.join());
   if(!st){const now=Date.now();st={id:newId(),name,items:ids,c:now,t:now};SETS.unshift(st);setsWrite()}
-  playSong(st.id,0);LIB_TAB='sets';SET_EDIT=st.id;
+  playSong(st.id,0);LIB_TAB='sets';SET_EDIT=st.id;PANEL='';if($('#songs').classList.contains('open'))renderLib();
   setTimeout(()=>toast(t('share.setAdded',{name:name||t('set.noName'),n:ids.length})),300);
 }
 

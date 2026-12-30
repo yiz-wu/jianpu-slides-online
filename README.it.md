@@ -203,7 +203,7 @@ Passare a **“Scalette”** e toccare **“＋ Nuova scaletta”**. La scaletta
 
 ![Scaletta: a destra l’ultima pagina del primo canto, in alto a destra il canto successivo](docs/img/setlist-it.png)
 
-Con **“Condividi…”** si manda tutta la scaletta a chi suona o a chi proietta. Aprendo il link, la scaletta e i suoi canti vengono salvati tra i suoi canti e la proiezione parte dal primo.
+Con **“Condividi…”** si manda tutta la scaletta a chi suona o a chi proietta. Aprendo il link, la scaletta e i suoi canti vengono salvati tra i suoi canti e la proiezione parte dal primo. Se si riceve un file, o se su iPhone si usa l’icona nella schermata Home, toccare **“Apri una ricevuta”** e scegliere il file o incollare il link.
 
 ### Raccolta
 
