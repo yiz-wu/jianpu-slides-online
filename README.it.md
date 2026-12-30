@@ -324,7 +324,7 @@ In `docs/player.html` cambia anche `const SITE='…'` con il tuo indirizzo e lan
 - **Escludere qualcuno**: cambia sia i codici sia le chiavi, poi elimina quelle vecchie su GitHub.
 - **Copia di sicurezza**: ogni tanto, nel repository privato, Code → Download ZIP.
 
-**Sulla sicurezza**: `library.json` è pubblico e cifrato con i codici, che quindi non devono essere facili. Chi ha solo il codice per consultare riceve una chiave di sola lettura, e questo lo garantisce GitHub. «Modificare solo i propri canti» invece lo controlla la pagina: chi ha il codice per aggiungere e sa programmare può aggirarlo e perfino svuotare la raccolta. Dallo solo a persone fidate, e seleziona sempre un unico repository quando crei le chiavi.
+**Sulla sicurezza**: `library.json` è pubblico e cifrato con i codici, e chiunque può provarli all’infinito. La lunghezza è libera, ma per aggiungere e gestire è meglio usare codici non comuni di almeno 12 caratteri; se sono corti, fai spesso una copia. Chi ha solo il codice per consultare riceve una chiave di sola lettura, e questo lo garantisce GitHub. «Modificare solo i propri canti» invece lo controlla la pagina: chi ha il codice per aggiungere e sa programmare può aggirarlo e perfino svuotare la raccolta. Dallo solo a persone fidate, e seleziona sempre un unico repository quando crei le chiavi.
 
 ## Per chi vuole contribuire
 
