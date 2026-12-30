@@ -46,7 +46,7 @@ L’AI può sbagliare: prima di proiettare, ricontrollare il canto con l’origi
 - **Finestra per il proiettore**: lo schermo ha una finestra tutta sua; intanto si cercano, si aggiungono e si correggono canti senza che nessuno lo veda.
 - **Scalette per il culto**: si mettono in ordine i canti del culto; durante la proiezione, finito un canto, la pagina successiva è già il canto dopo.
 - **Raccolta**: i 1045 canti dell’innario verde 1050 si cercano e si usano subito; con un codice si usano anche i canti messi in comune (raccolta online).
-- **Link da condividere**: ogni canto o scaletta è un link da mandare con WhatsApp o WeChat; chi lo apre vede subito il canto, anche su iPhone.
+- **Condividere**: ogni canto o scaletta è un link da mandare con WhatsApp o WeChat; chi lo apre lo vede con le stesse dimensioni e la stessa impaginazione, anche su iPhone.
 - **Immagini di sfondo**: una diversa per ogni canto, da scurire, sfocare o rendere a mosaico; vengono incluse nei backup e nei file condivisi.
 - **Uso offline**: scaricato sul computer, funziona anche senza rete, su Windows e su Mac.
 
@@ -114,7 +114,7 @@ Collegare il computer al proiettore e premere **F** o toccare **“Schermo inter
 | Cambiare dimensioni, colori, posizione… | **“Regola”** nella barra (o `A`): si sceglie la voce e tutte le sue opzioni sono insieme; per tutto insieme anche `=` / `-` |
 | Caratteri più grandi possibile, senza pagine in più | “Regola → Tutto → ⤢ Max”, oppure `M`. Le righe si dividono da sole; entrando o uscendo dallo schermo intero la misura si riadatta |
 | Da 1 a 4 righe per pagina | “Regola → Tutto → Righe per pagina”: il testo si ingrandisce al massimo; con “Auto” torna come prima |
-| Dimensioni, righe e spazi solo per un canto | In “Regola” mettere **“Vale per”** su **“Solo questo”** e poi regolare: il canto conserva le sue dimensioni. Con **“Tutti i canti”** torna a quelle comuni |
+| Dimensioni, spazi e voci nascoste solo per un canto | In “Regola” mettere **“Vale per”** su **“Solo questo”** e poi regolare: il canto conserva le sue dimensioni. Con **“Tutti i canti”** torna a quelle comuni. I colori sono sempre uguali per tutti |
 | Spostare il canto in alto, in basso, a sinistra o a destra | “Regola → Tutto”: toccare una casella della griglia |
 | Cambiare i colori (di base nero su bianco; ci sono anche scuro, blu notte e altri, o colori a scelta); rallentare, accelerare o togliere l’animazione al cambio pagina | “Regola → Tutto”. Tasto per i colori: `Y` |
 | Cambiare carattere; grassetto, corsivo, sottolineato | In “Regola” scegliere testo, pinyin, traduzione o accordi: ognuno ha i suoi. Vedi [Caratteri](#caratteri) |
@@ -162,26 +162,39 @@ Se si ricarica o si chiude per sbaglio la propria finestra, lo schermo continua 
 
 ## Salvare e condividere
 
-### Canti
+### Dove stanno i canti
 
-Toccare **“Canti”** nella barra dei comandi (♫ sul telefono). Qui finiscono da soli i canti trascritti con l’AI, i file .txt aperti e i canti ricevuti da altri, insieme alla tonalità scelta.
+Toccare **“Canti”** nella barra dei comandi (♫ sul telefono). In alto ci sono tre schede:
 
+| | Dove sta | Chi la vede |
+|---|---|---|
+| **I miei canti** | Nel browser di questo dispositivo | Solo tu |
+| **Scalette** | Nel browser di questo dispositivo: alcuni dei tuoi canti, in ordine | Solo tu |
+| **☁ Raccolta** | Online: i canti messi in comune e l’innario 1050 | I canti in comune con il codice, l’innario tutti |
+
+A destra di ogni canto e di ogni scaletta c’è **⋯**, con tutto quello che si può fare: condividere, mettere nella raccolta o in una scaletta, eliminare.
+
+### I miei canti
+
+Qui finiscono da soli i canti trascritti, i file aperti e i canti ricevuti da altri, insieme alla tonalità e all’impaginazione scelte per quel canto (segnate con **Aa** accanto al titolo).
+
+- **＋ Aggiungi**: trascrivere uno spartito, incollare un testo, scrivere un canto nuovo, aprire un file; qui si ritrova anche il canto di esempio.
 - Toccando un canto lo si apre; si può cercare per titolo, numero, testo, traduzione o raccolta. Se la parola è nel testo, si vede la frase in cui compare.
 - Al computer, con `G` si comincia subito a scrivere: `↑` `↓` per scegliere, `Invio` per aprire, `Esc` per chiudere.
-- **Raccolta**: l’etichetta accanto al titolo dice da quale innario viene il canto. È facoltativa; si scrive in “Spartito”, toccando il titolo in alto a sinistra. I canti dell’innario 1050 hanno “1050赞美诗歌”.
-- Alla riapertura, la pagina mostra l’ultimo canto aperto. Per rivedere il canto di esempio, toccare **“Apri il canto di esempio”**.
+- **Innario di provenienza**: l’etichetta accanto al titolo dice da quale innario viene il canto. È facoltativa; si scrive in “Spartito”, toccando il titolo in alto a sinistra. I canti dell’innario 1050 hanno “1050赞美诗歌”.
+- Alla riapertura, la pagina mostra l’ultimo canto aperto.
 - Se si incolla di nuovo lo stesso canto corretto dall’AI (stesso titolo), viene aggiornato quello e non se ne crea un altro; si può sempre annullare.
 
 ![Canti](docs/img/songs-it.png)
 
 I canti restano **solo nel browser di questo dispositivo**: quelli preparati sul telefono non si vedono sul computer. Quindi:
 
-- Prima di cambiare telefono o computer, toccare **“Backup di tutti”** per scaricare un file di backup (con canti, scalette, dimensioni proprie dei canti e sfondi), e sul nuovo dispositivo **“Importa file…”**.
+- Prima di cambiare telefono o computer, toccare **“Backup… → Backup di tutti”** per scaricare un file (con canti, scalette, impaginazione e sfondi), e sul nuovo dispositivo **“Ripristina un backup…”**.
 - Su iPhone, in Safari toccare “Condividi → Aggiungi alla schermata Home” e poi aprire la pagina sempre dall’icona. Altrimenti Safari può cancellare i dati dei siti non aperti da tempo.
 
 ### Scalette per il culto
 
-Nella finestra “Canti”, in alto, passare a **“Scalette”** e toccare **“＋ Nuova scaletta”**. La scaletta prende il nome dalla domenica successiva, per esempio “Culto di domenica 27/12”, e si può rinominare.
+Passare a **“Scalette”** e toccare **“＋ Nuova scaletta”**. La scaletta prende il nome dalla domenica successiva, per esempio “Culto di domenica 27/12”, e si può rinominare.
 
 1. Toccando un canto nell’elenco sotto, lo si aggiunge in fondo alla scaletta; con **↑ ↓** si cambia l’ordine, con **✕** lo si toglie (il canto non viene eliminato). Lo stesso canto si può aggiungere due volte.
 2. Toccare **“▶ Proietta”**. All’ultima pagina di un canto, in alto a destra compare “Prossimo: …”; andando avanti si passa alla prima pagina del canto dopo. Tornando indietro si ritorna al canto precedente.
@@ -190,42 +203,42 @@ Nella finestra “Canti”, in alto, passare a **“Scalette”** e toccare **�
 
 ![Scaletta: a destra l’ultima pagina del primo canto, in alto a destra il canto successivo](docs/img/setlist-it.png)
 
-Con **“↗ Condividi scaletta”** si manda tutta la scaletta a chi suona o a chi proietta. Aprendo il link, la scaletta e i suoi canti vengono salvati tra i suoi canti e la proiezione parte dal primo.
+Con **“Condividi…”** si manda tutta la scaletta a chi suona o a chi proietta. Aprendo il link, la scaletta e i suoi canti vengono salvati tra i suoi canti e la proiezione parte dal primo.
 
 ### Raccolta
 
-In alto nella finestra «Canti» scegli **«Raccolta»** e cerca per titolo, testo o numero. Tocca un canto per leggerne il testo; se è quello giusto, **«Apri»**: resta salvato anche tra «I miei canti».
+Scegli **«☁ Raccolta»** e cerca per titolo, testo o numero. Tocca un canto per leggerne il testo; se è quello giusto, **«Apri»**: resta salvato anche tra «I miei canti».
 
 ![Raccolta: cercare, scegliere la versione, aggiungere un canto](docs/img/library-it.png)
 
-L’innario 1050 è aperto a tutti, senza codice.
+L’innario 1050 è aperto a tutti, senza codice. I canti trascritti da tutti stanno in un repository GitHub privato: ci si collega solo con un codice. Senza codice, tutto il resto funziona come sempre.
 
-La **raccolta online** contiene i canti trascritti da tutti e sta in un repository GitHub privato: ci si collega solo con un codice. Senza codice non si vede, e tutto il resto funziona come sempre.
-
-- **Entrare**: si apre un link d’invito, oppure si scrive il codice in Impostazioni → «Raccolta online». Su ogni dispositivo serve una volta sola.
+- **Entrare**: scrivi il codice proprio in questa scheda, oppure apri un link d’invito. Su ogni dispositivo serve una volta sola.
 - Il **codice per consultare** permette di cercare e usare i canti; quello **per aggiungere** anche di metterne e di segnalare errori.
-- **Aggiungere un canto**: tocca ↗ accanto al titolo → **«Metti nella raccolta»** e scrivi il tuo nome. Se c’è già, il tuo diventa un’altra versione e non sostituisce quella degli altri.
+- **Aggiungere un canto**: **«＋ Aggiungi»**, oppure in «I miei canti» **⋯ → «Metti nella raccolta»**, e scrivi il tuo nome. Si salvano anche dimensioni, voci nascoste, tonalità e sfondo, così come li vedi.
+- Se poi cambi lo spartito o l’impaginazione, aggiungilo di nuovo: si aggiorna e il link breve resta lo stesso. Se c’è già quello di un altro, il tuo diventa una nuova versione e non lo sostituisce.
 - **Controllare insieme**: se va bene, **«L’ho controllato, va bene»**; se c’è un errore, scrivilo: gli altri lo vedono prima di aprire il canto.
+- **Invitare**: **«Inviti e altro…»** copia un link con il codice, oppure solo il codice.
 - **Prima di trascrivere**: in cima a «Trascrivi uno spartito» puoi cercare il titolo; anche le ricerche in «I miei canti» e nelle scalette guardano nella raccolta.
-- **Link brevi**: i canti e le scalette della raccolta si possono condividere con un link breve, sfondo compreso; lo apre solo chi ha il codice.
 
 Per averne una anche nella tua chiesa, vedi [Una raccolta online per la tua chiesa](#una-raccolta-online-per-la-tua-chiesa).
 
 Prima di aggiungere un canto, verifica che la chiesa abbia l’autorizzazione a usarlo.
 
-### Link da condividere
+### Condividere
 
-In “Canti” toccare **↗** accanto a un canto, oppure **“Link da condividere”** in Spartito o nelle Impostazioni. Si ottiene un link come questo:
+Per un canto o una scaletta, **⋯ → “Condividi…”** mostra tre modi (“Condividi” c’è anche in Spartito e nelle Impostazioni):
 
-```
-https://yiz-wu.github.io/jianpu-slides-online/#s=zdZLRatswFIbv9RT_nW1IOyTVYjX0Ys9Ril4kF8n...
-```
+| | Chi lo apre | Sfondo | Se poi si modifica |
+|---|---|---|---|
+| **Manda un link** | Tutti | No | Va rimandato |
+| **Metti nella raccolta** e manda il link breve | Chi ha il codice | Sì | Si aggiorna la raccolta, il link resta lo stesso |
+| **Salva un file** | Chi riceve il file, anche senza internet | Sì | Va rimandato |
 
-Chi lo apre vede subito il canto, nella stessa tonalità, e il canto viene salvato anche tra i suoi canti.
+Tutti e tre portano con sé quello che si vede: dimensioni, caratteri, posizione, righe per pagina, voci nascoste e tonalità. Solo i **colori** restano quelli di ciascun dispositivo, perché dipendono dalla sala. Se chi riceve aveva già cambiato quel canto, prima gli viene chiesto.
 
-- Tutto il canto, compresso, sta nel link: per questo è lungo, ed è normale. Non si carica nessun file e la parte dopo `#` non viene inviata al server del sito.
-- Il link contiene il canto com’era al momento della condivisione: se poi lo si modifica, va condiviso di nuovo. Le dimensioni proprie del canto sono nel link; lo sfondo e le impostazioni comuni no: per mandare anche le immagini usare il file da condividere, descritto qui sotto.
-- Il link si può anche conservare in Note o nei preferiti, come copia di sicurezza.
+- Il link contiene tutto il canto compresso, per questo è lungo: `https://yiz-wu.github.io/jianpu-slides-online/#s=zdZLRatsw…`. La parte dopo `#` non viene inviata al server del sito.
+- I file sono due: il **file del canto**, da aprire in “Canti → ＋ Aggiungi → Apri un file”, e la **pagina HTML**, che al computer si proietta con un doppio clic (su iPhone non si apre).
 
 ### Immagini di sfondo
 
@@ -233,7 +246,7 @@ La versione web ha già uno sfondo, che si può togliere. In “Regola → Sfond
 
 - La **velatura** scurisce l’immagine; **sfocatura** e **mosaico** la rendono meno invadente, con intensità regolabile. Restano legate all’immagine: ognuna può averne di diverse.
 - **“Backup di tutti”** mette immagini ed effetti nello stesso file di backup.
-- Per mandare ad altri anche le immagini, toccare **↗** e poi **“Scarica il file da condividere”**: tutta la scaletta con le sue immagini sta in un solo file. Chi lo riceve tocca **“Importa file…”** in “Canti” e la scaletta si apre subito.
+- Per mandare ad altri anche le immagini, usare la raccolta o il file, come descritto sopra in “Condividere”.
 
 ## Telefono e iPhone
 
@@ -257,9 +270,9 @@ Da sapere:
 
 - Si apre con Chrome o Edge. Su Mac, se mancano entrambi, si apre come pagina normale nel browser predefinito.
 - La cartella si può rinominare e spostare, ma il file di avvio deve restare al suo interno.
-- “Canti” della finestra offline e quelli del sito sono separati. Per portare i canti da una parte all’altra, toccare **“Backup di tutti”** sul sito e poi **“Importa file…”** nella finestra offline.
+- “Canti” della finestra offline e quelli del sito sono separati. Per portare i canti da una parte all’altra, in “Canti” toccare **“Backup… → Backup di tutti”** sul sito e poi **“Ripristina un backup…”** nella finestra offline.
 - **Aggiornare**: con la rete attiva, aprire **“Impostazioni”** e in fondo toccare **“Cerca aggiornamenti”**. Se c’è una nuova versione toccare **“Aggiorna”**, scegliere il file aperto in quel momento e consentire il salvataggio. Cambia solo il programma: canti, scalette, impostazioni e sfondi restano. Safari e Firefox non possono modificare il file: scaricano la nuova versione, da mettere al posto della vecchia. I file vecchi senza questo pulsante vanno riscaricati una volta.
-- Per proiettare offline un solo canto, in “Spartito” toccare **“Scarica HTML”**: il file si apre con un doppio clic. Su iPhone non si apre: lì conviene usare il link.
+- Per proiettare offline un solo canto, nella finestra “Condividi” toccare **“Pagina HTML”**: il file si apre con un doppio clic. Su iPhone non si apre: lì conviene usare il link.
 
 ## Domande frequenti
 
@@ -303,11 +316,11 @@ Le chiavi di questo repository aprono solo la nostra raccolta. Per avere la stes
 
 In `docs/player.html` cambia anche `const SITE='…'` con il tuo indirizzo e lancia `python prompts/sync.py`: serve al programma scaricato sul computer per trovare aggiornamenti e raccolta.
 
-**Gestione** (entra con il codice di gestione, poi ⚙):
+**Gestione** (entra nella raccolta con il codice di gestione, poi «Inviti e altro…»):
 
-- **Chi ha cambiato cosa**: ⚙ → Cronologia, cioè i commit del repository privato.
+- **Chi ha cambiato cosa**: Cronologia, cioè i commit del repository privato.
 - **Recuperare un canto tolto**: il file resta in `songs/` nel repository privato; basta aggiungerlo di nuovo.
-- **Chiavi in scadenza**: ⚙ → Cambia codici o chiavi, incolla le due chiavi nuove e sostituisci `library.json`. Se i codici restano uguali, gli altri non devono fare nulla.
+- **Chiavi in scadenza**: Cambia codici o chiavi, incolla le due chiavi nuove e sostituisci `library.json`. Se i codici restano uguali, gli altri non devono fare nulla.
 - **Escludere qualcuno**: cambia sia i codici sia le chiavi, poi elimina quelle vecchie su GitHub.
 - **Copia di sicurezza**: ogni tanto, nel repository privato, Code → Download ZIP.
 
