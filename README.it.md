@@ -44,7 +44,7 @@ L’AI può sbagliare: prima di proiettare, ricontrollare il canto con l’origi
 - **Ordine libero**: strofa e ritornello si scrivono una volta sola e si cantano nell’ordine che si vuole, per esempio “due volte la strofa, due volte il ritornello e alla fine ancora l’ultima frase del ritornello”.
 - **Canti**: i canti preparati restano salvati nella pagina; la volta dopo si scelgono dall’elenco.
 - **Finestra per il proiettore**: lo schermo ha una finestra tutta sua; intanto si cercano, si aggiungono e si correggono canti senza che nessuno lo veda.
-- **Scalette per il culto**: si mettono in ordine i canti del culto; durante la proiezione, finito un canto, la pagina successiva è già il canto dopo.
+- **Scalette per il culto**: si mettono in ordine i canti del culto; durante la proiezione, finito un canto, la pagina successiva è già il canto dopo. In mezzo si possono mettere letture, avvisi e un conto alla rovescia.
 - **Raccolta**: i 1045 canti dell’innario verde 1050 si cercano e si usano subito; con un codice si usano anche i canti messi in comune (raccolta online).
 - **Condividere**: ogni canto o scaletta è un link da mandare con WhatsApp o WeChat; chi lo apre lo vede con le stesse dimensioni e la stessa impaginazione, anche su iPhone.
 - **Immagini di sfondo**: una diversa per ogni canto, da scurire, sfocare o rendere a mosaico; vengono incluse nei backup e nei file condivisi.
@@ -202,6 +202,20 @@ Passare a **“Scalette”** e toccare **“＋ Nuova scaletta”**. La scaletta
 4. Alla fine toccare **“Esci dalla scaletta”**, oppure aprire un altro canto dall’elenco.
 
 ![Scaletta: a destra l’ultima pagina del primo canto, in alto a destra il canto successivo](docs/img/setlist-it.png)
+
+#### Schede: letture, avvisi, conto alla rovescia
+
+Nella scaletta, oltre ai canti, si possono mettere delle schede: per tutto il culto basta andare avanti. Toccare **“＋ Testo”** o **“＋ Conto alla rovescia”**: a sinistra si scrive, a destra si vede subito la proiezione.
+
+![Scheda: a sinistra si scrive, a destra c’è la proiezione](docs/img/card-it.png)
+
+- **Il testo lungo si divide da solo in pagine**; per scegliere dove, toccare **“Pagina”**.
+- **Elenchi e numeri**: selezionare le righe e toccare il pulsante, di nuovo per tornare indietro. Vengono riconosciuti anche “•” e “1.” nel testo incollato.
+- **Foto**: con **“Foto”**, incollando o trascinando; si mettono da sole accanto al testo.
+- **Cinese e italiano**: una riga italiana sotto quella cinese diventa la traduzione.
+- **Conto alla rovescia**: si scrive l’ora di inizio; si ferma a 00:00 e non gira pagina da solo.
+
+Le schede stanno nella scaletta: si condividono e si salvano con lei e non compaiono tra «I miei canti». Le foto passano con il file o con il link breve, non con quello lungo.
 
 Con **“Condividi…”** si manda tutta la scaletta a chi suona o a chi proietta. Aprendo il link, la scaletta e i suoi canti vengono salvati tra i suoi canti e la proiezione parte dal primo. Se si riceve un file, o se su iPhone si usa l’icona nella schermata Home, toccare **“Apri una ricevuta”** e scegliere il file o incollare il link.
 
