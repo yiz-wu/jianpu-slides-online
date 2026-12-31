@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="player-version" content="2026-12-31.aa9cdf68">
+<meta name="player-version" content="2026-12-31.8f4efe3e">
 <title>简谱投影</title>
 <style>
 /* 画布单位：--u = 画布短边的 1%，--uw = 画布宽度的 1%（由脚本按显示器比例算出） */
@@ -495,6 +495,7 @@ button.busy{opacity:1!important;cursor:progress}button.busy::before{content:'';d
 .qst.processing{background:rgba(120,180,255,.18);color:#9cc9ff;border:1px solid rgba(120,180,255,.4)}
 .qst.done{background:rgba(143,214,160,.18);color:#8fd6a0;border:1px solid rgba(143,214,160,.45)}
 .qst.error{background:rgba(255,120,110,.18);color:#ff9b92;border:1px solid rgba(255,120,110,.45)}
+.qtag{display:inline-block;padding:1px 6px;border-radius:10px;font-size:11px;font-weight:600;background:rgba(138,180,248,.16);color:#9cc9ff;border:1px solid rgba(138,180,248,.38);white-space:nowrap}
 .coarse #qTabs button,.coarse #qPane button{min-height:38px}
 
 #help{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:70;display:none;align-items:center;justify-content:center;font:15px/1.8 var(--cjk);color:#eee}
@@ -2874,7 +2875,7 @@ Ora trascrivi lo spartito che ti ho inviato.</script>
 <script type="application/json" id="song-config"></script>
 <script type="application/json" id="song-book"></script>
 <script type="text/plain" id="web-bg"></script>
-<script type="application/json" id="changelog-data">[{"d":"2026-12-31","t":"默认圆体加粗、文字阴影优化与打谱窗口体验升级","items":["默认文字样式升级为圆体加粗，大屏投影更柔和醒目","增强文字阴影在浅色与深色背景图上的显示效果，歌词与简谱更清晰","从诗歌库进入「申请打谱」新增一键返回按钮，并支持直接拖入歌谱图片"]},{"d":"2026-12-30","t":"听音校谱、投影伴奏、A4 打印与云端代打谱","items":["改谱与投影均新增旋律与和弦播放，支持暂停/继续、点击任意音符跳转、自动翻页和按 BPM 调速","敬拜现场新增「只留背景（隐藏文字）」待机模式，方便祷告或读经间隙清屏","新增一键打印 / 导出 A4 乐谱与多首歌单谱本，保留当前移调","云端诗歌库新增「申请打谱」入口，可直接上传歌谱照片等待代打谱入库","设置窗口新增「最近 5 次更新」，随时查看线上新版变化"]},{"d":"2026-12-30","t":"歌单直接打开与每首歌独立排版","items":["敬拜歌单页支持直接打开别人分享的歌单（选文件或粘贴链接）","排版样式改为可跟随单首歌曲保存，并重新整理歌曲窗口与分享入口"]},{"d":"2026-12-28","t":"云端诗歌库接入、白底默认主题与字体独立样式","items":["教会云端诗歌库改用口令连接，与 1050 绿本合并搜索并支持键盘选歌","默认配色改为白底黑字，歌词、拼音、译文、和弦可各自独立设置字体与粗斜体","投影窗口支持快捷键一键投屏与自动同步翻页，快速搜歌可直接按歌词内容查找"]},{"d":"2026-12-24","t":"独立双屏投影窗口与交互式使用导览","items":["新增独立投影窗口：大屏专注放映，操作端可同时找歌、加歌与改谱而不打扰会众","新增首次打开交互式使用导览，帮助新同工快速熟悉各项功能"]}]</script>
+<script type="application/json" id="changelog-data">[{"d":"2026-12-31","t":"意语翻译申请、默认圆体加粗与打谱体验升级","items":["诗歌库（含 1050 绿本）中暂无译文的歌曲新增「🌐 申请意语翻译」，一键提交后由 AI 补全意大利语译文并自动入库/覆盖更新","默认文字样式升级为圆体加粗，并增强浅色与深色背景图上的文字阴影效果","从诗歌库进入「申请打谱」新增一键返回按钮，并支持直接拖入歌谱图片"]},{"d":"2026-12-30","t":"听音校谱、投影伴奏、A4 打印与云端代打谱","items":["改谱与投影均新增旋律与和弦播放，支持暂停/继续、点击任意音符跳转、自动翻页和按 BPM 调速","敬拜现场新增「只留背景（隐藏文字）」待机模式，方便祷告或读经间隙清屏","新增一键打印 / 导出 A4 乐谱与多首歌单谱本，保留当前移调","云端诗歌库新增「申请打谱」入口，可直接上传歌谱照片等待代打谱入库","设置窗口新增「最近 5 次更新」，随时查看线上新版变化"]},{"d":"2026-12-30","t":"歌单直接打开与每首歌独立排版","items":["敬拜歌单页支持直接打开别人分享的歌单（选文件或粘贴链接）","排版样式改为可跟随单首歌曲保存，并重新整理歌曲窗口与分享入口"]},{"d":"2026-12-28","t":"云端诗歌库接入、白底默认主题与字体独立样式","items":["教会云端诗歌库改用口令连接，与 1050 绿本合并搜索并支持键盘选歌","默认配色改为白底黑字，歌词、拼音、译文、和弦可各自独立设置字体与粗斜体","投影窗口支持快捷键一键投屏与自动同步翻页，快速搜歌可直接按歌词内容查找"]},{"d":"2026-12-24","t":"独立双屏投影窗口与交互式使用导览","items":["新增独立投影窗口：大屏专注放映，操作端可同时找歌、加歌与改谱而不打扰会众","新增首次打开交互式使用导览，帮助新同工快速熟悉各项功能"]}]</script>
 <script>
 "use strict";
 // 在页面被改动之前，先留一份原始 HTML，用来导出新的独立文件
@@ -3120,6 +3121,20 @@ zh:{
   'q.withdrawAsk':"撤回《{title}》的打谱申请？",
   'q.withdrawn':"已撤回申请",
   'q.tip':"打好的歌会直接放进「☁ 诗歌库」，也可以点下面列表里的「打开」直接用。",
+  'q.trBtn':"🌐 申请意语翻译",
+  'q.trQueued':"🌐 翻译排队中",
+  'q.trRunning':"🌐 正在翻译中",
+  'q.trTag':"意语翻译",
+  'q.trNotes':"补充要求（可选）",
+  'q.trNotesPh':"可选：惯用译法、祷告/赞美语气等…",
+  'q.trSend':"提交翻译申请",
+  'q.trTipKu':"提交后由 AI 逐句补充意大利语译文（保留原有旋律、和弦与中文歌词），完成后直接更新到这个版本。",
+  'q.trTipBook':"提交后由 AI 逐句补充意大利语译文（保留原有旋律与歌词），完成后会发布到教会云端诗歌库，自动与 1050 绿本合并显示。",
+  'q.trSent':"已提交《{title}》的意语翻译申请",
+  'q.trStProc':"翻译中",
+  'q.trStDone':"✓ 已补译文",
+  'q.trBookSrc':"1050 绿本",
+  'q.trKuSrc':"云端诗歌库",
   'ku.codeOnly':"只复制口令",
   'ku.codeCopied':"口令复制好了",
   'ku.f.people':"大家放的",
@@ -3472,6 +3487,20 @@ Le righe che iniziano con # sono commenti; quelle con #? compaiono con ❓ come 
   'q.withdrawAsk':"Ritirare la richiesta per «{title}»?",
   'q.withdrawn':"Richiesta ritirata",
   'q.tip':"Una volta trascritto il canto appare in «☁ Raccolta», oppure puoi aprirlo direttamente da qui sotto.",
+  'q.trBtn':"🌐 Richiedi traduzione IT",
+  'q.trQueued':"🌐 Traduzione in coda",
+  'q.trRunning':"🌐 Traduzione in corso",
+  'q.trTag':"Traduzione IT",
+  'q.trNotes':"Note facoltative",
+  'q.trNotesPh':"Facoltativo: stile o frasi preferite…",
+  'q.trSend':"Invia richiesta",
+  'q.trTipKu':"L’AI aggiunge la traduzione italiana frase per frase (senza toccare note, accordi o testo cinese) e aggiorna direttamente questa versione.",
+  'q.trTipBook':"L’AI aggiunge la traduzione italiana frase per frase e pubblica il canto nella raccolta online, unito al libretto 1050.",
+  'q.trSent':"Richiesta di traduzione inviata per «{title}»",
+  'q.trStProc':"Traduzione…",
+  'q.trStDone':"✓ Tradotto",
+  'q.trBookSrc':"Libretto 1050",
+  'q.trKuSrc':"Raccolta online",
   'ku.codeOnly':"Copia solo il codice",
   'ku.codeCopied':"Codice copiato",
   'ku.f.people':"Di tutti",
@@ -6757,9 +6786,26 @@ function kuDetail(g){
       s.append(el('b',null,kuVer(x)),sm);b.append(s);R.append(b)}B.append(R)}
   const m=el('div','kuerr'),A=el('div','btns kuact');m.setAttribute('role','alert');
   A.append(kuBtn('▶ '+t('ku.open'),b=>kuBusy(b,m,async()=>{const e=await kuTake(v);openSong(e.orig,false,false,e);if(narrow())winToggle('songs',false);toast(t('ku.opened',{title:e.title||t('untitled')}))},t('ku.opening')),'primary'),
-    kuBtn(t('lib.toSet'),()=>{KD.add=!KD.add;kuDetail(g)}));if(v.src==='ku')A.append(kuLink(v));
+    kuBtn(t('lib.toSet'),()=>{KD.add=!KD.add;KD.tr=false;kuDetail(g)}));if(v.src==='ku')A.append(kuLink(v));
+  const noTr=!(v.feat||'').includes('t'),canTr=noTr&&qIn()&&!TOUR;
+  if(canTr){
+    if(!qAt&&!qPullP)qPull().then(()=>{if(KD&&KD.v===v.id&&$('#songs').classList.contains('open')&&LIB_TAB==='ku')kuDetail(g)});
+    const tj=qFindTr(v);
+    if(tj)A.append(kuBtn(t(tj.status==='processing'?'q.trRunning':'q.trQueued'),()=>{Q_TAB='cloud';act('guide')}));
+    else A.append(kuBtn(t('q.trBtn'),()=>{KD.tr=!KD.tr;KD.add=false;kuDetail(g);if(KD.tr)($('#kuTrNk')||$('#kuTrN'))?.focus()}));
+  }
   B.append(A);
   if(KD.add)B.append(setPick((st,b)=>kuBusy(b,m,async()=>{const e=await kuTake(v);KD.add=false;setPut(st,e)})));
+  if(KD.tr&&canTr&&!qFindTr(v)){
+    const f=el('form','kucard'),nk=kuIn1('kuTrNk',t('ku.nickPh'),KU.nick,30),nt=kuIn1('kuTrN',t('q.trNotesPh'),'',500),sb=el('button','primary',t('q.trSend')),rw=el('div','kurow');
+    const nl=el('label','kul');nl.append(el('span',null,t('ku.nick')),nk);
+    const tl=el('label','kul');tl.append(el('span',null,t('q.trNotes')),nt);
+    rw.append(sb);f.append(nl,tl,rw,el('div','hint',t(v.src==='ku'?'q.trTipKu':'q.trTipBook')));
+    f.onsubmit=e=>{e.preventDefault();const by=nk.value.trim();if(!by){nk.focus();m.textContent=t('ku.needNick');return}
+      KU.nick=by;kuWrite();m.textContent='';
+      kuBusy(sb,m,async()=>{await qSubmitTr(v,by,nt.value.trim());if(KD)KD.tr=false;toast(t('q.trSent',{title:v.title}));kuDetail(g)},t('q.submitting'))};
+    B.append(f);
+  }
   B.append(m);
   // 大家的检查结果：有错的写在最前面
   if(v.src==='ku'){
@@ -6991,14 +7037,27 @@ function qRenderImgs(){
     act.append(br,bx);card.append(im,el('span','qn',String(i+1)),act);box.append(card);
   });
 }
+const qFindTr=v=>QX.jobs.find(j=>j.type==='translate'&&(j.status==='pending'||j.status==='processing')&&j.targetId===v.id);
+async function qSubmitTr(v,by,notes){
+  const id=new Date().toISOString().slice(0,10).replace(/-/g,'')+'-'+kuId(6),now=Date.now();
+  const job={id,type:'translate',source:v.src,title:v.title,no:v.no||'',by,own:KU.own||'',t:now,status:'pending',notes,
+    ...(v.src==='ku'?{targetSongId:v.id,targetFile:v.f}:{bookId:v.id,sourceText:v.text})};
+  await qGh(`jobs/${id}/job.json`,{m:'PUT',d:{message:`申请意语翻译《${v.title}》 — ${by}`,content:kuB64(JSON.stringify(job,null,2)+'\n')}});
+  await qEdit(`申请意语翻译《${v.title}》 — ${by}`,d=>{
+    d.jobs.unshift({id,type:'translate',source:v.src,targetId:v.id,title:v.title,by,own:job.own,t:now,status:'pending',...(notes?{hasNotes:1}:{})});
+  });
+}
 function qRenderList(){
   const L=$('#qList');if(!L)return;L.innerHTML='';
   if(qOff)L.append(el('div','kuerr',kuErr(qOff)));
   if(!QX.jobs.length){L.append(el('div','hint',t(qPullP?'ku.loading':'q.empty')));return}
   for(const j of QX.jobs.slice(0,25)){
-    const row=el('div','qitem'),info=el('div','qi'),top=el('div','qt'),st=j.status||'pending';
-    top.append(el('b',null,j.title||t('untitled')),el('span','qst '+st,t('q.st.'+st)));
-    const meta=[j.by,kuDay(j.t),j.images?t('q.imgs',{n:j.images}):''].filter(Boolean);
+    const row=el('div','qitem'),info=el('div','qi'),top=el('div','qt'),st=j.status||'pending',isTr=j.type==='translate';
+    const stTxt=isTr&&st==='processing'?t('q.trStProc'):isTr&&st==='done'?t('q.trStDone'):t('q.st.'+st);
+    top.append(el('b',null,j.title||t('untitled')));
+    if(isTr)top.append(el('span','qtag',t('q.trTag')));
+    top.append(el('span','qst '+st,stTxt));
+    const meta=[j.by,kuDay(j.t),isTr?t(j.source==='book'?'q.trBookSrc':'q.trKuSrc'):(j.images?t('q.imgs',{n:j.images}):'')].filter(Boolean);
     if(st==='done'&&j.ask>0)meta.push(t('q.askHint',{n:j.ask}));
     info.append(top,el('small',null,meta.join(' · ')));
     if(j.note)info.append(el('small',st==='error'?'qnote':'',j.note));
@@ -7012,7 +7071,7 @@ function qRenderList(){
       row.append(kuBtn(t('q.withdraw'),b=>{
         if(!confirm(t('q.withdrawAsk',{title:j.title||t('untitled')})))return;
         kuBusy(b,$('#qMsg'),async()=>{
-          await qEdit(`撤回打谱申请《${j.title}》`,d=>{d.jobs=d.jobs.filter(x=>!(x.id===j.id&&x.status==='pending'))});
+          await qEdit(`${isTr?'撤回翻译申请':'撤回打谱申请'}《${j.title}》`,d=>{d.jobs=d.jobs.filter(x=>!(x.id===j.id&&x.status==='pending'))});
           toast(t('q.withdrawn'));
         },t('ku.wait'));
       }));
