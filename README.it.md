@@ -42,9 +42,9 @@ L’AI può sbagliare: prima di proiettare, ricontrollare il canto con l’origi
 - **Pinyin**: si può mostrare sopra il testo cinese, messo in automatico, così anche chi non legge i caratteri può cantare.
 - **Interludi**: anche le parti senza testo entrano nella scaletta del canto: “♪ 间奏 8 battute”, con la melodia se c’è.
 - **Ordine libero**: strofa e ritornello si scrivono una volta sola e si cantano nell’ordine che si vuole, per esempio “due volte la strofa, due volte il ritornello e alla fine ancora l’ultima frase del ritornello”.
-- **Canti**: i canti preparati restano salvati nella pagina; la volta dopo si scelgono dall’elenco.
+- **Indice**: i canti preparati restano salvati nella pagina; la volta dopo si aprono da qui.
 - **Finestra per il proiettore**: lo schermo ha una finestra tutta sua; intanto si cercano, si aggiungono e si correggono canti senza che nessuno lo veda.
-- **Scalette per il culto**: si mettono in ordine i canti del culto; durante la proiezione, finito un canto, la pagina successiva è già il canto dopo. In mezzo si possono mettere letture, avvisi e un conto alla rovescia.
+- **Scalette per il culto**: si mettono in ordine canti, letture, avvisi e un conto alla rovescia; durante la proiezione basta andare avanti.
 - **Raccolta**: i 1045 canti dell’innario verde 1050 si cercano e si usano subito; con un codice si usano anche i canti messi in comune (raccolta online).
 - **Condividere**: ogni canto o scaletta è un link da mandare con WhatsApp o WeChat; chi lo apre lo vede con le stesse dimensioni e la stessa impaginazione, anche su iPhone.
 - **Immagini di sfondo**: una diversa per ogni canto, da scurire, sfocare o rendere a mosaico; vengono incluse nei backup e nei file condivisi.
@@ -64,7 +64,7 @@ Andare subito a una parte: [conoscere il programma](https://yiz-wu.github.io/jia
 
 ### Passo 1: l’AI legge lo spartito
 
-Aprire la pagina, toccare **“Trascrivi uno spartito”** (c’è nella pagina vuota, in “Canti” e in “Spartito”, dove è il pulsante viola in alto) e poi **“Copia il prompt”**.
+Aprire la pagina, toccare **“Trascrivi uno spartito”** (c’è nella pagina vuota, in “Indice” e in “Spartito”, dove è il pulsante viola in alto) e poi **“Copia il prompt”**.
 
 Aprire un’AI che legge le immagini, come ChatGPT, Claude o Gemini, iniziare una nuova conversazione, incollare il prompt e caricare la foto dello spartito. Se si ha il testo del canto o la traduzione italiana, incollarli insieme: l’AI li userà come riferimento.
 
@@ -89,13 +89,13 @@ Toccare **“Spartito”** (o premere `E`): tutto il canto si apre come su un fo
 
 ![Correzione: il riquadro rosso segna la battuta sbagliata, note, testo e accordi si correggono toccandoli](docs/img/editor-it.png)
 
-Le modifiche vengono salvate da sole in **«Canti»**: non serve salvare a parte.
+Le modifiche vengono salvate da sole in **«Indice»**: non serve salvare a parte.
 
-Si può anche scrivere un canto da zero: in **«Canti»** toccare **“Nuovo canto”**, indicare titolo, tonalità, tempo e velocità, e scrivere le note con le cifre. A battuta piena la stanghetta arriva da sola.
+Si può anche scrivere un canto da zero: in **«Indice»** toccare **“Nuovo canto”**, indicare titolo, tonalità, tempo e velocità, e scrivere le note con le cifre. A battuta piena la stanghetta arriva da sola.
 
 ### Canti con il solo testo, senza note
 
-Copiare tutto il testo e premere `Ctrl+V` sulla pagina di proiezione (sul telefono: **“Canti → Incolla un testo”**), controllare la divisione in strofe e toccare **“Proietta”**.
+Copiare tutto il testo e premere `Ctrl+V` sulla pagina di proiezione (sul telefono: **“Indice → Incolla un testo”**), controllare la divisione in strofe e toccare **“Proietta”**.
 
 - Una riga vuota inizia una nuova strofa; vengono riconosciute scritte come “Rit.”, “2.”, “Verse 1”, “副歌”.
 - Se il ritornello è ripetuto, o c’è solo scritto “Rit.”, entra da solo nell’ordine.
@@ -162,14 +162,14 @@ Se si ricarica o si chiude per sbaglio la propria finestra, lo schermo continua 
 
 ## Salvare e condividere
 
-### Dove stanno i canti
+### Indice: dove stanno i canti
 
-Toccare **“Canti”** nella barra dei comandi (♫ sul telefono). In alto ci sono tre schede:
+Toccare **“Indice”** nella barra dei comandi (♫ sul telefono). In alto ci sono tre schede:
 
 | | Dove sta | Chi la vede |
 |---|---|---|
 | **I miei canti** | Nel browser di questo dispositivo | Solo tu |
-| **Scalette** | Nel browser di questo dispositivo: alcuni dei tuoi canti, in ordine | Solo tu |
+| **Scalette** | Nel browser di questo dispositivo: canti, letture e avvisi, in ordine | Solo tu |
 | **☁ Raccolta** | Online: i canti messi in comune e l’innario 1050 | I canti in comune con il codice, l’innario tutti |
 
 A destra di ogni canto e di ogni scaletta c’è **⋯**, con tutto quello che si può fare: condividere, mettere nella raccolta o in una scaletta, eliminare.
@@ -178,14 +178,14 @@ A destra di ogni canto e di ogni scaletta c’è **⋯**, con tutto quello che s
 
 Qui finiscono da soli i canti trascritti, i file aperti e i canti ricevuti da altri, insieme alla tonalità e all’impaginazione scelte per quel canto (segnate con **Aa** accanto al titolo).
 
-- **＋ Aggiungi**: trascrivere uno spartito, incollare un testo, scrivere un canto nuovo, aprire un file; qui si ritrova anche il canto di esempio.
+- **＋ Aggiungi**: trascrivere uno spartito, incollare un testo, scrivere un canto nuovo, aprire un file; qui si ritrova anche la scaletta di esempio.
 - Toccando un canto lo si apre; si può cercare per titolo, numero, testo, traduzione o raccolta. Se la parola è nel testo, si vede la frase in cui compare.
 - Al computer, con `G` si comincia subito a scrivere: `↑` `↓` per scegliere, `Invio` per aprire, `Esc` per chiudere.
 - **Innario di provenienza**: l’etichetta accanto al titolo dice da quale innario viene il canto. È facoltativa; si scrive in “Spartito”, toccando il titolo in alto a sinistra. I canti dell’innario 1050 hanno “1050赞美诗歌”.
 - Alla riapertura, la pagina mostra l’ultimo canto aperto.
 - Se si incolla di nuovo lo stesso canto corretto dall’AI (stesso titolo), viene aggiornato quello e non se ne crea un altro; si può sempre annullare.
 
-![Canti](docs/img/songs-it.png)
+![Indice](docs/img/songs-it.png)
 
 I canti restano **solo nel browser di questo dispositivo**: quelli preparati sul telefono non si vedono sul computer. Quindi:
 
@@ -194,7 +194,7 @@ I canti restano **solo nel browser di questo dispositivo**: quelli preparati sul
 
 ### Scalette per il culto
 
-Passare a **“Scalette”** e toccare **“＋ Nuova scaletta”**. La scaletta prende il nome dalla domenica successiva, per esempio “Culto di domenica 27/12”, e si può rinominare.
+La prima volta la pagina si apre con una scaletta di esempio, da sfogliare e modificare. Per farne una propria: passare a **“Scalette”** e toccare **“＋ Nuova scaletta”**. La scaletta prende il nome dalla domenica successiva, per esempio “Culto di domenica 27/12”, e si può rinominare.
 
 1. Toccando un canto nell’elenco sotto, lo si aggiunge in fondo alla scaletta; con **↑ ↓** si cambia l’ordine, con **✕** lo si toglie (il canto non viene eliminato). Lo stesso canto si può aggiungere due volte.
 2. Toccare **“▶ Proietta”**. Dopo l’ultima pagina di un canto si passa alla prima del canto dopo; tornando indietro si ritorna al canto precedente. Con la finestra per il proiettore aperta, sul proprio schermo in alto a destra compare il prossimo canto.
@@ -253,7 +253,7 @@ Per un canto o una scaletta, **⋯ → “Condividi…”** mostra tre modi (“
 Tutti e tre portano con sé quello che si vede: dimensioni, caratteri, posizione, righe per pagina, voci nascoste e tonalità. Solo i **colori** restano quelli di ciascun dispositivo, perché dipendono dalla sala. Se chi riceve aveva già cambiato quel canto, prima gli viene chiesto.
 
 - Il link contiene tutto il canto compresso, per questo è lungo: `https://yiz-wu.github.io/jianpu-slides-online/#s=zdZLRatsw…`. La parte dopo `#` non viene inviata al server del sito.
-- I file sono due: il **file del canto**, da aprire in “Canti → ＋ Aggiungi → Apri un file”, e la **pagina HTML**, che al computer si proietta con un doppio clic (su iPhone non si apre).
+- I file sono due: il **file del canto**, da aprire in “Indice → ＋ Aggiungi → Apri un file”, e la **pagina HTML**, che al computer si proietta con un doppio clic (su iPhone non si apre).
 
 ### Immagini di sfondo
 
@@ -265,7 +265,7 @@ La versione web ha già uno sfondo, che si può togliere. In “Regola → Sfond
 
 ## Telefono e iPhone
 
-Basta aprire l’indirizzo qui sopra nel browser (Safari su iPhone): trascrizione, correzione, proiezione, Canti e link funzionano tutti. Durante la correzione lo spartito sta sopra e i pulsanti sotto.
+Basta aprire l’indirizzo qui sopra nel browser (Safari su iPhone): trascrizione, correzione, proiezione, indice e link funzionano tutti. Durante la correzione lo spartito sta sopra e i pulsanti sotto.
 
 <img src="docs/img/phone-it.png" alt="Correzione sul telefono" width="300">
 
@@ -285,7 +285,7 @@ Da sapere:
 
 - Si apre con Chrome o Edge. Su Mac, se mancano entrambi, si apre come pagina normale nel browser predefinito.
 - La cartella si può rinominare e spostare, ma il file di avvio deve restare al suo interno.
-- “Canti” della finestra offline e quelli del sito sono separati. Per portare i canti da una parte all’altra, in “Canti” toccare **“Backup… → Backup di tutti”** sul sito e poi **“Ripristina un backup…”** nella finestra offline.
+- “Indice” della finestra offline e quelli del sito sono separati. Per portare i canti da una parte all’altra, in “Indice” toccare **“Backup… → Backup di tutti”** sul sito e poi **“Ripristina un backup…”** nella finestra offline.
 - **Aggiornare**: con la rete attiva, aprire **“Impostazioni”** e in fondo toccare **“Cerca aggiornamenti”**. Se c’è una nuova versione toccare **“Aggiorna”**, scegliere il file aperto in quel momento e consentire il salvataggio. Cambia solo il programma: canti, scalette, impostazioni e sfondi restano. Safari e Firefox non possono modificare il file: scaricano la nuova versione, da mettere al posto della vecchia. I file vecchi senza questo pulsante vanno riscaricati una volta.
 - Per proiettare offline un solo canto, nella finestra “Condividi” toccare **“Pagina HTML”**: il file si apre con un doppio clic. Su iPhone non si apre: lì conviene usare il link.
 
@@ -347,7 +347,7 @@ In `docs/player.html` cambia anche `const SITE='…'` con il tuo indirizzo e lan
 |---|---|
 | `docs/` | Il sito GitHub Pages: in Settings → Pages del repository scegliere il ramo `main` e la cartella `/docs` |
 | `docs/player.html` | Il proiettore vuoto: tutte le funzioni stanno in questo file |
-| `docs/index.html` | Pagina iniziale del sito: il proiettore con il canto di esempio, generata da `docs/demo-song.txt` (non modificarla a mano) |
+| `docs/index.html` | Pagina iniziale del sito: il proiettore con la scaletta di esempio, generata dai file in `docs/demo/` (uno per voce, in ordine di nome; non modificarla a mano) |
 | `docs/1050绿本投影.html` | Il proiettore con i 1045 canti dell’innario verde 1050 (mancano 726, 918, 919, 920, 922); per i diritti vedi sotto |
 | `docs/fonts/` | I caratteri arrotondato (Chiron GoRound) e Kai (LXGW WenKai), ridotti ai segni comuni, con le loro licenze |
 | `docs/1050.json` | Gli stessi 1045 canti, usati dalla ricerca nella «Raccolta»; generato da `prompts/sync.py` |
@@ -358,7 +358,7 @@ In `docs/player.html` cambia anche `const SITE='…'` con il tuo indirizzo e lan
 | `离线打开-…` | Doppio clic per aprire `docs/player.html` offline: `.cmd` per Windows, `.command` per Mac |
 | `prompts/` | Prompt di trascrizione per l’AI (cinese, italiano), ciascuno con quattro esempi |
 | `tools/pinyin.txt` | Tabella del pinyin: lettura di base di ogni carattere e parole che ne cambiano la lettura |
-| `prompts/sync.py` | Riscrive i prompt dentro `docs/player.html` aggiorna il numero di versione e rigenera `docs/index.html` e `docs/1050绿本投影.html`; va eseguito dopo ogni modifica a prompt, proiettore o canto di esempio |
+| `prompts/sync.py` | Riscrive i prompt dentro `docs/player.html` aggiorna il numero di versione e rigenera `docs/index.html` e `docs/1050绿本投影.html`; va eseguito dopo ogni modifica a prompt, proiettore o scaletta di esempio |
 | `tools/build.py` | Impacchetta un canto `.txt` in un HTML autonomo: `python tools/build.py songs/*.txt --bg sfondo.jpg` |
 | `tests/` | `score.js` confronta una trascrizione dell’AI con quella corretta; `check-example.js` verifica tempi e sillabe degli esempi nei prompt |
 
@@ -370,10 +370,11 @@ I due caratteri in `docs/fonts/` sono versioni ridotte di [Chiron GoRound TC](ht
 
 ## Diritti d’autore
 
-- Il canto di esempio della pagina iniziale, «主恢复的独特» (n. 540), e le parti di «走向新时代» citate nei prompt, nella guida e nelle immagini servono solo a mostrare e spiegare l’uso dello strumento; i diritti su note e testi appartengono ai rispettivi autori ed editori.
+- Il canto «主恢复的独特» (n. 540) della scaletta di esempio nella pagina iniziale, e le parti di «走向新时代» citate nei prompt, nella guida e nelle immagini servono solo a mostrare e spiegare l’uso dello strumento; i diritti su note e testi appartengono ai rispettivi autori ed editori.
 - I canti in `docs/1050绿本投影.html` e `docs/1050.json` sono messi a disposizione solo per il culto in chiesa, senza scopo commerciale; i diritti su note e testi appartengono ai rispettivi autori ed editori. **Se un titolare dei diritti non è d’accordo, basta [aprire una Issue](https://github.com/yiz-wu/jianpu-slides-online/issues): li rimuoveremo in qualsiasi momento.**
-- La traduzione italiana del canto di esempio e delle immagini, gli accordi nelle immagini, la terza strofa dell’esempio 540 nei prompt e l’esempio «哈利路亚» sono stati scritti da noi per mostrare il formato e non sono versioni ufficiali.
-- I canti di prova del tour («耶稣爱我», «平安夜», «奇异恩典») sono inni antichi e diffusi; la traduzione italiana è stata scritta da noi come esempio e non è una versione ufficiale.
+- La traduzione italiana dei canti di esempio e delle immagini, gli accordi nelle immagini, la terza strofa dell’esempio 540 nei prompt e l’esempio «哈利路亚» sono stati scritti da noi per mostrare il formato e non sono versioni ufficiali.
+- Il Salmo 100:4 della scaletta di esempio è tratto dalla Bibbia cinese Union Version (和合本) e dalla Riveduta italiana, entrambe di pubblico dominio.
+- I canti di prova del tour e della scaletta di esempio («耶稣爱我», «平安夜», «奇异恩典») sono inni antichi e diffusi; la traduzione italiana è stata scritta da noi come esempio e non è una versione ufficiale.
 - Chi usa lo strumento per preparare e proiettare canti è responsabile di averne i diritti di uso e proiezione (per esempio una licenza CCLI della chiesa o il permesso dell’editore).
 - Se sei titolare dei diritti e ritieni che qualcosa qui non vada bene, [apri una Issue](https://github.com/yiz-wu/jianpu-slides-online/issues): possiamo modificare o rimuovere i contenuti in qualsiasi momento.
 

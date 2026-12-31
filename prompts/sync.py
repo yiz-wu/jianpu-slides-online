@@ -68,12 +68,15 @@ if book.exists():
     j.write_text(json.dumps([{'id': b['id'], 'text': b['text']} for b in json.loads(songs)], ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
     print('rebuilt', j.relative_to(root))
 
-# 网站首页 docs/index.html = 播放器 + 示范歌，播放器改了以后跟着重新生成
+# 网站首页 docs/index.html = 播放器 + 示范流程（docs/demo/ 里一项一个文件，按文件名的顺序），播放器改了以后跟着重新生成
 sys.path.insert(0, str(root / 'tools'))
-from build import build, image_data_url
-demo = build(root / 'docs' / 'demo-song.txt', {"settings": {"chords": True}, "demo": True}, root / 'docs' / 'index.html')
+from build import CFG_SLOT, image_data_url
+demo = root / 'docs' / 'index.html'
+items = [f.read_text(encoding='utf-8').strip() + '\n' for f in sorted((root / 'docs' / 'demo').glob('*.txt'))]
+cfg = json.dumps({"settings": {"chords": True}, "demo": items}, ensure_ascii=False).replace('<', '\\u003c')
+html, n = CFG_SLOT.subn(lambda m: m[1] + cfg + m[2], s)
+assert items and n == 1
 # 首页自带的默认背景：docs/img/background.jpg
-html = demo.read_text(encoding='utf-8')
 slot = '<script type="text/plain" id="web-bg"></script>'
 assert html.count(slot) == 1
 demo.write_text(html.replace(slot, slot.replace('></', '>' + image_data_url(root / 'docs' / 'img' / 'background.jpg', raw=True) + '</')), encoding='utf-8')

@@ -1,0 +1,12 @@
+标题: 欢迎　Benvenuti
+流程标题: 欢迎（进场时放）
+类型: 插页
+
+[内容]
+这是一份示范的聚会流程，往后翻看看
+Questa è una scaletta di esempio
+
+• 往后翻：按 →，或者点画面右边
+　Avanti: tasto → o un tocco a destra
+• 换成自己的：点“目录”
+　Per metterci i tuoi canti: «Indice»
