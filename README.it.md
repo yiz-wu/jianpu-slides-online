@@ -210,7 +210,9 @@ Nella scaletta, oltre ai canti, si possono mettere delle schede: per tutto il cu
 ![Scheda: a sinistra si scrive, a destra c’è la proiezione](docs/img/card-it.png)
 
 - **Il testo lungo si divide da solo in pagine**; per scegliere dove, toccare **“Pagina”**.
-- **Elenchi e numeri**: selezionare le righe e toccare il pulsante, di nuovo per tornare indietro. Vengono riconosciuti anche “•” e “1.” nel testo incollato.
+- **Due titoli**: il “Titolo a schermo” lo vedono tutti; il “Nome in scaletta” compare solo nella scaletta e nei comandi, per orientarsi. Se manca, si usa il titolo a schermo.
+- **Elenchi e numeri**: selezionare le righe e toccare il pulsante, di nuovo per tornare indietro. `Tab` (o **⇥**) sposta dentro, `Maiusc+Tab` (o **⇤**) fuori, fino a tre livelli.
+- **Righe vuote**: restano vuote anche sullo schermo.
 - **Foto**: con **“Foto”**, incollando o trascinando; si mettono da sole accanto al testo.
 - **Cinese e italiano**: una riga italiana sotto quella cinese diventa la traduzione.
 - **Conto alla rovescia**: si scrive l’ora di inizio; si ferma a 00:00 e non gira pagina da solo.
