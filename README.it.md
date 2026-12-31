@@ -197,11 +197,11 @@ I canti restano **solo nel browser di questo dispositivo**: quelli preparati sul
 Passare a **“Scalette”** e toccare **“＋ Nuova scaletta”**. La scaletta prende il nome dalla domenica successiva, per esempio “Culto di domenica 27/12”, e si può rinominare.
 
 1. Toccando un canto nell’elenco sotto, lo si aggiunge in fondo alla scaletta; con **↑ ↓** si cambia l’ordine, con **✕** lo si toglie (il canto non viene eliminato). Lo stesso canto si può aggiungere due volte.
-2. Toccare **“▶ Proietta”**. All’ultima pagina di un canto, in alto a destra compare “Prossimo: …”; andando avanti si passa alla prima pagina del canto dopo. Tornando indietro si ritorna al canto precedente.
+2. Toccare **“▶ Proietta”**. Dopo l’ultima pagina di un canto si passa alla prima del canto dopo; tornando indietro si ritorna al canto precedente. Con la finestra per il proiettore aperta, sul proprio schermo in alto a destra compare il prossimo canto.
 3. Per saltare a un altro canto, passare con il mouse su **♫ 1/3** in alto a destra (sul telefono toccarlo) e scegliere il titolo nella piccola scaletta che compare.
 4. Alla fine toccare **“Esci dalla scaletta”**, oppure aprire un altro canto dall’elenco.
 
-![Scaletta: a destra l’ultima pagina del primo canto, in alto a destra il canto successivo](docs/img/setlist-it.png)
+![Scaletta: a sinistra canti e schede in ordine, a destra il canto proiettato](docs/img/setlist-it.png)
 
 #### Schede: letture, avvisi, conto alla rovescia
 
@@ -210,11 +210,10 @@ Nella scaletta, oltre ai canti, si possono mettere delle schede: per tutto il cu
 ![Scheda: a sinistra si scrive, a destra c’è la proiezione](docs/img/card-it.png)
 
 - **Il testo lungo si divide da solo in pagine**; per scegliere dove, toccare **“Pagina”**.
-- **Due titoli**: il “Titolo a schermo” lo vedono tutti; il “Nome in scaletta” compare solo nella scaletta e nei comandi, per orientarsi. Se manca, si usa il titolo a schermo.
-- **Elenchi e numeri**: selezionare le righe e toccare il pulsante, di nuovo per tornare indietro. `Tab` (o **⇥**) sposta dentro, `Maiusc+Tab` (o **⇤**) fuori, fino a tre livelli.
+- **Due titoli**: il “Nome in scaletta” compare solo nella scaletta e nei comandi, per orientarsi; il “Titolo a schermo” lo vedono tutti. Se il nome manca, si usa il titolo.
+- **Elenchi e numeri**: selezionare le righe e toccare il pulsante, di nuovo per tornare indietro. `Tab` (o **⇥**) sposta dentro, `Maiusc+Tab` (o **⇤**) fuori, fino a tre livelli. `Maiusc+Invio` va a capo nella stessa voce.
 - **Righe vuote**: restano vuote anche sullo schermo.
 - **Foto**: con **“Foto”**, incollando o trascinando; si mettono da sole accanto al testo.
-- **Cinese e italiano**: una riga italiana sotto quella cinese diventa la traduzione.
 - **Conto alla rovescia**: si scrive l’ora di inizio; si ferma a 00:00 e non gira pagina da solo.
 
 Le schede stanno nella scaletta: si condividono e si salvano con lei e non compaiono tra «I miei canti». Le foto passano con il file o con il link breve, non con quello lungo.
