@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="player-version" content="2026-12-31.74d582d8">
+<meta name="player-version" content="2026-12-31.bb7a3986">
 <title>简谱投影</title>
 <style>
 /* 画布单位：--u = 画布短边的 1%，--uw = 画布宽度的 1%（由脚本按显示器比例算出） */
@@ -87,6 +87,34 @@ body #lines.just,body #lines.just .phrase{align-items:flex-start!important}
 .inst .ly,.inst .py{display:none}
 .ihead{font:600 calc(var(--lyr)*.75)/1.3 var(--f-ly);color:var(--ly);white-space:nowrap;align-self:center}
 #lines.just .ihead,#lines .trb{align-self:stretch;margin-left:calc(var(--bx,0px)*-1);text-align:center}
+/* 上下滚动长页模式：整首歌排成一条竖向长页，当前段落居中聚焦，前后段落淡淡露出 */
+body.roll #lines{display:block;flex:1!important;min-height:0;overflow:hidden;overflow:clip;margin:0 calc(var(--pad)*-1);padding:0 var(--pad)}
+body.roll .reel{display:flex;flex-direction:column;width:100%;will-change:transform}
+body.roll .rpage{display:flex;flex-direction:column;align-items:center;gap:var(--gap);flex:none;opacity:var(--ghost);transition:opacity var(--roll-t,.55s) ease}
+body.roll .rpage.cur{opacity:1}
+body.roll.noghost .rpage:not(.cur){opacity:0}
+body.roll .reel.snap .rpage{transition:none}
+body.roll .rpage.tt{padding:calc(var(--u)*3) 0}
+body.roll .rpage.new-sec{margin-top:var(--rgap,calc(var(--u)*5))}
+body.roll .rpage.cont-sec{margin-top:var(--gap)}
+body.roll .rpage:first-child{margin-top:0}
+body.roll.ax-left .rpage:not(.tt),body.roll.ax-left .rpage:not(.tt) .phrase{align-items:flex-start}
+body.roll.ax-right .rpage:not(.tt),body.roll.ax-right .rpage:not(.tt) .phrase{align-items:flex-end}
+body.roll .rpage.just,body.roll .rpage.just .phrase{align-items:flex-start!important}
+body.roll .rpage.just .ihead,body.roll .rpage .trb{align-self:stretch;margin-left:calc(var(--bx,0px)*-1);text-align:center}
+body.roll.ax-left .rpage .trb{align-items:flex-start;text-align:left}
+body.roll.ax-right .rpage .trb{align-items:flex-end;text-align:right}
+body.roll.ax-left .rpage .ihead{text-align:left}
+body.roll.ax-right .rpage .ihead{text-align:right}
+body.roll .rpage .trb{margin-top:calc(var(--gap)*-.3)}
+.rsec{display:flex;align-items:center;gap:.65em;align-self:stretch;margin-left:calc(var(--bx,0px)*-1);margin-bottom:calc(var(--gap)*-.25);
+  font:600 calc(max(12px,var(--u)*2.25))/1.25 var(--f-ly);color:var(--ly);opacity:.62;white-space:nowrap}
+.rsec::before,.rsec::after{content:'';flex:1;height:1px;background:currentColor;opacity:.24}
+body.ax-left .rsec::before{display:none}
+body.ax-right .rsec::after{display:none}
+.rsec .it{font:var(--s-tr,italic) 400 .86em/1.2 var(--f-tr);color:var(--tr)}
+.rpage.cur .rsec{opacity:.78}
+body.roll:not(.editing):not(.playing):not(.screen):not(.sizing) .rpage:not(.cur){cursor:pointer}
 .ihead small,.card small{font-size:.72em;font-weight:400;color:var(--fg);opacity:.8;margin-left:.9em}
 .ihead i,.card i{font:var(--s-tr,italic) 400 .7em var(--f-tr);color:var(--tr);margin-left:.6em}
 .meas.card{flex-direction:column;align-items:center;font:600 calc(var(--lyr)*1.35)/1.35 var(--f-ly);color:var(--ly);white-space:nowrap}
@@ -274,7 +302,7 @@ body.narrow #szTabs button{padding-left:4px;padding-right:4px;font-size:13px}
 .coarse #rSize{height:36px}
 /* 面板开着时，画面上的东西可以直接点来选；刚选中的闪一下 */
 body.sizing #stage{cursor:pointer}
-body[data-flash=hdr] #hdr,body[data-flash=ftr] #ftr,body[data-flash=trSize] .trb>div,body[data-flash=note] .nb,body[data-flash=lyr] :is(.ly,.cdb),body[data-flash=pySize] .py:not(:empty),body[data-flash=gsize] .gphrase,body[data-flash=chord] .ch:not(:empty){background:rgba(255,214,107,.22);border-radius:4px}
+body[data-flash=hdr] #hdr,body[data-flash=ftr] #ftr,body[data-flash=trSize] .trb>div,body[data-flash=note] .nb,body[data-flash=lyr] :is(.ly,.cdb),body[data-flash=pySize] .py:not(:empty),body[data-flash=gsize] .gphrase,body.roll[data-flash=gsize] .rpage:not(.cur),body[data-flash=chord] .ch:not(:empty){background:rgba(255,214,107,.22);border-radius:4px}
 
 /* ---------- 投影流程时右上角的小流程 ---------- */
 #setpop{position:fixed;z-index:45;display:none;width:max-content;min-width:170px;max-width:min(320px,calc(100vw - 16px));max-height:min(70vh,520px);overflow-y:auto;
@@ -764,8 +792,9 @@ body.narrow #audbar .info{display:none}
     <div data-p="zoom"><div class="szg"><div id="posGrid"></div><div>
       <div class="sr"><span class="l" data-i18n="lbl.pos"></span><b class="v" id="vPos"></b></div>
       <div class="sr"><span class="l" data-i18n="lbl.theme"></span><div id="szTheme"></div></div>
-      <div class="sr"><label class="chk"><input type="checkbox" id="cFlip"> <span data-i18n="lbl.flip"></span></label><input type="range" id="rFlip" min="0.4" max="2.5" step="0.1" data-i18n-title="lbl.flipT"><b class="v" id="vFlip"></b></div>
+      <div class="sr"><span class="l" data-i18n="lbl.flip"></span><div class="seg" id="szFlip"><button data-fl="anim" data-i18n="opt.flip.anim"></button><button data-fl="scroll" data-i18n="opt.flip.scroll"></button><button data-fl="none" data-i18n="opt.flip.none"></button></div></div>
     </div></div>
+      <label class="sr" id="rFlipRow"><span class="l" data-i18n="lbl.flipT"></span><input type="range" id="rFlip" min="0.3" max="4" step="0.1"><b class="v" id="vFlip"></b></label>
       <div class="sr" data-i18n-title="hint.fit"><span class="l" data-i18n="lbl.rows"></span>
         <div class="seg" id="szRows"><button data-n="0" data-i18n="opt.rows0"></button><button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button></div></div>
     </div>
@@ -2921,7 +2950,7 @@ Ora trascrivi lo spartito che ti ho inviato.</script>
 <script type="application/json" id="song-config"></script>
 <script type="application/json" id="song-book"></script>
 <script type="text/plain" id="web-bg"></script>
-<script type="application/json" id="changelog-data">[{"d":"2026-12-31","t":"聚会流程：诗歌、经文、通知、倒计时排在一起","items":["改了两个名字：「歌曲」现在叫「目录」，「敬拜歌单」现在叫「聚会流程」","聚会流程里除了歌，还能加「文字」和「倒计时」插页，整场聚会一路按 → 翻下去，不用再切到 PPT","文字插页支持多层列表、编号、空行和图片；字多了自动分页，字的大小也自动配好","每张插页可以有两个标题：流程标题给控制投影的人看，画面标题大家看得到","第一次打开网页，看到的是一份示范流程；想再看，点「＋ 加歌 → 打开示范流程」","没开投影窗口时，右上角不再提示下一首","倒计时填聚会开始的时间，到点停在 00:00；大屏和电脑上的时间一致","分享、备份、诗歌库里的流程都会带上插页（图片要用文件或短链接，长链接带不了）"]},{"d":"2026-12-31","t":"意语翻译申请、默认圆体加粗与打谱体验升级","items":["诗歌库（含 1050 绿本）中暂无译文的歌曲新增「🌐 申请意语翻译」，一键提交后由 AI 补全意大利语译文并自动入库/覆盖更新","默认文字样式升级为圆体加粗，并增强浅色与深色背景图上的文字阴影效果","从诗歌库进入「申请打谱」新增一键返回按钮，并支持直接拖入歌谱图片"]},{"d":"2026-12-30","t":"听音校谱、投影伴奏、A4 打印与云端代打谱","items":["改谱与投影均新增旋律与和弦播放，支持暂停/继续、点击任意音符跳转、自动翻页和按 BPM 调速","敬拜现场新增「只留背景（隐藏文字）」待机模式，方便祷告或读经间隙清屏","新增一键打印 / 导出 A4 乐谱与多首歌单谱本，保留当前移调","云端诗歌库新增「申请打谱」入口，可直接上传歌谱照片等待代打谱入库","设置窗口新增「最近 5 次更新」，随时查看线上新版变化"]},{"d":"2026-12-30","t":"歌单直接打开与每首歌独立排版","items":["敬拜歌单页支持直接打开别人分享的歌单（选文件或粘贴链接）","排版样式改为可跟随单首歌曲保存，并重新整理歌曲窗口与分享入口"]},{"d":"2026-12-28","t":"云端诗歌库接入、白底默认主题与字体独立样式","items":["教会云端诗歌库改用口令连接，与 1050 绿本合并搜索并支持键盘选歌","默认配色改为白底黑字，歌词、拼音、译文、和弦可各自独立设置字体与粗斜体","投影窗口支持快捷键一键投屏与自动同步翻页，快速搜歌可直接按歌词内容查找"]}]</script>
+<script type="application/json" id="changelog-data">[{"d":"2026-12-31","t":"新增「上下滚动」长页翻页模式","items":["「调整 → 整体」新增「上下滚动」翻页方式：整首歌排成一条连续竖向长页，当前段落居中聚焦，前后段落淡淡露出，按翻页键平滑滚动到下一段","滚动模式同时支持鼠标滚轮、触屏上下滑动以及直接点击上下露出的段落跳转","动画翻页默认时长调整为 0.7 秒，上下滚动默认时长为 2.0 秒，两种模式各自独立记忆时长"]},{"d":"2026-12-31","t":"聚会流程：诗歌、经文、通知、倒计时排在一起","items":["改了两个名字：「歌曲」现在叫「目录」，「敬拜歌单」现在叫「聚会流程」","聚会流程里除了歌，还能加「文字」和「倒计时」插页，整场聚会一路按 → 翻下去，不用再切到 PPT","文字插页支持多层列表、编号、空行和图片；字多了自动分页，字的大小也自动配好","每张插页可以有两个标题：流程标题给控制投影的人看，画面标题大家看得到","第一次打开网页，看到的是一份示范流程；想再看，点「＋ 加歌 → 打开示范流程」","没开投影窗口时，右上角不再提示下一首","倒计时填聚会开始的时间，到点停在 00:00；大屏和电脑上的时间一致","分享、备份、诗歌库里的流程都会带上插页（图片要用文件或短链接，长链接带不了）"]},{"d":"2026-12-31","t":"意语翻译申请、默认圆体加粗与打谱体验升级","items":["诗歌库（含 1050 绿本）中暂无译文的歌曲新增「🌐 申请意语翻译」，一键提交后由 AI 补全意大利语译文并自动入库/覆盖更新","默认文字样式升级为圆体加粗，并增强浅色与深色背景图上的文字阴影效果","从诗歌库进入「申请打谱」新增一键返回按钮，并支持直接拖入歌谱图片"]},{"d":"2026-12-30","t":"听音校谱、投影伴奏、A4 打印与云端代打谱","items":["改谱与投影均新增旋律与和弦播放，支持暂停/继续、点击任意音符跳转、自动翻页和按 BPM 调速","敬拜现场新增「只留背景（隐藏文字）」待机模式，方便祷告或读经间隙清屏","新增一键打印 / 导出 A4 乐谱与多首歌单谱本，保留当前移调","云端诗歌库新增「申请打谱」入口，可直接上传歌谱照片等待代打谱入库","设置窗口新增「最近 5 次更新」，随时查看线上新版变化"]},{"d":"2026-12-30","t":"歌单直接打开与每首歌独立排版","items":["敬拜歌单页支持直接打开别人分享的歌单（选文件或粘贴链接）","排版样式改为可跟随单首歌曲保存，并重新整理歌曲窗口与分享入口"]}]</script>
 <script>
 "use strict";
 // 在页面被改动之前，先留一份原始 HTML，用来导出新的独立文件
@@ -2977,7 +3006,7 @@ zh:{
   'bg.own':'这首歌的图片','bg.def':'默认图片','bg.defHint':'没有自己图片的歌都用它','bg.use':'这首歌用哪张','bg.useOwn':'自己的','bg.useDef':'默认的','bg.useNone':'不用','bg.fx':'效果','bg.fxNone':'原图','bg.fxBlur':'模糊','bg.fxMosaic':'马赛克','bg.amt':'强度','toast.bgDef':'已设为默认背景图片','lib.backedBg':'、{k} 张背景图（{mb} MB）','lib.restoredBg':'、{k} 张背景图','share.file':"歌曲文件",'share.fileSaved':'已下载 {name}','share.bgAsk':'有 {n} 首歌已经有别的背景图片。换成这个文件里的图片吗？\n（取消：保留现在的图片，其余照常导入）',
   'btn.pickBg':'选图片…','btn.clearBg':'移除',
   'lbl.shade':'淡化图片','lbl.shadow':'文字加阴影（更清楚）',
-  'lbl.just':'每行两端对齐','lbl.flip':'翻页动画','lbl.flipT':'动画时长','unit.sec':'{n} 秒','lbl.ghostAlpha':'亮度',
+  'lbl.just':'每行两端对齐','lbl.flip':'翻页','opt.flip.anim':'动画','opt.flip.scroll':'上下滚动','opt.flip.none':'无','lbl.flipT':'翻页时长','unit.sec':'{n} 秒','lbl.ghostAlpha':'亮度',
   
   'lbl.punct':'显示标点','sec.jump':'跳到','jump.title':'标题',
   'ed.title':'歌曲文件','ed.back':'回到谱面','btn.newSong':'写新歌','btn.lyPaste':'贴歌词','lyw.title':'贴歌词（不用简谱）','lyw.name':'歌名','lyw.use':'开始投影','lyw.hint':'把整首歌词贴进来，空一行就是新的一段。写着“副歌”“2.”“Rit.”“Verse 1”这样的字也认得；重复的副歌会自动排进顺序。中文下面紧跟着意大利语时，意大利语当作译文。','lyw.ph':'奇异恩典\n\n奇异恩典，何等甘甜，\n我罪已得赦免；\n……\n\n副歌\n……','lyw.n':'（{n} 句）','lyw.bad':'这里没有歌词','lyw.done':'已存进“目录”：{title}','se.lyonly':'这首歌没有简谱，在这里改歌词','se.old':'这首歌是旧写法，只能在歌曲文件里改','btn.transcribe':'我要打谱','hint.transcribe':'用 AI 把简谱图片变成歌曲文件',
@@ -3346,7 +3375,7 @@ it:{
   'bg.own':'Di questo canto','bg.def':'Immagine predefinita','bg.defHint':'per tutti i canti senza una propria','bg.use':'Per questo canto','bg.useOwn':'La sua','bg.useDef':'Predefinita','bg.useNone':'Nessuna','bg.fx':'Effetto','bg.fxNone':'Nessuno','bg.fxBlur':'Sfocatura','bg.fxMosaic':'Mosaico','bg.amt':'Intensità','toast.bgDef':'Immagine predefinita impostata','lib.backedBg':' e {k} sfondi ({mb} MB)','lib.restoredBg':' e {k} sfondi','share.file':"File del canto",'share.fileSaved':'Scaricato {name}','share.bgAsk':'{n} canti hanno già un’altra immagine di sfondo. Sostituirla con quella di questo file?\n(Annulla: restano le immagini attuali, il resto viene importato)',
   'btn.pickBg':'Scegli…','btn.clearBg':'Rimuovi',
   'lbl.shade':'Velatura','lbl.shadow':'Ombra sul testo (più leggibile)',
-  'lbl.just':'Righe giustificate','lbl.flip':'Pagine animate','lbl.flipT':'Durata dell’animazione','unit.sec':'{n} s','lbl.ghostAlpha':'Luminosità',
+  'lbl.just':'Righe giustificate','lbl.flip':'Cambio','opt.flip.anim':'Animata','opt.flip.scroll':'Scorri','opt.flip.none':'No','lbl.flipT':'Durata','unit.sec':'{n} s','lbl.ghostAlpha':'Luminosità',
   
   'lbl.punct':'Mostra la punteggiatura','sec.jump':'Vai a','jump.title':'Titolo',
   'ed.title':'File del canto','ed.back':'Torna allo spartito','btn.newSong':'Nuovo canto','btn.lyPaste':'Incolla un testo','lyw.title':'Incolla un testo (senza note)','lyw.name':'Titolo','lyw.use':'Proietta','lyw.hint':'Incolla tutto il testo: una riga vuota inizia una nuova strofa. Vengono riconosciute scritte come «Rit.», «2.», «Verse 1», «副歌»; i ritornelli ripetuti entrano da soli nell’ordine. Se sotto ogni riga cinese c’è l’italiano, diventa la traduzione.','lyw.ph':'Stupenda grazia\n\n1. Stupenda grazia del Signor,\nche dolce suono in me…\n\nRit.\n…','lyw.n':' ({n} righe)','lyw.bad':'Qui non c’è un testo','lyw.done':'Salvato in «Indice»: {title}','se.lyonly':'Canto senza note: qui si modifica il testo','se.old':'Questo canto usa il vecchio formato: si modifica solo nel file','btn.transcribe':'Trascrivi uno spartito','hint.transcribe':'Con l’AI, da foto a file del canto',
@@ -3719,7 +3748,7 @@ function fitBar(){
 }
 function setLang(l){
   LANG=l;UI.lang=l;saveUI();applyI18n();
-  if(song){renderWarn();renderJump();updateSongUI();show(cur)}else showEmpty();
+  if(song){renderWarn();renderJump();updateSongUI();if(REEL)relayout();else show(cur)}else showEmpty();
   renderLib();if($('#sharewin').classList.contains('open')){shareInfo();kuUpDraw()}
   if($('#guide').classList.contains('open'))qOpen();
   syncControls();toast(t('toast.lang'));
@@ -3736,7 +3765,7 @@ const THEMES={
 // 大小都以“画布短边的百分比”为单位；间距默认压到最小，一页能放更多看得清的内容
 const DEF={zoom:1,note:7,lyr:6,notes:true,lySize:8,rowZ:0,pinyin:false,pySize:2.7,gsize:.75,ggap:2.5,gap:1,cellPad:.06,pad:1,chord:3,trSize:3.4,
   chords:false,punct:true,maxRows:0,aspect:'screen',theme:'white',...THEMES.white,
-  showTr:true,trPos:'bottom',shade:.55,shadow:false,bgFx:'',bgAmt:.5,ghostOn:true,ghost:.3,flip:true,flipT:1,ax:'center',ay:'center',head:true,nav:true,hdr:1,ftr:1,joinLines:true,justify:true};
+  showTr:true,trPos:'bottom',shade:.55,shadow:false,bgFx:'',bgAmt:.5,ghostOn:true,ghost:.3,flip:true,flipT:.7,rollT:2,ax:'center',ay:'center',head:true,nav:true,hdr:1,ftr:1,joinLines:true,justify:true};
 // 四种文字各自的字体（F）、粗体（B）、斜体（I）、下划线（U）。简谱数字没有：数字下面的横线是时值
 const FMT=['ly','py','tr','ch'];for(const k of FMT)Object.assign(DEF,{[k+'F']:'yuan',[k+'B']:true,[k+'I']:k==='tr',[k+'U']:false});
 const SIZE_KEYS=['zoom','note','lyr','gap','cellPad','pad','chord','trSize','hdr','ftr','pySize','gsize','ggap','lySize'];
@@ -3831,7 +3860,7 @@ function comClean(d){
   if(!d||typeof d!=='object'||!d.settings||typeof d.settings!=='object')return null;const o={},s=d.settings;
   for(const k of LOOK)if(typeof s[k]===typeof DEF[k]){const c=lookClean({v:2,[k]:s[k]});if(k in c||s[k]===DEF[k])o[k]=s[k]===DEF[k]?s[k]:c[k]}
   for(const k of Object.keys(THEMES.dark))if(/^#[0-9a-f]{6}$/i.test(s[k]))o[k]=s[k];
-  if(Object.hasOwn(THEMES,s.theme))o.theme=s.theme;for(const k of ['custom','flip'])if(typeof s[k]==='boolean')o[k]=s[k];if(typeof s.flipT==='number')o.flipT=clamp(s.flipT,.4,2.5);
+  if(Object.hasOwn(THEMES,s.theme))o.theme=s.theme;if(typeof s.custom==='boolean')o.custom=s.custom;if(typeof s.flip==='boolean'||s.flip==='scroll')o.flip=s.flip;for(const k of ['flipT','rollT'])if(typeof s[k]==='number')o[k]=clamp(s[k],.3,4);
   return {settings:o,fit:(lookClean({v:2,fit:d.fit})||{}).fit};
 }
 
@@ -3841,6 +3870,8 @@ let U=9,UW=16,AR=16/9;
 let LYO=false;
 const LYR=()=>LYO?S.lySize:S.lyr,PYS=()=>S.pySize*(LYO?DEF.lySize/DEF.lyr:1),GAPU=()=>S.gap+(LYO?S.lySize*.28:0);
 const isCard=()=>!!(song&&song.card);   // 现在这一张是插页
+const flipMode=()=>S.flip==='scroll'?'scroll':S.flip===false||S.flip==='none'?'none':'anim';
+const isRoll=()=>flipMode()==='scroll'&&!!song&&!isCard()&&!TOUR;
 function syncLyo(){const m=!song||hasMel();LYO=isCard()||!!song&&hasLy()&&(S.notes===false||!m);document.body.classList.toggle('iscard',isCard());document.body.classList.toggle('lyonly',LYO);document.body.classList.toggle('nomel',!m)}
 function aspectRatio(){
   if(SCR&&SCR.st)return {'16:9':16/9,'16:10':1.6,'4:3':4/3}[S.aspect]||SCR.st.war;   // 开着投影窗口：和那个窗口一样的形状，看到的就是投上去的样子
@@ -3877,6 +3908,7 @@ function applyVars(){
   const r=document.documentElement.style,z=S.zoom,px=v=>v.toFixed(2)+'px';
   r.setProperty('--u',px(U));r.setProperty('--uw',px(UW));
   r.setProperty('--note',px(S.note*z*U));r.setProperty('--lyr',px(LYR()*z*U));r.setProperty('--gap',px(GAPU()*z*U));
+  r.setProperty('--rgap',px(Math.max(GAPU()*2.2,S.ggap+2)*z*U));r.setProperty('--roll-t',(+S.rollT).toFixed(2)+'s');
   r.setProperty('--chord',px(S.chord*z*U));r.setProperty('--trs',px(S.trSize*z*U));r.setProperty('--pys',px(PYS()*z*U));r.setProperty('--pad',px(S.pad*UW));
   document.body.classList.toggle('lite',lum(S.bg)>.5);r.setProperty('--cellpad',S.cellPad);r.setProperty('--ghost',S.ghost);r.setProperty('--z',S.zoom);r.setProperty('--hk',S.hdr);r.setProperty('--fk',S.ftr);
   for(const k of ['bg','fg','ly','ch','tr']) r.setProperty('--'+k,S[k]);
@@ -3888,7 +3920,7 @@ function applyS(){
   const b=document.body.classList;
   b.toggle('chords',!!S.chords);b.toggle('nopunct',!S.punct);b.toggle('nav',!!S.nav);b.toggle('head',S.head!==false);
   b.toggle('ax-left',S.ax==='left');b.toggle('ax-right',S.ax==='right');b.toggle('ay-top',S.ay==='top');b.toggle('ay-bottom',S.ay==='bottom');
-  b.toggle('showtr',!!S.showTr);b.toggle('tr-under',S.trPos==='under');fitBar();
+  b.toggle('showtr',!!S.showTr);b.toggle('tr-under',S.trPos==='under');b.toggle('noghost',S.ghostOn===false);fitBar();
   applyBg();
   syncControls();
 }
@@ -3898,11 +3930,13 @@ function syncControls(){
   const pct=v=>Math.round(v*100)+'%';
   rng('Gap',S.gap,S.gap.toFixed(2));rng('CellPad',S.cellPad,pct(S.cellPad));rng('Pad',S.pad,S.pad.toFixed(2));
   rng('Ghost',S.ghost,pct(S.ghost));rng('GGap',S.ggap,(+S.ggap).toFixed(2));
-  rng('Flip',S.flipT,t('unit.sec',{n:(+S.flipT).toFixed(1)}));
-  $('#rFlip').disabled=S.flip===false;
+  const fm=flipMode(),ft=fm==='scroll'?S.rollT:S.flipT;
+  rng('Flip',ft,t('unit.sec',{n:(+ft).toFixed(1)}));
+  $('#rFlipRow').hidden=fm==='none';$('#rFlip').disabled=fm==='none';
+  $$('#szFlip button').forEach(b=>b.classList.toggle('on',b.dataset.fl===fm));
   $$('#szRows button').forEach(b=>b.classList.toggle('on',+b.dataset.n===S.maxRows));$$('#szFlow button').forEach(b=>b.classList.toggle('on',(b.dataset.fl==='1')===(S.joinLines!==false)));$('#sAspect').value=S.aspect;$$('#szTheme button').forEach(b=>b.classList.toggle('on',b.dataset.th===S.theme));$$('#szTrPos button').forEach(b=>b.classList.toggle('on',(b.dataset.tp==='under')===(S.trPos==='under')));
   if($('#kBg')!==act)$('#kBg').value=S.bg;
-  $('#cPunct').checked=!!S.punct;$('#cJust').checked=S.justify!==false;$('#cFlip').checked=S.flip!==false;
+  $('#cPunct').checked=!!S.punct;$('#cJust').checked=S.justify!==false;
   const pos=(y,x)=>t('pos.'+y)+' · '+t('pos.'+x);
   $$('#posGrid button').forEach(b=>{const {x,y}=b.dataset,on=x===S.ax&&y===S.ay;b.classList.toggle('on',on);b.title=pos(y==='center'?'middle':y,x);b.setAttribute('aria-label',b.title);if(on)$('#vPos').textContent=b.title});
   syncBg();fmtSync();sizerSync();
@@ -4417,7 +4451,7 @@ function gotoProblem(p){
 }
 // ---- 点音符弹出的小面板 ----
 function findCellEl(at){
-  const els=$$('#lines .meas:not(.ghost) .cell').filter(c=>c._c&&c._c.at&&c._c.at.ln===at.ln&&c._c.at.mi===at.mi);
+  const els=[...curPageEl().querySelectorAll('.meas:not(.ghost) .cell')].filter(c=>c._c&&c._c.at&&c._c.at.ln===at.ln&&c._c.at.mi===at.mi);
   if(!els.length)return null;
   const notes=els.filter(c=>c._c.k!=='-');
   return els.find(c=>c._c.at.ci===at.ci&&c._c.k!=='-')||notes.filter(c=>c._c.at.ci<at.ci).pop()||notes[0]||null;
@@ -4491,13 +4525,13 @@ const OPS={
     return {ci:Math.max(0,Math.min(ci,cs.length-1))}}),
 };
 function moveNote(dir){
-  const els=$$('#lines .meas:not(.ghost) .cell').filter(c=>c._c&&c._c.at&&c._c.k!=='-');
+  const els=[...curPageEl().querySelectorAll('.meas:not(.ghost) .cell')].filter(c=>c._c&&c._c.at&&c._c.k!=='-');
   const i=els.findIndex(c=>sameAt(c._c.at,POP.at));
   const j=i+dir;
   if(j>=0&&j<els.length){POP.at=els[j]._c.at;SEL_LN=POP.at.ln;show(cur);return}
   // 翻页，选新一页的第一个（或最后一个）音
   if(dir>0?cur>=pages.length-1:cur<=0)return;
-  show(cur+dir);const e2=$$('#lines .meas:not(.ghost) .cell').filter(c=>c._c&&c._c.at&&c._c.k!=='-');
+  show(cur+dir);const e2=[...curPageEl().querySelectorAll('.meas:not(.ghost) .cell')].filter(c=>c._c&&c._c.at&&c._c.k!=='-');
   if(e2.length){const c=dir>0?e2[0]:e2[e2.length-1];POP.at=c._c.at;SEL_LN=POP.at.ln;show(cur)}
 }
 function nextSung(){ // 写完一个字，跳到下一个要配字的音
@@ -5393,7 +5427,7 @@ function instHead(e,x){const d=instInfo(x);e.append('♪ '+x.labels.zh);if(bilin
 function renderMeasure(ms,ghost){
   if(ms.card){const e=el('div','meas card');if(!ghost){const h=el('div'),d=instInfo(ms.card);instHead(h,Object.assign({},ms.card,{bars:0,note:''}));e.append(h);if(d)e.append(el('small',null,d))}else e.append(el('small',null,'♪ '+instInfo(ms.card)));return e}
   const me=el('div','meas');
-  if(EDITING&&ms.ln){const key=ms.ln+':'+ms.mi;
+  if(EDITING&&ms.ln){const key=ms.ln+':'+ms.mi;me.dataset.ln=ms.ln;
     if(BAD.meas.has(key)){me.classList.add('bad');me.dataset.beats=BAD.beats[key]}
     if(BAD.lines.has(ms.ln))me.classList.add('badly');
     if(ms.ln===SEL_LN)me.classList.add('sel')}
@@ -5584,6 +5618,7 @@ const blockX=L=>L>W?(W-L)/2:S.ax==='left'?0:S.ax==='right'?W-L:(W-L)/2;
 // 正文一句占多高
 function phraseH(si,list){const r=breaksFor(list).length+1;return r*rowH[si]+(r-1)*gapPx*.7}
 const topH=si=>secs[si].inst&&!secs[si].card?headH:0;   // 间奏有旋律时，上面那一行名字
+const rsecH=si=>isRoll()&&!secs[si].inst&&!secs[si].card&&secs[si].labels?.zh?Math.max(12,U*2.25)*1.25+gapPx*.75:0;   // 滚动长页每段上面的段落名
 // 预告占多高（原定大小）：离正文的距离 + 一排。一句大到一页只放得下它自己时，预告最多缩到三成，再不行就不显示
 const GMIN=.3,GFLOOR=.15;
 const ghostH=st=>st&&S.ghostOn?S.ggap*S.zoom*U+Math.max(cardG[st.si]?cardG[st.si].h:rowH[st.si],labH[st.si]||0)*S.gsize:0;
@@ -5616,7 +5651,7 @@ function pagIn(){
     const sec=secs[si],n=pi=>sec.phrases[pi].measures.length,rn=sec.phrases.map((_,pi)=>breaksFor(measList(si,pi,0,n(pi))).length+1);
     const hs=sec.phrases.map((ph,pi)=>phraseH(si,measList(si,pi,0,n(pi)))),gmin=Math.min(1,GMIN/S.gsize);
     // 每页都给末尾的预告留好位置；k：预告允许缩到原定的几成
-    const pageH=(pis,k=1)=>topH(si)+pis.reduce((a,pi,i)=>a+(i?gapPx:0)+hs[pi],0)+ghostH(startAfter(si,pis[pis.length-1],n(pis[pis.length-1])))*k+trBlockH(si,pis)-.5;
+    const pageH=(pis,k=1)=>topH(si)+rsecH(si)+pis.reduce((a,pi,i)=>a+(i?gapPx:0)+hs[pi],0)+ghostH(startAfter(si,pis[pis.length-1],n(pis[pis.length-1])))*k+trBlockH(si,pis)-.5;
     const pack=cap=>{
       const out=[];let items=[];
       const flush=()=>{if(items.length)out.push({si,items});items=[]};
@@ -5626,7 +5661,7 @@ function pagIn(){
           items.push({pi,from:0,to:n(pi)});
         }else{ // 一行大到一页放不下：按小节拆开（每段后面也带预告）
           flush();
-          const room=H-trBlockH(si,[pi])-topH(si);let f=0;
+          const room=H-trBlockH(si,[pi])-topH(si)-rsecH(si);let f=0;
           const fits=(a,b)=>phraseH(si,measList(si,pi,a,b))+ghostH(startAfter(si,pi,b))*gmin<=room;
           while(f<n(pi)){let e=f+1;while(e<n(pi)&&fits(f,e+1))e++;out.push({si,items:[{pi,from:f,to:e}]});f=e}
         }
@@ -5658,7 +5693,7 @@ function pagIn(){
     p.just=JUST()&&!secs[p.si].lyo?{L,x}:null;p.ghost=null;
     const full=nx?ghostH({si:nx.si}):0;if(!full)continue;
     // 预告：高度或宽度不够时一起缩小
-    const base=topH(p.si)+p.items.reduce((a,it,k)=>a+(k?gapPx:0)+phraseH(p.si,it.list),0)+trBlockH(p.si,p.items.map(it=>it.pi)),k=Math.min(1,(H-base)/full);
+    const base=topH(p.si)+rsecH(p.si)+p.items.reduce((a,it,k)=>a+(k?gapPx:0)+phraseH(p.si,it.list),0)+trBlockH(p.si,p.items.map(it=>it.pi)),k=Math.min(1,(H-base)/full);
     const r=ghostRow(nx.si,nx.items[0]),list=measList(r.si,r.pi,r.from,r.to);if(cardG[nx.si])list[0].w=cardG[nx.si].w;
     const w=labW[nx.si]+sum(list.map(x=>x.w)),s=Math.min(S.gsize*k,(W-2)/w);
     if(s<GFLOOR)continue;
@@ -5668,6 +5703,7 @@ function pagIn(){
 function posKey(){const p=pages[cur];if(p&&p.cd)return {cd:p.cd.at};if(!p||p.title)return null;const it=p.items[0];return {si:p.si,pi:it.pi,from:it.from,ms:secs[p.si].phrases[it.pi].measures[it.from]}}
 function relayout(key=posKey()){
   if(!song) return;
+  rollStop(true);
   paginate();
   let idx=0;
   if(isCard())idx=key&&key.cd?cdAt(...key.cd):0;
@@ -5677,6 +5713,7 @@ function relayout(key=posKey()){
     if(idx<0)idx=pages.findIndex(p=>!p.title&&p.si===key.si&&p.items.some(it=>it.pi===key.pi&&it.from<=key.from&&key.from<it.to));
     if(idx<0)idx=Math.max(0,pages.findIndex(p=>p.si===key.si));
   }
+  if(isRoll())buildReel();
   show(idx);
 }
 function metrics(){   // p 页数，r 总行数，s 拆开的句子，m 一页最多几行
@@ -5722,29 +5759,135 @@ function setRows(n){
   const key=posKey();S.maxRows=n;S.zoom=1;CAP=true;applyVars();paginate();const base=metrics();CAP=false;
   fitRun(base,key);toast(t('toast.fit',{v:Math.round(S.zoom*100)}));
 }
-/* ---------- 翻页动画：预告里的每个音滑到新一页的开头并变亮，其余淡入；往前翻、跳段落只有淡入淡出 ---------- */
-let FLIP=null,flipAt=0;   // FLIP：正在播的动画
+/* ---------- 翻页动画 & 上下滚动长页 ---------- */
+let FLIP=null,flipAt=0;   // FLIP：正在播的翻页动画
+let REEL=null,ROLL_ANIM=false;   // REEL：长页滚动模式 {el,pages,an,trAn,y,trKey,fresh}
+const curPageEl=()=>REEL&&REEL.pages[cur]||$('#lines');
 function flipStop(){if(!FLIP)return;document.body.classList.remove('flipping');FLIP.old.remove();FLIP.an.forEach(a=>a.cancel());FLIP=null}
+function rollStop(clearDom){
+  if(!REEL){if(clearDom){document.body.classList.remove('roll');const LN=$('#lines');LN.style.webkitMaskImage=LN.style.maskImage=''}return}
+  if(REEL.an){try{REEL.an.cancel()}catch(e){}REEL.an=null}
+  if(REEL.trAn){try{REEL.trAn.cancel()}catch(e){}REEL.trAn=null}
+  document.body.classList.remove('flipping');
+  if(clearDom){REEL=null;document.body.classList.remove('roll');const LN=$('#lines');LN.style.webkitMaskImage=LN.style.maskImage=''}
+}
+function buildTitlePage(){
+  const tp=el('div','titlepage');
+  const h=el('h1'),no=meta(song,'no');if(no)h.append(el('span','no',no));
+  h.append(meta(song,'title')||t('untitled'));tp.append(h);
+  if(meta(song,'titleTr')&&S.showTr)tp.append(el('div','ttr',meta(song,'titleTr')));
+  tp.append(el('div','sub',[keyText(),meta(song,'time'),bpmText()].filter(Boolean).join('　　')));
+  if(T)tp.append(el('div','kd',keyDesc()));
+  return tp;
+}
+function buildReel(){
+  rollStop(true);
+  const LN=$('#lines'),TB=$('#trbox');
+  LN.innerHTML='';TB.innerHTML='';LN.classList.remove('just','tt');LN.style.marginLeft='';LN.style.removeProperty('--bx');
+  document.body.classList.add('roll');
+  const reel=el('div','reel snap'),rps=[];
+  pages.forEach((p,idx)=>{
+    const rp=el('div','rpage');rp.dataset.pg=idx;
+    if(p.title){
+      rp.classList.add('tt');rp.append(buildTitlePage());
+    }else{
+      const sec=secs[p.si];
+      rp.classList.add(p.k===1?'new-sec':'cont-sec');
+      if(p.just){rp.classList.add('just');rp.style.marginLeft=p.just.x+'px';rp.style.setProperty('--bx',p.just.x+'px')}
+      if(topH(p.si))rp.append(instHead(el('div','ihead'),sec.info));
+      else if(p.k===1&&!sec.inst&&!sec.card&&sec.labels?.zh){
+        const sh=el('div','rsec');sh.append(el('span',null,sec.labels.zh));
+        if(bilingual()&&sec.labels.it)sh.append(el('span','it',sec.labels.it));
+        rp.append(sh);
+      }
+      p.items.forEach(it=>rp.append(renderPhrase(it.list,it.br,p.just?p.just.L:0,sec.inst)));
+      if(S.trPos==='under'){const lines=trLines(p.si,p.items.map(it=>it.pi));if(lines.length)rp.append(renderTr(lines))}
+    }
+    reel.append(rp);rps.push(rp);
+  });
+  LN.append(reel);
+  reel.querySelectorAll('.prow').forEach(drawMarks);
+  REEL={el:reel,pages:rps,an:null,trAn:null,y:0,trKey:'',fresh:true};
+}
+function rollTo(idx,animate,fromY,steps=1){
+  if(!REEL)return;
+  const LN=$('#lines'),rp=REEL.pages[idx];if(!rp)return;
+  if(LN.scrollTop||LN.scrollLeft){LN.scrollTop=0;LN.scrollLeft=0}
+  const vh=LN.clientHeight,eh=rp.offsetHeight,p=pages[idx];
+  const top=p.title?Math.max(0,(vh-eh)/2):S.ay==='top'?0:S.ay==='bottom'?Math.max(0,vh-eh):Math.max(0,(vh-eh)/2);
+  const toY=Math.round(top-rp.offsetTop);
+  // 顶部和底部边缘柔和淡出，但绝不盖到当前正在唱的段落
+  const tf=idx>0?Math.round(Math.min(44,Math.max(0,top-6))):0;
+  const bf=idx<pages.length-1?Math.round(Math.min(44,Math.max(0,vh-(top+eh)-6))):0;
+  const mask=tf||bf?`linear-gradient(to bottom,${tf?`transparent 0,#000 ${tf}px`:'#000 0'},#000 calc(100% - ${bf}px),${bf?'transparent 100%':'#000 100%'})`:'';
+  LN.style.webkitMaskImage=LN.style.maskImage=mask;
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fresh=REEL.fresh;REEL.fresh=false;
+  if(REEL.an){try{REEL.an.cancel()}catch(e){}REEL.an=null}
+  document.body.classList.remove('flipping');
+  const startY=fromY??REEL.y,dist=Math.abs(toY-startY);
+  if(!animate||fresh||still||dist<1||!REEL.el.animate){
+    REEL.el.classList.add('snap');
+    REEL.pages.forEach((e,k)=>e.classList.toggle('cur',k===idx));
+    REEL.el.style.transform=`translate3d(0,${toY}px,0)`;REEL.y=toY;
+    void REEL.el.offsetHeight;
+    REEL.el.classList.remove('snap');
+    return;
+  }
+  const dur=Math.round(1000*S.rollT*(steps>1?Math.min(1.5,1+(steps-1)*.12):1));
+  REEL.el.style.setProperty('--roll-t',(dur/1000).toFixed(2)+'s');
+  REEL.pages.forEach((e,k)=>e.classList.toggle('cur',k===idx));
+  REEL.el.style.transform=`translate3d(0,${toY}px,0)`;REEL.y=toY;
+  document.body.classList.add('flipping');
+  const an=REEL.el.animate([{transform:`translate3d(0,${startY}px,0)`},{transform:`translate3d(0,${toY}px,0)`}],{duration:dur,easing:'cubic-bezier(.32,.72,0,1)'});
+  REEL.an=an;
+  an.finished.then(()=>{if(REEL&&REEL.an===an){REEL.an=null;document.body.classList.remove('flipping')}},()=>{});
+}
 // 一个小节里各自移动的零件；对齐时以数字（小节线、拍号）为准，换行撑开的间距就不会让它跳一下
 const flipParts=ms=>ms.flatMap(m=>[...m.querySelectorAll('.cell,.bar,.mt')]).map(e=>{
   const a=(e.querySelector('.d,.dash,.bl,.mtx')||e.querySelector('.ly')||e).getBoundingClientRect(),n=e.querySelector('.nb,.bl,.mtx')||e.querySelector('.ly')||e;
   return {e,x:(a.left+a.right)/2,y:n.getBoundingClientRect().top,f:parseFloat(getComputedStyle(n).fontSize)}});
 // 所有由人翻页的动作都经过这里；改谱、改设置引起的重画不播动画。连续快按时直接到位，不排队
 function flip(turn){
+  const fm=flipMode(),from=pages[cur],at=cur,list=pages;
+  if(fm==='none'||SCR||!song||!from||EDITING||document.hidden||document.body.classList.contains('blackout')||document.body.classList.contains('cleartext')||!content.animate)return turn();
+  // 上下滚动长页模式：同一首歌内直接平滑滚动整条长页（连续快按时从当前位置顺滑接续，不生硬跳变）
+  if(isRoll()&&REEL){
+    const oldReel=REEL,mightLeave=!!PLAY&&(at===0||at===pages.length-1);
+    const old=mightLeave?content.cloneNode(true):null,box=mightLeave?[content.offsetLeft,content.offsetTop,content.offsetWidth,content.offsetHeight]:null;
+    ROLL_ANIM=true;
+    try{turn()}finally{ROLL_ANIM=false}
+    if(REEL===oldReel&&pages===list)return;
+    if(!old||!pages[cur]||pages[cur]===from)return;
+    old.classList.add('flipold');['left','top','width','height'].forEach((k,i)=>old.style[k]=box[i]+'px');
+    const an=[],tm=o=>Object.assign({},o,{duration:o.duration*S.flipT,delay:(o.delay||0)*S.flipT});
+    an.push(content.animate([{opacity:0,offset:0}],Object.assign({fill:'backwards'},tm({duration:370,delay:170,easing:'ease-in-out'}))));
+    content.after(old);
+    an.push(old.animate([{opacity:1},{opacity:0}],tm({duration:260,easing:'ease-in-out',fill:'forwards'})));
+    document.body.classList.add('flipping');
+    const me=FLIP={old,an};
+    Promise.all(an.map(a=>a.finished)).then(()=>{if(FLIP===me)flipStop()},()=>{});
+    return;
+  }
   const now=performance.now(),quick=!!FLIP||now-flipAt<330;flipAt=now;
   // 先后顺序：旧的先退场，预告同时起步，新的其余部分最后浮现，新旧两层字不叠在一起
-  const from=pages[cur],at=cur,list=pages;
-  if(S.flip===false||SCR||quick||!song||!from||EDITING||document.hidden||document.body.classList.contains('blackout')||document.body.classList.contains('cleartext')||!content.animate)return turn();
+  if(quick)return turn();
   const old=content.cloneNode(true),box=[content.offsetLeft,content.offsetTop,content.offsetWidth,content.offsetHeight];
-  const gh=$$('#lines .meas.ghost'),start=flipParts(gh);
+  const gh=fm==='anim'?$$('#lines .meas.ghost'):[],start=fm==='anim'?flipParts(gh):[];
   turn();
   const to=pages[cur];if(!to||to===from)return;
   old.classList.add('flipold');['left','top','width','height'].forEach((k,i)=>old.style[k]=box[i]+'px');
   // 下面的时间都按“滑动 1 秒”写，再乘上设置里的动画时长
   const an=[],tm=o=>Object.assign({},o,{duration:o.duration*S.flipT,delay:(o.delay||0)*S.flipT}),run=(e,kf,o)=>{an.push(e.animate(kf,Object.assign({fill:'backwards'},tm(o))))},still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const slide=!still&&gh.length&&!gh.some(m=>m.classList.contains('card'))&&pages===list&&cur===at+1,moved=slide?$$('#lines .meas:not(.ghost)').slice(0,gh.length):[],end=flipParts(moved);
+  const cardScroll=fm==='scroll'&&!still&&pages===list&&cur!==at;
+  const slide=fm==='anim'&&!still&&gh.length&&!gh.some(m=>m.classList.contains('card'))&&pages===list&&cur===at+1,moved=slide?$$('#lines .meas:not(.ghost)').slice(0,gh.length):[],end=flipParts(moved);
   const ok=slide&&end.length===start.length;
-  if(ok){
+  if(cardScroll){
+    const dir=cur>at?1:-1,dur=Math.round(1000*S.rollT);
+    an.push(content.animate([{transform:`translate3d(0,${dir*100}%,0)`,opacity:0},{transform:'translate3d(0,0,0)',opacity:1}],{duration:dur,easing:'cubic-bezier(.32,.72,0,1)',fill:'backwards'}));
+    content.after(old);
+    an.push(old.animate([{transform:'translate3d(0,0,0)',opacity:1},{transform:`translate3d(0,${-dir*100}%,0)`,opacity:0}],{duration:dur,easing:'cubic-bezier(.32,.72,0,1)',fill:'forwards'}));
+  }else if(ok){
     old.querySelectorAll('.meas.ghost,.prow>.gh').forEach(e=>e.style.visibility='hidden');
     end.forEach((b,i)=>{const a=start[i],r=b.e.getBoundingClientRect(),k=a.f/b.f;
       run(b.e,[{transformOrigin:`${b.x-r.left}px ${b.y-r.top}px`,transform:`translate(${a.x-b.x}px,${a.y-b.y}px) scale(${k})`,opacity:S.ghost},{transformOrigin:`${b.x-r.left}px ${b.y-r.top}px`,transform:'none',opacity:1}],{duration:1000,easing:'cubic-bezier(.45,.05,.2,1)'})});
@@ -5752,9 +5895,13 @@ function flip(turn){
     const marks=[...moved.flatMap(m=>[...m.querySelectorAll('.arc')]),...$$('#lines .prow>.arc,#lines .prow>.t3')];
     marks.forEach(e=>run(e,[{opacity:0,offset:0}],{duration:280,delay:800}));
     $$('#lines .meas').filter(m=>!moved.includes(m)).concat($$('.trb,#lines .ihead,#lines .glab')).forEach(e=>run(e,[{opacity:0,offset:0}],{duration:540,delay:460,easing:'ease-in-out'}));
-  }else run(content,[{opacity:0,offset:0}],{duration:370,delay:170,easing:'ease-in-out'});
-  content.after(old);   // 副本里也有 #lines，要等新一页的动画都安排好再放进来
-  an.push(old.animate([{opacity:1},{opacity:0}],tm({duration:ok?430:260,easing:'ease-in-out',fill:'forwards'})));
+    content.after(old);   // 副本里也有 #lines，要等新一页的动画都安排好再放进来
+    an.push(old.animate([{opacity:1},{opacity:0}],tm({duration:430,easing:'ease-in-out',fill:'forwards'})));
+  }else{
+    run(content,[{opacity:0,offset:0}],{duration:370,delay:170,easing:'ease-in-out'});
+    content.after(old);
+    an.push(old.animate([{opacity:1},{opacity:0}],tm({duration:260,easing:'ease-in-out',fill:'forwards'})));
+  }
   document.body.classList.add('flipping');
   const me=FLIP={old,an};
   Promise.all(an.map(a=>a.finished)).then(()=>{if(FLIP===me)flipStop()},()=>{});
@@ -5763,26 +5910,47 @@ const go=i=>scrLink()?scrDo('go',scrPos(clamp(i,0,pages.length-1))):flip(()=>sho
 function show(i){
   if(!song) return;
   flipStop();
+  const prevCur=cur;
   cur=clamp(i,0,pages.length-1);
-  const p=pages[cur],LN=$('#lines'),TB=$('#trbox');LN.innerHTML='';TB.innerHTML='';
-  LN.classList.toggle('just',!!p.just);LN.style.marginLeft=p.just?p.just.x+'px':'';LN.classList.toggle('tt',!!p.title&&!p.cd);LN.style.setProperty('--bx',(p.just?p.just.x:0)+'px');
-  if(p.cd)LN.append(cdEl(p.cd.us,p.cd.k,true));
-  else if(p.title){
-    const tp=el('div','titlepage');
-    const h=el('h1'),no=meta(song,'no');if(no)h.append(el('span','no',no));
-    h.append(meta(song,'title')||t('untitled'));tp.append(h);
-    if(meta(song,'titleTr')&&S.showTr)tp.append(el('div','ttr',meta(song,'titleTr')));
-    tp.append(el('div','sub',[keyText(),meta(song,'time'),bpmText()].filter(Boolean).join('　　')));
-    if(T)tp.append(el('div','kd',keyDesc()));
-    LN.append(tp);
+  const p=pages[cur],LN=$('#lines'),TB=$('#trbox');
+  if(REEL&&isRoll()){
+    const tf=getComputedStyle(REEL.el).transform;
+    const fromY=tf&&tf!=='none'?new DOMMatrix(tf).m42:REEL.y;
+    const anim=ROLL_ANIM;
+    const lines=p.title||p.cd||S.trPos==='under'?[]:trLines(p.si,p.items.map(it=>it.pi));
+    const trKey=lines.join('\n');
+    if(trKey!==REEL.trKey){
+      REEL.trKey=trKey;TB.innerHTML='';
+      if(REEL.trAn){try{REEL.trAn.cancel()}catch(e){}REEL.trAn=null}
+      if(lines.length){
+        const tb=renderTr(lines);TB.append(tb);
+        if(anim&&tb.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+          REEL.trAn=tb.animate([{opacity:0},{opacity:1}],{duration:Math.round(Math.min(500,350*S.rollT)),easing:'ease-out'});
+        }
+      }
+    }
+    if(EDITING){
+      REEL.el.querySelectorAll('.cell.selc').forEach(e=>e.classList.remove('selc'));
+      if(POP)REEL.pages[cur]?.querySelectorAll('.cell').forEach(e=>{if(e._c&&e._c.at&&sameAt(e._c.at,POP.at))e.classList.add('selc')});
+      REEL.el.querySelectorAll('.meas.sel').forEach(e=>e.classList.remove('sel'));
+      if(SEL_LN)REEL.el.querySelectorAll('.meas').forEach(e=>{if(e.dataset.ln==SEL_LN)e.classList.add('sel')});
+    }
+    rollTo(cur,anim,fromY,Math.abs(cur-prevCur));
   }else{
-    const sec=secs[p.si];
-    if(topH(p.si))LN.append(instHead(el('div','ihead'),sec.info));
-    p.items.forEach(it=>LN.append(renderPhrase(it.list,it.br,p.just?p.just.L:0,sec.inst)));
-    const lines=trLines(p.si,p.items.map(it=>it.pi));
-    if(lines.length)(S.trPos==='under'?LN:TB).append(renderTr(lines));   // 紧跟在简谱下面时，译文在预告上面
-    if(p.ghost){const G=renderGhost(p.ghost);LN.append(G);placeGhost(G)}
-    LN.querySelectorAll('.prow').forEach(drawMarks);
+    rollStop(true);
+    LN.innerHTML='';TB.innerHTML='';
+    LN.classList.toggle('just',!!p.just);LN.style.marginLeft=p.just?p.just.x+'px':'';LN.classList.toggle('tt',!!p.title&&!p.cd);LN.style.setProperty('--bx',(p.just?p.just.x:0)+'px');
+    if(p.cd)LN.append(cdEl(p.cd.us,p.cd.k,true));
+    else if(p.title)LN.append(buildTitlePage());
+    else{
+      const sec=secs[p.si];
+      if(topH(p.si))LN.append(instHead(el('div','ihead'),sec.info));
+      p.items.forEach(it=>LN.append(renderPhrase(it.list,it.br,p.just?p.just.L:0,sec.inst)));
+      const lines=trLines(p.si,p.items.map(it=>it.pi));
+      if(lines.length)(S.trPos==='under'?LN:TB).append(renderTr(lines));   // 紧跟在简谱下面时，译文在预告上面
+      if(p.ghost){const G=renderGhost(p.ghost);LN.append(G);placeGhost(G)}
+      LN.querySelectorAll('.prow').forEach(drawMarks);
+    }
   }
   const ht=$('#hTitle'),hn=meta(song,'no');ht.textContent='';if(hn)ht.append(el('span','hn',hn));if(!p.cd)ht.append(meta(song,'title'));   // 插页的标题就写在画面里
   if(meta(song,'titleTr')&&S.showTr)ht.append(el('i','htr',meta(song,'titleTr')));
@@ -5895,6 +6063,7 @@ function updateSongUI(){
   $('#keyRe').hidden=!T;sizerSync();audSyncUI();
 }
 function showEmpty(){
+  rollStop(true);
   $('#lines').innerHTML='';$('#lines').classList.remove('just');$('#lines').style.marginLeft='';$('#lines').classList.add('tt');$('#trbox').innerHTML='';
   const e=el('div','empty');e.append(el('p',null,BOOK.length?t('empty.book',{n:BOOK.length}):t('empty')));
   const b=el('button',null,t(BOOK.length?'bar.songs':'btn.transcribe'));b.dataset.act=BOOK.length?'songs':'guide';e.append(b);
@@ -7512,7 +7681,7 @@ async function applyBg(){
         if(d){const im=new Image();im.src=d;try{await im.decode();if(seq!==bgSeq)return;bgIm={id,im}}catch(e){if(seq!==bgSeq)return}}}
       if(bgIm.id===id)cv=bgPaint(bgIm.im,L);
     }
-    const fade=S.flip!==false&&bgShown!==(cv?id:'')&&!document.hidden,was=[...box.children],from=getComputedStyle(sh).opacity;
+    const fade=flipMode()!=='none'&&bgShown!==(cv?id:'')&&!document.hidden,was=[...box.children],from=getComputedStyle(sh).opacity;
     bgShown=cv?id:'';bgKey=key;
     if(cv)box.append(cv);
     const o=bgShown?L.shade:1;sh.style.opacity=o;
@@ -7936,7 +8105,7 @@ function audStart(fromPg,fromCell){
         $('#audInfo').textContent=lb?(LANG==='it'&&lb.it||lb.zh):''}
       if($('#audFlip').checked&&hit.pg!==p.lastPg&&hit.pg<pages.length){p.lastPg=hit.pg;if(hit.pg!==cur)go(hit.pg)}
       if(hit.cell!==p.lastCell){p.lastCell=hit.cell;audClearHL();
-        if(hit.cell&&!LYO){const ce=$$('#lines .meas:not(.ghost) .cell').find(e=>e._c===hit.cell);if(ce)ce.classList.add('playing')}}
+        if(hit.cell&&!LYO){const ce=[...curPageEl().querySelectorAll('.meas:not(.ghost) .cell')].find(e=>e._c===hit.cell);if(ce)ce.classList.add('playing')}}
     }
     p.raf=requestAnimationFrame(tick)};
   sched();p.iv=setInterval(sched,60);p.raf=requestAnimationFrame(tick);
@@ -8100,7 +8269,7 @@ $('#szMore').onclick=()=>{
 // 面板开着时：点画面上的东西就选它，点空白处收起
 document.addEventListener('click',e=>{
   if(!sizerOpen()||e.target.closest('#sizer,.win,#help,#pop,#setpop,#bar,#hub,#tg'))return;
-  const at=q=>e.target.closest(q),k=at('#hdr')?'hdr':at('#ftr')?'ftr':at('.trb')?'trSize':at('.cdb,.cdt')?'lyr':at('.cdn')?'zoom':at('.gphrase')?'gsize':at('.py')?'pySize':at('.ch')&&at('.ch').textContent?'chord':at('.ly')?'lyr':at('.meas')?(LYO?'lyr':'note'):at('.titlepage')?'zoom':'';
+  const at=q=>e.target.closest(q),k=at('#hdr')?'hdr':at('#ftr')?'ftr':at('.trb')?'trSize':at('.cdb,.cdt')?'lyr':at('.cdn')?'zoom':at('.gphrase')||at('.rpage:not(.cur)')?'gsize':at('.py')?'pySize':at('.ch')&&at('.ch').textContent?'chord':at('.ly')?'lyr':at('.meas')?(LYO?'lyr':'note'):at('.titlepage')?'zoom':'';
   e.stopPropagation();e.preventDefault();if(k)sizerPick(k);else sizerToggle(false);
 },true);
 // 显示或隐藏简谱：切换时停在同一句
@@ -8203,13 +8372,14 @@ $('#settings').addEventListener('pointerdown',e=>{if(e.target.matches('input[typ
 $$('details.sec').forEach(d=>{const k=d.dataset.sec;if(UI.secs[k]!=null)d.open=UI.secs[k];d.addEventListener('toggle',()=>{UI.secs[k]=d.open;saveUI()})});
 
 /* ======================= 设置控件 ======================= */
-const RANGES={Gap:'gap',CellPad:'cellPad',Pad:'pad',Ghost:'ghost',GGap:'ggap',Flip:'flipT'};
+const RANGES={Gap:'gap',CellPad:'cellPad',Pad:'pad',Ghost:'ghost',GGap:'ggap'};
 for(const [id,k] of Object.entries(RANGES)){
   $('#r'+id).addEventListener('input',e=>{
     const v=+e.target.value;
-    setS({[k]:v},null,!['ghost','flipT'].includes(k));
+    setS({[k]:v},null,k!=='ghost');
   });
 }
+$('#rFlip').addEventListener('input',e=>setS({[flipMode()==='scroll'?'rollT':'flipT']:+e.target.value},null,false));
 for(const y of ['top','center','bottom'])for(const x of ['left','center','right']){
   const b=el('button');b.dataset.x=x;b.dataset.y=y;b.onclick=()=>{setS({ax:x,ay:y});b.blur()};$('#posGrid').append(b);
 }
@@ -8241,7 +8411,7 @@ $$('.fmt').forEach(d=>{const k=d.dataset.fm,q=d.querySelector('select');
     if(!l.length){toast(t('font.no'));return}
     PCF=l;fmtSync();try{q.focus();q.showPicker()}catch(e){}}});
 $('#cJust').onchange=e=>setS({justify:e.target.checked});
-$('#cFlip').onchange=e=>setS({flip:e.target.checked},null,false);
+$('#szFlip').addEventListener('click',e=>{const b=e.target.closest('[data-fl]');if(!b)return;const m=b.dataset.fl,was=flipMode()==='scroll',now=m==='scroll';setS({flip:m==='anim'?true:m==='scroll'?'scroll':false},null,was!==now);b.blur()});
 $('#cPunct').onchange=e=>setS({punct:e.target.checked});
 $('#cShadow').onchange=e=>setLook({shadow:e.target.checked});
 $('#rShade').addEventListener('input',e=>setLook({shade:+e.target.value}));
@@ -8259,16 +8429,23 @@ $('#src').addEventListener('input',()=>{clearTimeout(editT);editT=setTimeout(()=
 },300)});
 $('#file').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)importFiles(fs)};
 
-// 改谱：点画面上的音、小面板、原谱对照
+// 改谱：点画面上的音、小面板、原谱对照；长页滚动模式点上下淡淡的段落也能直接滚过去
 $('#lines').addEventListener('click',e=>{
   if(!EDITING&&AUD_OPEN&&!SCREEN){
     const ce=e.target.closest('.meas:not(.ghost) .cell');
-    if(ce&&ce._c){e.stopPropagation();audStart(cur,ce._c);return}
+    if(ce&&ce._c){e.stopPropagation();const rp=ce.closest('.rpage');audStart(rp?+rp.dataset.pg:cur,ce._c);return}
   }
-  if(!EDITING)return;
+  if(!EDITING){
+    if(REEL&&!SCREEN&&!sizerOpen()&&Date.now()-lastTouchT>500){
+      const rp=e.target.closest('.rpage');
+      if(rp&&+rp.dataset.pg!==cur){go(+rp.dataset.pg);return}
+    }
+    return;
+  }
   const c=e.target.closest('.cell');
   if(!c||!c._c||!c._c.at){closePop();return}
   if(c.closest('.ghost')){next();return}
+  const rp=c.closest('.rpage');if(rp&&+rp.dataset.pg!==cur)show(+rp.dataset.pg);
   const a=c._c.at;
   scrollToLine(a.ln,false);openPopAt({ln:a.ln,mi:a.mi,ci:a.ci});
 });
@@ -8366,20 +8543,23 @@ addEventListener('pointermove',e=>{
 });
 document.documentElement.addEventListener('mouseleave',()=>{clearTimeout(barT);barT=setTimeout(()=>document.body.classList.remove('barshow'),700)});
 
-/* ======================= 触屏：点左右两侧翻页，左右滑动翻页，点中间显示操作栏 ======================= */
-let touch0=null;
+/* ======================= 触屏：点左右两侧翻页，左右滑动翻页（滚动模式也支持上下滑与滚轮），点中间显示操作栏 ======================= */
+let touch0=null,lastTouchT=0,wheelAt=0;
 addEventListener('pointerdown',e=>{
   if(e.pointerType==='mouse'||!e.isPrimary||SE.on)return;
+  lastTouchT=Date.now();
   if(e.target.closest('.win,#bar,#audbar,#help,#pop,#setpop,#setChip,#sizer,#ftr .sc,button,input,textarea,select'))return;
   if(EDITING&&e.target.closest('#lines .cell'))return;
   touch0={x:e.clientX,y:e.clientY,t:Date.now()};
 });
 addEventListener('pointerup',e=>{
   if(!touch0||e.pointerType==='mouse')return;
+  lastTouchT=Date.now();
   const dx=e.clientX-touch0.x,dy=e.clientY-touch0.y,dt=Date.now()-touch0.t;touch0=null;
   if(document.body.classList.contains('blackout')||document.body.classList.contains('cleartext')){document.body.classList.remove('blackout','cleartext');return}
   if(setPopOpen()){setPopHide();return}
-  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5&&dt<800){dx<0?next():prev();return}   // 滑动
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5&&dt<800){dx<0?next():prev();return}   // 左右滑动
+  if(flipMode()==='scroll'&&Math.abs(dy)>50&&Math.abs(dy)>Math.abs(dx)*1.5&&dt<800){dy<0?next():prev();return}   // 滚动模式上下滑动
   if(Math.abs(dx)>12||Math.abs(dy)>12||dt>600||sizerOpen())return;                                   // 不是点击
   if(AUD_OPEN&&!EDITING&&e.target.closest('#lines .meas:not(.ghost) .cell'))return;                   // 播放时点音符跳转，不翻页
   if($$('.win.open').length&&narrow()){$$('.win.open').forEach(w=>winToggle(w.id,false));return}
@@ -8388,6 +8568,13 @@ addEventListener('pointerup',e=>{
   else if(document.body.classList.contains('barshow'))hideBar();else showBar(0);
 });
 addEventListener('pointercancel',()=>{touch0=null});
+$('#stage').addEventListener('wheel',e=>{
+  if(flipMode()!=='scroll'||SE.on||sizerOpen()||e.ctrlKey||e.metaKey||document.body.classList.contains('blackout')||document.body.classList.contains('cleartext'))return;
+  if(Math.abs(e.deltaY)<12||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
+  e.preventDefault();
+  const now=performance.now();if(now-wheelAt<380)return;wheelAt=now;
+  e.deltaY>0?next():prev();
+},{passive:false});
 
 // 拖放：歌曲 .txt 换歌；图片在「申请打谱 / 我要打谱」窗口里加为待打谱原图，改谱时当原谱，其余当背景
 let dragN=0;
