@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="player-version" content="2026-12-30.2fc9b73e">
+<meta name="player-version" content="2026-12-31.aa9cdf68">
 <title>简谱投影</title>
 <style>
 /* 画布单位：--u = 画布短边的 1%，--uw = 画布宽度的 1%（由脚本按显示器比例算出） */
@@ -59,9 +59,11 @@ body:not(.nav) #ftr{display:none}
 #ftr .pp{display:inline-flex;gap:.28em;align-self:center}
 #ftr .pp i{width:.42em;height:.42em;border-radius:50%;border:max(1px,.08em) solid currentColor}
 #ftr .pp i.on{background:currentColor}
-body.shadow #content,body.shadow #hdr,body.shadow #ftr{filter:drop-shadow(0 0 calc(var(--u)*.12) var(--bg)) drop-shadow(0 0 calc(var(--u)*.5) var(--bg))}
+body.shadow #content,body.shadow #hdr,body.shadow #ftr{filter:drop-shadow(0 calc(var(--u)*.14) calc(var(--u)*.28) rgba(0,0,0,.85)) drop-shadow(0 0 calc(var(--u)*.55) var(--bg)) drop-shadow(0 0 calc(var(--u)*.2) var(--bg))}
+body.shadow.lite #content,body.shadow.lite #hdr,body.shadow.lite #ftr{filter:drop-shadow(0 0 calc(var(--u)*.22) var(--bg)) drop-shadow(0 0 calc(var(--u)*.6) var(--bg)) drop-shadow(0 calc(var(--u)*.14) calc(var(--u)*.26) rgba(0,0,0,.38))}
 
-body.shadow.flipping :is(#content,#hdr,#ftr){filter:none;--sh:0 0 calc(var(--u)*.24) var(--bg),0 0 calc(var(--u)*.9) var(--bg);text-shadow:var(--sh)}
+body.shadow.flipping :is(#content,#hdr,#ftr){filter:none;--sh:0 calc(var(--u)*.14) calc(var(--u)*.32) rgba(0,0,0,.85),0 0 calc(var(--u)*.7) var(--bg);text-shadow:var(--sh)}
+body.shadow.lite.flipping :is(#content,#hdr,#ftr){--sh:0 0 calc(var(--u)*.28) var(--bg),0 0 calc(var(--u)*.75) var(--bg),0 calc(var(--u)*.14) calc(var(--u)*.28) rgba(0,0,0,.38)}
 body.shadow.flipping :is(.ul i,.dot,.dash,.bl,.pp i){box-shadow:var(--sh)}
 
 .phrase{display:flex;flex-direction:column;align-items:center;gap:calc(var(--gap)*.7);max-width:100%}
@@ -829,6 +831,7 @@ body.narrow #audbar .info{display:none}
 
 <section id="guide" class="win">
   <div class="wh">
+    <button id="guideBack" data-act="guideback" hidden></button>
     <b data-i18n="guide.title"></b>
     <button data-act="collapse" data-i18n-title="win.collapse">–</button><button data-act="close" data-i18n-title="win.close">✕</button>
   </div>
@@ -2871,7 +2874,7 @@ Ora trascrivi lo spartito che ti ho inviato.</script>
 <script type="application/json" id="song-config"></script>
 <script type="application/json" id="song-book"></script>
 <script type="text/plain" id="web-bg"></script>
-<script type="application/json" id="changelog-data">[{"d":"2026-12-30","t":"更新日志与播放器内查看最近 5 次更新","items":["仓库新增 `CHANGELOG.md` 更新日志，按时间记录每次部署的功能更新与修复","播放器「设置」窗口新增「最近 5 次更新」折叠栏，自动同步展示最近 5 次部署内容，并支持直达完整日志"]},{"d":"2026-12-30","t":"投影播放支持暂停与点音跳转","items":["投影同步播放升级为「⏸ 暂停 / ▶ 继续」，暂停时保留播放栏与当前进度，点 `✕` 或按 `Esc` 关闭播放栏","播放或暂停时，点击画面上任意音符即可从该处开始播放","修复在 BPM 输入框按数字键时误触段落快捷跳转（`1–9`）的问题","修复移动端工具栏播放喇叭图标偏左的问题"]},{"d":"2026-12-30","t":"听音校谱、投影伴奏、A4 打印与云端代打谱","items":["改谱与投影均新增 Web Audio 播放（旋律+和弦 / 仅旋律 / 仅伴奏 / 自动翻页），支持直接按 BPM 调整速度","敬拜现场新增「只留背景（隐藏文字）」待机模式（快捷键 `X`，双屏同步可用）","新增一键打印 / 导出 A4 乐谱与多首歌单谱本（保留当前移调，支持按歌词分句满宽排版）","云端诗歌库新增单仓库「☁ 申请打谱」代打谱队列（与诗歌库共用权限，附 `tools/queue.js` 队列管理脚本）"]},{"d":"2026-12-30","t":"歌单直开、口令简化与排版跟随歌曲","items":["敬拜歌单页支持直接打开别人发来的歌单（选文件或粘贴链接）","云端诗歌库口令改为长短不限（较短时仅作温和提醒）","排版设置改为跟随单首歌曲保存，重新整理歌曲窗口与分享入口"]},{"d":"2026-12-28","t":"云端诗歌库与双屏投影优化","items":["云端诗歌库改用私有 GitHub 仓库存歌，凭口令连接；合并搜索并支持键盘选歌","默认配色改为白底黑字，配色切换快捷键改为 `Y`","双屏投影按 `T` 快速打开并投到大屏，翻页自动同步，下一句提示亮度最高可调至 100%","快速搜歌（`G`）打开即可输入，按歌词搜到时直接显示命中句，并支持标注诗歌出处"]}]</script>
+<script type="application/json" id="changelog-data">[{"d":"2026-12-31","t":"默认圆体加粗、文字阴影优化与打谱窗口体验升级","items":["默认文字样式升级为圆体加粗，大屏投影更柔和醒目","增强文字阴影在浅色与深色背景图上的显示效果，歌词与简谱更清晰","从诗歌库进入「申请打谱」新增一键返回按钮，并支持直接拖入歌谱图片"]},{"d":"2026-12-30","t":"听音校谱、投影伴奏、A4 打印与云端代打谱","items":["改谱与投影均新增旋律与和弦播放，支持暂停/继续、点击任意音符跳转、自动翻页和按 BPM 调速","敬拜现场新增「只留背景（隐藏文字）」待机模式，方便祷告或读经间隙清屏","新增一键打印 / 导出 A4 乐谱与多首歌单谱本，保留当前移调","云端诗歌库新增「申请打谱」入口，可直接上传歌谱照片等待代打谱入库","设置窗口新增「最近 5 次更新」，随时查看线上新版变化"]},{"d":"2026-12-30","t":"歌单直接打开与每首歌独立排版","items":["敬拜歌单页支持直接打开别人分享的歌单（选文件或粘贴链接）","排版样式改为可跟随单首歌曲保存，并重新整理歌曲窗口与分享入口"]},{"d":"2026-12-28","t":"云端诗歌库接入、白底默认主题与字体独立样式","items":["教会云端诗歌库改用口令连接，与 1050 绿本合并搜索并支持键盘选歌","默认配色改为白底黑字，歌词、拼音、译文、和弦可各自独立设置字体与粗斜体","投影窗口支持快捷键一键投屏与自动同步翻页，快速搜歌可直接按歌词内容查找"]},{"d":"2026-12-24","t":"独立双屏投影窗口与交互式使用导览","items":["新增独立投影窗口：大屏专注放映，操作端可同时找歌、加歌与改谱而不打扰会众","新增首次打开交互式使用导览，帮助新同工快速熟悉各项功能"]}]</script>
 <script>
 "use strict";
 // 在页面被改动之前，先留一份原始 HTML，用来导出新的独立文件
@@ -2914,7 +2917,7 @@ zh:{
   'hint.py':'标错了的字，在“改谱”里点它就能改。',
   'inst.bars':'{n} 小节','warn.join':'[{a}] 接 [{b}]：前一段最后一小节 {x} 拍，后一段开头 {y} 拍，合起来应为 {beats} 拍。谱上弱起前面印了休止的话，休止也要写出来',
   'lbl.trPos':'译文位置',
-  'fmt.font':'字体','fmt.B':'粗体','fmt.I':'斜体','fmt.U':'下划线','font.def':'黑体（默认）','font.yuan':'圆体','font.kai':'楷体','font.more':'电脑里的其他字体…','font.pc':'这台电脑里的',
+  'fmt.font':'字体','fmt.B':'粗体','fmt.I':'斜体','fmt.U':'下划线','font.def':'系统黑体','font.yuan':'圆体（默认）','font.kai':'楷体','font.more':'电脑里的其他字体…','font.pc':'这台电脑里的',
   'font.get':'正在下载字体（约 {mb} MB，只要一次）…','font.ok':'字体下载好了，以后没有网络也能用','font.fail':'字体没有下载成功，先用默认字体。联网后再选一次','font.no':'浏览器没有允许读取电脑里的字体',
   'opt.trPos.bottom':'画面下方','opt.trPos.under':'紧跟每行下面',
   
@@ -3010,7 +3013,7 @@ zh:{
   副歌:末      只唱副歌最后一行；副歌:4 第 4 行；副歌2:3-4 第 2 遍的第 3 到 4 行
 
 以 # 开头的行是注释；以 #? 开头的会标成 ❓，提醒你对照原谱决定。“译:”也可以写成“it:”。旧写法（[旋律:主歌] [歌词:主歌1]）也能用。`,
-  'guide.title':'我要打谱：用 AI 把简谱图片变成歌曲文件',
+  'guide.title':'我要打谱：用 AI 把简谱图片变成歌曲文件','guide.backKu':'← 返回诗歌库','guide.backSongs':'← 返回歌曲',
   'guide.s1':'点下面的“复制提示词”。',
   'guide.s2':'打开 ChatGPT、Claude 或 Gemini，开一个新对话：粘贴提示词，再上传简谱图片（好几页就按顺序都传上）。手上如果有歌词或意大利语译文的文字，也一起贴进去，AI 会以它为准。',
   'guide.s3':'AI 会回复一个代码框，里面以“标题:”开头。点代码框右上角的复制按钮，或者全部选中复制。',
@@ -3265,7 +3268,7 @@ it:{
   'hint.py':'Se un pinyin è sbagliato, toccare il carattere in «Spartito» e correggerlo.',
   'inst.bars':'{n} battute','warn.join':'[{a}] → [{b}]: l’ultima battuta dura {x}, l’inizio della sezione seguente {y}; insieme devono fare {beats}. Se prima della levata lo spartito ha delle pause, vanno scritte',
   'lbl.trPos':'Posizione',
-  'fmt.font':'Carattere','fmt.B':'Grassetto','fmt.I':'Corsivo','fmt.U':'Sottolineato','font.def':'Normale','font.yuan':'Arrotondato','font.kai':'Calligrafico (Kai)','font.more':'Altri di questo computer…','font.pc':'Su questo computer',
+  'fmt.font':'Carattere','fmt.B':'Grassetto','fmt.I':'Corsivo','fmt.U':'Sottolineato','font.def':'Normale','font.yuan':'Arrotondato (predefinito)','font.kai':'Calligrafico (Kai)','font.more':'Altri di questo computer…','font.pc':'Su questo computer',
   'font.get':'Scarico il carattere (circa {mb} MB, una volta sola)…','font.ok':'Carattere scaricato: d’ora in poi funziona anche senza internet','font.fail':'Carattere non scaricato: resta quello normale. Riprovare con internet','font.no':'Il browser non ha dato accesso ai caratteri del computer',
   'opt.trPos.bottom':'In fondo','opt.trPos.under':'Sotto ogni riga',
   
@@ -3362,7 +3365,7 @@ In «顺序» si può scrivere anche
   副歌:末      solo l'ultima riga del ritornello; 副歌:4 la 4ª riga; 副歌2:3-4 righe 3–4 della 2ª volta
 
 Le righe che iniziano con # sono commenti; quelle con #? compaiono con ❓ come punti da decidere guardando lo spartito. Al posto di «译:» si può scrivere «it:».`,
-  'guide.title':'Trascrivere uno spartito con l’AI',
+  'guide.title':'Trascrivere uno spartito con l’AI','guide.backKu':'← Libreria','guide.backSongs':'← Canti',
   'guide.s1':'Premi «Copia il prompt» qui sotto.',
   'guide.s2':'Apri ChatGPT, Claude o Gemini e inizia una nuova chat: incolla il prompt e allega le foto dello spartito (se sono più pagine, tutte e in ordine). Se hai il testo o la traduzione italiana già scritti, incollali nello stesso messaggio: l’AI li userà come riferimento.',
   'guide.s3':'L’AI risponde con un blocco di codice che inizia con «标题:». Copialo con il pulsante di copia del blocco, oppure selezionalo tutto.',
@@ -3652,7 +3655,7 @@ const DEF={zoom:1,note:7,lyr:6,notes:true,lySize:8,rowZ:0,pinyin:false,pySize:2.
   chords:false,punct:true,maxRows:0,aspect:'screen',theme:'white',...THEMES.white,
   showTr:true,trPos:'bottom',shade:.55,shadow:false,bgFx:'',bgAmt:.5,ghostOn:true,ghost:.3,flip:true,flipT:1,ax:'center',ay:'center',head:true,nav:true,hdr:1,ftr:1,joinLines:true,justify:true};
 // 四种文字各自的字体（F）、粗体（B）、斜体（I）、下划线（U）。简谱数字没有：数字下面的横线是时值
-const FMT=['ly','py','tr','ch'];for(const k of FMT)Object.assign(DEF,{[k+'F']:'',[k+'B']:false,[k+'I']:k==='tr',[k+'U']:false});
+const FMT=['ly','py','tr','ch'];for(const k of FMT)Object.assign(DEF,{[k+'F']:'yuan',[k+'B']:true,[k+'I']:k==='tr',[k+'U']:false});
 const SIZE_KEYS=['zoom','note','lyr','gap','cellPad','pad','chord','trSize','hdr','ftr','pySize','gsize','ggap','lySize'];
 // 设置来源（后者覆盖前者）：默认值 → 文件自带的设置 → 本机在这个文件上做过的调整
 const EMB_TEXT=$('#song-data').textContent.replace(/^\s*\n/,'').replace(/\n$/,'');
@@ -7030,9 +7033,9 @@ function qRender(){
   fi.onchange=()=>{if(fi.files&&fi.files.length)qAddFiles(fi.files);fi.value=''};
   const drop=el('div');drop.id='qDrop';drop.append(document.createTextNode(t('q.drop')),el('small',null,t('q.dropSub')));
   drop.onclick=()=>fi.click();
-  drop.ondragover=e=>{e.preventDefault();drop.classList.add('drag')};
+  drop.ondragover=e=>{e.preventDefault();e.stopPropagation();drop.classList.add('drag')};
   drop.ondragleave=()=>drop.classList.remove('drag');
-  drop.ondrop=e=>{e.preventDefault();drop.classList.remove('drag');if(e.dataTransfer?.files?.length)qAddFiles(e.dataTransfer.files)};
+  drop.ondrop=e=>{e.preventDefault();e.stopPropagation();dragN=0;document.body.classList.remove('dragging');drop.classList.remove('drag');if(e.dataTransfer?.files?.length)qAddFiles(e.dataTransfer.files)};
   const imgs=el('div');imgs.id='qImgs';
   const form=el('form');form.id='qForm';
   const row2=el('div','qrow2');
@@ -7088,7 +7091,9 @@ function qSyncTab(){
   $('#qPane').hidden=tab!=='cloud';$('#gDiy').hidden=tab==='cloud';
   if(tab==='cloud'){qRender();if(qIn())qPull()}
 }
-function qOpen(){kuProbeQ();qRefreshPerm();qSyncTab();kuGuide()}
+let guideFrom='';
+function guideBackSync(){const b=$('#guideBack');if(!b)return;b.hidden=!guideFrom;if(guideFrom)b.textContent=t(guideFrom==='ku'?'guide.backKu':'guide.backSongs')}
+function qOpen(){guideBackSync();kuProbeQ();qRefreshPerm();qSyncTab();kuGuide()}
 $('#qTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-qtab]');if(!b)return;Q_TAB=b.dataset.qtab;qSyncTab()});
 
 /* ======================= 背景图片 =======================
@@ -7803,7 +7808,8 @@ function act(a,src){
     size:()=>sizerToggle(),
     keyup:()=>setT(T+1),keydown:()=>setT(T-1),keyreset:()=>setT(0),
     settings:()=>winToggle('settings'),editor:()=>{audStop();SE.open({ln:pageLn()})},edtext:()=>winToggle('editor'),newsong:()=>{audStop();SE.open({nw:true})},lypaste:()=>lyOpenWin(''),lyuse:lyUse,help:()=>$('#help').classList.add('open'),lang:()=>setLang(LANG==='zh'?'it':'zh'),
-    guide:()=>{winToggle('songs',false);updatePrompt();guideRefSync();winToggle('guide',true)},copyprompt:()=>copyText(promptText(),$('#promptBox')),usepaste:usePaste,copywarn:copyWarnForAI,
+    guide:()=>{guideFrom=$('#songs').classList.contains('open')?(LIB_TAB==='ku'?'ku':'songs'):'';winToggle('songs',false);updatePrompt();guideRefSync();winToggle('guide',true)},
+    guideback:()=>{winToggle('guide',false);winToggle('songs',true)},copyprompt:()=>copyText(promptText(),$('#promptBox')),usepaste:usePaste,copywarn:copyWarnForAI,
     close:()=>winToggle(src.closest('.win').id,false),
     collapse:()=>{const w=src.closest('.win');w.classList.toggle('collapsed');if(!w.classList.contains('collapsed')&&!narrow()&&!(w.id==='editor'&&!UI.edFloat)){const r=w.getBoundingClientRect();moveWin(w,Math.max(8,Math.min(r.left,innerWidth-r.width-8)),Math.max(0,Math.min(r.top,innerHeight-r.height-8)))}keepInView(w);if(w.id==='editor'){closePop();fitStage();applyVars();scheduleRelayout()}},
     reset:()=>{const b=baseS();setS(Object.fromEntries([...SIZE_KEYS,'maxRows','rowZ'].filter(k=>!COM||k in COM).map(k=>[k,b[k]])),t(COM?'toast.resetOne':'toast.resetSize'))},
@@ -7833,7 +7839,7 @@ function winToggle(id,force){
   if(open)placeWin(w);
   if(open&&id==='songs'){renderLib();songsFocus()}
   if(open&&id==='settings')renderUp();
-  if(open&&id==='guide')qOpen();
+  if(id==='guide'){if(open)qOpen();else guideFrom=''}
   document.body.classList.toggle('win-open',$$('.win.open').length>0);
   if(id==='editor'){if(!open)closePop();fitStage();applyVars();scheduleRelayout()}
 }
@@ -8062,15 +8068,21 @@ addEventListener('pointerup',e=>{
 });
 addEventListener('pointercancel',()=>{touch0=null});
 
-// 拖放：歌曲 .txt 换歌；图片当背景
+// 拖放：歌曲 .txt 换歌；图片在「申请打谱 / 我要打谱」窗口里加为待打谱原图，改谱时当原谱，其余当背景
 let dragN=0;
-addEventListener('dragenter',e=>{e.preventDefault();if(SE.on)return;dragN++;document.body.classList.add('dragging')});
-addEventListener('dragleave',()=>{if(!SE.on&&--dragN<=0){dragN=0;document.body.classList.remove('dragging')}});
+const guideOpen=()=>!SE.on&&$('#guide').classList.contains('open');
+const guideCloudDrop=()=>guideOpen()&&!$('#qPane').hidden&&qIn();
+addEventListener('dragenter',e=>{e.preventDefault();if(SE.on)return;dragN++;if(guideOpen()){if(guideCloudDrop())$('#qDrop')?.classList.add('drag');return}document.body.classList.add('dragging')});
+addEventListener('dragleave',()=>{if(!SE.on&&--dragN<=0){dragN=0;document.body.classList.remove('dragging');$('#qDrop')?.classList.remove('drag')}});
 addEventListener('dragover',e=>e.preventDefault());
-addEventListener('drop',async e=>{e.preventDefault();dragN=0;document.body.classList.remove('dragging');if(SE.on)return;
-  const f=e.dataTransfer.files[0];if(!f)return;
-  if(f.type.startsWith('image/')){if(EDITING||$('#refwin').classList.contains('open'))addRef([...e.dataTransfer.files].filter(x=>x.type.startsWith('image/')));else setBackground(f)}
-  else importFiles([...e.dataTransfer.files].filter(x=>!x.type.startsWith('image/')))});
+addEventListener('drop',async e=>{e.preventDefault();dragN=0;document.body.classList.remove('dragging');$('#qDrop')?.classList.remove('drag');if(SE.on)return;
+  const fs=[...(e.dataTransfer?.files||[])],f=fs[0];if(!f)return;
+  if(f.type.startsWith('image/')){
+    const imgs=fs.filter(x=>x.type.startsWith('image/'));
+    if(guideOpen()){if(guideCloudDrop())qAddFiles(imgs);else if(!$('#gDiy').hidden)guideRef(imgs)}
+    else if(EDITING||$('#refwin').classList.contains('open'))addRef(imgs);
+    else setBackground(f);
+  }else importFiles(fs.filter(x=>!x.type.startsWith('image/')))});
 
 addEventListener('resize',()=>{if(sizerOpen())sizerPlaceSoon();fitStage();applyVars();$$('.win.open').forEach(keepInView);scheduleRelayout();clearTimeout(refitT);refitT=setTimeout(refit,80)});
 
