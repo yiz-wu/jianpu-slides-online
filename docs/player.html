@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="player-version" content="2027-01-01.30c9272f">
+<meta name="player-version" content="2027-01-02.5a158fd2">
 <title>简谱投影</title>
 <style>
 /* 画布单位：--u = 画布短边的 1%，--uw = 画布宽度的 1%（由脚本按显示器比例算出） */
@@ -460,6 +460,35 @@ details.sec[open]>summary::before{transform:rotate(90deg)}
 .syncbox .hint,.win .syncbox label{margin:0}
 .syncbox .slist{display:flex;flex-direction:column;gap:5px;padding:6px 8px;border-radius:7px;background:rgba(0,0,0,.22)}
 .syncbox .slist label{font-size:12.5px;align-items:flex-start}
+.diffsum{margin:4px 0 2px;padding:5px 9px;border-radius:7px;font-size:12px;line-height:1.45;color:#ffdca0;background:rgba(255,214,107,.08);border:1px solid rgba(255,214,107,.24)}
+.diffbox{display:flex;flex-direction:column;gap:6px;margin:8px 0;padding:9px 11px;border-radius:9px;background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.16);font-size:12.5px}
+.diffbox .dmeta{display:flex;flex-direction:column;gap:3px;color:#d6d6dc;line-height:1.45}
+.diffbox .dmeta b{color:#ffd66b;font-weight:600}
+.diffbox .dlines{display:flex;flex-direction:column;gap:2px;max-height:260px;overflow:auto;padding:6px 0 2px;border-top:1px solid rgba(255,255,255,.1);font:12px/1.55 Consolas,"Cascadia Mono",var(--cjk)}
+.diffbox .dsec{color:#ffd66b;font-weight:600;margin-top:4px;padding:0 4px}.diffbox .dsec:first-child{margin-top:0}
+.diffbox .dl{padding:1px 6px;border-radius:4px;white-space:pre-wrap;overflow-wrap:anywhere}
+.diffbox .dl.del{background:rgba(255,96,96,.18);color:#ffb3b3}
+.diffbox .dl.add{background:rgba(100,210,130,.18);color:#aef0be}
+.diffbox .dl.ctx{color:#94969e}
+.diffbox .dsep{color:#777;padding:0 6px;font-size:11px}
+.ordsub{display:block;color:#9da2ae;font-size:11.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ordsub.ov{color:#ffd66b}
+.ordbox{display:flex;flex-direction:column;gap:8px;margin:2px 0 8px 18px;padding:10px 11px;border-radius:9px;background:rgba(255,255,255,.04);border:1px solid rgba(255,214,107,.28)}
+.ordbox .ordlbl{font-size:11.5px;color:#aaa;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.ordrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:30px;padding:4px 0}
+.ordpill{display:inline-flex;align-items:center;gap:2px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#f0f0f4;font-size:12.5px;padding:0;overflow:hidden;touch-action:none;user-select:none;transition:transform .12s,border-color .12s,background .12s}
+.ordpill.on{border-color:#ffd66b;background:rgba(255,214,107,.2);color:#fff}
+.ordpill.drag{opacity:.45;transform:scale(.95)}
+.ordpill.over{border-color:#8ab4f8;box-shadow:0 0 0 2px rgba(138,180,248,.35)}
+.ordpill .ot{background:none;border:0;color:inherit;padding:4px 4px 4px 10px;font:inherit;cursor:grab;min-height:0;min-width:0}
+.ordpill .ox{background:none;border:0;color:#bbb;padding:4px 8px 4px 3px;font-size:12px;line-height:1;cursor:pointer;min-height:0;min-width:0}
+.ordpill .ox:hover{color:#ff8a8a;background:rgba(255,96,96,.18)}
+.ordact{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:5px 7px;border-radius:7px;background:rgba(255,214,107,.08);border:1px solid rgba(255,214,107,.22);font-size:12px}
+.ordact button,.ordpool button,.ordfoot button{font-size:12px;padding:4px 9px}
+.ordpool{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding-top:6px;border-top:1px solid rgba(255,255,255,.1)}
+.ordpool button{border-style:dashed;background:rgba(255,255,255,.04)}
+.ordfoot{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding-top:6px;border-top:1px solid rgba(255,255,255,.08)}
+.ordfoot .hint{margin:0;width:100%;font-size:11.5px}
 .kuq #libClr{position:absolute;right:0;top:0;bottom:0;width:36px;padding:0;background:none;border:0;color:#aaa}
 .shc{margin:10px 0 0;padding:11px 12px;border:1px solid rgba(255,255,255,.14);border-radius:10px;background:rgba(255,255,255,.03)}
 .shh{position:relative;display:flex;gap:10px;align-items:flex-start}.shh>div{flex:1;min-width:0}.shh .ic{flex:none;width:22px;text-align:center;font-size:16px;color:#ffd66b}.shh b{display:block;font-size:14px;padding-right:7.5em}.shh small{display:block;color:#a9a9b0;font-size:12.5px;line-height:1.5;margin-top:1px}
@@ -3280,6 +3309,16 @@ zh:{
   'sync.restoredCloud':'已还原为云端最新版','sync.autoSong':'☁ 已自动更新《{title}》至云端最新版','sync.autoSongs':'☁ 已自动更新 {n} 首云端歌曲','sync.autoSet':'☁ 已自动更新流程《{name}》',
   'sync.refresh':'↻ 同步','sync.pullEdit':'拉取并编辑','sync.cloudOnly':'云端流程 · 点一下打开编辑或投影',
   'sync.searchAll':'搜全部诗歌（云端、本地、1050 绿本）','sync.addedGo':'查看流程',
+  'diff.btn':'查看差异','diff.hide':'收起差异','diff.sum':'本地与云端差异：{items}',
+  'diff.text':'旋律/歌词有改动','diff.key':'调号（本地 {loc} / 云端 {cld}）','diff.look':'排版不同','diff.bg':'背景图不同',
+  'diff.cloud':'− 云端','diff.local':'＋ 本地','diff.sameText':'谱和歌词文本与云端完全一致。','diff.blank':'（空行）','diff.legend':'红色为云端原版，绿色为你本地的修改：',
+  'diff.metaKey':'调号','diff.metaLook':'排版差异','diff.metaBg':'背景图','diff.bgHas':'有','diff.bgNone':'无',
+  'ord.btn':'顺序','ord.btnT':'调整这首歌在本流程里的演唱顺序','ord.title':'本流程演唱顺序（拖动换位，点 × 删除）',
+  'ord.pool':'点一下加到末尾：','ord.empty':'已清空，点下面段落依次排入','ord.clear':'清空重排','ord.undo':'↶ 撤销',
+  'ord.reset':'恢复原顺序','ord.left':'◂ 往前','ord.right':'往后 ▸','ord.dup':'＋ 再来一遍','ord.rm':'去掉这一段',
+  'ord.custom':'已改顺序：','ord.onlySet':'仅作用于本流程，不改动原曲。','ord.done':'收起',
+  'ord.syncCloud':'☁ 同步顺序到诗歌库','ord.syncAsk':'将这个新顺序写入《{title}》并同步到云端诗歌库？（所有同工打开这首歌都会默认按这个顺序唱）',
+  'ord.syncDone':'已将新顺序同步到云端诗歌库','ord.saveLocal':'设为原曲默认顺序','ord.saveLocalAsk':'将这个新顺序写进本机《{title}》作为默认顺序？','ord.saveLocalDone':'已更新为这首歌的默认顺序',
   'set.new':'＋ 新建流程',
   'set.recv':"打开收到的流程",'set.recvFile':"选文件",'set.recvFileT':"别人发来的流程文件或歌曲文件",'set.recvLink':"或者粘贴收到的链接",'set.recvGo':"打开",'set.recvBad':"这里没有流程或歌曲的链接。请把收到的链接完整复制过来。",
   'set.defName':'{m}月{d}日 主日敬拜',
@@ -3307,7 +3346,7 @@ zh:{
   'set.confirmDel':'删除流程《{name}》？里面的歌不会被删除，插页会一起删掉。',
   'set.deleted':'已删除流程',
   'set.next':'下一首：',
-  'cd.lbl':'插页：','cd.addT':'＋ 文字','cd.addTT':'经文、欢迎、报告……','cd.addC':'＋ 倒计时','cd.addCT':'倒数到聚会开始的时间','cd.edit':'改这张插页','cd.count':'{n} 张插页','cd.ask':'删掉插页《{title}》？','cd.next':'接下来：','cd.blank':'空白插页',
+  'cd.lbl':'插页：','cd.addT':'＋ 文字','cd.addTT':'经文、欢迎、报告……','cd.addC':'＋ 倒计时','cd.addCT':'倒数到聚会开始的时间','cd.addCreed':'＋ 使徒信经','cd.addCreedT':'一键加入使徒信经（点 ✎ 可随时微调）','cd.creedTitle':'使徒信经','cd.creedBody':'我信上帝，全能的父，创造天地的主。\n\n我信我主耶稣基督，上帝独生的子；\n因圣灵感孕，由童贞女马利亚所生；\n在本丢彼拉多手下受难，被钉于十字架，受死，埋葬；\n降在阴间，第三天从死人中复活；\n升天，坐在全能父上帝的右边；\n将来必从那里降临，审判活人死人。\n\n我信圣灵；\n我信圣而公之教会；我信圣徒相通；\n我信罪得赦免；\n我信身体复活；\n我信永生。阿们！','cd.edit':'改这张插页','cd.count':'{n} 张插页','cd.ask':'删掉插页《{title}》？','cd.next':'接下来：','cd.blank':'空白插页',
   'cd.winT':'文字插页','cd.winC':'倒计时插页','cd.time':'几点开始','cd.title':'画面标题','cd.titlePh':'大家看到的，可以不写','cd.name':'流程标题','cd.nameT':'只在流程和控制栏里显示，画面上没有','cd.namePh':'只在流程和控制栏里显示','cd.nameAs':'不写就用“{title}”','cd.in':'放进下一层（Tab）','cd.out':'回到上一层（Shift+Tab）','cd.ul':'• 列表','cd.ol':'1. 编号','cd.img':'🖼 图片','cd.br':'分页','cd.brT':'从光标这里换到下一页','cd.done':'完成','cd.old':'用以前的：','cd.soon':'聚会即将开始',
   'cd.ph':'把经文或通知写在这里，也可以直接粘贴文字和图片','cd.phC':'下面的小字，可以不写','cd.pages':'共 {n} 页','cd.picN':'图{n}','cd.rmPic':'去掉这张图','cd.noPic':'图片没有一起带来',
   'cd.hint':'字太多会自动分页，空行照样留着。列表里：Tab 放进下一层，Shift+Tab 回上一层，Shift+Enter 换行但还是同一项。',
@@ -3666,6 +3705,16 @@ Le righe che iniziano con # sono commenti; quelle con #? compaiono con ❓ come 
   'sync.restoredCloud':'Ripristinata la versione cloud','sync.autoSong':'☁ «{title}» aggiornato automaticamente dal cloud','sync.autoSongs':'☁ {n} canti aggiornati automaticamente dal cloud','sync.autoSet':'☁ Scaletta «{name}» aggiornata dal cloud',
   'sync.refresh':'↻ Sincronizza','sync.pullEdit':'Apri e modifica','sync.cloudOnly':'Scaletta cloud · tocca per aprire o modificare',
   'sync.searchAll':'Cerca in tutti i canti (cloud, locali, 1050)','sync.addedGo':'Apri scaletta',
+  'diff.btn':'Vedi differenze','diff.hide':'Nascondi differenze','diff.sum':'Differenze locale vs cloud: {items}',
+  'diff.text':'note/testo modificati','diff.key':'tonalità (locale {loc} / cloud {cld})','diff.look':'impaginazione diversa','diff.bg':'sfondo diverso',
+  'diff.cloud':'− Cloud','diff.local':'＋ Locale','diff.sameText':'Note e testo sono identici alla versione cloud.','diff.blank':'(riga vuota)','diff.legend':'Rosso = versione cloud, verde = modifiche locali:',
+  'diff.metaKey':'Tonalità','diff.metaLook':'Impaginazione','diff.metaBg':'Sfondo','diff.bgHas':'presente','diff.bgNone':'nessuno',
+  'ord.btn':'Ordine','ord.btnT':'Modifica l’ordine delle strofe per questa scaletta','ord.title':'Ordine in questa scaletta (trascina per spostare, × per togliere)',
+  'ord.pool':'Tocca per aggiungere in fondo:','ord.empty':'Vuoto: tocca le sezioni qui sotto in ordine','ord.clear':'Svuota','ord.undo':'↶ Annulla',
+  'ord.reset':'Ripristina originale','ord.left':'◂ Prima','ord.right':'Dopo ▸','ord.dup':'＋ Ripeti subito','ord.rm':'Togli questa sezione',
+  'ord.custom':'Ordine modificato: ','ord.onlySet':'Vale solo per questa scaletta; il canto originale resta invariato.','ord.done':'Chiudi',
+  'ord.syncCloud':'☁ Sincronizza ordine nel cloud','ord.syncAsk':'Scrivere questo nuovo ordine in «{title}» e sincronizzarlo nella raccolta cloud? (Diventerà l’ordine predefinito per tutti.)',
+  'ord.syncDone':'Nuovo ordine sincronizzato nella raccolta cloud','ord.saveLocal':'Imposta come predefinito','ord.saveLocalAsk':'Salvare questo ordine come predefinito per «{title}» su questo dispositivo?','ord.saveLocalDone':'Ordine predefinito aggiornato',
   'set.new':'＋ Nuova scaletta',
   'set.recv':"Apri una ricevuta",'set.recvFile':"Scegli un file",'set.recvFileT':"La scaletta o il canto che ti hanno mandato",'set.recvLink':"Oppure incolla il link ricevuto",'set.recvGo':"Apri",'set.recvBad':"Qui non c’è il link di una scaletta o di un canto. Copia tutto il link ricevuto.",
   'set.defName':'Culto di domenica {d}/{m}',
@@ -3693,7 +3742,7 @@ Le righe che iniziano con # sono commenti; quelle con #? compaiono con ❓ come 
   'set.confirmDel':'Eliminare la scaletta «{name}»? I canti restano, le schede vengono eliminate.',
   'set.deleted':'Scaletta eliminata',
   'set.next':'Prossimo: ',
-  'cd.lbl':'Schede:','cd.addT':'＋ Testo','cd.addTT':'Letture, benvenuto, avvisi…','cd.addC':'＋ Conto alla rovescia','cd.addCT':'Fino all’ora di inizio','cd.edit':'Modifica la scheda','cd.count':'{n} schede','cd.ask':'Eliminare la scheda «{title}»?','cd.next':'Poi: ','cd.blank':'Scheda vuota',
+  'cd.lbl':'Schede:','cd.addT':'＋ Testo','cd.addTT':'Letture, benvenuto, avvisi…','cd.addC':'＋ Conto alla rovescia','cd.addCT':'Fino all’ora di inizio','cd.addCreed':'＋ Credo apostolico','cd.addCreedT':'Inserisce il Credo apostolico (modificabile con ✎)','cd.creedTitle':'Credo apostolico','cd.creedBody':'Io credo in Dio, Padre onnipotente, creatore del cielo e della terra.\n\nE in Gesù Cristo, Suo unico Figlio, nostro Signore,\nil quale fu concepito di Spirito Santo, nacque da Maria vergine,\npatì sotto Ponzio Pilato, fu crocifisso, morì e fu sepolto;\ndiscese agli inferi; il terzo giorno risuscitò da morte;\nsalì al cielo, siede alla destra di Dio Padre onnipotente:\ndi là verrà a giudicare i vivi e i morti.\n\nCredo nello Spirito Santo,\nla santa Chiesa cattolica, la comunione dei santi,\nla remissione dei peccati,\nla risurrezione della carne,\nla vita eterna. Amen.','cd.edit':'Modifica la scheda','cd.count':'{n} schede','cd.ask':'Eliminare la scheda «{title}»?','cd.next':'Poi: ','cd.blank':'Scheda vuota',
   'cd.winT':'Scheda di testo','cd.winC':'Conto alla rovescia','cd.time':'Ora di inizio','cd.title':'Titolo a schermo','cd.titlePh':'Lo vedono tutti (facoltativo)','cd.name':'Nome in scaletta','cd.nameT':'Solo nella scaletta e nei comandi, non sullo schermo','cd.namePh':'Solo nella scaletta e nei comandi','cd.nameAs':'Se vuoto: «{title}»','cd.in':'Sposta dentro (Tab)','cd.out':'Sposta fuori (Maiusc+Tab)','cd.ul':'• Elenco','cd.ol':'1. Numeri','cd.img':'🖼 Foto','cd.br':'Pagina','cd.brT':'Da qui inizia una nuova pagina','cd.done':'Fatto','cd.old':'Riusa:','cd.soon':'L’incontro sta per iniziare',
   'cd.ph':'Scrivi qui la lettura o l’avviso; puoi anche incollare testo e immagini','cd.phC':'Testo più piccolo sotto (facoltativo)','cd.pages':'Pagine: {n}','cd.picN':'foto {n}','cd.rmPic':'Togli la foto','cd.noPic':'La foto non è arrivata',
   'cd.hint':'Il testo lungo si divide da solo in pagine; le righe vuote restano. Negli elenchi: Tab sposta dentro, Maiusc+Tab fuori, Maiusc+Invio va a capo nella stessa voce.',
@@ -6085,7 +6134,7 @@ function load(text,{fromEditor=false}={}){
 }
 // emb=true：文件里自带的那首歌（用文件自带的调号）；拖进来的歌从原调开始
 // lib：“目录”里的一首（text 是它最初的样子，lib.text 是改过的样子）
-function openSong(text,restore,emb,lib){
+function openSong(text,restore,emb,lib,ordOv){
   audStop();AUD_BPM=0;
   if(saveT)flushS();   // 上一首刚改的排版先存好
   const re=SE.on,fw=re&&$('#editor').classList.contains('open');SE.drop();   // 改谱时换了一首歌：换完接着改
@@ -6095,6 +6144,7 @@ function openSong(text,restore,emb,lib){
   if(lib)try{localStorage.setItem(LIB_LAST,lib.id)}catch(e){}
   let tx=lib?lib.text:text;
   if(restore){try{const s=localStorage.getItem(editKey);if(s&&s!==text){tx=s;setTimeout(()=>toast(t('toast.restored')),700)}}catch(e){}}
+  if(ordOv)tx=songOrderApply(tx,ordOv);
   if(SCREEN)initS();const lk0=JSON.stringify(lookOfS());lookLoad();cur=0;pages=[];if(JSON.stringify(lookOfS())!==lk0)applyS();load(tx);show(0);refit();renderLib();applyBg();syncControls();
   if(re&&!isCard()){SE.open();if(fw)winToggle('editor',true)}
   cwSync();
@@ -6297,6 +6347,7 @@ function persist(tx){
   if(!CUR_ID){try{localStorage.setItem(editKey,tx)}catch(e){}return}
   const e=libGet(CUR_ID);if(!e||e.text===tx)return;
   Object.assign(e,{text:tx,t:Date.now()},songHead(tx));if(e.cd)baseText=e.orig=tx;libSave();
+  const ps=playSet();if(ps&&ps.ord&&ps.ord[CUR_ID]){delete ps.ord[CUR_ID];if(!Object.keys(ps.ord).length)delete ps.ord;setTouch(ps)}
   if($('#songs').classList.contains('open'))renderLib();
 }
 async function openTextFiles(files){
@@ -6766,7 +6817,7 @@ function showShareWin(){
 // 带背景图的分享文件：一个文件里有歌、流程顺序、调号和图片。对方看到的和这里一样，所以用默认图片的歌也把图片带上
 async function shareBuild(){
   const S0=SHARE,bg=await bgPack(S0.songs.flatMap(x=>[x.bg,...cdPics(x.text)])),n=Object.keys(bg.bgs).length;
-  const f={app:'jianpu-slides-online',v:3,share:S0.kind,name:S0.kind==='set'?S0.name||'':'',songs:S0.songs.map(x=>({text:x.text,tr:x.tr,look:x.look,bg:bg.bgs[x.bg]?x.bg:''})),...bg};
+  const f={app:'jianpu-slides-online',v:3,share:S0.kind,name:S0.kind==='set'?S0.name||'':'',songs:S0.songs.map(x=>({text:x.text,tr:x.tr,look:x.look,bg:bg.bgs[x.bg]?x.bg:'',...(x.ord?{ord:x.ord}:{})})),...bg};
   return {blob:new Blob([JSON.stringify(f)],{type:'application/json'}),n,name:(S0.title.replace(/[\\/:*?"<>|]/g,'').trim()||'jianpu')+'.json'};
 }
 async function shareFileInfo(){
@@ -6787,9 +6838,10 @@ function openShared(d,arr,bgOf){
   const L=arr.filter(s=>s&&typeof s.text==='string'&&s.text.trim()).map(s=>({s,b:bgOf(s).bg,e:libFind(s.text)}));
   if(!L.length){toast(t('lib.badFile'));return}
   const diff=L.filter(x=>x.e&&x.b&&x.e.bg&&x.e.bg!==x.b),swap=!diff.length||confirm(t('share.bgAsk',{n:diff.length})),old=diff.map(x=>x.e.bg);
-  const ids=L.map(({s,b})=>{const e=libFind(s.text)||libAdd(s.text,s.text,clamp(+s.tr||0,-11,11));if(b&&(!e.bg||swap)&&(e.bg!==b||e.bgUse))Object.assign(e,{bg:b,bgUse:'',t:Date.now()});return e.id});
+  const ordMap={};
+  const ids=L.map(({s,b})=>{const e=libFind(s.text)||libAdd(s.text,s.text,clamp(+s.tr||0,-11,11));if(b&&(!e.bg||swap)&&(e.bg!==b||e.bgUse))Object.assign(e,{bg:b,bgUse:'',t:Date.now()});if(s.ord&&typeof s.ord==='string'&&s.ord.trim())ordMap[e.id]=s.ord.trim();return e.id});
   libWrite();[...old,...L.map(x=>x.b)].forEach(bgDrop);lookTake(L.map(({s},i)=>[libGet(ids[i]),s.look]));
-  if(d.share==='set')setShared(String(d.name||'').slice(0,100),ids);
+  if(d.share==='set')setShared(String(d.name||'').slice(0,100),ids,null,Object.keys(ordMap).length?ordMap:null);
   else{const e=libGet(ids[0]);openSong(e.orig,false,false,e);renderLib();toast(t('share.added',{title:e.title||t('untitled')}))}
 }
 function shareInfo(){
@@ -6953,10 +7005,15 @@ function cwDone(){
 }
 // 换到了别的歌或别的插页：窗口跟着换
 function cwSync(){if(!CW||CW.id===CUR_ID)return;if(isCard()&&libGet(CUR_ID)){const st=CW.set;cwDone();if(isCard()){cwFill(st);cwDraw()}else winToggle('cardwin',false)}else winToggle('cardwin',false)}
-function cdNew(st,timer){
+function cdNew(st,kind){
+  const timer=kind===true||kind==='timer',creed=kind==='creed';
   const last=timer&&LIB.filter(e=>e.cd==='t').sort((a,b)=>b.t-a.t)[0],on=PLAY&&PLAY.id===st.id?PLAY.i:-1,i=on>0||on===0&&!timer?on+1:timer?0:st.items.length;   // 倒计时多半在聚会前，放最前面；正在投影这个流程时，放在现在这一项后面
-  const e=libAdd(`标题: ${timer?t('cd.soon'):''}\n类型: 插页\n${timer?'倒计时: '+(last?cdTime(last.text):'10:00')+'\n':''}\n[内容]\n`);
-  st.items.splice(i,0,e.id);setTouch(st);playSong(st.id,i);cwOpen(st.id);
+  const txt=creed
+    ?`标题: ${t('cd.creedTitle')}\n类型: 插页\n\n[内容]\n${t('cd.creedBody')}\n`
+    :`标题: ${timer?t('cd.soon'):''}\n类型: 插页\n${timer?'倒计时: '+(last?cdTime(last.text):'10:00')+'\n':''}\n[内容]\n`;
+  const e=libAdd(txt);
+  st.items.splice(i,0,e.id);setTouch(st);playSong(st.id,i);
+  if(creed)toast(t('set.added',{title:t('cd.creedTitle')}));else cwOpen(st.id);
 }
 // 插页只跟着流程：没有流程再用到，就从浏览器里删掉
 function cdPurge(ids){
@@ -6988,8 +7045,51 @@ $('#cwBar').addEventListener('click',e=>{const b=e.target.closest('[data-cw]');i
 /* ======================= 聚会流程：几首歌排好顺序，投影时一首接一首 ======================= */
 const SET_KEY='jianpu-sets',SET_PLAY='jianpu-set-play';
 let SETS=[],PLAY=null,SET_EDIT='',LIB_TAB='songs',SET_OPENING=false;   // PLAY：正在投影的流程 {id, i=第几首}
+let SET_ORD='',SET_ORD_SEL=-1;const SET_ORD_HIST=new Map(),SET_ORD_DRAFT=new Map();
 try{SETS=JSON.parse(localStorage.getItem(SET_KEY)||'[]');if(!Array.isArray(SETS))SETS=[]}catch(e){SETS=[]}
 try{PLAY=JSON.parse(localStorage.getItem(SET_PLAY)||'null')}catch(e){PLAY=null}
+function songOrderApply(text,ordStr){
+  ordStr=String(ordStr||'').trim();if(!ordStr)return text;
+  const raw=text.replace(/\r/g,''),cut=raw.search(/^[ \t]*\[/m);
+  const head=cut<0?raw:raw.slice(0,cut),body=cut<0?'':raw.slice(cut);
+  const re=/^[ \t]*(?:顺序|順序|order|ordine)[ \t]*[:：][ \t]*.*$/mi;
+  if(re.test(head))return head.replace(re,'顺序: '+ordStr)+body;
+  const h=head.replace(/\s+$/,'');
+  return (h?h+'\n':'')+'顺序: '+ordStr+(body?'\n\n'+body.replace(/^\n+/,''):'\n');
+}
+const songOrderTokens=text=>parseSong(text).order;
+function songOrderChoices(text){
+  const sg=parseSong(text),out=[],add=x=>{if(x&&!out.includes(x))out.push(x)};
+  if(sg.blockOrder.length){
+    for(const b of sg.blockOrder){
+      const blk=sg.blocks[b],vs=new Set(),ps=new Set();
+      blk.phrases.forEach(p=>{Object.keys(p.lyr).forEach(v=>{if(v)vs.add(v)});(p.passes||[]).forEach(n=>ps.add(n))});
+      const nums=[...new Set([...vs,...ps])].map(Number).filter(n=>n>0).sort((a,c)=>a-c);
+      if(nums.length>1)nums.forEach(n=>add(b+n));
+      else if(vs.size)[...vs].sort((a,c)=>a-c).forEach(n=>add(b+n));
+      else add(b);
+    }
+  }else (Object.keys(sg.lyr).length?Object.keys(sg.lyr):Object.keys(sg.mel)).forEach(add);
+  sg.order.forEach(x=>{if(!KEYTOK.test(x))add(x)});
+  if(!out.some(x=>INST.test(x)))add('间奏');
+  return out;
+}
+function ordTokLabel(tok){
+  if(KEYTOK.test(tok))return tok.replace(/=\s*b/,'=♭').replace(/=\s*#/,'=♯');
+  if(LANG!=='it')return tok;
+  const bm=tok.match(/^(.+?)([（(].*)$/),sm=!bm&&tok.match(SLICE);
+  const base=bm?bm[1]:sm?sm[1]:tok,suf=bm?bm[2]:sm?':'+sm[2]+(sm[3]?'-'+sm[3]:''):'';
+  const l=labelsOf(base);return (l.it||l.zh)+suf;
+}
+const setItemText=(st,e)=>st&&st.ord&&st.ord[e.id]?songOrderApply(e.text,st.ord[e.id]):e.text;
+const setOrdGet=(st,e)=>st&&st.ord&&st.ord[e.id]?st.ord[e.id].split(/[\s,，、]+/).filter(Boolean):songOrderTokens(e.text);
+function setOrdWrite(st,e,arr,idx){
+  const str=arr.join(' ').trim(),defStr=songOrderTokens(e.text).join(' ').trim();
+  if(!str||str===defStr){if(st.ord){delete st.ord[e.id];if(!Object.keys(st.ord).length)delete st.ord}}
+  else{(st.ord=st.ord||{})[e.id]=str}
+  setTouch(st);
+  if(PLAY&&PLAY.id===st.id&&PLAY.i===idx&&CUR_ID===e.id){load(setItemText(st,e));show(0);refit();syncControls()}
+}
 function setsWrite(){scrTouch();try{localStorage.setItem(SET_KEY,JSON.stringify(SETS));return true}catch(e){toast(t('lib.full'));return false}}
 function playWrite(){try{PLAY?localStorage.setItem(SET_PLAY,JSON.stringify(PLAY)):localStorage.removeItem(SET_PLAY)}catch(e){}}
 const setGet=id=>SETS.find(x=>x.id===id);
@@ -7008,7 +7108,7 @@ function playSong(id,i,atEnd){
   const st=setGet(id);if(!st||!st.items.length){toast(t('set.emptyPlay'));return false}
   i=clamp(i,0,st.items.length-1);const e=libGet(st.items[i]);if(!e){toast(t('set.missing'));return false}
   PLAY={id,i};playWrite();
-  SET_OPENING=true;try{openSong(e.orig,false,false,e)}finally{SET_OPENING=false}
+  SET_OPENING=true;try{openSong(e.orig,false,false,e,st.ord&&st.ord[e.id]||null)}finally{SET_OPENING=false}
   if(atEnd)show(pages.length-1);else show(cur);
   return true;
 }
@@ -7027,6 +7127,8 @@ function setMove(st,i,d){
 function setRemove(st,i){
   const id=st.items[i],e=libGet(id);if(e&&e.cd&&!confirm(t('cd.ask',{title:itemName(e)})))return;
   st.items.splice(i,1);
+  if(st.ord&&st.ord[id]&&!st.items.includes(id)){delete st.ord[id];if(!Object.keys(st.ord).length)delete st.ord}
+  if(SET_ORD===st.id+':'+id)SET_ORD='';
   if(PLAY&&PLAY.id===st.id){if(PLAY.i===i)PLAY=null;else if(PLAY.i>i)PLAY.i--;playWrite();if(song)show(cur)}
   setTouch(st);if(e&&e.cd){cdPurge([id]);if(CUR_ID===id&&!libGet(id))cdAway(st,i)}renderLib();
 }
@@ -7087,10 +7189,10 @@ function recvBox(){
   r.append(i,go);c.append(bigBtn('📄','set.recvFile',{act:'librestore'}),el('div','hint',t('set.recvLink')),r,m);return c;
 }
 function setStructSig(st){
-  return hash(JSON.stringify([st.name||'',st.items.map(id=>{const e=libGet(id);return e?[kuTidy(e.text),+e.tr||0,e.look?lookId(e.look):'',bgPick(e.bg,e.bgUse)||'']:[id]})]));
+  return hash(JSON.stringify([st.name||'',st.items.map(id=>{const e=libGet(id),o=st.ord&&st.ord[id]||'';return e?(o?[kuTidy(e.text),+e.tr||0,e.look?lookId(e.look):'',bgPick(e.bg,e.bgUse)||'',o]:[kuTidy(e.text),+e.tr||0,e.look?lookId(e.look):'',bgPick(e.bg,e.bgUse)||'']):[id]})]));
 }
 function setFullSig(st){
-  return hash(JSON.stringify([st.name||'',st.items.map(id=>{const e=libGet(id);return e?[kuTidy(e.text),+e.tr||0,lookId(lookNow(e)),bgPick(e.bg,e.bgUse)||'']:[id]})]));
+  return hash(JSON.stringify([st.name||'',st.items.map(id=>{const e=libGet(id),o=st.ord&&st.ord[id]||'';return e?(o?[kuTidy(e.text),+e.tr||0,lookId(lookNow(e)),bgPick(e.bg,e.bgUse)||'',o]:[kuTidy(e.text),+e.tr||0,lookId(lookNow(e)),bgPick(e.bg,e.bgUse)||'']):[id]})]));
 }
 function setSyncState(st){
   if(!st||!kuIn()||!st.ku||!st.ku.id)return {state:'local',cs:null};
@@ -7163,14 +7265,14 @@ function renderSetUpBox(st,info){
         if(h.title&&!h.cd)await kuPut(y,{by,label:c.cs?c.cs.label||'':'',ok:ok.checked,bg:y.bg&&y.bg!=='web'?y.bg:'',id:c.cs?c.cs.id:undefined});
       }
       subB.textContent=t('ku.going');
-      const sArr=items.map(e=>({text:e.text,tr:+e.tr||0,look:lookNow(e),bg:bgPick(e.bg,e.bgUse),id:e.id,kuId:e.ku&&e.ku.id||''}));
+      const sArr=items.map(e=>({text:e.text,tr:+e.tr||0,look:lookNow(e),bg:bgPick(e.bg,e.bgUse),id:e.id,kuId:e.ku&&e.ku.id||'',ord:st.ord&&st.ord[e.id]||''}));
       for(const y of sArr)y.bi=await (y.bg&&y.bg!=='web'?bgGet(y.bg).then(kuImgId,()=>''):Promise.resolve(''));
       const {bgs,look}=await bgPack(sArr.flatMap(y=>[y.bg,...cdPics(y.text)])),map=await kuImgUp(bgs);
       const res=await kuSetPut({
         id:target?target.id:undefined,
         name:st.name||'',by,h:kuSig(st.name,sArr),
         pics:[...new Set(sArr.flatMap(y=>cdPics(y.text)))].map(k=>map[k]).filter(Boolean),
-        songs:sArr.map(y=>({text:y.text,title:itemName({text:y.text,...songHead(y.text)}),tr:y.tr||0,look:y.look,bg:map[y.bg]||'',...(y.kuId?{kuId:y.kuId}:{})})),
+        songs:sArr.map(y=>({text:y.text,title:itemName({text:y.text,...songHead(y.text)}),tr:y.tr||0,look:y.look,bg:map[y.bg]||'',...(y.kuId?{kuId:y.kuId}:{}),...(y.ord?{ord:y.ord}:{})})),
         look:Object.fromEntries(Object.entries(look).filter(([k])=>map[k]).map(([k,l])=>[map[k],l]))
       });
       st.ku={id:res.id,t:res.t,h:res.h,sh:setStructSig(st),lh:setFullSig(st)};setsWrite();
@@ -7230,7 +7332,7 @@ function renderSets(){
   // 编辑一个流程
   const info=setSyncState(st);
   const head=el('div','shead'),hl=el('div','btns');hl.style.margin='0';
-  hl.append(btn('← '+t('set.all'),()=>{SET_EDIT='';SET_UP='';renderLib()}));
+  hl.append(btn('← '+t('set.all'),()=>{SET_EDIT='';SET_UP='';SET_ORD='';SET_ORD_SEL=-1;renderLib()}));
   if(kuIn()&&!TOUR){const tg=syncTag(info.state);if(tg)hl.append(tg)}
   head.append(hl);
   if(info.cs)head.append(kuLink(info.cs));
@@ -7257,15 +7359,121 @@ function renderSets(){
   if(SET_UP===st.id&&kuCan()&&!TOUR)P.append(renderSetUpBox(st,info));
   if(PLAY&&PLAY.id===st.id)P.append(playBanner());
   if(!st.items.length)P.append(el('div','none',t('set.noSongs')));
+  const renderSetOrdBox=(e,idx)=>{
+    const ordKey=st.id+':'+e.id,draft=SET_ORD_DRAFT.has(ordKey);
+    const arr=draft?[...SET_ORD_DRAFT.get(ordKey)]:setOrdGet(st,e),defArr=songOrderTokens(e.text);
+    const isCustom=!!(st.ord&&st.ord[e.id]),hist=SET_ORD_HIST.get(ordKey)||[];
+    const box=el('div','ordbox'),m=el('div','kuerr');m.setAttribute('role','alert');
+    const commit=(next,sel=-1)=>{
+      const h=[...hist,[...arr]].slice(-30);SET_ORD_HIST.set(ordKey,h);SET_ORD_SEL=sel;
+      if(next.length){SET_ORD_DRAFT.delete(ordKey);setOrdWrite(st,e,next,idx)}
+      else SET_ORD_DRAFT.set(ordKey,[]);
+      renderSets();
+    };
+    const hd=el('div','ordlbl');hd.append(el('span',null,t('ord.title')),btn(t('ord.done'),()=>{SET_ORD='';SET_ORD_SEL=-1;SET_ORD_DRAFT.delete(ordKey);renderSets()}));
+    box.append(hd);
+    const row=el('div','ordrow');
+    if(!arr.length)row.append(el('span','hint',t('ord.empty')));
+    else arr.forEach((tok,k)=>{
+      const pill=el('span','ordpill'+(k===SET_ORD_SEL?' on':''));pill.dataset.k=k;
+      const ot=el('button','ot',ordTokLabel(tok));ot.type='button';
+      ot.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();SET_ORD_SEL=SET_ORD_SEL===k?-1:k;renderSets()}};
+      ot.addEventListener('pointerdown',ev=>{
+        if(ev.button>0)return;
+        ev.stopPropagation();
+        const sx=ev.clientX,sy=ev.clientY;let dragging=false,overK=-1;
+        const onMove=mv=>{
+          if(!dragging&&Math.hypot(mv.clientX-sx,mv.clientY-sy)>6){dragging=true;pill.classList.add('drag');try{ot.setPointerCapture(ev.pointerId)}catch(_){}}
+          if(!dragging)return;
+          const hit=document.elementsFromPoint(mv.clientX,mv.clientY).find(el=>el.classList?.contains('ordpill')&&el.parentNode===row);
+          const nk=hit?+hit.dataset.k:-1;
+          if(nk!==overK){row.querySelectorAll('.ordpill.over').forEach(x=>x.classList.remove('over'));if(hit&&nk!==k)hit.classList.add('over');overK=nk}
+        };
+        const onUp=()=>{
+          removeEventListener('pointermove',onMove);removeEventListener('pointerup',onUp);removeEventListener('pointercancel',onUp);
+          pill.classList.remove('drag');row.querySelectorAll('.ordpill.over').forEach(x=>x.classList.remove('over'));
+          if(dragging){
+            if(overK>=0&&overK!==k){const next=[...arr];next.splice(overK,0,next.splice(k,1)[0]);commit(next,overK)}
+          }else{SET_ORD_SEL=SET_ORD_SEL===k?-1:k;renderSets()}
+        };
+        addEventListener('pointermove',onMove);addEventListener('pointerup',onUp);addEventListener('pointercancel',onUp);
+      });
+      const ox=el('button','ox','×');ox.type='button';ox.title=t('ord.rm');
+      ox.onclick=ev=>{ev.stopPropagation();commit(arr.filter((_,j)=>j!==k),-1)};
+      pill.append(ot,ox);row.append(pill);
+    });
+    box.append(row);
+    if(SET_ORD_SEL>=0&&SET_ORD_SEL<arr.length){
+      const act=el('div','ordact'),k=SET_ORD_SEL;
+      const bL=btn(t('ord.left'),()=>{if(k>0){const n=[...arr];[n[k-1],n[k]]=[n[k],n[k-1]];commit(n,k-1)}});if(k<=0)bL.disabled=true;
+      const bR=btn(t('ord.right'),()=>{if(k<arr.length-1){const n=[...arr];[n[k+1],n[k]]=[n[k],n[k+1]];commit(n,k+1)}});if(k>=arr.length-1)bR.disabled=true;
+      const bD=btn(t('ord.dup'),()=>{const n=[...arr];n.splice(k+1,0,arr[k]);commit(n,k+1)});
+      act.append(el('span',null,ordTokLabel(arr[k])+'：'),bL,bR,bD);box.append(act);
+    }
+    const pool=el('div','ordpool');pool.append(el('span','hint',t('ord.pool')));
+    for(const tok of songOrderChoices(e.text))pool.append(btn('＋ '+ordTokLabel(tok),()=>commit([...arr,tok],-1)));
+    box.append(pool);
+    const foot=el('div','ordfoot');
+    const bClr=btn(t('ord.clear'),()=>commit([],-1));if(!arr.length)bClr.disabled=true;
+    const bUndo=btn(t('ord.undo'),()=>{
+      if(!hist.length)return;
+      const prev=hist.pop();SET_ORD_HIST.set(ordKey,hist);SET_ORD_SEL=-1;
+      if(prev.length){SET_ORD_DRAFT.delete(ordKey);setOrdWrite(st,e,prev,idx)}else SET_ORD_DRAFT.set(ordKey,[]);
+      renderSets();
+    });if(!hist.length)bUndo.disabled=true;
+    foot.append(bClr,bUndo);
+    if(isCustom||draft){
+      foot.append(btn(t('ord.reset'),()=>commit([...defArr],-1)));
+    }
+    if(isCustom&&arr.length){
+      if(kuCan()&&!TOUR){
+        foot.append(btn(t('ord.syncCloud'),b=>{
+          if(!confirm(t('ord.syncAsk',{title:e.title||t('untitled')})))return;
+          const by=(KU.nick||'').trim()||(prompt(t('ku.nick'),'')||'').trim();if(!by)return;
+          if(by!==KU.nick){KU.nick=by.slice(0,30);kuWrite()}
+          kuBusy(b,m,async()=>{
+            if(saveT)flushS();
+            const newText=songOrderApply(e.text,st.ord[e.id]),cs=songCloudOf(e),bgId=bgPick(e.bg,e.bgUse);
+            const res=await kuPut({text:newText,tr:+e.tr||0,look:lookNow(e),bg:bgId,id:e.id},{by,label:cs?cs.label||'':'',ok:false,bg:bgId&&bgId!=='web'?bgId:'',id:cs?cs.id:undefined});
+            Object.assign(e,{text:newText,orig:newText,t:Date.now(),ku:{id:res.id,t:res.t,tr:+e.tr||0}},songHead(newText));libWrite();
+            if(st.ord){delete st.ord[e.id];if(!Object.keys(st.ord).length)delete st.ord}
+            setTouch(st);
+            if(PLAY&&PLAY.id===st.id&&PLAY.i===idx&&CUR_ID===e.id){baseText=e.orig;load(e.text);show(0);refit();syncControls()}
+            renderLib();toast(t('ord.syncDone'));
+          },t('ku.going'));
+        },'primary'));
+      }else{
+        foot.append(btn(t('ord.saveLocal'),()=>{
+          if(!confirm(t('ord.saveLocalAsk',{title:e.title||t('untitled')})))return;
+          const newText=songOrderApply(e.text,st.ord[e.id]);
+          Object.assign(e,{text:newText,t:Date.now()},songHead(newText));libWrite();
+          if(st.ord){delete st.ord[e.id];if(!Object.keys(st.ord).length)delete st.ord}
+          setTouch(st);renderLib();toast(t('ord.saveLocalDone'));
+        }));
+      }
+      foot.append(el('div','hint',t('ord.onlySet')));
+    }
+    box.append(foot,m);
+    return box;
+  };
   st.items.forEach((id,i)=>{
     const e=libGet(id),li=el('div','li'+(PLAY&&PLAY.id===st.id&&PLAY.i===i?' cur':'')),tx=el('div','lt'),b=nameOf(e);
     b.prepend(el('span','idx',(i+1)+'.'));
     if(e&&!e.cd&&kuIn()&&!TOUR){const ss=songSyncState(e);if(['local','modified','conflict'].includes(ss))b.append(syncTag(ss))}
     tx.append(b);
-    li.append(tx,...(e&&e.cd?[btn('✎',()=>{if(playSong(st.id,i))cwOpen(st.id)},null,t('cd.edit'))]:[]),btn('↑',()=>setMove(st,i,-1),null,t('set.up')),btn('↓',()=>setMove(st,i,1),null,t('set.down')),btn('✕',()=>setRemove(st,i),null,t('set.remove')));
+    const ordKey=e&&!e.cd?st.id+':'+e.id:'';
+    if(e&&!e.cd){
+      const curOrd=setOrdGet(st,e),isOv=!!(st.ord&&st.ord[e.id]);
+      if(curOrd.length)tx.append(el('small','ordsub'+(isOv?' ov':''),(isOv?t('ord.custom'):'')+curOrd.map(ordTokLabel).join(' → ')));
+    }
+    li.append(tx,
+      ...(e&&e.cd?[btn('✎',()=>{if(playSong(st.id,i))cwOpen(st.id)},null,t('cd.edit'))]:
+        e?[btn(t('ord.btn'),()=>{if(SET_ORD===ordKey){SET_ORD='';SET_ORD_SEL=-1;SET_ORD_DRAFT.delete(ordKey)}else{SET_ORD=ordKey;SET_ORD_SEL=-1;playSong(st.id,i)}renderSets()},SET_ORD===ordKey?'on':(st.ord&&st.ord[e.id]?'primary':''),t('ord.btnT'))]:[]),
+      btn('↑',()=>setMove(st,i,-1),null,t('set.up')),btn('↓',()=>setMove(st,i,1),null,t('set.down')),btn('✕',()=>setRemove(st,i),null,t('set.remove')));
     li.onclick=()=>{if(e&&playSong(st.id,i)&&narrow())winToggle('songs',false)};P.append(li);
+    if(ordKey&&SET_ORD===ordKey)P.append(renderSetOrdBox(e,i));
   });
-  const ca=el('div','cdadd');ca.append(el('span',null,t('cd.lbl')),btn(t('cd.addT'),()=>cdNew(st),null,t('cd.addTT')),btn(t('cd.addC'),()=>cdNew(st,true),null,t('cd.addCT')));P.append(ca);
+  const ca=el('div','cdadd');ca.append(el('span',null,t('cd.lbl')),btn(t('cd.addT'),()=>cdNew(st),null,t('cd.addTT')),btn(t('cd.addC'),()=>cdNew(st,'timer'),null,t('cd.addCT')),btn(t('cd.addCreed'),()=>cdNew(st,'creed'),null,t('cd.addCreedT')));P.append(ca);
   // 统一加歌区：本地 + 云端 + 1050 绿本一站式选择
   P.append(el('div','lbl',t('set.addLbl')));
   const q=el('input');q.type='text';q.id='setQ';q.placeholder=t('sync.searchAll');q.value=keepQ;q.spellcheck=false;q.autocomplete='off';P.append(q);
@@ -7312,31 +7520,32 @@ function renderSets(){
 async function openShareSet(st,want){
   if(saveT)flushS();
   const songs=st.items.map(libGet).filter(Boolean);if(!songs.length){toast(t('set.emptyPlay'));return}
-  const json=JSON.stringify({n:st.name,s:songs.map(e=>({x:e.text,k:e.tr||undefined,y:lookNow(e)}))});
-  SHARE={kind:'set',url:shareBase()+'#l='+await shareCode(json),title:st.name||t('set.noName'),name:st.name,n:setN(songs),setId:st.id,kuId:st.ku&&st.ku.id||'',songs:songs.map(e=>({text:e.text,tr:+e.tr||0,look:lookNow(e),bg:bgPick(e.bg,e.bgUse),own:e.bgUse?'':e.bg||'',id:e.id,kuId:e.ku&&e.ku.id||''})),want};
+  const json=JSON.stringify({n:st.name,s:songs.map(e=>({x:e.text,k:e.tr||undefined,y:lookNow(e),o:st.ord&&st.ord[e.id]||undefined}))});
+  SHARE={kind:'set',url:shareBase()+'#l='+await shareCode(json),title:st.name||t('set.noName'),name:st.name,n:setN(songs),setId:st.id,kuId:st.ku&&st.ku.id||'',songs:songs.map(e=>({text:e.text,tr:+e.tr||0,look:lookNow(e),bg:bgPick(e.bg,e.bgUse),own:e.bgUse?'':e.bg||'',id:e.id,kuId:e.ku&&e.ku.id||'',ord:st.ord&&st.ord[e.id]||''})),want};
   showShareWin();
 }
 // 打开别人分享的流程：歌存进“目录”（同样的歌不重复），流程也存下来，然后从第一首开始
 async function openSetFromHash(code){
   let d;try{d=JSON.parse(await readShareCode(code))}catch(e){toast(t(e.message==='old'?'share.old':'share.bad'));return false}
   if(!d||!Array.isArray(d.s)){toast(t('share.bad'));return false}
-  const ids=[],looks=[];
-  for(const x of d.s){if(!x||typeof x.x!=='string'||!x.x.trim())continue;const e=libFind(x.x)||libAdd(x.x,x.x,clamp(+x.k||0,-11,11));ids.push(e.id);looks.push([e,x.y])}
+  const ids=[],looks=[],ordMap={};
+  for(const x of d.s){if(!x||typeof x.x!=='string'||!x.x.trim())continue;const e=libFind(x.x)||libAdd(x.x,x.x,clamp(+x.k||0,-11,11));ids.push(e.id);looks.push([e,x.y]);if(x.o&&typeof x.o==='string'&&x.o.trim())ordMap[e.id]=x.o.trim()}
   if(!ids.length){toast(t('share.bad'));return false}
   if(saveT)flushS();lookTake(looks);
   try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}
-  setShared(String(d.n||'').slice(0,100),ids);
+  setShared(String(d.n||'').slice(0,100),ids,null,Object.keys(ordMap).length?ordMap:null);
   return true;
 }
-function setImport(name,ids,ku){
+function setImport(name,ids,ku,ord){
   let st=(ku&&ku.id&&SETS.find(y=>y.ku&&y.ku.id===ku.id))||SETS.find(y=>y.name===name&&y.items.join()===ids.join());
   if(!st){const now=Date.now();st={id:newId(),name,items:ids,c:now,t:now};SETS.unshift(st)}
+  if(ord&&Object.keys(ord).length)st.ord={...ord};else if(ku)delete st.ord;
   if(ku){st.name=name;st.items=ids;st.t=ku.t||Date.now();st.ku={id:ku.id,t:ku.t,h:ku.h,sh:setStructSig(st),lh:setFullSig(st)}}
   setsWrite();
   playSong(st.id,0);LIB_TAB='sets';SET_EDIT=st.id;PANEL='';if($('#songs').classList.contains('open'))renderLib();
   return st;
 }
-function setShared(name,ids,ku){setImport(name,ids,ku);
+function setShared(name,ids,ku,ord){setImport(name,ids,ku,ord);
   setTimeout(()=>toast(t('share.setAdded',{name:name||t('set.noName'),n:setN(ids.map(libGet))})),300);
 }
 // 首页的示范流程：存进浏览器，和自己排的一样能改、能删；还在的话就直接打开，不重复
@@ -7459,7 +7668,7 @@ async function kuImgGet(id){
   return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no('server');r.readAsDataURL(new Blob([b],{type:ty}))});
 }
 // 流程里的歌、调、排版、背景图有一样变了，就不算同一份
-const kuSig=(name,songs)=>hash(JSON.stringify([name||'',songs.map(s=>[kuTidy(s.text),+s.tr||0,lookId(s.look),s.bi||''])]));
+const kuSig=(name,songs)=>hash(JSON.stringify([name||'',songs.map(s=>s.ord?[kuTidy(s.text),+s.tr||0,lookId(s.look),s.bi||'',s.ord]:[kuTidy(s.text),+s.tr||0,lookId(s.look),s.bi||''])]));
 async function kuSetPut(o){
   if(!kuCan())throw 'ro';const h=o.h,{d}=await kuIdx(),now=Date.now();
   const byId=o.id&&d.sets.find(s=>s.id===o.id);
@@ -7681,6 +7890,128 @@ function renderSongUpBox(e,g,cs,state){
   };
   return box;
 }
+const KU_TXT_CACHE=new Map();
+function lookDiffItems(locL,cldL){
+  const B=baseS(),x=locL?lookFull({...locL,v:2}):B,y=cldL?lookFull({...cldL,v:2}):B,bothFit=!!(locL&&locL.fit&&cldL&&cldL.fit),out=[];
+  const pct=v=>Math.round(v*100)+'%',num=v=>Number(v.toFixed(2))+'',onoff=v=>t(v?'sz.show':'sz.hide');
+  const L={
+    zoom:[t('bar.zoom'),pct],note:[t('bar.note'),num],lyr:[t('bar.lyr'),num],lySize:[t('bar.lyr'),num],
+    pySize:[t('bar.py'),num],trSize:[t('bar.tr'),num],chord:[t('bar.chord'),num],gsize:[t('bar.ghost'),pct],
+    ggap:[t('lbl.ggap'),num],gap:[t('lbl.gap'),num],cellPad:[t('lbl.cellPad'),num],pad:[t('lbl.pad'),num],
+    hdr:[t('bar.hdr'),pct],ftr:[t('bar.ftr'),pct],ghost:[t('lbl.ghostAlpha'),pct],rowZ:[t('lbl.rows'),pct],
+    maxRows:[t('lbl.rows'),v=>v?String(v):t('opt.rows0')],joinLines:[t('lbl.break'),v=>t(v?'opt.flow':'opt.lines')],
+    notes:[t('bar.note'),onoff],pinyin:[t('bar.py'),onoff],chords:[t('bar.chord'),onoff],showTr:[t('bar.tr'),onoff],
+    ghostOn:[t('bar.ghost'),onoff],head:[t('bar.hdr'),onoff],nav:[t('bar.ftr'),onoff],punct:[t('lbl.punct'),onoff],
+    justify:[t('lbl.just'),onoff],trPos:[t('lbl.trPos'),v=>t('opt.trPos.'+v)],
+    ax:[t('lbl.pos'),v=>t('pos.'+v)],ay:[t('lbl.pos'),v=>t('pos.'+(v==='center'?'middle':v))]
+  };
+  const pre={ly:'bar.lyr',py:'bar.py',tr:'bar.tr',ch:'bar.chord'},suf={F:'fmt.font',B:'fmt.B',I:'fmt.I',U:'fmt.U'};
+  for(const k of LOOK){
+    if(bothFit&&(k==='zoom'||k==='rowZ'))continue;
+    if(x[k]===y[k])continue;
+    let lbl=k,fmt=String;
+    if(L[k])[lbl,fmt]=L[k];
+    else{
+      const m=/^(ly|py|tr|ch)([FBIU])$/.exec(k);
+      if(m){lbl=t(pre[m[1]])+t(suf[m[2]]);fmt=m[2]==='F'?v=>['def','yuan','kai'].includes(v)?t('font.'+v):v:onoff}
+    }
+    out.push(`${lbl} ${fmt(y[k])} → ${fmt(x[k])}`);
+  }
+  return out;
+}
+function songDiffInfo(e,cs){
+  const textDiff=kuH(e.text)!==cs.h;
+  const locTr=+e.tr||0,cldTr=+cs.tr||0,keyDiff=locTr!==cldTr;
+  const locKey=fmtKey(kuKeyOf(e.text,locTr))||(locTr>0?'+'+locTr:String(locTr));
+  const cldKey=fmtKey(cs.key||kuKeyOf(e.text,cldTr))||(cldTr>0?'+'+cldTr:String(cldTr));
+  const locLook=lookNow(e),lookItems=lookEq(cs.look,locLook)?[]:lookDiffItems(locLook,cs.look);
+  const locBg=!!(bgPick(e.bg,e.bgUse)&&bgPick(e.bg,e.bgUse)!=='web'),cldBg=!!cs.bg,bgDiff=locBg!==cldBg;
+  const parts=[];
+  if(textDiff)parts.push(t('diff.text'));
+  if(keyDiff)parts.push(t('diff.key',{loc:locKey,cld:cldKey}));
+  if(lookItems.length)parts.push(t('diff.look'));
+  if(bgDiff)parts.push(t('diff.bg'));
+  return {textDiff,keyDiff,locKey,cldKey,lookItems,bgDiff,locBg,cldBg,parts};
+}
+function lineDiff(oldTxt,newTxt){
+  const a=oldTxt.replace(/\r/g,'').trimEnd().split('\n'),b=newTxt.replace(/\r/g,'').trimEnd().split('\n');
+  let p=0,sa=a.length,sb=b.length;
+  while(p<sa&&p<sb&&a[p]===b[p])p++;
+  while(sa>p&&sb>p&&a[sa-1]===b[sb-1]){sa--;sb--}
+  const m=sa-p,n=sb-p,ops=[];
+  for(let i=0;i<p;i++)ops.push({k:'eq',s:a[i]});
+  if(m*n>250000){
+    for(let i=p;i<sa;i++)ops.push({k:'del',s:a[i]});
+    for(let j=p;j<sb;j++)ops.push({k:'add',s:b[j]});
+  }else{
+    const dp=Array.from({length:m+1},()=>new Int32Array(n+1));
+    for(let i=m-1;i>=0;i--)for(let j=n-1;j>=0;j--)dp[i][j]=a[p+i]===b[p+j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+    let i=0,j=0;
+    while(i<m||j<n){
+      if(i<m&&j<n&&a[p+i]===b[p+j]){ops.push({k:'eq',s:a[p+i]});i++;j++}
+      else if(i<m&&(j===n||dp[i+1][j]>=dp[i][j+1])){ops.push({k:'del',s:a[p+i]});i++}
+      else{ops.push({k:'add',s:b[p+j]});j++}
+    }
+  }
+  for(let i=sa;i<a.length;i++)ops.push({k:'eq',s:a[i]});
+  let sec='';
+  for(const o of ops){if(o.k!=='del'&&/^\[[^\]]+\]/.test(o.s.trim()))sec=o.s.trim();o.sec=sec}
+  const hunks=[];let cur=null;
+  for(let i=0;i<ops.length;i++){
+    if(ops[i].k==='eq')continue;
+    const s=Math.max(0,i-1),en=Math.min(ops.length-1,i+1);
+    if(cur&&s<=cur.en+1)cur.en=en;else{cur={s,en};hunks.push(cur)}
+  }
+  return hunks.map(h=>{
+    const rows=ops.slice(h.s,h.en+1);
+    const head=rows.length&&/^\[[^\]]+\]/.test(rows[0].s.trim())?'':(ops[h.s]?.sec||'');
+    return {head,rows};
+  });
+}
+function renderSongDiffBox(e,cs,m){
+  const box=el('div','diffbox'),info=songDiffInfo(e,cs);
+  if(info.keyDiff||info.lookItems.length||info.bgDiff){
+    const dm=el('div','dmeta');
+    if(info.keyDiff){const r=el('div');r.append(el('b',null,t('diff.metaKey')+'：'),`${info.cldKey} → ${info.locKey}`);dm.append(r)}
+    if(info.lookItems.length){const r=el('div');r.append(el('b',null,t('diff.metaLook')+'：'),info.lookItems.join(' · '));dm.append(r)}
+    if(info.bgDiff){const r=el('div');r.append(el('b',null,t('diff.metaBg')+'：'),`${t(info.cldBg?'diff.bgHas':'diff.bgNone')} → ${t(info.locBg?'diff.bgHas':'diff.bgNone')}`);dm.append(r)}
+    box.append(dm);
+  }
+  if(!info.textDiff){
+    box.append(el('div','hint',t('diff.sameText')));
+    return box;
+  }
+  const area=el('div');box.append(area);
+  const draw=cldTxt=>{
+    area.innerHTML='';
+    area.append(el('div','hint',t('diff.legend')));
+    const hunks=lineDiff(cldTxt,e.text);
+    if(!hunks.length){area.append(el('div','hint',t('diff.sameText')));return}
+    const dl=el('div','dlines');
+    let lastHead='';
+    hunks.forEach((h,hi)=>{
+      if(hi>0)dl.append(el('div','dsep','···'));
+      if(h.head&&h.head!==lastHead){dl.append(el('div','dsec',h.head));lastHead=h.head}
+      for(const r of h.rows){
+        const txt=r.s.trim()?r.s:t('diff.blank');
+        const pre=r.k==='del'?'− ':r.k==='add'?'＋ ':'  ';
+        dl.append(el('div','dl '+(r.k==='eq'?'ctx':r.k),pre+txt));
+      }
+    });
+    area.append(dl);
+  };
+  const ck=cs.id+':'+cs.t;
+  if(KU_TXT_CACHE.has(ck)){draw(KU_TXT_CACHE.get(ck));return box}
+  area.append(el('div','hint',t('ku.wait')));
+  kuGh(cs.f,{as:'text'}).then(res=>{
+    const txt=res.b.replace(/\r/g,'');
+    KU_TXT_CACHE.set(ck,txt);
+    if(box.isConnected)draw(txt);
+  }).catch(err=>{
+    if(box.isConnected){area.innerHTML='';m.textContent=kuErr(err)}
+  });
+  return box;
+}
 function renderSongDetail(){
   const B=$('#libList');B.innerHTML='';
   const sv=SONG_VIEW;if(!sv){renderLib();return}
@@ -7709,11 +8040,13 @@ function renderSongDetail(){
   const featStr=e?kuFeat(e.text,bgPick(e.bg,e.bgUse)):(v&&v.feat||'');metaParts.push(...kuFeats(featStr));
   if(v&&(!g||g.vers.length<2))metaParts.push(v.src==='book'?t('ku.bookS'):[v.by,kuDay(v.t)].filter(Boolean).join(' · '));
   if(metaParts.length)B.append(el('div','hint',metaParts.filter(Boolean).join(' · ')));
+  const diffInfo=e&&cs&&['modified','layout','conflict'].includes(state)?songDiffInfo(e,cs):null;
+  if(diffInfo&&diffInfo.parts.length)B.append(el('div','diffsum',t('diff.sum',{items:diffInfo.parts.join(' · ')})));
   if(g&&g.vers.length>1){
     B.append(el('div','lbl kulbl',t('ku.pick',{n:g.vers.length})));
     const R=el('div');R.setAttribute('role','radiogroup');
     for(const x of g.vers){
-      const b=kuBtn('',()=>{SONG_VIEW={...sv,k:g.k,v:x.id,up:false,tr:false};renderLib()},'kuver'+(x===v?' on':'')),s=el('span');
+      const b=kuBtn('',()=>{SONG_VIEW={...sv,k:g.k,v:x.id,up:false,tr:false,diff:false};renderLib()},'kuver'+(x===v?' on':'')),s=el('span');
       b.setAttribute('role','radio');b.setAttribute('aria-checked',x===v);
       const sm=el('small',null,x.src==='book'?[fmtKey(x.key||''),...kuFeats(x.feat)].filter(Boolean).join(' · '):[x.by,kuDay(x.t),kuVer(x).includes(fmtKey(x.key||'').replace(/^1\s*=\s*/,'')+' ')?'':fmtKey(x.key||'')].filter(Boolean).join(' · '));
       if(kuN2(x,'bad'))sm.append(' · ',el('span','kubad',t('ku.hasBad')));else if(kuN2(x,'ok'))sm.append(' · ',el('span','kuok','✓ '+t('ku.checked')));
@@ -7727,7 +8060,7 @@ function renderSongDetail(){
     cb.append(el('div',null,t('sync.conflictSong',{by:cs.by,day:kuDay(cs.t)})));
     cr.append(
       kuBtn(t('sync.useCloud'),b=>kuBusy(b,m,async()=>{await kuRestoreSong(e,cs);renderLib();toast(t('sync.restoredCloud'))},t('ku.opening')),'primary'),
-      kuBtn(t('sync.keepLocal'),()=>{SONG_VIEW.up=true;renderLib()})
+      kuBtn(t('sync.keepLocal'),()=>{SONG_VIEW.up=true;SONG_VIEW.diff=false;renderLib()})
     );
     cb.append(cr);B.append(cb);
   }
@@ -7737,10 +8070,13 @@ function renderSongDetail(){
     if(!target)return;
     openSong(target.orig,false,false,target);if(narrow())winToggle('songs',false);
   },t('ku.opening')),'primary'));
-  A.append(kuBtn('＋ '+t('lib.toSet'),()=>{sv.add=!sv.add;sv.tr=false;sv.up=false;renderLib()}));
+  A.append(kuBtn('＋ '+t('lib.toSet'),()=>{sv.add=!sv.add;sv.tr=false;sv.up=false;sv.diff=false;renderLib()}));
   if(kuCan()&&!TOUR&&e&&(!isBookText(e.text)||e.text!==e.orig||cs)){
     const upLbl=state==='layout'?t('sync.pushLayout'):cs?t('sync.updSong'):t('sync.upSong');
-    A.append(kuBtn(upLbl,()=>{sv.up=!sv.up;sv.add=false;sv.tr=false;renderLib()},sv.up?'on':(state!=='synced'?'primary':'')));
+    A.append(kuBtn(upLbl,()=>{sv.up=!sv.up;sv.add=false;sv.tr=false;sv.diff=false;renderLib()},sv.up?'on':(state!=='synced'?'primary':'')));
+  }
+  if(diffInfo&&diffInfo.parts.length){
+    A.append(kuBtn(t(sv.diff?'diff.hide':'diff.btn'),()=>{sv.diff=!sv.diff;sv.up=false;sv.add=false;sv.tr=false;renderLib()},sv.diff?'on':''));
   }
   if(e)A.append(kuBtn(t('btn.share'),()=>openShare(e)));
   const noTr=v?!(v.feat||'').includes('t'):false,canTr=!!v&&noTr&&qIn()&&!TOUR;
@@ -7748,7 +8084,7 @@ function renderSongDetail(){
     if(!qAt&&!qPullP)qPull().then(()=>{if(SONG_VIEW&&SONG_VIEW.v===v.id&&$('#songs').classList.contains('open')&&LIB_TAB==='songs')renderLib()});
     const tj=qFindTr(v);
     if(tj)A.append(kuBtn(t(tj.status==='processing'?'q.trRunning':'q.trQueued'),()=>{Q_TAB='cloud';act('guide')}));
-    else A.append(kuBtn(t('q.trBtn'),()=>{sv.tr=!sv.tr;sv.add=false;sv.up=false;renderLib();if(sv.tr)($('#kuTrNk')||$('#kuTrN'))?.focus()}));
+    else A.append(kuBtn(t('q.trBtn'),()=>{sv.tr=!sv.tr;sv.add=false;sv.up=false;sv.diff=false;renderLib();if(sv.tr)($('#kuTrNk')||$('#kuTrN'))?.focus()}));
   }
   if(e&&cs&&(state==='modified'||state==='conflict'))A.append(kuBtn(t('sync.restoreCloud'),b=>{
     if(!confirm(t('sync.restoreAsk',{title:e.title||t('untitled')})))return;
@@ -7756,6 +8092,7 @@ function renderSongDetail(){
   }));
   if(e&&!e.book&&!cs)A.append(kuBtn(t('lib.del'),()=>{libDelete(e);SONG_VIEW=null;renderLib()}));
   B.append(A);
+  if(sv.diff&&diffInfo)B.append(renderSongDiffBox(e,cs,m));
   if(sv.up&&e&&kuCan()&&!TOUR)B.append(renderSongUpBox(e,g,cs,state));
   if(sv.add)B.append(setPick((st,b)=>kuBusy(b,m,async()=>{
     const target=v?await kuTake(v):e;
@@ -7833,7 +8170,7 @@ async function kuPullSet(l,opts={}){
   let d;try{d=JSON.parse((await kuGh(l.f,{as:'text'})).b)}catch(e){throw typeof e==='string'?e:'server'}
   const arr=(Array.isArray(d.songs)?d.songs:[]).filter(s=>s&&typeof s.text==='string'&&s.text.trim());if(!arr.length)throw 'gone';
   const map=await kuImgs([...arr.map(s=>s.bg),...(Array.isArray(d.pics)?d.pics:[])],d.look||{});
-  const ids=[],looks=[];
+  const ids=[],looks=[],ordMap={};
   for(const s of arr){
     const bg=map[s.bg]||'';
     const cs=(s.kuId&&KX.songs.find(x=>x.id===s.kuId))||KX.songs.find(x=>x.h===kuH(s.text))||null;
@@ -7841,6 +8178,7 @@ async function kuPullSet(l,opts={}){
     if(!e){e=libAdd(s.text,s.text,clamp(+s.tr||0,-11,11));if(bg)Object.assign(e,{bg,bgUse:''})}
     else if(e.text===e.orig&&cs&&(!e.ku||e.ku.t<cs.t)){Object.assign(e,{text:s.text,orig:s.text,t:Date.now()},songHead(s.text));if(bg&&!e.bg)Object.assign(e,{bg,bgUse:''})}
     if(cs&&e.text===e.orig)e.ku={id:cs.id,t:kuH(e.text)===cs.h?cs.t:0,tr:+cs.tr||0};
+    if(s.ord&&typeof s.ord==='string'&&s.ord.trim())ordMap[e.id]=s.ord.trim();
     ids.push(e.id);if(s.look)looks.push([e,s.look]);
   }
   libWrite();
@@ -7851,6 +8189,7 @@ async function kuPullSet(l,opts={}){
   let st=target||SETS.find(y=>y.ku&&y.ku.id===l.id)||SETS.find(y=>y.name===l.name&&y.items.join()===ids.join());
   if(!st){const now=Date.now();st={id:newId(),name:l.name,items:ids,c:now,t:l.t||now};SETS.unshift(st)}
   else{st.name=l.name;st.items=ids;st.t=l.t||Date.now()}
+  if(Object.keys(ordMap).length)st.ord=ordMap;else delete st.ord;
   st.ku={id:l.id,t:l.t,h:l.h,sh:setStructSig(st),lh:setFullSig(st)};setsWrite();
   if(play)playSong(st.id,0);
   if(open){LIB_TAB='sets';SET_EDIT=st.id;PANEL='';if($('#songs').classList.contains('open'))renderLib()}
@@ -7936,7 +8275,7 @@ function kuUpDraw(open){
           const e0=y.id&&libGet(y.id),cs=e0?songCloudOf(e0):KX.songs.find(s=>s.h===kuH(y.text));
           await kuPut(y,{by,label:cs?cs.label||'':'',ok:ok.checked,bg:y.bi?y.bg:'',id:cs?cs.id:undefined})}
         b.textContent=t('ku.going');const {bgs,look}=await bgPack(S0.songs.flatMap(y=>[y.bg,...cdPics(y.text)])),map=await kuImgUp(bgs);
-        const res=await kuSetPut({id:upd?upd.id:undefined,asNew:!upd,name:S0.name||'',by,h:kuSig(S0.name,S0.songs),pics:[...new Set(S0.songs.flatMap(y=>cdPics(y.text)))].map(k=>map[k]).filter(Boolean),songs:S0.songs.map(y=>({text:y.text,title:itemName({text:y.text,...songHead(y.text)}),tr:y.tr||0,look:y.look,bg:map[y.bg]||'',...(y.kuId?{kuId:y.kuId}:{})})),look:Object.fromEntries(Object.entries(look).filter(([k])=>map[k]).map(([k,l])=>[map[k],l]))});
+        const res=await kuSetPut({id:upd?upd.id:undefined,asNew:!upd,name:S0.name||'',by,h:kuSig(S0.name,S0.songs),pics:[...new Set(S0.songs.flatMap(y=>cdPics(y.text)))].map(k=>map[k]).filter(Boolean),songs:S0.songs.map(y=>({text:y.text,title:itemName({text:y.text,...songHead(y.text)}),tr:y.tr||0,look:y.look,bg:map[y.bg]||'',...(y.kuId?{kuId:y.kuId}:{}),...(y.ord?{ord:y.ord}:{})})),look:Object.fromEntries(Object.entries(look).filter(([k])=>map[k]).map(([k,l])=>[map[k],l]))});
         const stObj=S0.setId&&setGet(S0.setId);if(stObj){stObj.ku={id:res.id,t:res.t,h:res.h,sh:setStructSig(stObj),lh:setFullSig(stObj)};setsWrite()}
       }else{
         await kuPut(x,{by,label:lb.isConnected?lb.value.trim():'',ok:ok.checked,bg:bgi&&bgi.checked?x.bg:'',id:upd?upd.id:undefined});
@@ -8547,7 +8886,7 @@ function openPrintSet(st){
   if(saveT)flushS();
   const songs=st.items.map(libGet).filter(e=>e&&!e.cd);
   if(!songs.length){toast(t('set.emptyPlay'));return}
-  openPrint(songs.map(e=>({text:e.text,tr:+e.tr||0})),st.name||t('set.noName'));
+  openPrint(songs.map(e=>({text:setItemText(st,e),tr:+e.tr||0})),st.name||t('set.noName'));
 }
 for(const id of ['#prChd','#prTr','#prPy','#prBars','#prBrk'])$(id).addEventListener('change',()=>{UI.prBars=+$('#prBars').value;UI.prBrk=$('#prBrk').checked;saveUI();prDraw()});
 $('#prGo').onclick=()=>{const w=$('#prFrame').contentWindow;if(w){w.focus();w.print()}};
@@ -9215,10 +9554,11 @@ function scrCmd(x){
   else if(c==='black')toggleBlack();else if(c==='clear')toggleClear();else if(c==='bye')window.close();
   else if(c==='full')document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{})}
 function scrTake(d){
-  const src=d.id?(d.lib.find(e=>e.id===d.id)||{}).text:d.text,same=scrGot&&song&&d.id===CUR_ID&&src===$('#src').value;
+  const stObj=d.play&&d.sets.find(s=>s.id===d.play.id),ordOv=stObj&&stObj.ord&&d.id&&stObj.ord[d.id]||null;
+  const rawSrc=d.id?(d.lib.find(e=>e.id===d.id)||{}).text:d.text,src=ordOv&&rawSrc?songOrderApply(rawSrc,ordOv):rawSrc,same=scrGot&&song&&d.id===CUR_ID&&src===$('#src').value;
   LIB=d.lib;SETS=d.sets;LS=d.ls;BGM=d.bgm;PLAY=d.play;scrGot=true;LANG=d.lang;document.documentElement.lang=LANG;
   if(same){const at=scrPos();clearTimeout(saveT);saveT=0;initS();lookLoad();loadT();fitStage();applyS();relayout();if(d.pos)show(scrFind(d.pos));else show(scrFind(at));refit();updateSongUI()}
-  else{const e=d.id&&libGet(d.id);clearTimeout(saveT);saveT=0;const at=d.id===CUR_ID&&song?scrPos():null;SET_OPENING=true;try{openSong(e?e.orig??e.text:d.text,false,!e&&d.emb,e||undefined)}finally{SET_OPENING=false}fitStage();applyS();relayout();refit();show(scrFind(d.pos||at))}   // 显示、隐藏这些开关也要真的用上，不只是换数值
+  else{const e=d.id&&libGet(d.id);clearTimeout(saveT);saveT=0;const at=d.id===CUR_ID&&song?scrPos():null;SET_OPENING=true;try{openSong(e?e.orig??e.text:d.text,false,!e&&d.emb,e||undefined,ordOv)}finally{SET_OPENING=false}fitStage();applyS();relayout();refit();show(scrFind(d.pos||at))}   // 显示、隐藏这些开关也要真的用上，不只是换数值
   document.title=t('scr.win')+' · '+(meta(song,'title')||'');scrTell()}
 
 /* ---------- 这边：分页 ---------- */
