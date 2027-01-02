@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="player-version" content="2027-01-02.5a158fd2">
+<meta name="player-version" content="2027-01-02.4730caa9">
 <title>简谱投影</title>
 <style>
 /* 画布单位：--u = 画布短边的 1%，--uw = 画布宽度的 1%（由脚本按显示器比例算出） */
@@ -478,6 +478,8 @@ details.sec[open]>summary::before{transform:rotate(90deg)}
 .ordrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:30px;padding:4px 0}
 .ordpill{display:inline-flex;align-items:center;gap:2px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#f0f0f4;font-size:12.5px;padding:0;overflow:hidden;touch-action:none;user-select:none;transition:transform .12s,border-color .12s,background .12s}
 .ordpill.on{border-color:#ffd66b;background:rgba(255,214,107,.2);color:#fff}
+.ordpill.key{border-color:rgba(138,180,248,.48);background:rgba(138,180,248,.16);color:#cfe3ff}
+.ordpill.key.on{border-color:#ffd66b;background:rgba(138,180,248,.28);color:#fff}
 .ordpill.drag{opacity:.45;transform:scale(.95)}
 .ordpill.over{border-color:#8ab4f8;box-shadow:0 0 0 2px rgba(138,180,248,.35)}
 .ordpill .ot{background:none;border:0;color:inherit;padding:4px 4px 4px 10px;font:inherit;cursor:grab;min-height:0;min-width:0}
@@ -487,6 +489,8 @@ details.sec[open]>summary::before{transform:rotate(90deg)}
 .ordact button,.ordpool button,.ordfoot button{font-size:12px;padding:4px 9px}
 .ordpool{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding-top:6px;border-top:1px solid rgba(255,255,255,.1)}
 .ordpool button{border-style:dashed;background:rgba(255,255,255,.04)}
+.ordpool select{font-size:12px;padding:4px 7px;border-radius:7px;border:1px dashed rgba(138,180,248,.5);background:rgba(138,180,248,.1);color:#cfe3ff;cursor:pointer}
+.ordpool select option{background:#1c1d22;color:#f0f0f4}
 .ordfoot{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding-top:6px;border-top:1px solid rgba(255,255,255,.08)}
 .ordfoot .hint{margin:0;width:100%;font-size:11.5px}
 .kuq #libClr{position:absolute;right:0;top:0;bottom:0;width:36px;padding:0;background:none;border:0;color:#aaa}
@@ -3319,6 +3323,7 @@ zh:{
   'ord.custom':'已改顺序：','ord.onlySet':'仅作用于本流程，不改动原曲。','ord.done':'收起',
   'ord.syncCloud':'☁ 同步顺序到诗歌库','ord.syncAsk':'将这个新顺序写入《{title}》并同步到云端诗歌库？（所有同工打开这首歌都会默认按这个顺序唱）',
   'ord.syncDone':'已将新顺序同步到云端诗歌库','ord.saveLocal':'设为原曲默认顺序','ord.saveLocalAsk':'将这个新顺序写进本机《{title}》作为默认顺序？','ord.saveLocalDone':'已更新为这首歌的默认顺序',
+  'ord.key':'＋ 换调…','ord.keyT':'从这里起转调（可拖动放到任意段落前）','ord.keyUp1':'升半音（{k}）','ord.keyUp2':'升全音（{k}）','ord.keyOrig':'{k}（原调）',
   'set.new':'＋ 新建流程',
   'set.recv':"打开收到的流程",'set.recvFile':"选文件",'set.recvFileT':"别人发来的流程文件或歌曲文件",'set.recvLink':"或者粘贴收到的链接",'set.recvGo':"打开",'set.recvBad':"这里没有流程或歌曲的链接。请把收到的链接完整复制过来。",
   'set.defName':'{m}月{d}日 主日敬拜',
@@ -3715,6 +3720,7 @@ Le righe che iniziano con # sono commenti; quelle con #? compaiono con ❓ come 
   'ord.custom':'Ordine modificato: ','ord.onlySet':'Vale solo per questa scaletta; il canto originale resta invariato.','ord.done':'Chiudi',
   'ord.syncCloud':'☁ Sincronizza ordine nel cloud','ord.syncAsk':'Scrivere questo nuovo ordine in «{title}» e sincronizzarlo nella raccolta cloud? (Diventerà l’ordine predefinito per tutti.)',
   'ord.syncDone':'Nuovo ordine sincronizzato nella raccolta cloud','ord.saveLocal':'Imposta come predefinito','ord.saveLocalAsk':'Salvare questo ordine come predefinito per «{title}» su questo dispositivo?','ord.saveLocalDone':'Ordine predefinito aggiornato',
+  'ord.key':'＋ Cambio tonalità…','ord.keyT':'Cambia tonalità da qui (trascina prima della strofa desiderata)','ord.keyUp1':'+1 semitono ({k})','ord.keyUp2':'+1 tono ({k})','ord.keyOrig':'{k} (originale)',
   'set.new':'＋ Nuova scaletta',
   'set.recv':"Apri una ricevuta",'set.recvFile':"Scegli un file",'set.recvFileT':"La scaletta o il canto che ti hanno mandato",'set.recvLink':"Oppure incolla il link ricevuto",'set.recvGo':"Apri",'set.recvBad':"Qui non c’è il link di una scaletta o di un canto. Copia tutto il link ricevuto.",
   'set.defName':'Culto di domenica {d}/{m}',
@@ -7075,7 +7081,7 @@ function songOrderChoices(text){
   return out;
 }
 function ordTokLabel(tok){
-  if(KEYTOK.test(tok))return tok.replace(/=\s*b/,'=♭').replace(/=\s*#/,'=♯');
+  if(KEYTOK.test(tok))return (LANG==='it'?'→ ':'转 ')+tok.replace(/=\s*b/,'=♭').replace(/=\s*#/,'=♯');
   if(LANG!=='it')return tok;
   const bm=tok.match(/^(.+?)([（(].*)$/),sm=!bm&&tok.match(SLICE);
   const base=bm?bm[1]:sm?sm[1]:tok,suf=bm?bm[2]:sm?':'+sm[2]+(sm[3]?'-'+sm[3]:''):'';
@@ -7375,7 +7381,7 @@ function renderSets(){
     const row=el('div','ordrow');
     if(!arr.length)row.append(el('span','hint',t('ord.empty')));
     else arr.forEach((tok,k)=>{
-      const pill=el('span','ordpill'+(k===SET_ORD_SEL?' on':''));pill.dataset.k=k;
+      const pill=el('span','ordpill'+(KEYTOK.test(tok)?' key':'')+(k===SET_ORD_SEL?' on':''));pill.dataset.k=k;
       const ot=el('button','ot',ordTokLabel(tok));ot.type='button';
       ot.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();SET_ORD_SEL=SET_ORD_SEL===k?-1:k;renderSets()}};
       ot.addEventListener('pointerdown',ev=>{
@@ -7404,14 +7410,33 @@ function renderSets(){
     });
     box.append(row);
     if(SET_ORD_SEL>=0&&SET_ORD_SEL<arr.length){
-      const act=el('div','ordact'),k=SET_ORD_SEL;
+      const act=el('div','ordact'),k=SET_ORD_SEL,isKey=KEYTOK.test(arr[k]);
       const bL=btn(t('ord.left'),()=>{if(k>0){const n=[...arr];[n[k-1],n[k]]=[n[k],n[k-1]];commit(n,k-1)}});if(k<=0)bL.disabled=true;
       const bR=btn(t('ord.right'),()=>{if(k<arr.length-1){const n=[...arr];[n[k+1],n[k]]=[n[k],n[k+1]];commit(n,k+1)}});if(k>=arr.length-1)bR.disabled=true;
-      const bD=btn(t('ord.dup'),()=>{const n=[...arr];n.splice(k+1,0,arr[k]);commit(n,k+1)});
-      act.append(el('span',null,ordTokLabel(arr[k])+'：'),bL,bR,bD);box.append(act);
+      act.append(el('span',null,ordTokLabel(arr[k])+'：'),bL,bR);
+      if(!isKey)act.append(btn(t('ord.dup'),()=>{const n=[...arr];n.splice(k+1,0,arr[k]);commit(n,k+1)}));
+      box.append(act);
     }
     const pool=el('div','ordpool');pool.append(el('span','hint',t('ord.pool')));
     for(const tok of songOrderChoices(e.text))pool.append(btn('＋ '+ordTokLabel(tok),()=>commit([...arr,tok],-1)));
+    const kSel=el('select','ordkey');kSel.title=t('ord.keyT');kSel.setAttribute('aria-label',t('ord.key'));
+    const addOpt=(val,lbl,dis)=>{const o=document.createElement('option');o.value=val;o.textContent=lbl;if(dis)o.disabled=true;kSel.append(o)};
+    addOpt('',t('ord.key'));
+    const basePc=keyPcOf(kuKeyOf(e.text,0));
+    if(basePc!=null){
+      const k1='1='+KEYNAME[mod12(basePc+1)],k2='1='+KEYNAME[mod12(basePc+2)];
+      addOpt(k1,t('ord.keyUp1',{k:k1}));addOpt(k2,t('ord.keyUp2',{k:k2}));addOpt('','────────',true);
+    }
+    for(const nm of ['C','♭D','D','♭E','E','F','♯F','♭G','G','♭A','A','♭B','B']){
+      const kv='1='+nm,isOrig=basePc!=null&&keyPcOf(kv)===basePc;
+      addOpt(kv,isOrig?t('ord.keyOrig',{k:kv}):kv);
+    }
+    kSel.onchange=()=>{
+      const v=kSel.value;if(!v)return;kSel.value='';
+      const n=[...arr],at=SET_ORD_SEL>=0&&SET_ORD_SEL<n.length?SET_ORD_SEL+1:n.length;
+      n.splice(at,0,v);commit(n,at);
+    };
+    pool.append(kSel);
     box.append(pool);
     const foot=el('div','ordfoot');
     const bClr=btn(t('ord.clear'),()=>commit([],-1));if(!arr.length)bClr.disabled=true;
